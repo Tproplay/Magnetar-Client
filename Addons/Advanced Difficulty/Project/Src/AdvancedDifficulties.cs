@@ -2,6 +2,11 @@ using System.Collections.Generic;
 using AdvancedDifficulty.Config;
 using Magnetar_Client.Modules;
 using Magnetar_Client.UI.Setting;
+using UnityEngine;
+#if MELONLOADER || RELEASE_MELON
+using Il2Cpp;
+#elif BEPINEX || RELEASE_BEPINEX
+#endif
 
 namespace AdvancedDifficulty;
 
@@ -78,7 +83,6 @@ public class AdvancedDifficulties : Module
                     new FloatSetting("Odyssey Health multiplier", 1, 5, 1.5f, 3, 0.01f) { OnValueChanged = _ => DifficultyConfigManager.InvalidateCache() },
                     new FloatSetting("Convyer Interval", 0, 10, -1, 3) { OnValueChanged = _ => DifficultyConfigManager.InvalidateCache() },
                     new FloatSetting("Hypnosis Resistance %", 0, 100, 50, 3, 0, 100) { OnValueChanged = _ => DifficultyConfigManager.InvalidateCache() },
-                    new FloatSetting("Elite Zombie Buff Multiplier", 0.5f, 5f, 1f, 3, 0.01f) { OnValueChanged = _ => DifficultyConfigManager.InvalidateCache() },
                 };
                 return settings;
             }, 0)
@@ -134,7 +138,4 @@ public class AdvancedDifficulties : Module
 
     public float GetHypnosisResistance(int difficulty)
         => DifficultyConfigManager.GetHypnosisResistance(difficulty);
-
-    public float GetEliteBuffMultiplier(int difficulty)
-        => DifficultyConfigManager.GetEliteBuffMultiplier(difficulty);
 }

@@ -17,7 +17,6 @@ public struct DifficultyProfile
     public float ConveyerInterval;
     public float OdysseyHealthMultiplier;
     public float HypnosisResistance; // 0.0 to 100.0 percentage
-    public float EliteZombieBuffMultiplier;
 
     public static DifficultyProfile CreateDefault(int difficulty)
     {
@@ -34,8 +33,7 @@ public struct DifficultyProfile
             WaveInterval = -1f,
             ConveyerInterval = -1f,
             OdysseyHealthMultiplier = difficulty < 5 ? 1f : 1.5f,
-            HypnosisResistance = difficulty >= 5 ? 50f : 0f,
-            EliteZombieBuffMultiplier = 1f
+            HypnosisResistance = difficulty >= 5 ? 50f : 0f
         };
 
         if (difficulty == 4)

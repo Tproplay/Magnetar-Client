@@ -81,9 +81,6 @@ public static class DifficultyConfigManager
                     var hypnoSetting = section.Find<FloatSetting>("Hypnosis Resistance %");
                     if (hypnoSetting != null) profile.HypnosisResistance = hypnoSetting.Value;
 
-                    var eliteSetting = section.Find<FloatSetting>("Elite Zombie Buff Multiplier");
-                    if (eliteSetting != null) profile.EliteZombieBuffMultiplier = eliteSetting.Value;
-
                     // Latest section overrides earlier ones for the same difficulty level
                     _profileCache[diff] = profile;
                 }
@@ -136,11 +133,6 @@ public static class DifficultyConfigManager
     public static float GetHypnosisResistance(int difficulty)
     {
         return GetProfile(difficulty).HypnosisResistance;
-    }
-
-    public static float GetEliteBuffMultiplier(int difficulty)
-    {
-        return GetProfile(difficulty).EliteZombieBuffMultiplier;
     }
 
     public static AdvancedDifficulties.BoardConfig GetBoardConfig(int difficulty)

@@ -710,7 +710,16 @@ public class CustomMusic : Module
         }
 
         // If this track is currently active or playing, transition to the custom track immediately
-        if (GameAPP.music != null)
+        if (track == MusicType.Roof_pre)
+        {
+            if (GameAPP.prelude != null && GameAPP.prelude.audioSource != null &&
+                (CurrentPlayingTrack == track || GameAPP.prelude.audioSource.isPlaying))
+            {
+                GameAPP.prelude.audioSource.clip = clip;
+                GameAPP.prelude.audioSource.Play();
+            }
+        }
+        else if (GameAPP.music != null)
         {
             bool isCurrent = (CurrentPlayingTrack == track);
             var vanilla = GetVanillaMusic(track);
@@ -965,6 +974,10 @@ public class CustomMusic : Module
                     {
                         GameAPP.musicDrum.Stop();
                     }
+                    if (GameAPP.prelude != null && GameAPP.prelude.audioSource != null && GameAPP.prelude.audioSource.isPlaying)
+                    {
+                        GameAPP.prelude.audioSource.Stop();
+                    }
                     return false; // Suppress vanilla music playback during startup!
                 }
 
@@ -988,13 +1001,7 @@ public class CustomMusic : Module
                             {
                                 GameAPP.soundManager.musics[id] = cached;
                             }
-                            if (GameAPP.music != null)
-                            {
-                                GameAPP.music.clip = cached;
-                                GameAPP.music.time = 0f;
-                                GameAPP.music.Play();
-                            }
-                            return false; // Handled directly with custom clip
+                            return true; // Let GameAPP.PlayMusic handle PreludeMusic, musicDrum, Board.columnNum, etc.
                         }
                         else
                         {
@@ -1004,12 +1011,31 @@ public class CustomMusic : Module
                             {
                                 GameAPP.music.Stop();
                             }
+                            if (GameAPP.musicDrum != null && GameAPP.musicDrum.isPlaying)
+                            {
+                                GameAPP.musicDrum.Stop();
+                            }
+                            if (GameAPP.prelude != null && GameAPP.prelude.audioSource != null && GameAPP.prelude.audioSource.isPlaying)
+                            {
+                                GameAPP.prelude.audioSource.Stop();
+                            }
 
                             AudioClipLoader.LoadAudioClipAsync(sourceKey, (clip) =>
                             {
                                 if (clip != null && Instance != null && Instance.Active)
                                 {
-                                    Instance.OnTrackClipLoaded(id, clip);
+                                    if (GameAPP.soundManager?.musics != null)
+                                    {
+                                        GameAPP.soundManager.musics[id] = clip;
+                                    }
+                                    if (CurrentPlayingTrack == id && GameAPP.Instance != null)
+                                    {
+                                        GameAPP.Instance.PlayMusic(id);
+                                    }
+                                    else
+                                    {
+                                        Instance.OnTrackClipLoaded(id, clip);
+                                    }
                                 }
                             });
                             return false; // Suppress vanilla playback while loading clip

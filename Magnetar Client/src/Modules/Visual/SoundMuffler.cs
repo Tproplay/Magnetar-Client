@@ -3,6 +3,11 @@ using Magnetar_Client.UI.Setting;
 using System;
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
+using PuAudioManager = Il2CppNewPVZ.AudioManager;
+using PuSoundType = Il2CppNewPVZ.SoundType;
+#elif BEPINEX || RELEASE_BEPINEX
+using PuAudioManager = NewPVZ.AudioManager;
+using PuSoundType = NewPVZ.SoundType;
 #endif
 
 namespace Magnetar_Client.Modules;
@@ -23,6 +28,7 @@ public class SoundMuffler : Module
     public static SoundMuffler instance;
 
     public MultiSelectSetting blacklistedTypes;
+    public MultiSelectSetting puBlacklistedTypes;
 
     public SoundMuffler()
     {
@@ -34,7 +40,11 @@ public class SoundMuffler : Module
         {
             CustomNames = TranslateEnum(typeof(SoundType))
         };
-        AddSettings(blacklistedTypes);
+        puBlacklistedTypes = new MultiSelectSetting("PU Blacklisted", typeof(PuSoundType))
+        {
+            CustomNames = TranslateEnum(typeof(PuSoundType))
+        };
+        AddSettings(blacklistedTypes, puBlacklistedTypes);
 
         EndCategory();
     }
@@ -42,6 +52,7 @@ public class SoundMuffler : Module
     public override void OnLanguageChanged()
     {
         blacklistedTypes.CustomNames = TranslateEnum(typeof(SoundType));
+        puBlacklistedTypes.CustomNames = TranslateEnum(typeof(PuSoundType));
     }
 
     // Mod Logic
@@ -59,6 +70,20 @@ public class SoundMuffler : Module
             return false;
 
             
+        }
+    }
+
+    [HarmonyPatch(typeof(PuAudioManager))]
+    public static class PuAudioManagerPatch
+    {
+        [HarmonyPatch(nameof(PuAudioManager.PlaySound))]
+        [HarmonyPrefix]
+        public static bool PlaySoundPrefix(PuSoundType soundType)
+        {
+            if (instance == null || !instance.Active ||
+                !instance.puBlacklistedTypes.IsSelected((int)soundType)) return true;
+
+            return false;
         }
     }
     

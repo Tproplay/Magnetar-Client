@@ -1,5 +1,10 @@
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
+using PuZombie = Il2CppNewPVZ.ZombieEntity;
+using PuZombieType = Il2CppNewPVZ.ZombieType;
+#elif BEPINEX || RELEASE_BEPINEX
+using PuZombie = NewPVZ.ZombieEntity;
+using PuZombieType = NewPVZ.ZombieType;
 #endif
 using UnityEngine;
 using System.Collections.Generic;
@@ -27,12 +32,14 @@ public class AntiLagSpawns : Module
     public IntSetting FrameDelaySetting;
 
     public static Queue<Zombie> staggerQueue = new();
+    public static Queue<PuZombie> puStaggerQueue = new();
     public static int framesSinceLastSpawn;
 
     public static int lastFrameCount;
     public static int spawnsThisFrame;
 
     public EntitySelectSetting UnaffectedZombies;
+    public EntitySelectSetting PuUnaffectedZombies;
 
     public AntiLagSpawns()
     {
@@ -57,33 +64,90 @@ public class AntiLagSpawns : Module
 
         UnaffectedZombies.SetCurrentAsDefault();
 
-        AddSettings(UnaffectedZombies);
+        PuUnaffectedZombies = new EntitySelectSetting("PU Unaffected Entities", EntitySelectSetting.PuZombie)
+        {
+            CustomNames = TranslateEnum(typeof(PuZombieType)),
+        };
+        PuUnaffectedZombies.SetCurrentAsDefault();
+
+        AddSettings(UnaffectedZombies, PuUnaffectedZombies);
+
+        GameData.OnPuZombieSpawned += OnPuZombieSpawned;
+        GameData.Actions.OnPuBoardInstantiated += _ => ResetPuQueue();
+        GameData.Actions.OnPuBoardDestroyed += ResetPuQueue;
+        GameData.Actions.OnPuBoardDied += ResetPuQueue;
 
         EndCategory();
+    }
+
+    private static void ResetPuQueue()
+    {
+        puStaggerQueue.Clear();
+        spawnsThisFrame = 0;
+        lastFrameCount = Time.frameCount;
+    }
+
+    private static void OnPuZombieSpawned(PuZombie zombie)
+    {
+        if (instance == null || !instance.Active || zombie == null) return;
+        if (instance.PuUnaffectedZombies.IsSelected((int)zombie.theZombieType)) return;
+
+        if (Time.frameCount != lastFrameCount)
+        {
+            lastFrameCount = Time.frameCount;
+            spawnsThisFrame = 0;
+        }
+
+        spawnsThisFrame++;
+
+        if (spawnsThisFrame > 2)
+        {
+            zombie.gameObject.SetActive(false);
+            puStaggerQueue.Enqueue(zombie);
+        }
     }
 
     public override void OnLanguageChanged()
     {
         UnaffectedZombies.CustomNames = TranslateEnum(typeof(ZombieType));
+        PuUnaffectedZombies.CustomNames = TranslateEnum(typeof(PuZombieType));
     }
 
     // Mod Logic
     public override void OnUpdateActive()
     {
-        if (GameData.BoardInstanceIsNull) return;
-
-        framesSinceLastSpawn++;
-
-        if (staggerQueue.Count > 0 && framesSinceLastSpawn >= FrameDelaySetting.Value)
+        if (!GameData.BoardInstanceIsNull)
         {
-            Zombie nextZombie = staggerQueue.Dequeue();
+            framesSinceLastSpawn++;
 
-            if (nextZombie != null && nextZombie.gameObject != null)
+            if (staggerQueue.Count > 0 && framesSinceLastSpawn >= FrameDelaySetting.Value)
             {
-                nextZombie.gameObject.SetActive(true);
-            }
+                Zombie nextZombie = staggerQueue.Dequeue();
 
-            framesSinceLastSpawn = 0;
+                if (nextZombie != null && nextZombie.gameObject != null)
+                {
+                    nextZombie.gameObject.SetActive(true);
+                }
+
+                framesSinceLastSpawn = 0;
+            }
+        }
+
+        if (!GameData.PuBoardInstanceIsNull)
+        {
+            framesSinceLastSpawn++;
+
+            if (puStaggerQueue.Count > 0 && framesSinceLastSpawn >= FrameDelaySetting.Value)
+            {
+                PuZombie nextZombie = puStaggerQueue.Dequeue();
+
+                if (nextZombie != null && nextZombie.gameObject != null)
+                {
+                    nextZombie.gameObject.SetActive(true);
+                }
+
+                framesSinceLastSpawn = 0;
+            }
         }
     }
 
@@ -92,6 +156,15 @@ public class AntiLagSpawns : Module
         while (staggerQueue.Count > 0)
         {
             Zombie z = staggerQueue.Dequeue();
+            if (z != null && z.gameObject != null)
+            {
+                z.gameObject.SetActive(true);
+            }
+        }
+
+        while (puStaggerQueue.Count > 0)
+        {
+            PuZombie z = puStaggerQueue.Dequeue();
             if (z != null && z.gameObject != null)
             {
                 z.gameObject.SetActive(true);

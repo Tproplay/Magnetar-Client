@@ -6,6 +6,13 @@ using Magnetar_Client.Utils;
 
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
+using PuBulletType = Il2CppNewPVZ.BulletType;
+using PuPlantType = Il2CppNewPVZ.PlantType;
+using PuZombieType = Il2CppNewPVZ.ZombieType;
+#elif BEPINEX || RELEASE_BEPINEX
+using PuBulletType = NewPVZ.BulletType;
+using PuPlantType = NewPVZ.PlantType;
+using PuZombieType = NewPVZ.ZombieType;
 #endif
 
 namespace Magnetar_Client.UI.Setting;
@@ -19,6 +26,9 @@ public class EntitySelectSetting : MultiSelectSetting
     public const Magnetar_Client.UI.Setting.EntityType Plant = Magnetar_Client.UI.Setting.EntityType.Plant;
     public const Magnetar_Client.UI.Setting.EntityType Zombie = Magnetar_Client.UI.Setting.EntityType.Zombie;
     public const Magnetar_Client.UI.Setting.EntityType Bullet = Magnetar_Client.UI.Setting.EntityType.Bullet;
+    public const Magnetar_Client.UI.Setting.EntityType PuPlant = Magnetar_Client.UI.Setting.EntityType.PuPlant;
+    public const Magnetar_Client.UI.Setting.EntityType PuZombie = Magnetar_Client.UI.Setting.EntityType.PuZombie;
+    public const Magnetar_Client.UI.Setting.EntityType PuBullet = Magnetar_Client.UI.Setting.EntityType.PuBullet;
     public const Magnetar_Client.UI.Setting.EntityType Custom = Magnetar_Client.UI.Setting.EntityType.Custom;
 
     /// <summary>
@@ -257,6 +267,39 @@ public class EntitySelectSetting : MultiSelectSetting
                 Options[id] = bt.ToString();
             }
         }
+        else if (EntityType.Value == PuPlant)
+        {
+            TextureProvider = ResourceManager.GetPuPlantTexture;
+            CustomNames = Translator.TranslateEnum(typeof(PuPlantType));
+            foreach (PuPlantType pt in Enum.GetValues(typeof(PuPlantType)))
+            {
+                int id = (int)pt;
+                if (id < 0) continue;
+                Options[id] = pt.ToString();
+            }
+        }
+        else if (EntityType.Value == PuZombie)
+        {
+            TextureProvider = ResourceManager.GetPuZombieTexture;
+            CustomNames = Translator.TranslateEnum(typeof(PuZombieType));
+            foreach (PuZombieType zt in Enum.GetValues(typeof(PuZombieType)))
+            {
+                int id = (int)zt;
+                if (id < 0) continue;
+                Options[id] = zt.ToString();
+            }
+        }
+        else if (EntityType.Value == PuBullet)
+        {
+            TextureProvider = ResourceManager.GetPuBulletTexture;
+            CustomNames = Translator.TranslateEnum(typeof(PuBulletType));
+            foreach (PuBulletType bt in Enum.GetValues(typeof(PuBulletType)))
+            {
+                int id = (int)bt;
+                if (id < 0) continue;
+                Options[id] = bt.ToString();
+            }
+        }
     }
 
     /// <summary>
@@ -284,4 +327,9 @@ public class EntitySelectSetting : MultiSelectSetting
     public void Select(BulletType bullet) => Select((int)bullet);
     public void Deselect(BulletType bullet) => Deselect((int)bullet);
     public void Toggle(BulletType bullet) => Toggle((int)bullet);
+
+    // Strongly-typed NewPVZ helpers
+    public bool IsSelected(PuPlantType plant) => IsSelected((int)plant);
+    public bool IsSelected(PuZombieType zombie) => IsSelected((int)zombie);
+    public bool IsSelected(PuBulletType bullet) => IsSelected((int)bullet);
 }

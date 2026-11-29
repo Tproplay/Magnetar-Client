@@ -8,8 +8,10 @@ using System;
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
 using Il2CppTMPro;
+using PuBoard = Il2CppNewPVZ.Board;
 #elif BEPINEX || RELEASE_BEPINEX
 using TMPro;
+using PuBoard = NewPVZ.Board;
 #endif
 
 namespace Magnetar_Client.Modules;
@@ -255,6 +257,19 @@ public class BetterHealthDisplay : Module
         [HarmonyPatch(nameof(Board.Awake))]
         [HarmonyPostfix]
         static void AwakePostFix(Board __instance)
+        {
+            if (instance == null || !instance.Active) return;
+            if (instance.AutoEnable_ShowHp_Plant.Value) __instance.showPlantHealth = 1;
+            if (instance.AutoEnable_ShowHp_Zombie.Value) __instance.showZombieHealth = true;
+        }
+    }
+
+    [HarmonyPatch(typeof(PuBoard))]
+    public class PuBoardPatch
+    {
+        [HarmonyPatch("Awake")]
+        [HarmonyPostfix]
+        static void AwakePostfix(PuBoard __instance)
         {
             if (instance == null || !instance.Active) return;
             if (instance.AutoEnable_ShowHp_Plant.Value) __instance.showPlantHealth = 1;

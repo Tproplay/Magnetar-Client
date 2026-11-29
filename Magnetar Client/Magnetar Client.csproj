@@ -86,6 +86,9 @@
 		<Reference Include="Assembly-CSharp">
 			<HintPath>$(RefDir)\Melonloader\Il2Cpp\Assembly-CSharp.dll</HintPath>
 		</Reference>
+		<Reference Include="Il2CppNewPVZ">
+			<HintPath>$(RefDir)\Melonloader\Il2Cpp\Il2CppNewPVZ.dll</HintPath>
+		</Reference>
 		<Reference Include="Il2Cppmscorlib">
 			<HintPath>$(RefDir)\Melonloader\Il2Cpp\Il2Cppmscorlib.dll</HintPath>
 		</Reference>
@@ -147,6 +150,9 @@
 		<Reference Include="Assembly-CSharp">
 			<HintPath>$(RefDir)\Bepinex\Il2Cpp\Assembly-CSharp.dll</HintPath>
 		</Reference>
+		<Reference Include="NewPVZ">
+			<HintPath>$(RefDir)\Bepinex\Il2Cpp\NewPVZ.dll</HintPath>
+		</Reference>
 		<Reference Include="Il2Cppmscorlib">
 			<HintPath>$(RefDir)\Bepinex\Il2Cpp\Il2Cppmscorlib.dll</HintPath>
 		</Reference>
@@ -195,8 +201,8 @@
 	</ItemGroup>
 
 	<Target Name="PostBuild" AfterTargets="PostBuildEvent">
-		<Exec Condition="$(Configuration) == 'melonloader'" Command="copy /Y &quot;$(TargetDir)$(TargetFileName)&quot; &quot;C:\Users\Tproplay\Games\Pvz\Fusion RH\Melonloader 4.1\Mods\$(TargetFileName)&quot;&#xD;&#xA;start &quot;&quot; &quot;C:\Users\Tproplay\Games\Pvz\Fusion RH\Melonloader 4.1\PlantsVsZombiesRH.exe&quot;" />
-		<Exec Condition="$(Configuration) == 'Bepinex'" Command="copy /Y &quot;$(TargetDir)$(TargetFileName)&quot; &quot;C:\Users\Tproplay\Games\Pvz\Fusion RH\BepInEx 4.1\BepInEx\plugins\$(TargetFileName)&quot;&#xD;&#xA;start &quot;&quot; &quot;C:\Users\Tproplay\Games\Pvz\Fusion RH\BepInEx 4.1\PlantsVsZombiesRH.exe&quot;" />
+		<Exec Condition="$(Configuration) == 'melonloader'" Command="copy /Y &quot;$(TargetDir)$(TargetFileName)&quot; &quot;C:\Users\Tproplay\Games\Pvz\Fusion RH\Melonloader Latest\Mods\$(TargetFileName)&quot;&#xD;&#xA;start &quot;&quot; &quot;C:\Users\Tproplay\Games\Pvz\Fusion RH\Melonloader Latest\PlantsVsZombiesRH.exe&quot;" />
+		<Exec Condition="$(Configuration) == 'Bepinex'" Command="copy /Y &quot;$(TargetDir)$(TargetFileName)&quot; &quot;C:\Users\Tproplay\Games\Pvz\Fusion RH\BepInEx Latest\BepInEx\plugins\$(TargetFileName)&quot;&#xD;&#xA;start &quot;&quot; &quot;C:\Users\Tproplay\Games\Pvz\Fusion RH\BepInEx Latest\PlantsVsZombiesRH.exe&quot;" />
 	</Target>
 
 	<ItemGroup>

@@ -1,12 +1,17 @@
+using Magnetar_Client.Api;
 using Magnetar_Client.UI.Setting;
 using System.Collections.Generic;
 using UnityEngine;
-using Magnetar_Client.Modules.Helpers;
 
 
 
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
+using PuPlant = Il2CppNewPVZ.PlantEntity;
+using PuPlantType = Il2CppNewPVZ.PlantType;
+#elif BEPINEX || RELEASE_BEPINEX
+using PuPlant = NewPVZ.PlantEntity;
+using PuPlantType = NewPVZ.PlantType;
 #endif
 
 namespace Magnetar_Client.Modules;
@@ -27,9 +32,11 @@ public class SmallerPlants : Module
 
     public FloatSetting plantSize;
     public EntitySelectSetting PlantsSelectedSetting;
+    public EntitySelectSetting PuPlantsSelectedSetting;
 
     public LabelSetting AdvancedLabel;
     public SectionSetting IndividualPlantsSectionSetting;
+    private bool _dirty;
 
     public SmallerPlants()
     {
@@ -37,16 +44,27 @@ public class SmallerPlants : Module
 
         CreateCategory("General");
 
-        plantSize = new FloatSetting("Scale multiplier", 0.5f, 2f, 0.75f, 3, 0f);
+        plantSize = new FloatSetting("Scale multiplier", 0.5f, 2f, 0.75f, 3, 0f)
+        {
+            OnValueChanged = _ => _dirty = true
+        };
 
         PlantsSelectedSetting = new EntitySelectSetting("Entities", EntitySelectSetting.Plant)
         {
             Blacklist = Banned.PlantTypeBanned,
-            CustomNames = TranslateEnum(typeof(PlantType))
+            CustomNames = TranslateEnum(typeof(PlantType)),
+            OnSelectionChanged = (_, _) => _dirty = true
         };
         PlantsSelectedSetting.SelectAll(setDefault: true);
 
-        AddSettings(plantSize, PlantsSelectedSetting);
+        PuPlantsSelectedSetting = new EntitySelectSetting("PU Entities", EntitySelectSetting.PuPlant)
+        {
+            CustomNames = TranslateEnum(typeof(PuPlantType)),
+            OnSelectionChanged = (_, _) => _dirty = true
+        };
+        PuPlantsSelectedSetting.SelectAll(setDefault: true);
+
+        AddSettings(plantSize, PlantsSelectedSetting, PuPlantsSelectedSetting);
 
         EndCategory();
 
@@ -60,10 +78,14 @@ public class SmallerPlants : Module
                 new EntitySelectSetting("Entities", EntitySelectSetting.Plant)
                 {
                     Blacklist = Banned.PlantTypeBanned,
-                    CustomNames = TranslateEnum(typeof(PlantType))
+                    CustomNames = TranslateEnum(typeof(PlantType)),
+                    OnSelectionChanged = (_, _) => _dirty = true
                 },
-                new FloatSetting("Scale multiplier", 0.5f, 2f, 1f, 3, 0f),
-            }, 0);
+                new FloatSetting("Scale multiplier", 0.5f, 2f, 1f, 3, 0f) { OnValueChanged = _ => _dirty = true },
+            }, 0)
+        {
+            OnSectionsChanged = () => _dirty = true
+        };
 
         AddSettings(AdvancedLabel, IndividualPlantsSectionSetting);
         EndCategory();
@@ -72,6 +94,7 @@ public class SmallerPlants : Module
     public override void OnLanguageChanged()
     {
         PlantsSelectedSetting.CustomNames = TranslateEnum(typeof(PlantType));
+        PuPlantsSelectedSetting.CustomNames = TranslateEnum(typeof(PuPlantType));
         foreach (var section in IndividualPlantsSectionSetting.Sections)
         {
             if (section.Find<MultiSelectSetting>("Entities", out var setting))
@@ -108,24 +131,31 @@ public class SmallerPlants : Module
 
     public override void OnEnable()
     {
+        _dirty = false;
         UpdateModifiers();
     }
 
     public override void OnUpdateActive()
     {
+        if (!_dirty) return;
+        _dirty = false;
         UpdateModifiers();
     }
 
     public override void OnDisable()
     {
-        PlantStatManager.RemoveModifier(Name, PlantStatType.Scale);
+        _dirty = false;
+        EntityStatManager.RemoveModifier(Name, PlantStats.Scale);
+        EntityStatManager.RemoveModifier(Name, PuPlantStats.Scale);
     }
 
     private void UpdateModifiers()
     {
         if (!Active) return;
 
-        PlantStatManager.SetModifier(Name, PlantStatType.Scale, ModifierOp.Multiply,
+        EntityStatManager.SetModifier(Name, PlantStats.Scale, ModifierOp.Multiply,
             p => TryGetPlantMultipliers((int)p.thePlantType, out float m) ? m : 1f);
+        EntityStatManager.SetModifier(Name, PuPlantStats.Scale, ModifierOp.Multiply,
+            p => PuPlantsSelectedSetting.IsSelected((int)p.thePlantType) ? plantSize.Value : 1f);
     }
 }

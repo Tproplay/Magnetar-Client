@@ -4,6 +4,9 @@ using UnityEngine;
 using System.Collections.Generic;
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
+using PuBoardStatus = Il2CppNewPVZ.BoardStatus;
+#elif BEPINEX || RELEASE_BEPINEX
+using PuBoardStatus = NewPVZ.BoardStatus;
 #endif
 
 namespace Magnetar_Client.Modules;
@@ -145,7 +148,8 @@ public class TimeScale : Module
     private bool IsGamePaused()
     {
         var status = GameAPP.theGameStatus;
-        bool isPausedStatus = (status == GameStatus.OpenOptions || status == GameStatus.Pause);
+        bool isPausedStatus = (status == GameStatus.OpenOptions || status == GameStatus.Pause)
+            || (!GameData.PuBoardInstanceIsNull && GameData.PuBoardInstance.theStatus == PuBoardStatus.Pause);
         return Time.timeScale == 0f && isPausedStatus;
     }
 

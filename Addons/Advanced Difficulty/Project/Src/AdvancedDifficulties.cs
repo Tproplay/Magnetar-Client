@@ -119,23 +119,4 @@ public class AdvancedDifficulties : Module
         public float waveInterval;
         public float zombieCountMultiplier;
     }
-
-    // Compatibility wrappers redirecting to DifficultyConfigManager
-    public bool TryGetDifficultyName(int difficulty, out string name)
-        => DifficultyConfigManager.TryGetDifficultyName(difficulty, out name);
-
-    public bool TryGetCharredThreshold(int difficulty, out float threshold, out bool ignoreArmor)
-        => DifficultyConfigManager.TryGetCharredThreshold(difficulty, out threshold, out ignoreArmor);
-
-    public float GetTravelHealthMultiplier(int difficulty)
-        => DifficultyConfigManager.GetTravelHealthMultiplier(difficulty);
-
-    public BoardConfig GetBoardConfig(int difficulty)
-        => DifficultyConfigManager.GetBoardConfig(difficulty);
-
-    public double GetDamageReduction(int difficulty)
-        => (double)DifficultyConfigManager.GetDamageReduction(difficulty);
-
-    public float GetHypnosisResistance(int difficulty)
-        => DifficultyConfigManager.GetHypnosisResistance(difficulty);
 }

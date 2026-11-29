@@ -7,6 +7,11 @@ using HarmonyLib;
 
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
+using PuGrid = Il2CppNewPVZ.Grid;
+using PuPlantType = Il2CppNewPVZ.PlantType;
+#elif BEPINEX || RELEASE_BEPINEX
+using PuGrid = NewPVZ.Grid;
+using PuPlantType = NewPVZ.PlantType;
 #endif
 
 namespace Magnetar_Client.Modules;
@@ -83,6 +88,18 @@ public class NoCraters : Module
             if ((theType == GridItemType.CraterDay) || (theType == GridItemType.CraterNight))
                 return false;
             return true;
+        }
+    }
+
+    [HarmonyPatch(typeof(PuGrid))]
+    public static class PuGridCraterPatch
+    {
+        [HarmonyPatch(nameof(PuGrid.CanPlace), new[] { typeof(PuPlantType) })]
+        [HarmonyPrefix]
+        public static void CanPlacePrefix(PuGrid __instance)
+        {
+            if (instance == null || !instance.Active || __instance == null) return;
+            __instance.hasCrater = false;
         }
     }
 }
@@ -200,6 +217,21 @@ public class NoGridItem : Module
             if (instance.selectedGridItems.IsSelected((int)theType))
                 return false;
             return true;
+        }
+    }
+
+    [HarmonyPatch(typeof(PuGrid))]
+    public static class PuGridItemPatch
+    {
+        [HarmonyPatch(nameof(PuGrid.CanPlace), new[] { typeof(PuPlantType) })]
+        [HarmonyPrefix]
+        public static void CanPlacePrefix(PuGrid __instance)
+        {
+            if (instance == null || !instance.Active || __instance == null) return;
+            __instance.hasGrave = false;
+            __instance.hasCrater = false;
+            __instance.hasIce = false;
+            __instance.hasVase = false;
         }
     }
 }

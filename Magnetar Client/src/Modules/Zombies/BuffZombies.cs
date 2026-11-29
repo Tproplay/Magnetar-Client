@@ -1,11 +1,14 @@
+using Magnetar_Client.Api;
 using Magnetar_Client.UI.Setting;
 using System.Collections.Generic;
-using Magnetar_Client.Modules.Helpers;
 
 
 
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
+using PuZombieType = Il2CppNewPVZ.ZombieType;
+#elif BEPINEX || RELEASE_BEPINEX
+using PuZombieType = NewPVZ.ZombieType;
 #endif
 
 namespace Magnetar_Client.Modules;
@@ -26,11 +29,12 @@ public class BuffZombies : Module
     public static BuffZombies instance;
 
     public EntitySelectSetting ZombieSelectedSetting;
+    public EntitySelectSetting PuZombieSelectedSetting;
     public FloatSetting HpMultiplierSettig;
 
     public override bool Active { get; set; }
 
-    private float _lastMultiplier = -1f;
+    private bool _dirty;
 
     public BuffZombies()
     {
@@ -42,42 +46,56 @@ public class BuffZombies : Module
         {
             CustomNames = TranslateEnum(typeof(ZombieType)),
             Blacklist = Banned.ZombieTypeBanned,
+            OnSelectionChanged = (_, _) => _dirty = true
         };
 
         ZombieSelectedSetting.SelectAll(setDefault: true);
 
-        HpMultiplierSettig = new FloatSetting("Hp Multiply", 0.1f, 100, 2, 3);
+        PuZombieSelectedSetting = new EntitySelectSetting("PU Entities", EntitySelectSetting.PuZombie)
+        {
+            CustomNames = TranslateEnum(typeof(PuZombieType)),
+            OnSelectionChanged = (_, _) => _dirty = true
+        };
 
-        AddSettings(ZombieSelectedSetting, HpMultiplierSettig);
+        PuZombieSelectedSetting.SelectAll(setDefault: true);
+
+        HpMultiplierSettig = new FloatSetting("Hp Multiply", 0.1f, 100, 2, 3)
+        {
+            OnValueChanged = _ => _dirty = true
+        };
+
+        AddSettings(ZombieSelectedSetting, PuZombieSelectedSetting, HpMultiplierSettig);
         EndCategory();
     }
 
     public override void OnLanguageChanged()
     {
         ZombieSelectedSetting.CustomNames = TranslateEnum(typeof(ZombieType));
+        PuZombieSelectedSetting.CustomNames = TranslateEnum(typeof(PuZombieType));
     }
 
     public override void OnEnable()
     {
-        _lastMultiplier = HpMultiplierSettig.Value;
+        _dirty = false;
         UpdateModifiers();
     }
 
     public override void OnUpdateActive()
     {
-        if (HpMultiplierSettig.Value != _lastMultiplier)
-        {
-            _lastMultiplier = HpMultiplierSettig.Value;
-            UpdateModifiers();
-        }
+        if (!_dirty) return;
+        _dirty = false;
+        UpdateModifiers();
     }
 
     public override void OnDisable()
     {
-        _lastMultiplier = -1f;
-        ZombieStatManager.RemoveModifier(Name, StatType.MaxHealth);
-        ZombieStatManager.RemoveModifier(Name, StatType.Armor1Max);
-        ZombieStatManager.RemoveModifier(Name, StatType.Armor2Max);
+        _dirty = false;
+        EntityStatManager.RemoveModifier(Name, ZombieStats.MaxHealth);
+        EntityStatManager.RemoveModifier(Name, ZombieStats.Armor1Max);
+        EntityStatManager.RemoveModifier(Name, ZombieStats.Armor2Max);
+        EntityStatManager.RemoveModifier(Name, PuZombieStats.MaxHealth);
+        EntityStatManager.RemoveModifier(Name, PuZombieStats.Armor1Max);
+        EntityStatManager.RemoveModifier(Name, PuZombieStats.Armor2Max);
     }
 
     private void UpdateModifiers()
@@ -85,11 +103,18 @@ public class BuffZombies : Module
         if (!Active) return;
 
         float multiplier = HpMultiplierSettig.Value;
-        ZombieStatManager.SetModifier(Name, StatType.MaxHealth, ModifierOp.Multiply, multiplier,
+        EntityStatManager.SetModifier(Name, ZombieStats.MaxHealth, ModifierOp.Multiply, multiplier,
             z => ZombieSelectedSetting.IsSelected((int)z.theZombieType));
-        ZombieStatManager.SetModifier(Name, StatType.Armor1Max, ModifierOp.Multiply, multiplier,
+        EntityStatManager.SetModifier(Name, ZombieStats.Armor1Max, ModifierOp.Multiply, multiplier,
             z => ZombieSelectedSetting.IsSelected((int)z.theZombieType));
-        ZombieStatManager.SetModifier(Name, StatType.Armor2Max, ModifierOp.Multiply, multiplier,
+        EntityStatManager.SetModifier(Name, ZombieStats.Armor2Max, ModifierOp.Multiply, multiplier,
             z => ZombieSelectedSetting.IsSelected((int)z.theZombieType));
+
+        EntityStatManager.SetModifier(Name, PuZombieStats.MaxHealth, ModifierOp.Multiply, multiplier,
+            z => PuZombieSelectedSetting.IsSelected((int)z.theZombieType));
+        EntityStatManager.SetModifier(Name, PuZombieStats.Armor1Max, ModifierOp.Multiply, multiplier,
+            z => PuZombieSelectedSetting.IsSelected((int)z.theZombieType));
+        EntityStatManager.SetModifier(Name, PuZombieStats.Armor2Max, ModifierOp.Multiply, multiplier,
+            z => PuZombieSelectedSetting.IsSelected((int)z.theZombieType));
     }
 }

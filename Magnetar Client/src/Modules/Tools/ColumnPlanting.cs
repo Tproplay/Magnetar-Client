@@ -10,6 +10,17 @@ using Magnetar_Client.Utils;
 
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
+using PuBoard = Il2CppNewPVZ.Board;
+using PuEntityManager = Il2CppNewPVZ.EntityManager;
+using PuInputPlanting = Il2CppNewPVZ.Game.BoardInput.Input_Planting;
+using PuPlant = Il2CppNewPVZ.PlantEntity;
+using PuPlantType = Il2CppNewPVZ.PlantType;
+#elif BEPINEX || RELEASE_BEPINEX
+using PuBoard = NewPVZ.Board;
+using PuEntityManager = NewPVZ.EntityManager;
+using PuInputPlanting = NewPVZ.Game.BoardInput.Input_Planting;
+using PuPlant = NewPVZ.PlantEntity;
+using PuPlantType = NewPVZ.PlantType;
 #endif
 
 namespace Magnetar_Client.Modules;
@@ -145,5 +156,99 @@ public class MultiPlanting : Module
         }
     }
 
+    [HarmonyPatch(typeof(PuInputPlanting))]
+    public static class PuInputPlantingPatch
+    {
+        public static bool IsPlantingByPlayer;
+
+        [HarmonyPatch(nameof(PuInputPlanting.PlaceAtScreenPoint))]
+        [HarmonyPrefix]
+        public static void Prefix() => IsPlantingByPlayer = true;
+
+        [HarmonyPatch(nameof(PuInputPlanting.PlaceAtScreenPoint))]
+        [HarmonyPostfix]
+        public static void Postfix() => IsPlantingByPlayer = false;
+    }
+
+    [HarmonyPatch(typeof(PuEntityManager))]
+    public static class PuEntityManagerPatch
+    {
+        [ThreadStatic] static bool spawnByMod;
+
+        private static void TryCreate(PuEntityManager mgr, PuBoard board, PuPlantType plantType, int col, int row)
+        {
+            if (board == null) return;
+            if (col < 0 || col >= board.ColumNum || row < 0 || row >= board.RowNum) return;
+            mgr.CreatePlant(board, plantType, col, row);
+        }
+
+        [HarmonyPatch(nameof(PuEntityManager.CreatePlant))]
+        [HarmonyPostfix]
+        public static void CreatePlantPostfix(PuEntityManager __instance, PuPlant __result, PuBoard board, PuPlantType thePlantType, int theColumn, int theRow)
+        {
+            if (spawnByMod || __result == null || instance == null || !instance.Active) return;
+            if (!PuInputPlantingPatch.IsPlantingByPlayer || board == null) return;
+
+            spawnByMod = true;
+            try
+            {
+                int rowNum = board.RowNum;
+                int colNum = board.ColumNum;
+
+                switch (instance.Mode.Value)
+                {
+                    case 0: // Column
+                        for (int r = 0; r < rowNum; r++)
+                        {
+                            if (r == theRow) continue;
+                            TryCreate(__instance, board, thePlantType, theColumn, r);
+                        }
+                        break;
+                    case 1: // Row
+                        for (int c = 0; c < colNum; c++)
+                        {
+                            if (c == theColumn) continue;
+                            TryCreate(__instance, board, thePlantType, c, theRow);
+                        }
+                        break;
+                    case 2: // Rook
+                        for (int r = 0; r < rowNum; r++)
+                        {
+                            if (r == theRow) continue;
+                            TryCreate(__instance, board, thePlantType, theColumn, r);
+                        }
+                        for (int c = 0; c < colNum; c++)
+                        {
+                            if (c == theColumn) continue;
+                            TryCreate(__instance, board, thePlantType, c, theRow);
+                        }
+                        break;
+                    case 3: // 3x3
+                        for (int i = 0; i < 9; i++)
+                        {
+                            int col = theColumn - 1 + i % 3;
+                            int row = theRow - 1 + Mathf.FloorToInt(i / 3f);
+                            if (col == theColumn && row == theRow) continue;
+                            TryCreate(__instance, board, thePlantType, col, row);
+                        }
+                        break;
+                    case 4: // Full Lawn
+                        for (int r = 0; r < rowNum; r++)
+                        {
+                            for (int c = 0; c < colNum; c++)
+                            {
+                                if (c == theColumn && r == theRow) continue;
+                                TryCreate(__instance, board, thePlantType, c, r);
+                            }
+                        }
+                        break;
+                }
+            }
+            finally
+            {
+                spawnByMod = false;
+            }
+        }
+    }
 
 }

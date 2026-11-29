@@ -197,7 +197,7 @@ public class BetterOsu : Module
     public static class BulletPatch
     {
 
-        [HarmonyPatch(nameof(Bullet.Update))]
+        [HarmonyPatch(nameof(Bullet.FixedUpdate))]
         [HarmonyPrefix]
         public static void UpdatePatch(Bullet __instance)
         {

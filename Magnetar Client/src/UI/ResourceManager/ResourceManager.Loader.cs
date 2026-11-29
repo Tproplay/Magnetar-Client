@@ -7,8 +7,16 @@ using Magnetar_Client.Utils;
 
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
+using PuBulletType = Il2CppNewPVZ.BulletType;
+using PuEntityManager = Il2CppNewPVZ.EntityManager;
+using PuPlantType = Il2CppNewPVZ.PlantType;
+using PuZombieType = Il2CppNewPVZ.ZombieType;
 #elif BEPINEX || RELEASE_BEPINEX
 using BepInEx;
+using PuBulletType = NewPVZ.BulletType;
+using PuEntityManager = NewPVZ.EntityManager;
+using PuPlantType = NewPVZ.PlantType;
+using PuZombieType = NewPVZ.ZombieType;
 #endif
 
 namespace Magnetar_Client.UI;
@@ -224,6 +232,103 @@ public static partial class ResourceManager
     /// Gets the texture of bullet from <see cref="ResourcesManager.bulletPrefabs"/>
     /// </summary>
     public static Texture2D GetBulletTexture(BulletType bulletType) => GetBulletTexture((int)bulletType);
+
+    /// <summary>
+    /// Gets the texture of a NewPVZ (Parallel Universe) plant from <c>EntityManager.plantPreviews</c>.
+    /// </summary>
+    public static Texture2D GetPuPlantTexture(int plantId)
+    {
+        string cacheKey = $"pu_plant_preview_{plantId}";
+        if (_textureCache.TryGetValue(cacheKey, out Texture2D cached) && cached != null)
+            return cached;
+
+        try
+        {
+            var em = PuEntityManager.Instance;
+            if (em != null && em.plantPreviews != null)
+            {
+                PuPlantType type = (PuPlantType)plantId;
+                if (em.plantPreviews.TryGetValue(type, out Sprite sprite) && sprite != null)
+                {
+                    Texture2D tex = CreateReadableCroppedTexture(sprite);
+                    if (tex != null)
+                    {
+                        _textureCache[cacheKey] = tex;
+                        return tex;
+                    }
+                }
+            }
+        }
+        catch { }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Gets the texture of a NewPVZ (Parallel Universe) zombie from <c>EntityManager.zombiePreviews</c>.
+    /// </summary>
+    public static Texture2D GetPuZombieTexture(int zombieId)
+    {
+        string cacheKey = $"pu_zombie_preview_{zombieId}";
+        if (_textureCache.TryGetValue(cacheKey, out Texture2D cached) && cached != null)
+            return cached;
+
+        try
+        {
+            var em = PuEntityManager.Instance;
+            if (em != null && em.zombiePreviews != null)
+            {
+                PuZombieType type = (PuZombieType)zombieId;
+                if (em.zombiePreviews.TryGetValue(type, out Sprite sprite) && sprite != null)
+                {
+                    Texture2D tex = CreateReadableCroppedTexture(sprite);
+                    if (tex != null)
+                    {
+                        _textureCache[cacheKey] = tex;
+                        return tex;
+                    }
+                }
+            }
+        }
+        catch { }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Gets the texture of a NewPVZ (Parallel Universe) bullet from <c>EntityManager.bulletPrefabs</c>.
+    /// </summary>
+    public static Texture2D GetPuBulletTexture(int bulletId)
+    {
+        string cacheKey = $"pu_bullet_prefab_{bulletId}";
+        if (_textureCache.TryGetValue(cacheKey, out Texture2D cached) && cached != null)
+            return cached;
+
+        try
+        {
+            var em = PuEntityManager.Instance;
+            if (em != null && em.bulletPrefabs != null)
+            {
+                PuBulletType type = (PuBulletType)bulletId;
+                if (em.bulletPrefabs.TryGetValue(type, out GameObject bulletObj) && bulletObj != null)
+                {
+                    Sprite sprite = ExtractBestBulletSprite(bulletObj);
+                    if (sprite != null)
+                    {
+                        Texture2D tex = CreateReadableCroppedTexture(sprite);
+                        if (tex != null)
+                        {
+                            _textureCache[cacheKey] = tex;
+                            return tex;
+                        }
+                    }
+                }
+            }
+        }
+        catch { }
+
+        return null;
+    }
 
     /// <summary>
     /// Extracts the most prominent visual Sprite from a bullet prefab hierarchy,

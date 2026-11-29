@@ -1,12 +1,17 @@
 using HarmonyLib;
+using Magnetar_Client.Api;
 using Magnetar_Client.UI.Setting;
 using System.Collections.Generic;
-using Magnetar_Client.Modules.Helpers;
 
 
 
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
+using PuPlant = Il2CppNewPVZ.PlantEntity;
+using PuPlantType = Il2CppNewPVZ.PlantType;
+#elif BEPINEX || RELEASE_BEPINEX
+using PuPlant = NewPVZ.PlantEntity;
+using PuPlantType = NewPVZ.PlantType;
 #endif
 
 namespace Magnetar_Client.Modules;
@@ -28,12 +33,14 @@ public class FasterPlants : Module
     public static FasterPlants instance;
 
     public EntitySelectSetting PlantsSelectedSetting;
+    public EntitySelectSetting PuPlantsSelectedSetting;
     public FloatSetting AttackIntervalMultiplierSetting;
     public FloatSetting AnimationSpeedMultiplierSetting;
     public FloatSetting ProduceSpeedMultiplierSetting;
 
     public LabelSetting AdvancedLabel;
     public SectionSetting IndividualPlantsSectionSetting;
+    private bool _dirty;
 
     public FasterPlants()
     {
@@ -44,15 +51,32 @@ public class FasterPlants : Module
         PlantsSelectedSetting = new EntitySelectSetting("Entities", EntitySelectSetting.Plant)
         {
             Blacklist = Banned.PlantTypeBanned,
-            CustomNames = TranslateEnum(typeof(PlantType))
+            CustomNames = TranslateEnum(typeof(PlantType)),
+            OnSelectionChanged = (_, _) => _dirty = true
         };
         PlantsSelectedSetting.SelectAll(setDefault: true);
 
-        AttackIntervalMultiplierSetting = new FloatSetting("Attack Interval", 0.01f, 50f, 50f, 3);
-        AnimationSpeedMultiplierSetting = new FloatSetting("Animation Speed", 0.01f, 50f, 2f, 3);
-        ProduceSpeedMultiplierSetting = new FloatSetting("Produce Speed", 0.01f, 50f, 50f, 3);
+        PuPlantsSelectedSetting = new EntitySelectSetting("PU Entities", EntitySelectSetting.PuPlant)
+        {
+            CustomNames = TranslateEnum(typeof(PuPlantType)),
+            OnSelectionChanged = (_, _) => _dirty = true
+        };
+        PuPlantsSelectedSetting.SelectAll(setDefault: true);
 
-        AddSettings(PlantsSelectedSetting, AttackIntervalMultiplierSetting,
+        AttackIntervalMultiplierSetting = new FloatSetting("Attack Interval", 0.01f, 50f, 50f, 3)
+        {
+            OnValueChanged = _ => _dirty = true
+        };
+        AnimationSpeedMultiplierSetting = new FloatSetting("Animation Speed", 0.01f, 50f, 2f, 3)
+        {
+            OnValueChanged = _ => _dirty = true
+        };
+        ProduceSpeedMultiplierSetting = new FloatSetting("Produce Speed", 0.01f, 50f, 50f, 3)
+        {
+            OnValueChanged = _ => _dirty = true
+        };
+
+        AddSettings(PlantsSelectedSetting, PuPlantsSelectedSetting, AttackIntervalMultiplierSetting,
             AnimationSpeedMultiplierSetting, ProduceSpeedMultiplierSetting
         );
         EndCategory();
@@ -67,12 +91,16 @@ public class FasterPlants : Module
                 new EntitySelectSetting("Entities", EntitySelectSetting.Plant)
                 {
                     Blacklist = Banned.PlantTypeBanned,
-                    CustomNames = TranslateEnum(typeof(PlantType))
+                    CustomNames = TranslateEnum(typeof(PlantType)),
+                    OnSelectionChanged = (_, _) => _dirty = true
                 },
-                new FloatSetting("Attack Interval", 0.01f, 50f, 1f, 3),
-                new FloatSetting("Animation Speed", 0.01f, 50f, 1f, 3),
-                new FloatSetting("Produce Speed", 0.01f, 50f, 1f, 3),
-            }, 0);
+                new FloatSetting("Attack Interval", 0.01f, 50f, 1f, 3) { OnValueChanged = _ => _dirty = true },
+                new FloatSetting("Animation Speed", 0.01f, 50f, 1f, 3) { OnValueChanged = _ => _dirty = true },
+                new FloatSetting("Produce Speed", 0.01f, 50f, 1f, 3) { OnValueChanged = _ => _dirty = true },
+            }, 0)
+        {
+            OnSectionsChanged = () => _dirty = true
+        };
 
         AddSettings(AdvancedLabel, IndividualPlantsSectionSetting);
         EndCategory();
@@ -81,6 +109,7 @@ public class FasterPlants : Module
     public override void OnLanguageChanged()
     {
         PlantsSelectedSetting.CustomNames = TranslateEnum(typeof(PlantType));
+        PuPlantsSelectedSetting.CustomNames = TranslateEnum(typeof(PuPlantType));
 
         foreach (var section in IndividualPlantsSectionSetting.Sections)
         {
@@ -126,35 +155,42 @@ public class FasterPlants : Module
 
     public override void OnEnable()
     {
+        _dirty = false;
         UpdateModifiers();
     }
 
     public override void OnUpdateActive()
     {
+        if (!_dirty) return;
+        _dirty = false;
         UpdateModifiers();
     }
 
     public override void OnDisable()
     {
-        PlantStatManager.RemoveModifier(Name, PlantStatType.AttackInterval);
-        PlantStatManager.RemoveModifier(Name, PlantStatType.AnimationSpeed);
-        PlantStatManager.RemoveModifier(Name, PlantStatType.ProduceInterval);
+        _dirty = false;
+        EntityStatManager.RemoveModifier(Name, PlantStats.AttackInterval);
+        EntityStatManager.RemoveModifier(Name, PlantStats.AnimationSpeed);
+        EntityStatManager.RemoveModifier(Name, PlantStats.ProduceInterval);
+        EntityStatManager.RemoveModifier(Name, PuPlantStats.AttackInterval);
+        EntityStatManager.RemoveModifier(Name, PuPlantStats.AnimationSpeed);
+        EntityStatManager.RemoveModifier(Name, PuPlantStats.ProduceInterval);
     }
 
     private void UpdateModifiers()
     {
         if (!Active) return;
 
-        PlantStatManager.SetModifier(Name, PlantStatType.AttackInterval, ModifierOp.Multiply, p =>
+        EntityStatManager.SetModifier(Name, PlantStats.AttackInterval, ModifierOp.Multiply, p =>
         {
             if (TryGetPlantMultipliers((int)p.thePlantType, out float atk, out _, out _))
             {
-                return atk > 0f ? 1f / atk : 1f;
+                return atk > 0f ? atk : 1f;
             }
             return 1f;
         });
 
-        PlantStatManager.SetModifier(Name, PlantStatType.AnimationSpeed, ModifierOp.Multiply, p =>
+        EntityStatManager.SetModifier(Name, PlantStats.AnimationSpeed, ModifierOp.Multiply, p =>
         {
             if (TryGetPlantMultipliers((int)p.thePlantType, out _, out float anim, out _))
             {
@@ -163,20 +199,41 @@ public class FasterPlants : Module
             return 1f;
         });
 
-        PlantStatManager.SetModifier(Name, PlantStatType.ProduceInterval, ModifierOp.Multiply, p =>
+        EntityStatManager.SetModifier(Name, PlantStats.ProduceInterval, ModifierOp.Multiply, p =>
         {
             if (TryGetPlantMultipliers((int)p.thePlantType, out _, out _, out float prod))
             {
-                return prod > 0f ? 1f / prod : 1f;
+                return prod > 0f ? prod : 1f;
             }
             return 1f;
+        });
+
+        EntityStatManager.SetModifier(Name, PuPlantStats.AttackInterval, ModifierOp.Multiply, p =>
+        {
+            return PuPlantsSelectedSetting.IsSelected((int)p.thePlantType) && AttackIntervalMultiplierSetting.Value > 0f
+                ? AttackIntervalMultiplierSetting.Value
+                : 1f;
+        });
+
+        EntityStatManager.SetModifier(Name, PuPlantStats.AnimationSpeed, ModifierOp.Multiply, p =>
+        {
+            return PuPlantsSelectedSetting.IsSelected((int)p.thePlantType)
+                ? AnimationSpeedMultiplierSetting.Value
+                : 1f;
+        });
+
+        EntityStatManager.SetModifier(Name, PuPlantStats.ProduceInterval, ModifierOp.Multiply, p =>
+        {
+            return PuPlantsSelectedSetting.IsSelected((int)p.thePlantType) && ProduceSpeedMultiplierSetting.Value > 0f
+                ? ProduceSpeedMultiplierSetting.Value
+                : 1f;
         });
     }
 
     [HarmonyPatch(typeof(Plant))]
     public class PlantPatch
     {
-        [HarmonyPatch(nameof(Plant.Update))]
+        [HarmonyPatch(nameof(Plant.FixedUpdate))]
         [HarmonyPrefix]
         public static bool UpdatePrefix(Plant __instance)
         {

@@ -6,6 +6,9 @@ using HarmonyLib;
 
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
+using PuBoard = Il2CppNewPVZ.Board;
+#elif BEPINEX || RELEASE_BEPINEX
+using PuBoard = NewPVZ.Board;
 #endif
 using UnityEngine;
 namespace Magnetar_Client.Modules;
@@ -77,6 +80,11 @@ public class SunHack : Module
         EndCategory();
 
         GameData.Actions.OnBoardInstantiated += (_) => { wasAutoSun = true; };
+        GameData.Actions.OnPuBoardInstantiated += (_) =>
+        {
+            _lastUnlimitedState = false;
+            originalSunAmount = -1_853_721_342;
+        };
     }
 
     // Mod Logic
@@ -85,6 +93,12 @@ public class SunHack : Module
     private static bool wasAutoSun = true;
     public override void OnUpdateActive()
     {
+        if (!GameData.PuBoardInstanceIsNull)
+        {
+            UpdateNewPvz(GameData.PuBoardInstance);
+            return;
+        }
+
         if (GameData.BoardInstanceIsNull) return;
 
         // --- Unlimited Sun ---
@@ -163,6 +177,22 @@ public class SunHack : Module
 
     public override void OnDisable()
     {
+        if (!GameData.PuBoardInstanceIsNull)
+        {
+            if (_lastUnlimitedState)
+            {
+                if (originalSunAmount >= 0 && preserveOriginalSetting.Value)
+                {
+                    GameData.PuBoardInstance.theSun = originalSunAmount;
+                    GameData.PuBoardInstance.RefreshSun();
+                }
+
+                originalSunAmount = -1_853_721_342;
+                _lastUnlimitedState = false;
+            }
+            _lastMultiplierState = false;
+        }
+
         if (!GameData.BoardInstanceIsNull)
         {
             // Clean up Unlimited Sun
@@ -201,7 +231,46 @@ public class SunHack : Module
         CreateItem.Instance.SetCoin(col, -1, 0, 1);
     }
 
+    private void UpdateNewPvz(PuBoard board)
+    {
+        if (UnlimitedSun.Value != _lastUnlimitedState)
+        {
+            if (UnlimitedSun.Value)
+            {
+                originalSunAmount = board.theSun;
+            }
+            else
+            {
+                if (originalSunAmount >= 0 && preserveOriginalSetting.Value)
+                {
+                    board.theSun = originalSunAmount;
+                    board.RefreshSun();
+                }
+                originalSunAmount = -1_853_721_342;
+            }
+            _lastUnlimitedState = UnlimitedSun.Value;
+        }
 
+        if (UnlimitedSun.Value && board.theSun != sunSetting.Value)
+        {
+            board.theSun = sunSetting.Value;
+            board.RefreshSun();
+        }
+    }
+
+    [HarmonyPatch(typeof(PuBoard), nameof(PuBoard.GetSun))]
+    public static class NewPvzGetSunPatch
+    {
+        [HarmonyPrefix]
+        public static void Prefix(ref int value)
+        {
+            if (instance == null || !instance.Active) return;
+            if (!instance.SunMultipier.Value || instance.UnlimitedSun.Value) return;
+            if (value <= 0) return;
+
+            value = Mathf.Max(1, Mathf.RoundToInt(value * instance.sunMultiplierSetting.Value));
+        }
+    }
 }
 
 public class MoneyHack : Module

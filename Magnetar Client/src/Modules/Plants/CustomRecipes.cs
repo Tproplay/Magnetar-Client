@@ -12,8 +12,12 @@ using UnityEngine;
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
 using Il2CppPlaceRule;
+using PuEntityManager = Il2CppNewPVZ.EntityManager;
+using PuPlantType = Il2CppNewPVZ.PlantType;
 #elif BEPINEX || RELEASE_BEPINEX
 using PlaceRule;
+using PuEntityManager = NewPVZ.EntityManager;
+using PuPlantType = NewPVZ.PlantType;
 #endif
 
 namespace Magnetar_Client.Modules;
@@ -172,6 +176,19 @@ public class CustomRecipes : Module
 
         EndCategory();
 
+        CreateCategory("PU Recipes");
+
+        PuRecipeSections = new SectionSetting("PU Custom Recipes", _ => CreatePuRecipeSectionTemplate(), 0)
+        {
+            CustomSaveKey = "PuCustomRecipes",
+            TranslateTitles = false,
+            TitleFormatter = index => FormatPuSectionTitle(PuRecipeSections, index),
+            OnSectionsChanged = RebuildPuLookup
+        };
+        AddSettings(PuRecipeSections);
+
+        EndCategory();
+
         Actions.OnWarmUp += () =>
         {
             if (Active)
@@ -182,6 +199,85 @@ public class CustomRecipes : Module
 
         GameData.Actions.OnBoardDestroyed += ClearTrackedConversions;
         GameData.Actions.OnBoardDied += ClearTrackedConversions;
+    }
+
+    private SectionSetting PuRecipeSections;
+    private readonly Dictionary<(PuPlantType, PuPlantType), PuPlantType> _puStandardLookup = new();
+
+    private List<Setting> CreatePuRecipeSectionTemplate()
+    {
+        var plantNames = TranslateEnum(typeof(PuPlantType));
+        var slotA = new EntitySelectSetting(KeySlotA, EntitySelectSetting.PuPlant)
+        {
+            CustomSaveKey = "PuPlantA",
+            SaveTranslation = false,
+            MaxSelection = 1,
+            CloseOnSingleSelect = true,
+            CustomNames = plantNames,
+            CustomName = Translate("Plant A"),
+            OnSelectionChanged = (_, _) => RebuildPuLookup()
+        };
+        var slotB = new EntitySelectSetting(KeySlotB, EntitySelectSetting.PuPlant)
+        {
+            CustomSaveKey = "PuPlantB",
+            SaveTranslation = false,
+            MaxSelection = 1,
+            CloseOnSingleSelect = true,
+            CustomNames = plantNames,
+            CustomName = Translate("Plant B"),
+            OnSelectionChanged = (_, _) => RebuildPuLookup()
+        };
+        var result = new EntitySelectSetting(KeyResult, EntitySelectSetting.PuPlant)
+        {
+            CustomSaveKey = "PuResult",
+            SaveTranslation = false,
+            MaxSelection = 1,
+            CloseOnSingleSelect = true,
+            CustomNames = plantNames,
+            CustomName = Translate("Result Plant"),
+            OnSelectionChanged = (_, _) => RebuildPuLookup()
+        };
+        var bidirectional = new BoolSetting(KeyBidirectional, true)
+        {
+            CustomSaveKey = "PuBidirectional",
+            SaveTranslation = false,
+            CustomName = Translate(KeyBidirectional),
+            OnValueChanged = _ => RebuildPuLookup()
+        };
+
+        return new List<Setting> { slotA, slotB, result, bidirectional };
+    }
+
+    private string FormatPuSectionTitle(SectionSetting parent, int index)
+    {
+        if (parent == null || index < 0 || index >= parent.Sections.Count) return $"PU {Translate("Recipe")} {index + 1}";
+        var sec = parent.Sections[index];
+        var names = TranslateEnum(typeof(PuPlantType));
+        string a = sec.Find<EntitySelectSetting>(KeySlotA, out var sA) && sA.SelectedValues.Count > 0 ? names.GetValueOrDefault(sA.SelectedValues.First(), "?") : "?";
+        string b = sec.Find<EntitySelectSetting>(KeySlotB, out var sB) && sB.SelectedValues.Count > 0 ? names.GetValueOrDefault(sB.SelectedValues.First(), "?") : "?";
+        string r = sec.Find<EntitySelectSetting>(KeyResult, out var sR) && sR.SelectedValues.Count > 0 ? names.GetValueOrDefault(sR.SelectedValues.First(), "?") : "?";
+        return $"[PU] {a} + {b} -> {r}";
+    }
+
+    private void RebuildPuLookup()
+    {
+        _puStandardLookup.Clear();
+        if (!Active || PuRecipeSections == null) return;
+
+        foreach (var sec in PuRecipeSections.Sections)
+        {
+            if (!sec.Find<EntitySelectSetting>(KeySlotA, out var sA) || sA.SelectedValues.Count == 0) continue;
+            if (!sec.Find<EntitySelectSetting>(KeySlotB, out var sB) || sB.SelectedValues.Count == 0) continue;
+            if (!sec.Find<EntitySelectSetting>(KeyResult, out var sR) || sR.SelectedValues.Count == 0) continue;
+
+            var a = (PuPlantType)sA.SelectedValues.First();
+            var b = (PuPlantType)sB.SelectedValues.First();
+            var r = (PuPlantType)sR.SelectedValues.First();
+            bool bi = sec.Find<BoolSetting>(KeyBidirectional, out var bSet) && bSet.Value;
+
+            _puStandardLookup[(a, b)] = r;
+            if (bi) _puStandardLookup.TryAdd((b, a), r);
+        }
     }
 
     private Dictionary<int, string> BuildTypeCustomNames()
@@ -271,11 +367,13 @@ public class CustomRecipes : Module
     public override void OnEnable()
     {
         RebuildAndSync();
+        RebuildPuLookup();
     }
 
     public override void OnDisable()
     {
         _standardLookup.Clear();
+        _puStandardLookup.Clear();
         _mixBombByMiddle.Clear();
         _pineFurnaceRecipes.Clear();
         ClearNefRecipes();
@@ -907,6 +1005,23 @@ public class CustomRecipes : Module
                 PendingResult = PlantType.Nothing;
                 CapturedSpawn = null;
             }
+        }
+    }
+
+    [HarmonyPatch(typeof(PuEntityManager), nameof(PuEntityManager.TryGetFusionResult))]
+    public static class PuEntityManagerTryGetFusionResultPatch
+    {
+        [HarmonyPrefix]
+        public static bool Prefix(PuPlantType incoming, PuPlantType existing, ref PuPlantType result, ref bool __result)
+        {
+            if (instance == null || !instance.Active) return true;
+            if (instance._puStandardLookup.TryGetValue((incoming, existing), out PuPlantType customResult))
+            {
+                result = customResult;
+                __result = true;
+                return false;
+            }
+            return true;
         }
     }
 }

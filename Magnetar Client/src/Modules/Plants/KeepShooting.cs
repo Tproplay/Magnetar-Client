@@ -4,6 +4,15 @@ using Magnetar_Client.UI.Setting;
 
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
+using PuNoticeType = Il2CppNewPVZ.NoticeType;
+using PuPlant = Il2CppNewPVZ.PlantEntity;
+using PuPlantType = Il2CppNewPVZ.PlantType;
+using PuShootComponent = Il2CppNewPVZ.ShootComponent;
+#elif BEPINEX || RELEASE_BEPINEX
+using PuNoticeType = NewPVZ.NoticeType;
+using PuPlant = NewPVZ.PlantEntity;
+using PuPlantType = NewPVZ.PlantType;
+using PuShootComponent = NewPVZ.ShootComponent;
 #endif
 
 namespace Magnetar_Client.Modules;
@@ -26,6 +35,7 @@ public class KeepShooting : Module
     public static KeepShooting instance;
 
     public EntitySelectSetting PlantsSelectedSetting;
+    public EntitySelectSetting PuPlantsSelectedSetting;
 
     public KeepShooting()
     {
@@ -41,7 +51,14 @@ public class KeepShooting : Module
 
         PlantsSelectedSetting.SelectAll(setDefault: true);
 
-        Settings.Add(PlantsSelectedSetting);
+        PuPlantsSelectedSetting = new EntitySelectSetting("PU Entities", EntitySelectSetting.PuPlant)
+        {
+            CustomNames = TranslateEnum(typeof(PuPlantType))
+        };
+
+        PuPlantsSelectedSetting.SelectAll(setDefault: true);
+
+        AddSettings(PlantsSelectedSetting, PuPlantsSelectedSetting);
 
         EndCategory();
     }
@@ -49,6 +66,7 @@ public class KeepShooting : Module
     public override void OnLanguageChanged()
     {
         PlantsSelectedSetting.CustomNames = TranslateEnum(typeof(PlantType));
+        PuPlantsSelectedSetting.CustomNames = TranslateEnum(typeof(PuPlantType));
     }
 
     // Mod Logic
@@ -66,6 +84,25 @@ public class KeepShooting : Module
 
             if (instance.PlantsSelectedSetting.IsSelected((int)__instance.thePlantType))
                 __result = true;
+        }
+    }
+
+    [HarmonyPatch(typeof(PuShootComponent))]
+    public static class PuShootComponentPatch
+    {
+        [HarmonyPatch(nameof(PuShootComponent.OnUpdate))]
+        [HarmonyPostfix]
+        public static void OnUpdatePostfix(PuShootComponent __instance)
+        {
+            if (instance == null || !instance.Active || GameData.PuBoardInstanceIsNull) return;
+            if (__instance == null || __instance.manualCooldown || __instance.shootTimer > 0f || __instance.shootInterval <= 0f) return;
+
+            var plant = __instance.Entity?.TryCast<PuPlant>();
+            if (plant == null || plant.IsDead || plant.isAsleep) return;
+            if (!instance.PuPlantsSelectedSetting.IsSelected((int)plant.thePlantType)) return;
+
+            __instance.shootTimer = __instance.shootInterval;
+            plant.Notice(PuNoticeType.StartShoot);
         }
     }
 }

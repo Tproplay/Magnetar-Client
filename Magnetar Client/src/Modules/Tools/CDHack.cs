@@ -5,6 +5,15 @@ using System.Collections.Generic;
 
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
+using PuCard = Il2CppNewPVZ.Card;
+using PuGlove = Il2CppNewPVZ.Glove;
+using PuInGameTool = Il2CppNewPVZ.InGameTool;
+using PuPlantType = Il2CppNewPVZ.PlantType;
+#elif BEPINEX || RELEASE_BEPINEX
+using PuCard = NewPVZ.Card;
+using PuGlove = NewPVZ.Glove;
+using PuInGameTool = NewPVZ.InGameTool;
+using PuPlantType = NewPVZ.PlantType;
 #endif
 
 namespace Magnetar_Client.Modules;
@@ -37,6 +46,7 @@ public class CustomCDGlove : Module
 
     public CustomCDGlove()
     {
+        instance = this;
         CreateCategory("General");
 
         CustomCDSetting = new FloatSetting("Custom Glove Cooldown", 0, 60, 0, 3);
@@ -80,6 +90,22 @@ public class CustomCDGlove : Module
         if (resetCDonEnable.Value)
         {
             Glove.Instance.CD = Glove.Instance.fullCD;
+        }
+    }
+
+    [HarmonyPatch(typeof(PuInGameTool))]
+    public static class PuGlovePatch
+    {
+        [HarmonyPatch(nameof(PuInGameTool.StartCooldown))]
+        [HarmonyPrefix]
+        public static void StartCooldownPrefix(PuInGameTool __instance)
+        {
+            if (instance == null || !instance.Active || __instance == null) return;
+            var glove = __instance.TryCast<PuGlove>();
+            if (glove != null)
+            {
+                glove.maxCooldown = instance.CustomCDSetting.Value;
+            }
         }
     }
 }
@@ -296,6 +322,7 @@ public class CustomCDCards : Module
 
     public EntitySelectSetting selectedSeeds;
     public EntitySelectSetting selectedSeeds_dup;
+    public EntitySelectSetting selectedPuSeeds;
 
     public CustomCDCards()
     {
@@ -319,9 +346,16 @@ public class CustomCDCards : Module
 
         selectedSeeds_dup.SelectAll();
 
+        selectedPuSeeds = new EntitySelectSetting("PU Cards", EntitySelectSetting.PuPlant)
+        {
+            CustomNames = TranslateEnum(typeof(PuPlantType))
+        };
+
+        selectedPuSeeds.SelectAll();
+
         CustomCDSetting = new FloatSetting("Custom CD Multiplier", 0.001f, 10, 1_000_000,3, 0.001f);
 
-        AddSettings(selectedSeeds,selectedSeeds_dup,CustomCDSetting);
+        AddSettings(selectedSeeds,selectedSeeds_dup,selectedPuSeeds,CustomCDSetting);
         EndCategory();
 
     }
@@ -407,6 +441,21 @@ public class CustomCDCards : Module
             if (__instance.CD > __instance.fullCD)
             {
                 __instance.CD = __instance.fullCD;
+            }
+        }
+    }
+
+    [HarmonyPatch(typeof(PuCard))]
+    public static class PuCardPatch
+    {
+        [HarmonyPatch(nameof(PuCard.CDUpdate))]
+        [HarmonyPrefix]
+        public static void CDUpdatePrefix(PuCard __instance, ref float dt)
+        {
+            if (instance == null || !instance.Active || __instance == null || __instance.zombieCard) return;
+            if (instance.selectedPuSeeds.IsSelected((int)__instance.thePlantType))
+            {
+                dt *= instance.CustomCDSetting.Value;
             }
         }
     }

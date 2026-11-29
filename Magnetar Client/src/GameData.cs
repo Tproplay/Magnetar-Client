@@ -7,8 +7,26 @@ using Magnetar_Client.Core;
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
 using Il2CppTMPro;
+using PuBoard = Il2CppNewPVZ.Board;
+using PuBoardStatus = Il2CppNewPVZ.BoardStatus;
+using PuEntityManager = Il2CppNewPVZ.EntityManager;
+using PuGameEntity = Il2CppNewPVZ.GameEntity;
+using PuInGameUI = Il2CppNewPVZ.InGameUI;
+using PuPlant = Il2CppNewPVZ.PlantEntity;
+using PuZombie = Il2CppNewPVZ.ZombieEntity;
+using PuZombieType = Il2CppNewPVZ.ZombieType;
+using PuGameAPP = Il2CppNewPVZ.GameAPP;
 #elif BEPINEX || RELEASE_BEPINEX
 using TMPro;
+using PuBoard = NewPVZ.Board;
+using PuBoardStatus = NewPVZ.BoardStatus;
+using PuEntityManager = NewPVZ.EntityManager;
+using PuGameEntity = NewPVZ.GameEntity;
+using PuInGameUI = NewPVZ.InGameUI;
+using PuPlant = NewPVZ.PlantEntity;
+using PuZombie = NewPVZ.ZombieEntity;
+using PuZombieType = NewPVZ.ZombieType;
+using PuGameAPP = NewPVZ.GameAPP;
 #endif
 
 namespace Magnetar_Client;
@@ -223,6 +241,168 @@ public static class GameData
     public static bool BoardInstanceIsNull = true;
 #pragma warning restore CS1591 // Missing XML comment for publicly visible type or member
 
+    /// <summary>
+    /// Active NewPVZ (Parallel Universe) Board instance.
+    /// </summary>
+    public static PuBoard PuBoardInstance;
+
+    /// <summary>
+    /// True when no NewPVZ Board is currently active.
+    /// </summary>
+    public static bool PuBoardInstanceIsNull = true;
+
+    /// <summary>
+    /// True when either a legacy Board or a NewPVZ Board is active.
+    /// </summary>
+    public static bool InAnyBoard => !BoardInstanceIsNull || !PuBoardInstanceIsNull;
+
+    /// <summary>Returns a snapshot list of active NewPVZ plants on the current board.</summary>
+    public static List<PuPlant> PuPlantList
+    {
+        get
+        {
+            var result = new List<PuPlant>();
+            if (PuBoardInstanceIsNull || PuBoardInstance == null || PuBoardInstance.plants == null) return result;
+            var entities = PuBoardInstance.plants;
+            for (int i = 0; i < entities.Count; i++)
+            {
+                var p = entities[i]?.TryCast<PuPlant>();
+                if (p != null) result.Add(p);
+            }
+            return result;
+        }
+    }
+
+    /// <summary>Returns a snapshot list of active NewPVZ zombies on the current board.</summary>
+    public static List<PuZombie> PuZombieList
+    {
+        get
+        {
+            var result = new List<PuZombie>();
+            if (PuBoardInstanceIsNull || PuBoardInstance == null || PuBoardInstance.zombies == null) return result;
+            var entities = PuBoardInstance.zombies;
+            for (int i = 0; i < entities.Count; i++)
+            {
+                var z = entities[i]?.TryCast<PuZombie>();
+                if (z != null) result.Add(z);
+            }
+            return result;
+        }
+    }
+
+    /// <summary>Invoked when a NewPVZ PlantEntity is spawned/registered.</summary>
+    public static Action<PuPlant> OnPuPlantSpawned;
+
+    /// <summary>Invoked when a NewPVZ PlantEntity dies.</summary>
+    public static Action<PuPlant> OnPuPlantDie;
+
+    /// <summary>Invoked when a NewPVZ ZombieEntity is spawned/registered.</summary>
+    public static Action<PuZombie> OnPuZombieSpawned;
+
+    /// <summary>Invoked when a NewPVZ ZombieEntity dies.</summary>
+    public static Action<PuZombie> OnPuZombieDie;
+
+    [HarmonyPatch(typeof(PuBoard))]
+    static class PuBoardInstancePatch
+    {
+        [HarmonyPatch("Awake")]
+        [HarmonyPostfix]
+        static void AwakePostfix(PuBoard __instance)
+        {
+            PuBoardInstance = __instance;
+            PuBoardInstanceIsNull = false;
+        }
+
+        [HarmonyPatch("Start")]
+        [HarmonyPostfix]
+        static void StartPostfix(PuBoard __instance)
+        {
+            Actions.Invoke_OnPuBoardInstantiated(__instance);
+        }
+
+        [HarmonyPatch("OnDestroy")]
+        [HarmonyPrefix]
+        static void OnDestroyPrefix(PuBoard __instance)
+        {
+            if (PuBoardInstance != null && PuBoardInstance.Pointer == __instance.Pointer)
+            {
+                PuBoardInstance = null;
+                PuBoardInstanceIsNull = true;
+            }
+            Actions.Invoke_OnPuBoardDestroy(__instance);
+        }
+
+        [HarmonyPatch("OnDestroy")]
+        [HarmonyPostfix]
+        static void OnDestroyPostfix()
+        {
+            Actions.Invoke_OnPuBoardDestroyed();
+        }
+
+        [HarmonyPatch(nameof(PuBoard.Die))]
+        [HarmonyPrefix]
+        static void DiePrefix(PuBoard __instance)
+        {
+            Actions.Invoke_OnPuBoardDie(__instance);
+        }
+
+        [HarmonyPatch(nameof(PuBoard.Die))]
+        [HarmonyPostfix]
+        static void DiePostfix()
+        {
+            PuBoardInstance = null;
+            PuBoardInstanceIsNull = true;
+            Actions.Invoke_OnPuBoardDied();
+        }
+    }
+
+    [HarmonyPatch(typeof(PuEntityManager))]
+    static class PuEntityManagerPatch
+    {
+        [HarmonyPatch(nameof(PuEntityManager.CreatePlant))]
+        [HarmonyPostfix]
+        static void CreatePlantPostfix(PuPlant __result)
+        {
+            if (__result != null) OnPuPlantSpawned?.Invoke(__result);
+        }
+
+        [HarmonyPatch(nameof(PuEntityManager.CreateZombie), new[] { typeof(PuBoard), typeof(PuZombieType), typeof(float), typeof(int) })]
+        [HarmonyPostfix]
+        static void CreateZombiePosPostfix(PuZombie __result)
+        {
+            if (__result != null) OnPuZombieSpawned?.Invoke(__result);
+        }
+
+        [HarmonyPatch(nameof(PuEntityManager.CreateZombie), new[] { typeof(PuBoard), typeof(PuZombieType), typeof(int), typeof(int) })]
+        [HarmonyPostfix]
+        static void CreateZombieGridPostfix(PuZombie __result)
+        {
+            if (__result != null) OnPuZombieSpawned?.Invoke(__result);
+        }
+    }
+
+    [HarmonyPatch(typeof(PuPlant))]
+    static class PuPlantDeathPatch
+    {
+        [HarmonyPatch("OnDeath")]
+        [HarmonyPrefix]
+        static void OnDeathPrefix(PuPlant __instance)
+        {
+            if (__instance != null) OnPuPlantDie?.Invoke(__instance);
+        }
+    }
+
+    [HarmonyPatch(typeof(PuZombie))]
+    static class PuZombieDeathPatch
+    {
+        [HarmonyPatch("OnDeath")]
+        [HarmonyPrefix]
+        static void OnDeathPrefix(PuZombie __instance)
+        {
+            if (__instance != null) OnPuZombieDie?.Invoke(__instance);
+        }
+    }
+
     [HarmonyPatch(typeof(Board))]
     static class BoardInstancePatch
     {
@@ -332,7 +512,7 @@ public static class GameData
         {
             get
             {
-                if (GameAPP.canvas == null) return true;
+                if (GameAPP.canvas == null) return false;
                 return (GameAPP.canvas.Find("MainMenu(Clone)") != null);
             }
         }
@@ -348,7 +528,7 @@ public static class GameData
         {
             get
             {
-                if (GameAPP.canvas == null) return true;
+                if (GameAPP.canvas == null) return false;
                 return (GameAPP.canvas.Find("MainMenu_travel(Clone)") != null);
             }
         }
@@ -628,12 +808,14 @@ public static class GameData
         /// <summary>
         /// Checks if the player is in a level
         /// </summary>
-        public static bool InGameLevel => !BoardInstanceIsNull;
+        public static bool InGameLevel => !BoardInstanceIsNull || !PuBoardInstanceIsNull;
 
         /// <summary>
         /// Checks if the player is in a level's seed selection
         /// </summary>
-        public static bool InGamePickingSeeds => InGameLevel && GameAPP.theGameStatus == GameStatus.Selecting;
+        public static bool InGamePickingSeeds =>
+            (!BoardInstanceIsNull && GameAPP.theGameStatus == GameStatus.Selecting) ||
+            (!PuBoardInstanceIsNull && PuBoardInstance.theStatus == PuBoardStatus.Selecting);
 
         /// <summary>
         /// Checks if the player is in a level and has paused the game
@@ -642,10 +824,56 @@ public static class GameData
         {
             get
             {
+                if (!PuBoardInstanceIsNull && PuBoardInstance.theStatus == PuBoardStatus.Pause) return true;
                 if (GameAPP.canvasUp == null) return false;
                 return InGameLevel && GameAPP.canvasUp.Find("PauseMenu(Clone)") != null;
             }
         }
+
+        #endregion
+
+        #region Parallel Universe
+
+        /// <summary>
+        /// Checks if the player is in the Parallel Universe MainMenu
+        /// </summary>
+        public static bool InPUMainMenu
+        {
+            get
+            {
+                if (PuGameAPP.UIManager == null || PuGameAPP.UIManager.canvas == null) return false;
+                return (PuGameAPP.UIManager.canvas.Find("MainMenu(Clone)") != null);
+            }
+        }
+
+        /// <summary>
+        /// Checks if the player is checking the Parallel Universe Almanac
+        /// </summary>
+        public static bool InPUAlmanac
+        {
+            get
+            {
+                if (PuGameAPP.UIManager == null || PuGameAPP.UIManager.canvas == null) return false;
+                return PuGameAPP.UIManager.canvas.Find("AlmanacMenu(Clone)") != null;
+            }
+        }
+
+        /// <summary>
+        /// Checks if the player is checking the Parallel Universe Adventure Mode
+        /// </summary>
+        public static bool InPUAdventureMenu
+        {
+            get
+            {
+                if (PuGameAPP.UIManager == null || PuGameAPP.UIManager.canvas == null) return false;
+                return PuGameAPP.UIManager.canvas.Find("AdventureMenu(Clone)") != null;
+            }
+        }
+
+        /// <summary>
+        /// Checks if the player is specifically on the Parallel Universe MainMenu
+        /// </summary>
+        public static bool OnPUMainMenu => InPUMainMenu && !InPUAlmanac && !InPUAdventureMenu;
 
         #endregion
     }
@@ -678,6 +906,18 @@ public static class GameData
         public static event Action OnBoardDestroyed;
         public static event Action<Board> OnBoardDie;
         public static event Action OnBoardDied;
+
+        public static event Action<PuBoard> OnPuBoardInstantiated;
+        public static event Action<PuBoard> OnPuBoardDestroy;
+        public static event Action OnPuBoardDestroyed;
+        public static event Action<PuBoard> OnPuBoardDie;
+        public static event Action OnPuBoardDied;
+
+        internal static void Invoke_OnPuBoardInstantiated(PuBoard b) => OnPuBoardInstantiated?.Invoke(b);
+        internal static void Invoke_OnPuBoardDestroy(PuBoard b) => OnPuBoardDestroy?.Invoke(b);
+        internal static void Invoke_OnPuBoardDestroyed() => OnPuBoardDestroyed?.Invoke();
+        internal static void Invoke_OnPuBoardDie(PuBoard b) => OnPuBoardDie?.Invoke(b);
+        internal static void Invoke_OnPuBoardDied() => OnPuBoardDied?.Invoke();
 
         [HarmonyPatch(typeof(Board))]
         static class BoardPatch

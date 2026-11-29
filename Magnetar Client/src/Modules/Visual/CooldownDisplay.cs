@@ -8,8 +8,12 @@ using UnityEngine;
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
 using Il2CppTMPro;
+using PuCard = Il2CppNewPVZ.Card;
+using PuGlove = Il2CppNewPVZ.Glove;
 #elif BEPINEX || RELEASE_BEPINEX
 using TMPro;
+using PuCard = NewPVZ.Card;
+using PuGlove = NewPVZ.Glove;
 #endif
 
 namespace Magnetar_Client.Modules;
@@ -200,10 +204,41 @@ public class CooldownDisplay : Module
             {
                 UpdateIZCards(frame);
             }
+            UpdatePuCards(frame);
         }
 
         UpdateTools(frame);
+        UpdatePuTools(frame);
         SweepUnusedOverlays(frame);
+    }
+
+    private void UpdatePuCards(int frame)
+    {
+        if (GameData.PuBoardInstanceIsNull || GameData.PuBoardInstance?.inGameUI?.cardLayout_seedBank == null) return;
+        var cards = GameData.PuBoardInstance.inGameUI.cardLayout_seedBank.GetComponentsInChildren<PuCard>(false);
+        if (cards == null) return;
+
+        for (int i = 0; i < cards.Length; i++)
+        {
+            var card = cards[i];
+            if (card == null || card.gameObject == null || !card.gameObject.activeInHierarchy) continue;
+            if (card.maxCD <= 0f || card.CD >= card.maxCD) continue;
+
+            if (_cachedFont == null && card.costText != null) _cachedFont = card.costText.font;
+
+            float speed = SpeedAdjusted.Value ? Math.Max(0.0001f, card.coolSpeed) : 1f;
+            UpdateOverlay(card.Pointer, card.transform, isTool: false, card.CD, card.maxCD, speed, frame, card.costText);
+        }
+    }
+
+    private void UpdatePuTools(int frame)
+    {
+        if (!ShowGlove.Value || GameData.PuBoardInstanceIsNull || GameData.PuBoardInstance?.inGameUI == null) return;
+        var glove = GameData.PuBoardInstance.inGameUI.GetComponentInChildren<PuGlove>(false);
+        if (glove == null || !glove.gameObject.activeInHierarchy) return;
+        if (glove.MaxCooldown <= 0f || glove.CooldownRemaining <= 0f) return;
+
+        UpdateOverlay(glove.Pointer, glove.transform, isTool: true, glove.MaxCooldown - glove.CooldownRemaining, glove.MaxCooldown, 1f, frame, null);
     }
 
     private void UpdateNormalCards(int frame)

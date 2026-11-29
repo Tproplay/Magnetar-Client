@@ -8,8 +8,10 @@ using UnityEngine;
 
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
+using PuBoardSpawner = Il2CppNewPVZ.BoardSpawner;
 #elif BEPINEX || RELEASE_BEPINEX
 using BepInEx.Unity.IL2CPP.Utils;
+using PuBoardSpawner = NewPVZ.BoardSpawner;
 #endif
 
 namespace Magnetar_Client.Modules;
@@ -74,31 +76,57 @@ public class WaveHack : Module
             if (!Active_WaveCooldownSetting.Value) 
                 WaveCooldownSetting.Value = board.config.waveInterval;
         };
+
+        GameData.Actions.OnPuBoardInstantiated += (board) =>
+        {
+            if (!Active_WaveCooldownSetting.Value && board.boardSpawner != null)
+                WaveCooldownSetting.Value = board.boardSpawner.waveInterval;
+        };
     }
 
     public static float last_val;
 
     public override void OnUpdateActive()
     {
-        if (GameData.BoardInstanceIsNull) return;
-
-        if (instance.FreezeWaveSetting.Value)
+        if (!GameData.BoardInstanceIsNull)
         {
-            if (last_val <= 0) last_val = 1f;
-            GameData.
-                        BoardInstance.timeUntilNextWave = last_val;
+            if (instance.FreezeWaveSetting.Value)
+            {
+                if (last_val <= 0) last_val = 1f;
+                GameData.BoardInstance.timeUntilNextWave = last_val;
+            }
+
+            if (instance.Active_WaveCooldownSetting.Value)
+            {
+                if (GameData.BoardInstance.timeUntilNextWave > Math.Min(last_val, instance.WaveCooldownSetting.Value))
+                    GameData.BoardInstance.timeUntilNextWave = instance.WaveCooldownSetting.Value;
+            }
+
+            last_val = GameData.BoardInstance.timeUntilNextWave;
+
+            if (TotalClearance.Value) GameData.BoardInstance.zombieSpawnHealth = 0;
         }
 
-        if (instance.Active_WaveCooldownSetting.Value)
+        if (!GameData.PuBoardInstanceIsNull && GameData.PuBoardInstance.boardSpawner != null)
         {
-            if (GameData.BoardInstance.timeUntilNextWave > Math.Min(last_val, instance.WaveCooldownSetting.Value))
-                GameData.BoardInstance.timeUntilNextWave = instance.WaveCooldownSetting.Value;
+            var spawner = GameData.PuBoardInstance.boardSpawner;
+
+            if (instance.FreezeWaveSetting.Value)
+            {
+                if (last_val <= 0) last_val = 1f;
+                spawner.timeTillNextWave = last_val;
+            }
+
+            if (instance.Active_WaveCooldownSetting.Value)
+            {
+                if (spawner.timeTillNextWave > Math.Min(last_val, instance.WaveCooldownSetting.Value))
+                    spawner.timeTillNextWave = instance.WaveCooldownSetting.Value;
+            }
+
+            last_val = spawner.timeTillNextWave;
+
+            if (TotalClearance.Value) spawner.currentSpawnHealth = 0;
         }
-
-        last_val = GameData.BoardInstance.timeUntilNextWave;
-
-        if (TotalClearance.Value) GameData.BoardInstance.zombieSpawnHealth = 0;
-
     }
 
     [HarmonyPatch(typeof(BoardSpawner))]
@@ -142,6 +170,42 @@ public class WaveHack : Module
         }
 
 
+    }
+
+    [HarmonyPatch(typeof(PuBoardSpawner))]
+    public static class PuBoardSpawnerPatch
+    {
+        static bool spawnedByMod;
+
+        [HarmonyPatch(nameof(PuBoardSpawner.SpawnWaveZombies))]
+        [HarmonyPostfix]
+        public static void SpawnWaveZombiesPostfix(int wave, PuBoardSpawner __instance)
+        {
+            if (spawnedByMod) return;
+            if (instance == null || !instance.Active || instance.ZombiesCountMultiplier.Value <= 1) return;
+
+            CoroutineManager.Start(SpawnPuZombies(__instance, wave, instance.ZombiesCountMultiplier.Value - 1));
+        }
+
+        public static IEnumerator SpawnPuZombies(PuBoardSpawner __instance, int wave, int extraCount)
+        {
+            for (int i = 0; i < extraCount; i++)
+            {
+                if (__instance == null) yield break;
+                yield return new WaitForSeconds(instance.SpawnDelay.Value);
+                if (__instance == null) yield break;
+
+                spawnedByMod = true;
+                try
+                {
+                    __instance.SpawnWaveZombies(wave);
+                }
+                finally
+                {
+                    spawnedByMod = false;
+                }
+            }
+        }
     }
 
 

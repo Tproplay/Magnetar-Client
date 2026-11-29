@@ -11,6 +11,17 @@ using Magnetar_Client.Api;
 
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
+using PuBullet = Il2CppNewPVZ.BulletEntity;
+using PuBulletType = Il2CppNewPVZ.BulletType;
+using PuCameraControl = Il2CppNewPVZ.CameraControl;
+using PuEntityManager = Il2CppNewPVZ.EntityManager;
+using PuSun = Il2CppNewPVZ.Sun;
+#elif BEPINEX || RELEASE_BEPINEX
+using PuBullet = NewPVZ.BulletEntity;
+using PuBulletType = NewPVZ.BulletType;
+using PuCameraControl = NewPVZ.CameraControl;
+using PuEntityManager = NewPVZ.EntityManager;
+using PuSun = NewPVZ.Sun;
 #endif
 
 namespace Magnetar_Client.Modules;
@@ -35,6 +46,7 @@ public class NoRender : Module
     public MultiSelectSetting ParticleTypeSetting;
     public MultiSelectSetting GameObjectsSetting;
     public EntitySelectSetting BulletSetting;
+    public EntitySelectSetting PuBulletSetting;
     public MultiSelectSetting EffectSetting;
     public MultiSelectSetting OtherSetting;
 
@@ -166,7 +178,7 @@ public class NoRender : Module
                 }
                 else if (effectId == 2 || effectId == 4)
                 {
-                    foreach (var doom in GameObject.FindObjectsOfType<Doom>())
+                    foreach (var doom in GameObject.FindObjectsOfType<Particle_doom>())
                     {
                         if (doom == null) continue;
                         if (effectId == 2)
@@ -231,7 +243,12 @@ public class NoRender : Module
             Width = 90,
         };
 
-        AddSettings(ParticlesSetting, ParticleTypeSetting, GameObjectsSetting, BulletSetting, EffectSetting, OtherSetting);
+        PuBulletSetting = new EntitySelectSetting("PU Bullets", EntitySelectSetting.PuBullet)
+        {
+            CustomNames = TranslateEnum(typeof(PuBulletType)),
+        };
+
+        AddSettings(ParticlesSetting, ParticleTypeSetting, GameObjectsSetting, BulletSetting, PuBulletSetting, EffectSetting, OtherSetting);
         EndCategory();
 
         CreateCategory("Extra");
@@ -248,6 +265,7 @@ public class NoRender : Module
     {
         GameObjectsSetting.CustomNames = TranslateEnum(typeof(BucketType));
         BulletSetting.CustomNames = TranslateEnum(typeof(BulletType));
+        PuBulletSetting.CustomNames = TranslateEnum(typeof(PuBulletType));
 
         EffectSetting.CustomNames = EffectSetting.Options
             .ToDictionary(kvp => kvp.Key, kvp => Translate(kvp.Value));
@@ -490,12 +508,12 @@ public class NoRender : Module
         }
     }
 
-    [HarmonyPatch(typeof(Doom))]
+    [HarmonyPatch(typeof(Particle_doom))]
     public static class DoomPatch
     {
-        [HarmonyPatch(nameof(Doom.Start))]
+        [HarmonyPatch(nameof(Particle_doom.Start))]
         [HarmonyPostfix]
-        public static void StartPostfix(Doom __instance)
+        public static void StartPostfix(Particle_doom __instance)
         {
             if (instance==null || !instance.Active) return;
 
@@ -594,6 +612,58 @@ public class NoRender : Module
                 comp.enabled = false;
             }
 
+        }
+    }
+
+    [HarmonyPatch(typeof(PuCameraControl))]
+    public static class PuCameraControlPatch
+    {
+        [HarmonyPatch(nameof(PuCameraControl.Shake))]
+        [HarmonyPrefix]
+        public static bool ShakePrefix()
+        {
+            if (instance == null || !instance.Active || !instance.ScreenShakeSetting.Value) return true;
+            return false;
+        }
+    }
+
+    [HarmonyPatch(typeof(PuEntityManager))]
+    public static class PuBulletRenderPatch
+    {
+        [HarmonyPatch(nameof(PuEntityManager.CreateBullet))]
+        [HarmonyPostfix]
+        public static void Postfix(PuBullet __result)
+        {
+            if (instance == null || !instance.Active || __result == null) return;
+            if (!instance.PuBulletSetting.IsSelected((int)__result.bulletType)) return;
+
+            var comps = __result.GetComponentsInChildren<SpriteRenderer>();
+            foreach (var comp in comps)
+            {
+                if (comp != null) comp.enabled = false;
+            }
+        }
+    }
+
+    [HarmonyPatch(typeof(PuSun))]
+    public static class PuSunRenderPatch
+    {
+        [HarmonyPatch(nameof(PuSun.BeginDrop))]
+        [HarmonyPostfix]
+        public static void BeginDropPostfix(PuSun __instance) => HideSun(__instance);
+
+        [HarmonyPatch(nameof(PuSun.BeginThrow))]
+        [HarmonyPostfix]
+        public static void BeginThrowPostfix(PuSun __instance) => HideSun(__instance);
+
+        private static void HideSun(PuSun sun)
+        {
+            if (instance == null || !instance.Active || sun == null || !instance.OtherSetting.IsSelected(0)) return;
+            var comps = sun.GetComponentsInChildren<SpriteRenderer>();
+            foreach (var comp in comps)
+            {
+                if (comp != null) comp.enabled = false;
+            }
         }
     }
 

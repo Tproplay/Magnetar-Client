@@ -1,14 +1,19 @@
 ﻿using HarmonyLib;
+using Magnetar_Client.Api;
 using Magnetar_Client.UI.Setting;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
-using Magnetar_Client.Modules.Helpers;
 
 
 
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
+using PuHealthComponent = Il2CppNewPVZ.HealthComponent;
+using PuZombie = Il2CppNewPVZ.ZombieEntity;
+#elif BEPINEX || RELEASE_BEPINEX
+using PuHealthComponent = NewPVZ.HealthComponent;
+using PuZombie = NewPVZ.ZombieEntity;
 #endif
 
 namespace Magnetar_Client.Modules;
@@ -45,8 +50,19 @@ public class ClampZombies : Module
 
     public override void OnUpdateActive()
     {
-        if (GameData.BoardInstanceIsNull) return;
+        if (!GameData.BoardInstanceIsNull)
+        {
+            UpdateLegacyClamp();
+        }
 
+        if (!GameData.PuBoardInstanceIsNull)
+        {
+            UpdatePuClamp();
+        }
+    }
+
+    private void UpdateLegacyClamp()
+    {
         int currentZombies = GameData.ZombieList.Count;
         int limit = MaxZombiesSetting.Value;
 
@@ -85,13 +101,13 @@ public class ClampZombies : Module
                 int addedArmor1 = leftZombie.theFirstArmorHealth > 0 ? (int)(leftZombie.theFirstArmorHealth * pct) : 0;
                 int addedArmor2 = leftZombie.theSecondArmorHealth > 0 ? (int)(leftZombie.theSecondArmorHealth * pct) : 0;
 
-                // Update rightZombie base stats deterministically in ZombieStatManager
-                ZombieStatManager.AddBase(rightZombie, StatType.MaxHealth, addedMaxHp);
-                if (addedArmor1 > 0) ZombieStatManager.AddBase(rightZombie, StatType.Armor1Max, addedArmor1);
-                if (addedArmor2 > 0) ZombieStatManager.AddBase(rightZombie, StatType.Armor2Max, addedArmor2);
-                ZombieStatManager.AddBase(rightZombie, StatType.Scale, VisualScaleSetting.Value);
-                ZombieStatManager.MultiplyBase(rightZombie, StatType.Speed, SpeedReductionSetting.Value);
-                ZombieStatManager.Evaluate(rightZombie);
+                // Update rightZombie base stats deterministically in EntityStatManager
+                EntityStatManager.AddBase(rightZombie, ZombieStats.MaxHealth, addedMaxHp);
+                if (addedArmor1 > 0) EntityStatManager.AddBase(rightZombie, ZombieStats.Armor1Max, addedArmor1);
+                if (addedArmor2 > 0) EntityStatManager.AddBase(rightZombie, ZombieStats.Armor2Max, addedArmor2);
+                EntityStatManager.AddBase(rightZombie, ZombieStats.Scale, VisualScaleSetting.Value);
+                EntityStatManager.MultiplyBase(rightZombie, ZombieStats.Speed, SpeedReductionSetting.Value);
+                EntityStatManager.Evaluate(rightZombie);
 
                 // Move left zombie out and kill it
                 var movePosition = leftZombie.transform.localPosition;
@@ -101,6 +117,65 @@ public class ClampZombies : Module
                 leftZombie.theHealth = 0;
                 leftZombie.theFirstArmorHealth = 0;
                 leftZombie.theSecondArmorHealth = 0;
+                leftZombie.Die();
+
+                zombiesToMerge--;
+                i++;
+            }
+        }
+    }
+
+    private void UpdatePuClamp()
+    {
+        var puZombies = GameData.PuZombieList;
+        int currentZombies = puZombies.Count;
+        int limit = MaxZombiesSetting.Value;
+
+        if (currentZombies <= limit) return;
+
+        int zombiesToMerge = currentZombies - limit;
+
+        var groupedZombies = puZombies
+            .Where(z => z != null && !z.IsDead && z.gameObject != null)
+            .GroupBy(z => new { z.theRow, z.theZombieType })
+            .ToList();
+
+        foreach (var group in groupedZombies)
+        {
+            if (zombiesToMerge <= 0) break;
+
+            var sortedGroup = group.OrderBy(z => z.transform.position.x).ToList();
+
+            for (int i = 0; i < sortedGroup.Count - 1; i++)
+            {
+                if (zombiesToMerge <= 0) break;
+
+                PuZombie rightZombie = sortedGroup[i + 1];
+                PuZombie leftZombie = sortedGroup[i];
+
+                if (rightZombie == null || leftZombie == null || rightZombie.IsDead || leftZombie.IsDead) continue;
+                if (rightZombie.theColumn - leftZombie.theColumn > 1) continue;
+
+                float pct = HpAdditionPercentageSetting.Value / 100f;
+                var leftHealth = leftZombie.GetEntityComponent<PuHealthComponent>();
+                if (leftHealth != null)
+                {
+                    float addedMaxHp = leftHealth.Health * pct;
+                    float addedArmor1 = leftHealth.FirstArmor != null && leftHealth.FirstArmor.Health > 0 ? leftHealth.FirstArmor.Health * pct : 0f;
+                    float addedArmor2 = leftHealth.SecondArmor != null && leftHealth.SecondArmor.Health > 0 ? leftHealth.SecondArmor.Health * pct : 0f;
+
+                    EntityStatManager.AddBase(rightZombie, PuZombieStats.MaxHealth, addedMaxHp);
+                    if (addedArmor1 > 0f) EntityStatManager.AddBase(rightZombie, PuZombieStats.Armor1Max, addedArmor1);
+                    if (addedArmor2 > 0f) EntityStatManager.AddBase(rightZombie, PuZombieStats.Armor2Max, addedArmor2);
+                }
+
+                EntityStatManager.AddBase(rightZombie, PuZombieStats.Scale, VisualScaleSetting.Value);
+                EntityStatManager.MultiplyBase(rightZombie, PuZombieStats.Speed, SpeedReductionSetting.Value);
+                EntityStatManager.Evaluate(rightZombie);
+
+                var movePosition = leftZombie.transform.localPosition;
+                movePosition.x = 20;
+                leftZombie.transform.localPosition = movePosition;
                 leftZombie.Die();
 
                 zombiesToMerge--;

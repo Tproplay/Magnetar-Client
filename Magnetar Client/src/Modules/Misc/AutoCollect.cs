@@ -4,8 +4,10 @@ using Magnetar_Client.UI.Setting;
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
 using Il2CppZenGarden;
+using PuLevelTrophy = Il2CppNewPVZ.LevelTrophy;
 #elif BEPINEX || RELEASE_BEPINEX
 using ZenGarden;
+using PuLevelTrophy = NewPVZ.LevelTrophy;
 #endif
 using System;
 using System.Collections.Generic;
@@ -133,6 +135,35 @@ public class AutoCollect : Module
                     DebugLogger.Error($"[AutoCollect] Failed to auto-click Trophy: {ex}");
                     trophyInstance.isClicked = true;
                 }
+            }
+        }
+    }
+
+    [HarmonyPatch(typeof(PuLevelTrophy))]
+    public static class AutoPuTrophyCollector
+    {
+        [HarmonyPatch("Initialize")]
+        [HarmonyPostfix]
+        public static void Postfix(PuLevelTrophy __instance)
+        {
+            if (instance == null || !instance.Active || __instance == null) return;
+            if (instance.selectedItems.IsSelected(1))
+            {
+                CoroutineManager.Start(WaitAndCollectPuTrophy(__instance));
+            }
+        }
+
+        public static System.Collections.IEnumerator WaitAndCollectPuTrophy(PuLevelTrophy trophy)
+        {
+            yield return new WaitForSeconds(0.5f);
+            if (trophy == null || trophy.gameObject == null) yield break;
+            try
+            {
+                trophy.OnPointerClick(null);
+            }
+            catch (Exception ex)
+            {
+                DebugLogger.Error($"[AutoCollect] Failed to auto-click PU Trophy: {ex}");
             }
         }
     }

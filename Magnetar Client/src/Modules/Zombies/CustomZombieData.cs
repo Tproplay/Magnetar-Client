@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
+using Magnetar_Client.Api;
 using Magnetar_Client.UI.Setting;
 using Magnetar_Client.Utils;
 using UnityEngine;
-using Magnetar_Client.Modules.Helpers;
 
 
 
@@ -13,9 +13,17 @@ using Magnetar_Client.Modules.Helpers;
 using Il2Cpp;
 using Il2CppGameLevel;
 using Il2CppTMPro;
+using PuEntityManager = Il2CppNewPVZ.EntityManager;
+using PuHealthComponent = Il2CppNewPVZ.HealthComponent;
+using PuZombie = Il2CppNewPVZ.ZombieEntity;
+using PuZombieType = Il2CppNewPVZ.ZombieType;
 #elif BEPINEX || RELEASE_BEPINEX
 using GameLevel;
 using TMPro;
+using PuEntityManager = NewPVZ.EntityManager;
+using PuHealthComponent = NewPVZ.HealthComponent;
+using PuZombie = NewPVZ.ZombieEntity;
+using PuZombieType = NewPVZ.ZombieType;
 #endif
 
 namespace Magnetar_Client.Modules;
@@ -173,6 +181,111 @@ public class CustomZombieData : Module
     public static CustomZombieData Instance { get; private set; }
 
     public BoolSetting OverrideLevelDataSetting;
+    public SectionSetting PuZombieSections;
+    private readonly Dictionary<PuZombieType, (float MaxHp, float Armor1, float Armor2, float Speed)> _puOverrideCache = new();
+    private readonly HashSet<PuZombieType> _activeRegisteredPuStatTypes = new();
+
+    private List<Setting> CreatePuZombieSectionTemplate()
+    {
+        var zombieSelect = new EntitySelectSetting(KeyZombie, EntitySelectSetting.PuZombie)
+        {
+            MaxSelection = 1,
+            CloseOnSingleSelect = true,
+            CustomNames = TranslateEnum(typeof(PuZombieType))
+        };
+
+        var maxHp = new FloatSetting(KeyMaxHealth, 1f, 1000000f, 270f, 1) { CustomSaveKey = "PuMaxHealth", SaveTranslation = false };
+        var armor1 = new FloatSetting(KeyFirstArmor, 0f, 1000000f, 0f, 1) { CustomSaveKey = "PuArmor1", SaveTranslation = false };
+        var armor2 = new FloatSetting(KeySecondArmor, 0f, 1000000f, 0f, 1) { CustomSaveKey = "PuArmor2", SaveTranslation = false };
+        var speed = new FloatSetting(KeySpeedMultiplier, 0.05f, 10f, 1f, 3) { CustomSaveKey = "PuSpeed", SaveTranslation = false };
+
+        zombieSelect.OnSelectionChanged = (_, _) =>
+        {
+            if (zombieSelect.SelectedValues.Count > 0 && PuEntityManager.Instance != null && PuEntityManager.Instance.zombieDatas != null)
+            {
+                var zType = (PuZombieType)zombieSelect.SelectedValues.First();
+                if (PuEntityManager.Instance.zombieDatas.TryGetValue(zType, out var asset) && asset != null && asset.entityComponents != null)
+                {
+                    for (int i = 0; i < asset.entityComponents.Count; i++)
+                    {
+                        var hc = asset.entityComponents[i]?.TryCast<PuHealthComponent>();
+                        if (hc != null)
+                        {
+                            maxHp.Value = hc.MaxHealth;
+                            armor1.Value = hc.FirstArmor != null ? hc.FirstArmor.maxHealth : 0f;
+                            armor2.Value = hc.SecondArmor != null ? hc.SecondArmor.maxHealth : 0f;
+                            break;
+                        }
+                    }
+                }
+            }
+            RebuildPuOverrides();
+            if (Active) SyncPuZombieStatManagerModifiers();
+        };
+
+        void OnValChanged(float _) { RebuildPuOverrides(); if (Active) SyncPuZombieStatManagerModifiers(); }
+        maxHp.OnValueChanged = OnValChanged;
+        armor1.OnValueChanged = OnValChanged;
+        armor2.OnValueChanged = OnValChanged;
+        speed.OnValueChanged = OnValChanged;
+
+        return new List<Setting> { zombieSelect, maxHp, armor1, armor2, speed };
+    }
+
+    private void RebuildPuOverrides()
+    {
+        _puOverrideCache.Clear();
+        if (PuZombieSections?.Sections == null) return;
+        for (int i = 0; i < PuZombieSections.Sections.Count; i++)
+        {
+            var sec = PuZombieSections.Sections[i];
+            if (sec == null) continue;
+            if (!sec.Find<EntitySelectSetting>(KeyZombie, out var zSel) || zSel.SelectedValues.Count == 0) continue;
+            var zType = (PuZombieType)zSel.SelectedValues.First();
+            float hp = sec.Find<FloatSetting>(KeyMaxHealth)?.Value ?? 270f;
+            float a1 = sec.Find<FloatSetting>(KeyFirstArmor)?.Value ?? 0f;
+            float a2 = sec.Find<FloatSetting>(KeySecondArmor)?.Value ?? 0f;
+            float spd = sec.Find<FloatSetting>(KeySpeedMultiplier)?.Value ?? 1f;
+            _puOverrideCache[zType] = (hp, a1, a2, spd);
+        }
+    }
+
+    private void SyncPuZombieStatManagerModifiers()
+    {
+        RestorePuZombieStatManagerModifiers();
+        if (!Active) return;
+
+        foreach (var kvp in _puOverrideCache)
+        {
+            PuZombieType type = kvp.Key;
+            var ov = kvp.Value;
+            string key = "CustomPuZombieData_" + (int)type;
+            Func<PuZombie, bool> filter = z => z.theZombieType == type;
+
+            EntityStatManager.SetModifier(key, PuZombieStats.MaxHealth, ModifierOp.BaseOverride, ov.MaxHp, filter);
+            if (ov.Armor1 > 0f)
+                EntityStatManager.SetModifier(key, PuZombieStats.Armor1Max, ModifierOp.BaseOverride, ov.Armor1, filter);
+            if (ov.Armor2 > 0f)
+                EntityStatManager.SetModifier(key, PuZombieStats.Armor2Max, ModifierOp.BaseOverride, ov.Armor2, filter);
+            EntityStatManager.SetModifier(key, PuZombieStats.Speed, ModifierOp.BaseOverride, ov.Speed, filter);
+
+            _activeRegisteredPuStatTypes.Add(type);
+        }
+    }
+
+    private void RestorePuZombieStatManagerModifiers()
+    {
+        foreach (var type in _activeRegisteredPuStatTypes)
+        {
+            string key = "CustomPuZombieData_" + (int)type;
+            EntityStatManager.RemoveModifier(key, PuZombieStats.MaxHealth);
+            EntityStatManager.RemoveModifier(key, PuZombieStats.Armor1Max);
+            EntityStatManager.RemoveModifier(key, PuZombieStats.Armor2Max);
+            EntityStatManager.RemoveModifier(key, PuZombieStats.Speed);
+        }
+        _activeRegisteredPuStatTypes.Clear();
+    }
+
     public SectionSetting ZombieSections;
 
     private readonly Dictionary<ZombieType, ZombieDataBaseline> _originalZombieData = new();
@@ -209,6 +322,22 @@ public class CustomZombieData : Module
         AddSettings(OverrideLevelDataSetting, ZombieSections);
         EndCategory();
 
+        CreateCategory("PU Zombie Data");
+
+        PuZombieSections = new SectionSetting("PU Zombies", _ => CreatePuZombieSectionTemplate(), 0)
+        {
+            CustomSaveKey = "PuZombieData",
+            TranslateTitles = false,
+            OnSectionsChanged = () =>
+            {
+                RebuildPuOverrides();
+                if (Active) SyncPuZombieStatManagerModifiers();
+            }
+        };
+        AddSettings(PuZombieSections);
+        EndCategory();
+
+        GameData.OnZombieSpawned += OnZombieSpawned;
         GameData.Actions.OnBoardDestroyed += ClearLiveCaches;
         GameData.Actions.OnBoardDied += ClearLiveCaches;
     }
@@ -728,23 +857,37 @@ public class CustomZombieData : Module
         _originalCards.Clear();
     }
 
+    private void OnZombieSpawned(Zombie z)
+    {
+        if (!Active || z == null) return;
+        if (!TryGetEffectiveOverride(z.theZombieType, out _)) return;
+        if (!_originalZombieData.TryGetValue(z.theZombieType, out var baseline)) return;
+
+        // Restore true vanilla baseline in EntityStatManager so disabling CustomZombieData reverts to vanilla
+        EntityStatManager.SetBase(z, ZombieStats.MaxHealth, baseline.MaxHealth);
+        EntityStatManager.SetBase(z, ZombieStats.Armor1Max, baseline.FirstArmorMaxHealth);
+        EntityStatManager.SetBase(z, ZombieStats.Armor2Max, baseline.SecondArmorMaxHealth);
+        EntityStatManager.SetBase(z, ZombieStats.AttackDamage, baseline.AttackDamage);
+        EntityStatManager.Evaluate(z);
+    }
+
     private void SyncZombieStatManagerModifiers()
     {
         // 1. Remove previously registered modifiers
         foreach (var type in _activeRegisteredStatTypes)
         {
             string key = "CustomZombieData_" + (int)type;
-            ZombieStatManager.RemoveModifier(key, StatType.MaxHealth);
-            ZombieStatManager.RemoveModifier(key, StatType.Armor1Max);
-            ZombieStatManager.RemoveModifier(key, StatType.Armor2Max);
-            ZombieStatManager.RemoveModifier(key, StatType.AttackDamage);
-            ZombieStatManager.RemoveModifier(key, StatType.Speed);
+            EntityStatManager.RemoveModifier(key, ZombieStats.MaxHealth);
+            EntityStatManager.RemoveModifier(key, ZombieStats.Armor1Max);
+            EntityStatManager.RemoveModifier(key, ZombieStats.Armor2Max);
+            EntityStatManager.RemoveModifier(key, ZombieStats.AttackDamage);
+            EntityStatManager.RemoveModifier(key, ZombieStats.Speed);
         }
         _activeRegisteredStatTypes.Clear();
 
         if (!Active) return;
 
-        // 2. Register active overrides with ZombieStatManager
+        // 2. Register active overrides with EntityStatManager
         foreach (var kvp in _overrideCache)
         {
             ZombieType type = kvp.Key;
@@ -756,23 +899,23 @@ public class CustomZombieData : Module
 
             if (ov.MaxHealth != baseline.MaxHealth)
             {
-                ZombieStatManager.SetModifier(key, StatType.MaxHealth, ModifierOp.Add, ov.MaxHealth - baseline.MaxHealth, filter);
+                EntityStatManager.SetModifier(key, ZombieStats.MaxHealth, ModifierOp.BaseOverride, ov.MaxHealth, filter);
             }
             if (ov.FirstArmorMaxHealth != baseline.FirstArmorMaxHealth)
             {
-                ZombieStatManager.SetModifier(key, StatType.Armor1Max, ModifierOp.Add, ov.FirstArmorMaxHealth - baseline.FirstArmorMaxHealth, filter);
+                EntityStatManager.SetModifier(key, ZombieStats.Armor1Max, ModifierOp.BaseOverride, ov.FirstArmorMaxHealth, filter);
             }
             if (ov.SecondArmorMaxHealth != baseline.SecondArmorMaxHealth)
             {
-                ZombieStatManager.SetModifier(key, StatType.Armor2Max, ModifierOp.Add, ov.SecondArmorMaxHealth - baseline.SecondArmorMaxHealth, filter);
+                EntityStatManager.SetModifier(key, ZombieStats.Armor2Max, ModifierOp.BaseOverride, ov.SecondArmorMaxHealth, filter);
             }
             if (ov.AttackDamage != baseline.AttackDamage)
             {
-                ZombieStatManager.SetModifier(key, StatType.AttackDamage, ModifierOp.Add, ov.AttackDamage - baseline.AttackDamage, filter);
+                EntityStatManager.SetModifier(key, ZombieStats.AttackDamage, ModifierOp.BaseOverride, ov.AttackDamage, filter);
             }
             if (Math.Abs(ov.SpeedMultiplier - 1f) > 0.001f)
             {
-                ZombieStatManager.SetModifier(key, StatType.Speed, ModifierOp.Multiply, ov.SpeedMultiplier, filter);
+                EntityStatManager.SetModifier(key, ZombieStats.Speed, ModifierOp.Multiply, ov.SpeedMultiplier, filter);
             }
 
             _activeRegisteredStatTypes.Add(type);
@@ -791,6 +934,8 @@ public class CustomZombieData : Module
                 }
             }
         }
+
+        SyncPuZombieStatManagerModifiers();
     }
 
     private void RestoreZombieStatManagerModifiers()
@@ -798,13 +943,14 @@ public class CustomZombieData : Module
         foreach (var type in _activeRegisteredStatTypes)
         {
             string key = "CustomZombieData_" + (int)type;
-            ZombieStatManager.RemoveModifier(key, StatType.MaxHealth);
-            ZombieStatManager.RemoveModifier(key, StatType.Armor1Max);
-            ZombieStatManager.RemoveModifier(key, StatType.Armor2Max);
-            ZombieStatManager.RemoveModifier(key, StatType.AttackDamage);
-            ZombieStatManager.RemoveModifier(key, StatType.Speed);
+            EntityStatManager.RemoveModifier(key, ZombieStats.MaxHealth);
+            EntityStatManager.RemoveModifier(key, ZombieStats.Armor1Max);
+            EntityStatManager.RemoveModifier(key, ZombieStats.Armor2Max);
+            EntityStatManager.RemoveModifier(key, ZombieStats.AttackDamage);
+            EntityStatManager.RemoveModifier(key, ZombieStats.Speed);
         }
         _activeRegisteredStatTypes.Clear();
+        RestorePuZombieStatManagerModifiers();
 
         if (!GameData.BoardInstanceIsNull)
         {
@@ -1006,7 +1152,7 @@ public class CustomZombieData : Module
         {
             if (__result != null)
             {
-                ZombieStatManager.Register(__result);
+                EntityStatManager.Register(__result);
             }
         }
     }
@@ -1019,7 +1165,7 @@ public class CustomZombieData : Module
         {
             if (__instance != null)
             {
-                ZombieStatManager.Evaluate(__instance);
+                EntityStatManager.Evaluate(__instance);
             }
         }
     }

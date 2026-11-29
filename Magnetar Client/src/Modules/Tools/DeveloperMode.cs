@@ -1,5 +1,8 @@
 ﻿#if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
+using PuGameAPP = Il2CppNewPVZ.GameAPP;
+#elif BEPINEX || RELEASE_BEPINEX
+using PuGameAPP = NewPVZ.GameAPP;
 #endif
 namespace Magnetar_Client.Modules;
 
@@ -17,8 +20,12 @@ public class DeveloperMode : Module
 
     public override bool Active
     {
-        get => GameAPP.developerMode;
-        set => GameAPP.developerMode = value;
+        get => GameAPP.developerMode || PuGameAPP.developMode;
+        set
+        {
+            GameAPP.developerMode = value;
+            PuGameAPP.developMode = value;
+        }
     }
     // Mod Data
 

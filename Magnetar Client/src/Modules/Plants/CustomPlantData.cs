@@ -2,17 +2,31 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
+using Magnetar_Client.Api;
 using Magnetar_Client.UI.Setting;
 using UnityEngine;
-using Magnetar_Client.Modules.Helpers;
 
 
 
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
 using Il2CppGameLevel;
+using PuCard = Il2CppNewPVZ.Card;
+using PuEntityManager = Il2CppNewPVZ.EntityManager;
+using PuHealthComponent = Il2CppNewPVZ.HealthComponent;
+using PuPlant = Il2CppNewPVZ.PlantEntity;
+using PuPlantType = Il2CppNewPVZ.PlantType;
+using PuProduceComponent = Il2CppNewPVZ.ProduceComponent;
+using PuShootComponent = Il2CppNewPVZ.ShootComponent;
 #elif BEPINEX || RELEASE_BEPINEX
 using GameLevel;
+using PuCard = NewPVZ.Card;
+using PuEntityManager = NewPVZ.EntityManager;
+using PuHealthComponent = NewPVZ.HealthComponent;
+using PuPlant = NewPVZ.PlantEntity;
+using PuPlantType = NewPVZ.PlantType;
+using PuProduceComponent = NewPVZ.ProduceComponent;
+using PuShootComponent = NewPVZ.ShootComponent;
 #endif
 
 namespace Magnetar_Client.Modules;
@@ -143,6 +157,24 @@ public class CustomPlantData : Module
 
         EndCategory();
 
+        CreateCategory("PU Plant Data");
+
+        PuSections = new SectionSetting("PU Plants", _ => CreatePuPlantSectionTemplate(), 0)
+        {
+            CustomSaveKey = "PuPlantData",
+            TitleFormatter = index => FormatSectionTitle(PuSections, index),
+            OnSectionsChanged = () =>
+            {
+                RefreshSectionTitles(PuSections);
+                RebuildPuOverrides();
+                if (Active) SyncPuPlantStatManagerModifiers();
+            }
+        };
+        AddSettings(PuSections);
+
+        EndCategory();
+
+        GameData.OnPlantSpawned += OnPlantSpawned;
         GameData.Actions.OnBoardDestroyed += ClearTrackedEntities;
         GameData.Actions.OnBoardDied += ClearTrackedEntities;
         GameData.Actions.OnInGameUIDestroyed += ClearTrackedCards;
@@ -498,15 +530,29 @@ public class CustomPlantData : Module
         _originalCards.Clear();
     }
 
+    private void OnPlantSpawned(Plant p)
+    {
+        if (!Active || p == null) return;
+        if (!TryGetOverride(p.thePlantType, out _, out _)) return;
+        if (!TryGetBaselinePlantData(p.thePlantType, out var baseline)) return;
+
+        // Restore true vanilla baseline in EntityStatManager so disabling CustomPlantData reverts to vanilla
+        EntityStatManager.SetBase(p, PlantStats.MaxHealth, baseline.maxHealth);
+        EntityStatManager.SetBase(p, PlantStats.Damage, baseline.attackDamage);
+        EntityStatManager.SetBase(p, PlantStats.AttackInterval, baseline.attackInterval);
+        EntityStatManager.SetBase(p, PlantStats.ProduceInterval, baseline.produceInterval);
+        EntityStatManager.Evaluate(p);
+    }
+
     private void SyncPlantStatManagerModifiers()
     {
         foreach (var type in _activeRegisteredStatTypes)
         {
             string key = "CustomPlantData_" + (int)type;
-            PlantStatManager.RemoveModifier(key, PlantStatType.MaxHealth);
-            PlantStatManager.RemoveModifier(key, PlantStatType.Damage);
-            PlantStatManager.RemoveModifier(key, PlantStatType.AttackInterval);
-            PlantStatManager.RemoveModifier(key, PlantStatType.ProduceInterval);
+            EntityStatManager.RemoveModifier(key, PlantStats.MaxHealth);
+            EntityStatManager.RemoveModifier(key, PlantStats.Damage);
+            EntityStatManager.RemoveModifier(key, PlantStats.AttackInterval);
+            EntityStatManager.RemoveModifier(key, PlantStats.ProduceInterval);
         }
         _activeRegisteredStatTypes.Clear();
 
@@ -526,23 +572,25 @@ public class CustomPlantData : Module
 
             if (ov.MaxHealth != baseline.maxHealth)
             {
-                PlantStatManager.SetModifier(key, PlantStatType.MaxHealth, ModifierOp.Add, ov.MaxHealth - baseline.maxHealth, filter);
+                EntityStatManager.SetModifier(key, PlantStats.MaxHealth, ModifierOp.BaseOverride, ov.MaxHealth, filter);
             }
             if (ov.AttackDamage != baseline.attackDamage)
             {
-                PlantStatManager.SetModifier(key, PlantStatType.Damage, ModifierOp.Add, ov.AttackDamage - baseline.attackDamage, filter);
+                EntityStatManager.SetModifier(key, PlantStats.Damage, ModifierOp.BaseOverride, ov.AttackDamage, filter);
             }
-            if (Math.Abs(ov.AttackInterval - baseline.attackInterval) > 0.001f && baseline.attackInterval > 0f)
+            if (Math.Abs(ov.AttackInterval - baseline.attackInterval) > 0.001f && ov.AttackInterval > 0f)
             {
-                PlantStatManager.SetModifier(key, PlantStatType.AttackInterval, ModifierOp.Multiply, ov.AttackInterval / baseline.attackInterval, filter);
+                EntityStatManager.SetModifier(key, PlantStats.AttackInterval, ModifierOp.BaseOverride, ov.AttackInterval, filter);
             }
-            if (Math.Abs(ov.ProduceInterval - baseline.produceInterval) > 0.001f && baseline.produceInterval > 0f)
+            if (Math.Abs(ov.ProduceInterval - baseline.produceInterval) > 0.001f && ov.ProduceInterval > 0f)
             {
-                PlantStatManager.SetModifier(key, PlantStatType.ProduceInterval, ModifierOp.Multiply, ov.ProduceInterval / baseline.produceInterval, filter);
+                EntityStatManager.SetModifier(key, PlantStats.ProduceInterval, ModifierOp.BaseOverride, ov.ProduceInterval, filter);
             }
 
             _activeRegisteredStatTypes.Add(type);
         }
+
+        SyncPuPlantStatManagerModifiers();
     }
 
     private void RestorePlantStatManagerModifiers()
@@ -550,12 +598,135 @@ public class CustomPlantData : Module
         foreach (var type in _activeRegisteredStatTypes)
         {
             string key = "CustomPlantData_" + (int)type;
-            PlantStatManager.RemoveModifier(key, PlantStatType.MaxHealth);
-            PlantStatManager.RemoveModifier(key, PlantStatType.Damage);
-            PlantStatManager.RemoveModifier(key, PlantStatType.AttackInterval);
-            PlantStatManager.RemoveModifier(key, PlantStatType.ProduceInterval);
+            EntityStatManager.RemoveModifier(key, PlantStats.MaxHealth);
+            EntityStatManager.RemoveModifier(key, PlantStats.Damage);
+            EntityStatManager.RemoveModifier(key, PlantStats.AttackInterval);
+            EntityStatManager.RemoveModifier(key, PlantStats.ProduceInterval);
         }
         _activeRegisteredStatTypes.Clear();
+        RestorePuPlantStatManagerModifiers();
+    }
+
+    private SectionSetting PuSections;
+    private readonly Dictionary<PuPlantType, PlantOverrideData> _puOverrides = new();
+    private readonly HashSet<PuPlantType> _activeRegisteredPuStatTypes = new();
+
+    private List<Setting> CreatePuPlantSectionTemplate()
+    {
+        var plantSelect = new EntitySelectSetting(KeyPlant, EntitySelectSetting.PuPlant)
+        {
+            MaxSelection = 1,
+            CloseOnSingleSelect = true,
+            CustomNames = TranslateEnum(typeof(PuPlantType))
+        };
+
+        var maxHp = new IntSetting(KeyMaxHealth, 1, 100000, 300) { CustomSaveKey = "MaxHealth", SaveTranslation = false };
+        var atkDmg = new IntSetting(KeyDamage, 0, 100000, 20) { CustomSaveKey = "AttackDamage", SaveTranslation = false };
+        var atkInt = new FloatSetting(KeyAttackInterval, 0f, 60f, 1.5f, 3) { CustomSaveKey = "AttackInterval", SaveTranslation = false };
+        var prodInt = new FloatSetting(KeyProduceInterval, 0f, 120f, 24f, 3) { CustomSaveKey = "ProduceInterval", SaveTranslation = false };
+        var cost = new IntSetting(KeyCost, 0, 10000, 100) { CustomSaveKey = "Cost", SaveTranslation = false };
+        var cd = new FloatSetting(KeyCooldown, 0f, 120f, 7.5f, 2) { CustomSaveKey = "Cooldown", SaveTranslation = false };
+
+        plantSelect.OnSelectionChanged = (_, _) =>
+        {
+            if (plantSelect.SelectedValues.Count > 0 && PuEntityManager.Instance != null && PuEntityManager.Instance.plantDatas != null)
+            {
+                var pType = (PuPlantType)plantSelect.SelectedValues.First();
+                if (PuEntityManager.Instance.plantDatas.TryGetValue(pType, out var asset) && asset != null)
+                {
+                    cost.Value = asset.cost;
+                    cd.Value = asset.cd;
+                    if (asset.entityComponents != null)
+                    {
+                        for (int i = 0; i < asset.entityComponents.Count; i++)
+                        {
+                            var comp = asset.entityComponents[i];
+                            if (comp == null) continue;
+                            var hc = comp.TryCast<PuHealthComponent>();
+                            if (hc != null) maxHp.Value = Mathf.RoundToInt(hc.MaxHealth);
+                            var sc = comp.TryCast<PuShootComponent>();
+                            if (sc != null)
+                            {
+                                atkDmg.Value = Mathf.RoundToInt(sc.shootDamage);
+                                atkInt.Value = sc.shootInterval;
+                            }
+                            var pc = comp.TryCast<PuProduceComponent>();
+                            if (pc != null) prodInt.Value = pc.produceInterval;
+                        }
+                    }
+                }
+            }
+            RefreshSectionTitles(PuSections);
+            RebuildPuOverrides();
+            if (Active) SyncPuPlantStatManagerModifiers();
+        };
+
+        void OnValChanged(float _) { RebuildPuOverrides(); if (Active) SyncPuPlantStatManagerModifiers(); }
+        void OnIntChanged(int _) { RebuildPuOverrides(); if (Active) SyncPuPlantStatManagerModifiers(); }
+        maxHp.OnValueChanged = OnIntChanged;
+        atkDmg.OnValueChanged = OnIntChanged;
+        atkInt.OnValueChanged = OnValChanged;
+        prodInt.OnValueChanged = OnValChanged;
+        cost.OnValueChanged = OnIntChanged;
+        cd.OnValueChanged = OnValChanged;
+
+        return new List<Setting> { plantSelect, maxHp, atkDmg, atkInt, prodInt, cost, cd };
+    }
+
+    private void RebuildPuOverrides()
+    {
+        _puOverrides.Clear();
+        if (PuSections?.Sections == null) return;
+        for (int i = 0; i < PuSections.Sections.Count; i++)
+        {
+            var sec = PuSections.Sections[i];
+            if (sec == null) continue;
+            if (!sec.Find<EntitySelectSetting>(KeyPlant, out var pSel) || pSel.SelectedValues.Count == 0) continue;
+            var pType = (PuPlantType)pSel.SelectedValues.First();
+            int dmg = sec.Find<IntSetting>(KeyDamage)?.Value ?? 20;
+            float atkInt = sec.Find<FloatSetting>(KeyAttackInterval)?.Value ?? 1.5f;
+            float prodInt = sec.Find<FloatSetting>(KeyProduceInterval)?.Value ?? 24f;
+            int maxHp = sec.Find<IntSetting>(KeyMaxHealth)?.Value ?? 300;
+            float cd = sec.Find<FloatSetting>(KeyCooldown)?.Value ?? 7.5f;
+            int sunCost = sec.Find<IntSetting>(KeyCost)?.Value ?? 100;
+            _puOverrides[pType] = new PlantOverrideData(dmg, atkInt, prodInt, maxHp, cd, sunCost);
+        }
+    }
+
+    private void SyncPuPlantStatManagerModifiers()
+    {
+        RestorePuPlantStatManagerModifiers();
+        if (!Active) return;
+
+        foreach (var kvp in _puOverrides)
+        {
+            PuPlantType type = kvp.Key;
+            PlantOverrideData ov = kvp.Value;
+            string key = "CustomPuPlantData_" + (int)type;
+            Func<PuPlant, bool> filter = p => p.thePlantType == type;
+
+            EntityStatManager.SetModifier(key, PuPlantStats.MaxHealth, ModifierOp.BaseOverride, ov.MaxHealth, filter);
+            EntityStatManager.SetModifier(key, PuPlantStats.Damage, ModifierOp.BaseOverride, ov.AttackDamage, filter);
+            if (ov.AttackInterval > 0f)
+                EntityStatManager.SetModifier(key, PuPlantStats.AttackInterval, ModifierOp.BaseOverride, ov.AttackInterval, filter);
+            if (ov.ProduceInterval > 0f)
+                EntityStatManager.SetModifier(key, PuPlantStats.ProduceInterval, ModifierOp.BaseOverride, ov.ProduceInterval, filter);
+
+            _activeRegisteredPuStatTypes.Add(type);
+        }
+    }
+
+    private void RestorePuPlantStatManagerModifiers()
+    {
+        foreach (var type in _activeRegisteredPuStatTypes)
+        {
+            string key = "CustomPuPlantData_" + (int)type;
+            EntityStatManager.RemoveModifier(key, PuPlantStats.MaxHealth);
+            EntityStatManager.RemoveModifier(key, PuPlantStats.Damage);
+            EntityStatManager.RemoveModifier(key, PuPlantStats.AttackInterval);
+            EntityStatManager.RemoveModifier(key, PuPlantStats.ProduceInterval);
+        }
+        _activeRegisteredPuStatTypes.Clear();
     }
 
     private void SyncCardEntities()
@@ -668,6 +839,22 @@ public class CustomPlantData : Module
             int origCost = Mathf.Max(0, __instance.theSeedCost - ov.Cost + baseData.cost);
 
             instance._originalCards[__instance] = new OriginalCardStats(origFullCD, origCost);
+        }
+    }
+
+    [HarmonyPatch(typeof(PuCard), nameof(PuCard.RefreshCostAndCD))]
+    public static class PuCardRefreshCostAndCDPatch
+    {
+        [HarmonyPostfix]
+        public static void Postfix(PuCard __instance)
+        {
+            if (instance == null || !instance.Active || __instance == null || __instance.zombieCard) return;
+            if (instance._puOverrides.TryGetValue(__instance.thePlantType, out var ov))
+            {
+                __instance.cost = ov.Cost;
+                __instance.maxCD = ov.Cooldown;
+                if (__instance.CD > ov.Cooldown) __instance.CD = ov.Cooldown;
+            }
         }
     }
 }

@@ -23,13 +23,13 @@ if "%PYTHON_EXE%"=="" (
 
 set "BASE_REF=..\..\References"
 
-"%PYTHON_EXE%" "%~dp0update_dll.py" "C:\Users\Tproplay\Games\Pvz\Fusion RH\Melonloader 4.1\MelonLoader\Il2CppAssemblies" "%BASE_REF%\Melonloader\Il2Cpp"
+"%PYTHON_EXE%" "%~dp0update_dll.py" "C:\Users\Tproplay\Games\Pvz\Fusion RH\Melonloader Latest\MelonLoader\Il2CppAssemblies" "%BASE_REF%\Melonloader\Il2Cpp"
 
-"%PYTHON_EXE%" "%~dp0update_dll.py" "C:\Users\Tproplay\Games\Pvz\Fusion RH\Melonloader 4.1\MelonLoader\net6" "%BASE_REF%\Melonloader"
+"%PYTHON_EXE%" "%~dp0update_dll.py" "C:\Users\Tproplay\Games\Pvz\Fusion RH\Melonloader Latest\MelonLoader\net6" "%BASE_REF%\Melonloader"
 
-"%PYTHON_EXE%" "%~dp0update_dll.py" "C:\Users\Tproplay\Games\Pvz\Fusion RH\BepInEx 4.1\BepInEx\core" "%BASE_REF%\Bepinex"
+"%PYTHON_EXE%" "%~dp0update_dll.py" "C:\Users\Tproplay\Games\Pvz\Fusion RH\BepInEx Latest\BepInEx\core" "%BASE_REF%\Bepinex"
 
-"%PYTHON_EXE%" "%~dp0update_dll.py" "C:\Users\Tproplay\Games\Pvz\Fusion RH\BepInEx 4.1\BepInEx\interop" "%BASE_REF%\Bepinex\Il2Cpp"
+"%PYTHON_EXE%" "%~dp0update_dll.py" "C:\Users\Tproplay\Games\Pvz\Fusion RH\BepInEx Latest\BepInEx\interop" "%BASE_REF%\Bepinex\Il2Cpp"
 
 echo All updates completed.
 popd

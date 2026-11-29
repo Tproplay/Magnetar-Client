@@ -1,6 +1,11 @@
 ﻿using HarmonyLib;
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
+using PuGrid = Il2CppNewPVZ.Grid;
+using PuPlantType = Il2CppNewPVZ.PlantType;
+#elif BEPINEX || RELEASE_BEPINEX
+using PuGrid = NewPVZ.Grid;
+using PuPlantType = NewPVZ.PlantType;
 #endif
 
 namespace Magnetar_Client.Modules;
@@ -41,6 +46,22 @@ public class PlantAnywhere : Module
             return true;
         }
 
+    }
+
+    [HarmonyPatch(typeof(PuGrid))]
+    public static class PuGridPatch
+    {
+        [HarmonyPatch(nameof(PuGrid.CanPlace), new[] { typeof(PuPlantType) })]
+        [HarmonyPrefix]
+        public static bool CanPlacePrefix(ref bool __result)
+        {
+            if (instance != null && instance.Active)
+            {
+                __result = true;
+                return false;
+            }
+            return true;
+        }
     }
 
 }

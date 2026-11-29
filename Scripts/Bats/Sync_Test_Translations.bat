@@ -27,7 +27,7 @@ echo.
 echo ============================================================
 echo   Magnetar Translation Sync (English)
 echo   Dir 1: Project (Magnetar Client\Magnetar Data)
-echo   Dir 2: Testing Game (Pvz\Fusion RH\Melonloader 4.1)
+echo   Dir 2: Testing Game (Pvz\Fusion RH\Melonloader Latest)
 echo ============================================================
 echo.
 

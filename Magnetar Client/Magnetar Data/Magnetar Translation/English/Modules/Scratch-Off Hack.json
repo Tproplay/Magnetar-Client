@@ -1,0 +1,16 @@
+{
+  "Name": "Scratch-Off Hack",
+  "Description": "Manipulates the Scratch-Off ticket gacha system: guarantees Jackpots, removes zombie hazards, enables free row re-rolls, forces max ticket tiers, and allows custom plant injections.",
+  "Search Hints": "scratchoffhack scratchticket scratchgacha jackpotguarantee scratchcheat scratchreroll scratchmod ticketgacha scratchoffmod scratchmanager scratchprize scratchrewards scratchfix scratcheditor scratchconfig scratchprizehack scratchtier scratchremover hazardremover",
+  "settings": {
+    "Gacha Manipulation": "Gacha Manipulation",
+    "Guaranteed Jackpot": "Guaranteed Jackpot",
+    "No Zombie Cells": "No Zombie Cells",
+    "Free Row Refreshes": "Free Row Refreshes",
+    "Force Max Tier (Epic)": "Force Max Tier (Epic)",
+    "Card Reward Multiplier": "Card Reward Multiplier",
+    "Custom Plants": "Custom Plants",
+    "Force Custom Plant": "Force Custom Plant",
+    "Allowed Plants": "Allowed Plants"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "Name": "Custom Zombie Data",
+  "Description": "Customize base stats, armors, cost, cooldown, summon weight/level, and live speed for individual zombie types.",
+  "Search Hints": "customzombiedata zombiedata customzombie zombiehealth zombiedamage zombiespeed zombiearmor ize cost cooldown summon weight level stats override",
+  "settings": {
+    "General": "General",
+    "Override LevelData": "Override LevelData",
+    "Zombie Data": "Zombie Data",
+    "PU Zombie Data": "PU Zombie Data",
+    "PU Zombies": "PU Zombies",
+    "Zombie": "Zombie"
+  },
+  "Translations": {
+    "General": "General",
+    "Override LevelData": "Override LevelData",
+    "Zombie Data": "Zombie Data",
+    "Zombie": "Zombie",
+    "Attack Damage": "Attack Damage",
+    "Max Health": "Max Health",
+    "1st Armor Max Health": "1st Armor Max Health",
+    "2nd Armor Max Health": "2nd Armor Max Health",
+    "Armor": "Armor",
+    "Cost": "Cost",
+    "Cooldown": "Cooldown",
+    "Summon Level": "Summon Level",
+    "Summon Weight": "Summon Weight",
+    "Speed Multiplier": "Speed Multiplier",
+    "Zombie #{0}": "Zombie #{0}"
+  }
+}

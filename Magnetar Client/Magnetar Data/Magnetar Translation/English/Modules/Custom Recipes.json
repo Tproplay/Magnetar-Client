@@ -1,0 +1,33 @@
+{
+  "Name": "Custom Recipes",
+  "Description": "Allows you to add custom recipes (also visible in NEF).",
+  "Search Hints": "customrecipes recipemaker recipeeditor customcrafting recipeconfig fusionrecipes recipebook nefrecipes recipecustomizer customfusion recipeadd recipemanager craftingsystem recipeoverride recipelist customcraft recipebuilder recipetags recipegenerator recipecheat",
+  "settings": {
+    "Recipes": "Recipes",
+    "Custom Recipes": "Custom Recipes",
+    "Recipe Type": "Recipe Type",
+    "PU Recipes": "PU Recipes",
+    "PU Custom Recipes": "PU Custom Recipes"
+  },
+  "Translations": {
+    "Standard (2-Plant)": "Standard (2-Plant)",
+    "MixBomb (3-Plant)": "MixBomb (3-Plant)",
+    "PineFurnace Absorption": "PineFurnace Absorption",
+    "Plant A": "Plant A",
+    "Base Plant": "Base Plant",
+    "Plant B": "Plant B",
+    "Used Plant": "Used Plant",
+    "Left Plant": "Left Plant",
+    "Middle Plant": "Middle Plant",
+    "Right Plant": "Right Plant",
+    "Ingredient Plant": "Ingredient Plant",
+    "Result Plant": "Result Plant",
+    "Result Card": "Result Card",
+    "Bidirectional": "Bidirectional",
+    "2P": "2P",
+    "2P Ordered": "2P Ordered",
+    "MixBomb": "MixBomb",
+    "Furnace": "Furnace",
+    "Recipe": "Recipe"
+  }
+}

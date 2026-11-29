@@ -1,0 +1,11 @@
+{
+  "Name": "No Chest Storage Limit",
+  "Description": "Removes the 54-slot capacity limit and stack size limits from Pumpkin Chests and Ender Chests.",
+  "Search Hints": "nocheststoragelimit chestlimit nostoragelimit pumpinerlimit pumpkinchestlimit infinitestorage unlimitedchest bypassstack bypassslot chestcapacity cheststorage uncapchest",
+  "settings": {
+    "General": "General",
+    "Bypass 54 Slot Limit": "Bypass 54 Slot Limit",
+    "Bypass 64 Stack Limit": "Bypass 64 Stack Limit",
+    "Max Stack Size": "Max Stack Size"
+  }
+}

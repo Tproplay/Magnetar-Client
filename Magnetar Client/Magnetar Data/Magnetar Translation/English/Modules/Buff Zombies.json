@@ -5,6 +5,7 @@
   "settings": {
     "General": "General",
     "Entities": "Entities",
-    "Hp Multiply": "Hp Multiply"
+    "Hp Multiply": "Hp Multiply",
+    "PU Entities": "PU Entities"
   }
 }

@@ -1,0 +1,23 @@
+{
+  "Name": "Chest Preset",
+  "Description": "Allows you to spawn a Pumpkin Chest with a preset of plants inside, or drop seed cards containing custom inventories.",
+  "Search Hints": "chestpreset plantchest pumpkinchest presetchest chestspawner chestconfig chestgenerator presetspawner chestmanager presetloader chestlooter plantpreset chestcustomizer rewardchest presetitems chestbuilder chestinventory chestspawn chestrewards chestcontent presetmanager",
+  "settings": {
+    "Target Chest": "Target Chest",
+    "Target Mode": "Target Mode",
+    "Target Pumpkin Chest": "Target Pumpkin Chest",
+    "Save": "Save",
+    "Preset Name": "Preset Name",
+    "Save Current Chest": "Save Current Chest",
+    "Load": "Load",
+    "Selected Preset": "Selected Preset",
+    "Spawn Preset Card": "Spawn Preset Card",
+    "Drop Card": "Drop Card",
+    "Delete Selected Preset": "Delete Selected Preset",
+    "Delete": "Delete",
+    "Refresh Presets": "Refresh Presets",
+    "Refresh": "Refresh",
+    "Open Presets Folder": "Open Presets Folder",
+    "Open": "Open"
+  }
+}

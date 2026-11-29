@@ -1,0 +1,11 @@
+{
+  "Name": "Auto Scratch",
+  "Description": "Automatically reveals all unlocked scratch cells on Scratch-Off tickets.",
+  "Search Hints": "autoscratch scratchauto autoreveal scratchticket scratchoff fastscratch quickscratch scratchsolver scratchclearer ticketreveal scratchbot autouncover scratchhelper scratchmod scratchassist instantscratch scratchcells scratchautomation ticketbot scratchcheat",
+  "settings": {
+    "General": "General",
+    "Auto Reveal on Open": "Auto Reveal on Open",
+    "Auto Claim Prize": "Auto Claim Prize",
+    "Manual Scratch Key": "Manual Scratch Key"
+  }
+}

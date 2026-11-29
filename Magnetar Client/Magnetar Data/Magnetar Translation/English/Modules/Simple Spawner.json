@@ -45,6 +45,14 @@
     "Spawn Machine": "Spawn Machine",
     "Spawn Super Machine": "Spawn Super Machine",
     "Spawn Portal Heart": "Spawn Portal Heart",
-    "Spawn Sprout Pot Prize": "Spawn Sprout Pot Prize"
+    "Spawn Sprout Pot Prize": "Spawn Sprout Pot Prize",
+    "Select Plant (PU)": "Select Plant (PU)",
+    "Select Zombie (PU)": "Select Zombie (PU)",
+    "Cards": "Cards",
+    "Card Max Uses": "Card Max Uses",
+    "Spawn Plant Card": "Spawn Plant Card",
+    "Spawn Zombie Card": "Spawn Zombie Card",
+    "Spawn Zomboss 1 Card": "Spawn Zomboss 1 Card",
+    "Spawn Zomboss 2 Card": "Spawn Zomboss 2 Card"
   }
 }

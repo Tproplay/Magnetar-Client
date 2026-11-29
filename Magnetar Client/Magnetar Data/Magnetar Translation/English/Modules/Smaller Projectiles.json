@@ -5,6 +5,7 @@
   "settings": {
     "General": "General",
     "Bullet Types": "Bullet Types",
-    "Scale Multiplier": "Scale Multiplier"
+    "Scale Multiplier": "Scale Multiplier",
+    "PU Bullet Types": "PU Bullet Types"
   }
 }

@@ -5,6 +5,7 @@
   "settings": {
     "General": "General",
     "Force enable conveyer": "Force enable conveyer",
-    "Allowed Plants": "Allowed Plants"
+    "Allowed Plants": "Allowed Plants",
+    "PU Allowed Plants": "PU Allowed Plants"
   }
 }

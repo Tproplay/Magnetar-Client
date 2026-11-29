@@ -5,6 +5,7 @@
   "settings": {
     "General": "General",
     "Entities": "Entities",
-    "Speed": "Speed"
+    "Speed": "Speed",
+    "PU Entities": "PU Entities"
   }
 }

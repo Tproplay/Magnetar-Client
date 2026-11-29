@@ -1,4 +1,5 @@
 {
+  "-1": "External",
   "0": "Pea Impact",
   "1": "Debris Dirt | when planting a plant",
   "2": "Standard Cherry explosions || not explosive cherries!",
@@ -170,5 +171,19 @@
   "168": "PuffSplat_green",
   "169": "Fume_squash",
   "170": "IceImpact",
-  "171": "BombCloud_white_poison"
+  "171": "BombCloud_white_poison",
+  "172": "WhiteBombCloud",
+  "173": "BombCloud_vision_hole",
+  "174": "Doom_yellow",
+  "175": "Doom_ultiHypno",
+  "176": "Doom_portal",
+  "177": "Doom_fire",
+  "178": "Doom_nuclear",
+  "179": "Doom_nuclear2",
+  "180": "Doom_fire_big",
+  "181": "Doom_portal_big",
+  "182": "IceDoom_big",
+  "183": "Miasma",
+  "184": "Miasma2",
+  "185": "Doom_shader"
 }

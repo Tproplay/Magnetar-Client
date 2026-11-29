@@ -1,0 +1,22 @@
+{
+  "Name": "Custom Plant Data",
+  "Description": "Allows you to modify base plant stats.",
+  "Search Hints": "customplantdata plantdata plantdamage adjustdamage damage attackspeed attackinterval atkspeed cooldown cd produceinterval maxhealth planthealth suncost cost starbound staradvanture leveldata plantstats plantmodifier planteditor",
+  "settings": {
+    "General": "General",
+    "Override Custom Level's Data": "Override Custom Level's Data",
+    "Normal Data": "Normal Data",
+    "Normal Plants": "Normal Plants",
+    "Plant": "Plant",
+    "Base Damage": "Base Damage",
+    "Attack Interval": "Attack Interval",
+    "Produce Interval": "Produce Interval",
+    "Max Health": "Max Health",
+    "Cooldown": "Cooldown",
+    "Sun Cost": "Sun Cost",
+    "Starbound Data": "Starbound Data",
+    "Starbound Plants": "Starbound Plants",
+    "PU Plant Data": "PU Plant Data",
+    "PU Plants": "PU Plants"
+  }
+}

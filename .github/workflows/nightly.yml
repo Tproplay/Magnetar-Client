@@ -16,8 +16,8 @@ permissions:
   contents: write
 
 jobs:
-  build-melonloader:
-    name: Build Nightly (MelonLoader)
+  build-nightly:
+    name: Build Nightly (Android, MelonLoader, BepInEx)
     runs-on: windows-latest
 
     steps:
@@ -29,7 +29,9 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '6.0.x'
+          dotnet-version: |
+            6.0.x
+            10.0.x
 
       - name: Calculate & Stamp Nightly Build Number
         id: version
@@ -40,18 +42,18 @@ jobs:
           $infoPath = "Magnetar Client/src/Config/MagnetarInfo.cs"
           $content = Get-Content $infoPath -Raw
 
-          # Extract Version (e.g., "4.1.0")
+          # Extract Version (e.g., "4.1.1")
           if ($content -match 'public const string Version = "(?<ver>[^"]+)";') {
               $ver = $Matches['ver']
           } else {
-              $ver = "4.1.0"
+              $ver = "4.1.1"
           }
 
           # Extract supported game version (falls back if the constant is missing)
           if ($content -match 'public const string SupportedGameVersion = "(?<gv>[^"]+)";') {
               $gameVer = $Matches['gv']
           } else {
-              $gameVer = "4.1"
+              $gameVer = "4.2"
           }
 
           # Fetch previous nightly build number and supported game version from the existing release
@@ -103,40 +105,168 @@ jobs:
           echo "build_date=$buildDate" >> $env:GITHUB_OUTPUT
           echo "short_sha=$shortSha" >> $env:GITHUB_OUTPUT
 
-      - name: Restore NuGet dependencies
-        run: dotnet restore "Magnetar Client/Magnetar Client.csproj"
+      # 1. Android first (highest probability of failure)
+      - name: Compile Mod (Nightly_Android)
+        run: >
+          dotnet build "Magnetar Client/Magnetar Client.csproj"
+          --configuration Nightly_Android
+          /p:PostBuildEvent=
+          -p:GenerateAssemblyInfo=false
+          --nologo
 
+      # 2. MelonLoader
       - name: Compile Mod (Nightly_Melon)
         run: >
           dotnet build "Magnetar Client/Magnetar Client.csproj"
           --configuration Nightly_Melon
-          --no-restore
+          /p:PostBuildEvent=
           -p:GenerateAssemblyInfo=false
+          --nologo
 
-      - name: Assemble Release Package
+      # 3. BepInEx
+      - name: Compile Mod (Nightly_Bepinex)
+        run: >
+          dotnet build "Magnetar Client/Magnetar Client.csproj"
+          --configuration Nightly_Bepinex
+          --no-restore
+          /p:PostBuildEvent=
+          -p:GenerateAssemblyInfo=false
+          --nologo
+
+      - name: Update Magnetar Client Reference for Addons
         shell: pwsh
         run: |
-          $outMods = "nightly-staging/Mods"
-          $outData = "$outMods/Magnetar Data"
+          Copy-Item "Magnetar Client/bin/Nightly_Melon/Magnetar Client.dll" "References/Magnetar Client.dll" -Force
 
-          # Create directory structure
-          New-Item -ItemType Directory -Force -Path "$outData/Resources" | Out-Null
-          New-Item -ItemType Directory -Force -Path "$outData/Themes"    | Out-Null
+      - name: Compile Addons (AudioAddon & AdvancedDifficulty)
+        run: |
+          dotnet build "Addons/Audio Addon/Project/AudioAddon.csproj" -c MelonLoader --nologo -v:q
+          dotnet build "Addons/Audio Addon/Project/AudioAddon.csproj" -c BepInEx --nologo -v:q
+          dotnet build "Addons/Advanced Difficulty/Project/AdvancedDifficulty.csproj" -c MelonLoader --nologo -v:q
+          dotnet build "Addons/Advanced Difficulty/Project/AdvancedDifficulty.csproj" -c BepInEx --nologo -v:q
 
-          # Copy compiled mod DLL
-          Copy-Item "Magnetar Client/bin/Nightly_Melon/Magnetar Client.dll" $outMods -Force
+      - name: Assemble FULL Release Packages (No Translations)
+        shell: pwsh
+        run: |
+          function Copy-MagnetarData {
+              param(
+                  [string]$TargetDataDir,
+                  [ValidateSet("pc", "android")]
+                  [string]$TargetPlatform
+              )
 
-          # Copy Magnetar Data (resources, themes, data definitions)
-          # Note: Magnetar Translation is excluded intentionally
-          Copy-Item "Magnetar Client/Magnetar Data/Resources/*"     "$outData/Resources" -Recurse -Force
-          Copy-Item "Magnetar Client/Magnetar Data/Themes/*"        "$outData/Themes"    -Recurse -Force
-          Copy-Item "Magnetar Client/Magnetar Data/FxData.json"     $outData -Force
-          Copy-Item "Magnetar Client/Magnetar Data/TextureData.json" $outData -Force
+              New-Item -ItemType Directory -Force -Path "$TargetDataDir/Resources" | Out-Null
+              New-Item -ItemType Directory -Force -Path "$TargetDataDir/Themes"    | Out-Null
+              New-Item -ItemType Directory -Force -Path "$TargetDataDir/Addons"    | Out-Null
 
-          Write-Host "Package assembled successfully in $outMods"
+              # Copy Resources (platform-specific UI bundle, excluding the other platform's bundle)
+              Get-ChildItem "Magnetar Client/Magnetar Data/Resources" -File | ForEach-Object {
+                  if ($TargetPlatform -eq "pc") {
+                      if ($_.Name -eq "magnetar_ui_android") { return }
+                      if ($_.Name -eq "magnetar_ui_pc") {
+                          Copy-Item $_.FullName "$TargetDataDir/Resources/magnetar_ui" -Force
+                          return
+                      }
+                  } else {
+                      if ($_.Name -eq "magnetar_ui_pc") { return }
+                      if ($_.Name -eq "magnetar_ui_android") {
+                          Copy-Item $_.FullName "$TargetDataDir/Resources/magnetar_ui" -Force
+                          return
+                      }
+                  }
+                  Copy-Item $_.FullName "$TargetDataDir/Resources/$($_.Name)" -Force
+              }
 
-          # Compress to zip for public release asset download
-          Compress-Archive -Path "nightly-staging/Mods" -DestinationPath "MagnetarClient-MelonLoader.zip" -Force
+              # Copy Themes and JSON definitions (Magnetar Translation is excluded intentionally)
+              Copy-Item "Magnetar Client/Magnetar Data/Themes/*"         "$TargetDataDir/Themes" -Recurse -Force
+              Copy-Item "Magnetar Client/Magnetar Data/FxData.json"      $TargetDataDir -Force
+              Copy-Item "Magnetar Client/Magnetar Data/TextureData.json" $TargetDataDir -Force
+          }
+
+          # ----------------------------------------------------------
+          # 1. Android FULL
+          # ----------------------------------------------------------
+          $stageAndroid = "nightly-staging/android"
+          $andPlugins   = "$stageAndroid/plugins"
+          $andCore      = "$stageAndroid/core"
+          $andData      = "$andPlugins/Magnetar Data"
+
+          New-Item -ItemType Directory -Force -Path $andPlugins, $andCore | Out-Null
+
+          if (Test-Path "Builds/Assets/Android/icon.png")     { Copy-Item "Builds/Assets/Android/icon.png"     $stageAndroid -Force }
+          if (Test-Path "Builds/Assets/Android/modpack.json") { Copy-Item "Builds/Assets/Android/modpack.json" $stageAndroid -Force }
+
+          Copy-Item "Magnetar Client/bin/Nightly_Android/Magnetar Client.dll" $andPlugins -Force
+          Copy-MagnetarData -TargetDataDir $andData -TargetPlatform "android"
+
+          Copy-Item "Addons/Audio Addon/Project/bin/BepInEx/AudioAddon.dll"                     "$andData/Addons" -Force
+          Copy-Item "Addons/Audio Addon/Project/bin/BepInEx/SherkeyXD.BepInEx-Sounds-Loader.dll" $andPlugins -Force
+          Copy-Item "Addons/Advanced Difficulty/Project/bin/BepInEx/AdvancedDifficulty.dll"      "$andData/Addons" -Force
+
+          if (Test-Path "Magnetar Client/bin/Nightly_Android/Newtonsoft.Json.dll") {
+              Copy-Item "Magnetar Client/bin/Nightly_Android/Newtonsoft.Json.dll" $andCore -Force
+          }
+
+          Compress-Archive -Path "$stageAndroid/*" -DestinationPath "MagnetarClient-Android.zip" -Force
+          Write-Host "Packaged MagnetarClient-Android.zip"
+
+          # ----------------------------------------------------------
+          # 2. MelonLoader FULL
+          # ----------------------------------------------------------
+          $stageMelon = "nightly-staging/melonloader"
+          $melonMods  = "$stageMelon/Mods"
+          $melonLibs  = "$stageMelon/UserLibs"
+          $melonData  = "$melonMods/Magnetar Data"
+
+          New-Item -ItemType Directory -Force -Path $melonMods, $melonLibs | Out-Null
+
+          if (Test-Path "Builds/Assets/Melonloader/How to install.txt") {
+              Copy-Item "Builds/Assets/Melonloader/How to install.txt" $stageMelon -Force
+          }
+
+          Copy-Item "Magnetar Client/bin/Nightly_Melon/Magnetar Client.dll" $melonMods -Force
+          Copy-MagnetarData -TargetDataDir $melonData -TargetPlatform "pc"
+
+          Copy-Item "Addons/Audio Addon/Project/bin/MelonLoader/AudioAddon.dll"                "$melonData/Addons" -Force
+          Copy-Item "Addons/Audio Addon/Project/bin/MelonLoader/AudioImportLib.dll"            $melonMods -Force
+          Copy-Item "Addons/Advanced Difficulty/Project/bin/MelonLoader/AdvancedDifficulty.dll" "$melonData/Addons" -Force
+
+          Copy-Item "Magnetar Client/bin/Nightly_Melon/DiscordRPC.dll" $melonLibs -Force
+          if (Test-Path "Magnetar Client/bin/Nightly_Melon/Newtonsoft.Json.dll") {
+              Copy-Item "Magnetar Client/bin/Nightly_Melon/Newtonsoft.Json.dll" $melonLibs -Force
+          }
+
+          Compress-Archive -Path "$stageMelon/*" -DestinationPath "MagnetarClient-MelonLoader.zip" -Force
+          Write-Host "Packaged MagnetarClient-MelonLoader.zip"
+
+          # ----------------------------------------------------------
+          # 3. BepInEx FULL
+          # ----------------------------------------------------------
+          $stageBep   = "nightly-staging/bepinex"
+          $bepPlugins = "$stageBep/BepInEx/plugins"
+          $bepCore    = "$stageBep/BepInEx/core"
+          $bepData    = "$bepPlugins/Magnetar Data"
+
+          New-Item -ItemType Directory -Force -Path $bepPlugins, $bepCore | Out-Null
+
+          if (Test-Path "Builds/Assets/Bepinex/How to install.txt") {
+              Copy-Item "Builds/Assets/Bepinex/How to install.txt" $stageBep -Force
+          }
+
+          Copy-Item "Magnetar Client/bin/Nightly_Bepinex/Magnetar Client.dll" $bepPlugins -Force
+          Copy-Item "Magnetar Client/bin/Nightly_Bepinex/DiscordRPC.dll"      $bepPlugins -Force
+          Copy-MagnetarData -TargetDataDir $bepData -TargetPlatform "pc"
+
+          Copy-Item "Addons/Audio Addon/Project/bin/BepInEx/AudioAddon.dll"                     "$bepData/Addons" -Force
+          Copy-Item "Addons/Audio Addon/Project/bin/BepInEx/SherkeyXD.BepInEx-Sounds-Loader.dll" $bepPlugins -Force
+          Copy-Item "Addons/Advanced Difficulty/Project/bin/BepInEx/AdvancedDifficulty.dll"      "$bepData/Addons" -Force
+
+          if (Test-Path "Magnetar Client/bin/Nightly_Bepinex/Newtonsoft.Json.dll") {
+              Copy-Item "Magnetar Client/bin/Nightly_Bepinex/Newtonsoft.Json.dll" $bepCore -Force
+          }
+
+          Compress-Archive -Path "$stageBep/*" -DestinationPath "MagnetarClient-BepInEx.zip" -Force
+          Write-Host "Packaged MagnetarClient-BepInEx.zip"
 
           # Create version text file for fast unauthenticated build checks
           Set-Content -Path "nightly-build.txt" -Value "${{ steps.version.outputs.build_number }}"
@@ -156,7 +286,7 @@ jobs:
             Automatic build of the latest commit on `${{ github.ref_name }}`. It may be unstable. Stable versions are on the [releases page](https://github.com/Tproplay/Magnetar-Client/releases).
 
             - Version: ${{ steps.version.outputs.version }} (build ${{ steps.version.outputs.build_number }})
-            - Loader: MelonLoader
+            - Loaders: Android, MelonLoader, BepInEx (FULL — includes Audio Addon & Advanced Difficulty, excludes Translations)
             - Game Version: ${{ steps.version.outputs.game_version }}
             - Commit: [${{ steps.version.outputs.short_sha }}](https://github.com/Tproplay/Magnetar-Client/commit/${{ github.sha }})
             - Built: ${{ steps.version.outputs.build_date }}
@@ -164,9 +294,9 @@ jobs:
 
             ## Install
 
-            Extract `MagnetarClient-MelonLoader.zip` into your game folder so you end up with `Mods/Magnetar Client.dll` and `Mods/Magnetar Data/`.
-
-            Or put `Launch_Game.bat` next to `PlantsVsZombiesRH.exe` and drop the zip beside it. The script extracts it into `Mods` and starts the game.
+            - **MelonLoader:** Extract `MagnetarClient-MelonLoader.zip` into your game folder (`Mods/Magnetar Client.dll` + `Mods/Magnetar Data/` + `UserLibs/`). Or put `Launch_Game.bat` next to `PlantsVsZombiesRH.exe` and drop the zip beside it.
+            - **BepInEx:** Extract `MagnetarClient-BepInEx.zip` into your game folder (`BepInEx/plugins/` + `BepInEx/core/`).
+            - **Android:** Import `MagnetarClient-Android.zip` in your Android mod loader.
 
             ## Bugs
 
@@ -174,7 +304,9 @@ jobs:
           prerelease: true
           make_latest: false
           files: |
+            MagnetarClient-Android.zip
             MagnetarClient-MelonLoader.zip
+            MagnetarClient-BepInEx.zip
             nightly-build.txt
             Scripts/Bats/Launch_Game.bat
         env:
@@ -183,7 +315,7 @@ jobs:
       - name: Upload Workflow Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MagnetarClient-v${{ steps.version.outputs.version }}-Build${{ steps.version.outputs.build_number }}-MelonLoader
+          name: MagnetarClient-v${{ steps.version.outputs.version }}-Build${{ steps.version.outputs.build_number }}-All
           path: nightly-staging/
           if-no-files-found: error
           retention-days: 14
@@ -198,8 +330,8 @@ jobs:
           | :--- | :--- |
           | **Version** | `${{ steps.version.outputs.version }}` |
           | **Build Number** | `${{ steps.version.outputs.build_number }}` |
-          | **Target** | MelonLoader (PC) |
-          | **Configuration** | `Nightly_Melon` |
+          | **Targets** | Android, MelonLoader, BepInEx (FULL, no Translations) |
+          | **Build Order** | `Nightly_Android` → `Nightly_Melon` → `Nightly_Bepinex` |
           | **Branch** | `${{ github.ref_name }}` |
           | **Commit** | `${{ github.sha }}` |
           | **Release Tag** | `nightly` |

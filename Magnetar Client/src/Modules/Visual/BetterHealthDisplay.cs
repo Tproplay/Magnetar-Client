@@ -8,10 +8,8 @@ using System;
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
 using Il2CppTMPro;
-using PuBoard = Il2CppNewPVZ.Board;
 #elif BEPINEX || RELEASE_BEPINEX
 using TMPro;
-using PuBoard = NewPVZ.Board;
 #endif
 
 namespace Magnetar_Client.Modules;

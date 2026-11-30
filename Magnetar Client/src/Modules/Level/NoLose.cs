@@ -1,11 +1,6 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
-using PuBoard = Il2CppNewPVZ.Board;
-using PuZombie = Il2CppNewPVZ.ZombieEntity;
-#elif BEPINEX || RELEASE_BEPINEX
-using PuBoard = NewPVZ.Board;
-using PuZombie = NewPVZ.ZombieEntity;
 #endif
 namespace Magnetar_Client.Modules;
 

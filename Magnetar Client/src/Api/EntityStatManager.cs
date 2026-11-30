@@ -6,21 +6,6 @@ using UnityEngine;
 
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
-using PuPlant = Il2CppNewPVZ.PlantEntity;
-using PuZombie = Il2CppNewPVZ.ZombieEntity;
-using PuHealthComponent = Il2CppNewPVZ.HealthComponent;
-using PuShootComponent = Il2CppNewPVZ.ShootComponent;
-using PuProduceComponent = Il2CppNewPVZ.ProduceComponent;
-using PuFirstArmorComponent = Il2CppNewPVZ.FirstArmorComponent;
-using PuSecondArmorComponent = Il2CppNewPVZ.SecondArmorComponent;
-#elif BEPINEX || RELEASE_BEPINEX
-using PuPlant = NewPVZ.PlantEntity;
-using PuZombie = NewPVZ.ZombieEntity;
-using PuHealthComponent = NewPVZ.HealthComponent;
-using PuShootComponent = NewPVZ.ShootComponent;
-using PuProduceComponent = NewPVZ.ProduceComponent;
-using PuFirstArmorComponent = NewPVZ.FirstArmorComponent;
-using PuSecondArmorComponent = NewPVZ.SecondArmorComponent;
 #endif
 
 namespace Magnetar_Client.Api;

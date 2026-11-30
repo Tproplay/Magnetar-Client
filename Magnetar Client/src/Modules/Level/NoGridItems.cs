@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using Magnetar_Client.UI.Setting;
 
 using static Magnetar_Client.Utils.Magnetar_Logger;
@@ -7,11 +7,6 @@ using HarmonyLib;
 
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
-using PuGrid = Il2CppNewPVZ.Grid;
-using PuPlantType = Il2CppNewPVZ.PlantType;
-#elif BEPINEX || RELEASE_BEPINEX
-using PuGrid = NewPVZ.Grid;
-using PuPlantType = NewPVZ.PlantType;
 #endif
 
 namespace Magnetar_Client.Modules;

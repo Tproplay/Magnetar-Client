@@ -1,8 +1,5 @@
-﻿#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
-using PuGameAPP = Il2CppNewPVZ.GameAPP;
-#elif BEPINEX || RELEASE_BEPINEX
-using PuGameAPP = NewPVZ.GameAPP;
 #endif
 namespace Magnetar_Client.Modules;
 

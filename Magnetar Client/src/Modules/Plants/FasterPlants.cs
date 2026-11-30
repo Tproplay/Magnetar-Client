@@ -7,11 +7,6 @@ using System.Collections.Generic;
 
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
-using PuPlant = Il2CppNewPVZ.PlantEntity;
-using PuPlantType = Il2CppNewPVZ.PlantType;
-#elif BEPINEX || RELEASE_BEPINEX
-using PuPlant = NewPVZ.PlantEntity;
-using PuPlantType = NewPVZ.PlantType;
 #endif
 
 namespace Magnetar_Client.Modules;

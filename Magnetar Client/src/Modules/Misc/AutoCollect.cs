@@ -1,13 +1,11 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 
 using Magnetar_Client.UI.Setting;
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
 using Il2CppZenGarden;
-using PuLevelTrophy = Il2CppNewPVZ.LevelTrophy;
 #elif BEPINEX || RELEASE_BEPINEX
 using ZenGarden;
-using PuLevelTrophy = NewPVZ.LevelTrophy;
 #endif
 using System;
 using System.Collections.Generic;

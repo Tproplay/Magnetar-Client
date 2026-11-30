@@ -1,10 +1,5 @@
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
-using PuZombie = Il2CppNewPVZ.ZombieEntity;
-using PuZombieType = Il2CppNewPVZ.ZombieType;
-#elif BEPINEX || RELEASE_BEPINEX
-using PuZombie = NewPVZ.ZombieEntity;
-using PuZombieType = NewPVZ.ZombieType;
 #endif
 using UnityEngine;
 using System.Collections.Generic;

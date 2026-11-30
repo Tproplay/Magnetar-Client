@@ -1,4 +1,4 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 using Magnetar_Client.Api;
 using Magnetar_Client.UI.Setting;
 using System.Collections.Generic;
@@ -9,11 +9,6 @@ using UnityEngine;
 
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
-using PuHealthComponent = Il2CppNewPVZ.HealthComponent;
-using PuZombie = Il2CppNewPVZ.ZombieEntity;
-#elif BEPINEX || RELEASE_BEPINEX
-using PuHealthComponent = NewPVZ.HealthComponent;
-using PuZombie = NewPVZ.ZombieEntity;
 #endif
 
 namespace Magnetar_Client.Modules;

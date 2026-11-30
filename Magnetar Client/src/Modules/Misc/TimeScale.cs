@@ -1,12 +1,9 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 using Magnetar_Client.UI.Setting;
 using UnityEngine;
 using System.Collections.Generic;
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
-using PuBoardStatus = Il2CppNewPVZ.BoardStatus;
-#elif BEPINEX || RELEASE_BEPINEX
-using PuBoardStatus = NewPVZ.BoardStatus;
 #endif
 
 namespace Magnetar_Client.Modules;

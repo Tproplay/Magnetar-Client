@@ -5,19 +5,6 @@ using System.Collections.Generic;
 using UnityEngine;
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
-using PuBoard = Il2CppNewPVZ.Board;
-using PuBullet = Il2CppNewPVZ.BulletEntity;
-using PuBulletType = Il2CppNewPVZ.BulletType;
-using PuDamageComponent = Il2CppNewPVZ.DamageComponent;
-using PuEntityManager = Il2CppNewPVZ.EntityManager;
-using PuMovementComponent = Il2CppNewPVZ.MovementComponent;
-#elif BEPINEX || RELEASE_BEPINEX
-using PuBoard = NewPVZ.Board;
-using PuBullet = NewPVZ.BulletEntity;
-using PuBulletType = NewPVZ.BulletType;
-using PuDamageComponent = NewPVZ.DamageComponent;
-using PuEntityManager = NewPVZ.EntityManager;
-using PuMovementComponent = NewPVZ.MovementComponent;
 #endif
 
 namespace Magnetar_Client.Modules;

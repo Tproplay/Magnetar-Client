@@ -1,11 +1,6 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
-using PuGrid = Il2CppNewPVZ.Grid;
-using PuPlantType = Il2CppNewPVZ.PlantType;
-#elif BEPINEX || RELEASE_BEPINEX
-using PuGrid = NewPVZ.Grid;
-using PuPlantType = NewPVZ.PlantType;
 #endif
 
 namespace Magnetar_Client.Modules;

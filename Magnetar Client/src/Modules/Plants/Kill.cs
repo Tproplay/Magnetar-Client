@@ -1,10 +1,5 @@
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
-using PuPlant = Il2CppNewPVZ.PlantEntity;
-using PuPlantType = Il2CppNewPVZ.PlantType;
-#elif BEPINEX || RELEASE_BEPINEX
-using PuPlant = NewPVZ.PlantEntity;
-using PuPlantType = NewPVZ.PlantType;
 #endif
 using Magnetar_Client.UI.Setting;
 using UnityEngine;

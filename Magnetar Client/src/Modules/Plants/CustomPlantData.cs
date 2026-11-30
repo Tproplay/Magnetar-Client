@@ -11,22 +11,8 @@ using UnityEngine;
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
 using Il2CppGameLevel;
-using PuCard = Il2CppNewPVZ.Card;
-using PuEntityManager = Il2CppNewPVZ.EntityManager;
-using PuHealthComponent = Il2CppNewPVZ.HealthComponent;
-using PuPlant = Il2CppNewPVZ.PlantEntity;
-using PuPlantType = Il2CppNewPVZ.PlantType;
-using PuProduceComponent = Il2CppNewPVZ.ProduceComponent;
-using PuShootComponent = Il2CppNewPVZ.ShootComponent;
 #elif BEPINEX || RELEASE_BEPINEX
 using GameLevel;
-using PuCard = NewPVZ.Card;
-using PuEntityManager = NewPVZ.EntityManager;
-using PuHealthComponent = NewPVZ.HealthComponent;
-using PuPlant = NewPVZ.PlantEntity;
-using PuPlantType = NewPVZ.PlantType;
-using PuProduceComponent = NewPVZ.ProduceComponent;
-using PuShootComponent = NewPVZ.ShootComponent;
 #endif
 
 namespace Magnetar_Client.Modules;

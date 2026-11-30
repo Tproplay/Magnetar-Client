@@ -1,4 +1,4 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 using Magnetar_Client.UI.Setting;
 using Magnetar_Client.Utils;
 using System;
@@ -8,13 +8,6 @@ using static Magnetar_Client.GameData;
 
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
-using PuBoardInput = Il2CppNewPVZ.Game.BoardInput.BoardInput;
-using PuInputShovel = Il2CppNewPVZ.Game.BoardInput.Input_Shovel;
-using PuPlant = Il2CppNewPVZ.PlantEntity;
-#elif BEPINEX || RELEASE_BEPINEX
-using PuBoardInput = NewPVZ.Game.BoardInput.BoardInput;
-using PuInputShovel = NewPVZ.Game.BoardInput.Input_Shovel;
-using PuPlant = NewPVZ.PlantEntity;
 #endif
 
 namespace Magnetar_Client.Modules;

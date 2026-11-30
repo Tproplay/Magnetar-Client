@@ -1,4 +1,4 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 using System.Linq;
 using UnityEngine;
 
@@ -7,9 +7,6 @@ using System.Collections.Generic;
 
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
-using PuLawnMower = Il2CppNewPVZ.LawnMower;
-#elif BEPINEX || RELEASE_BEPINEX
-using PuLawnMower = NewPVZ.LawnMower;
 #endif
 
 namespace Magnetar_Client.Modules;

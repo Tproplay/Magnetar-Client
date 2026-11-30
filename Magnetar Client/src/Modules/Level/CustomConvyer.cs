@@ -2,11 +2,6 @@ using HarmonyLib;
 using Magnetar_Client.UI.Setting;
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
-using PuInGameUI = Il2CppNewPVZ.InGameUI;
-using PuPlantType = Il2CppNewPVZ.PlantType;
-#elif BEPINEX || RELEASE_BEPINEX
-using PuInGameUI = NewPVZ.InGameUI;
-using PuPlantType = NewPVZ.PlantType;
 #endif
 
 namespace Magnetar_Client.Modules;

@@ -4,15 +4,6 @@ using Magnetar_Client.UI.Setting;
 
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
-using PuNoticeType = Il2CppNewPVZ.NoticeType;
-using PuPlant = Il2CppNewPVZ.PlantEntity;
-using PuPlantType = Il2CppNewPVZ.PlantType;
-using PuShootComponent = Il2CppNewPVZ.ShootComponent;
-#elif BEPINEX || RELEASE_BEPINEX
-using PuNoticeType = NewPVZ.NoticeType;
-using PuPlant = NewPVZ.PlantEntity;
-using PuPlantType = NewPVZ.PlantType;
-using PuShootComponent = NewPVZ.ShootComponent;
 #endif
 
 namespace Magnetar_Client.Modules;

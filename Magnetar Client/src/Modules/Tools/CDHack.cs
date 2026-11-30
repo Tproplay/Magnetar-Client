@@ -5,15 +5,6 @@ using System.Collections.Generic;
 
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
-using PuCard = Il2CppNewPVZ.Card;
-using PuGlove = Il2CppNewPVZ.Glove;
-using PuInGameTool = Il2CppNewPVZ.InGameTool;
-using PuPlantType = Il2CppNewPVZ.PlantType;
-#elif BEPINEX || RELEASE_BEPINEX
-using PuCard = NewPVZ.Card;
-using PuGlove = NewPVZ.Glove;
-using PuInGameTool = NewPVZ.InGameTool;
-using PuPlantType = NewPVZ.PlantType;
 #endif
 
 namespace Magnetar_Client.Modules;

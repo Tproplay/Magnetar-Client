@@ -13,17 +13,9 @@ using UnityEngine;
 using Il2Cpp;
 using Il2CppGameLevel;
 using Il2CppTMPro;
-using PuEntityManager = Il2CppNewPVZ.EntityManager;
-using PuHealthComponent = Il2CppNewPVZ.HealthComponent;
-using PuZombie = Il2CppNewPVZ.ZombieEntity;
-using PuZombieType = Il2CppNewPVZ.ZombieType;
 #elif BEPINEX || RELEASE_BEPINEX
 using GameLevel;
 using TMPro;
-using PuEntityManager = NewPVZ.EntityManager;
-using PuHealthComponent = NewPVZ.HealthComponent;
-using PuZombie = NewPVZ.ZombieEntity;
-using PuZombieType = NewPVZ.ZombieType;
 #endif
 
 namespace Magnetar_Client.Modules;

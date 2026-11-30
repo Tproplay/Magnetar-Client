@@ -3,11 +3,6 @@ using Magnetar_Client.UI.Setting;
 using System.Collections.Generic;
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
-using PuCard = Il2CppNewPVZ.Card;
-using PuPlantType = Il2CppNewPVZ.PlantType;
-#elif BEPINEX || RELEASE_BEPINEX
-using PuCard = NewPVZ.Card;
-using PuPlantType = NewPVZ.PlantType;
 #endif
 
 namespace Magnetar_Client.Modules;

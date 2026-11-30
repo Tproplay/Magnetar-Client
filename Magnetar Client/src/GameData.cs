@@ -7,26 +7,8 @@ using Magnetar_Client.Core;
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
 using Il2CppTMPro;
-using PuBoard = Il2CppNewPVZ.Board;
-using PuBoardStatus = Il2CppNewPVZ.BoardStatus;
-using PuEntityManager = Il2CppNewPVZ.EntityManager;
-using PuGameEntity = Il2CppNewPVZ.GameEntity;
-using PuInGameUI = Il2CppNewPVZ.InGameUI;
-using PuPlant = Il2CppNewPVZ.PlantEntity;
-using PuZombie = Il2CppNewPVZ.ZombieEntity;
-using PuZombieType = Il2CppNewPVZ.ZombieType;
-using PuGameAPP = Il2CppNewPVZ.GameAPP;
 #elif BEPINEX || RELEASE_BEPINEX
 using TMPro;
-using PuBoard = NewPVZ.Board;
-using PuBoardStatus = NewPVZ.BoardStatus;
-using PuEntityManager = NewPVZ.EntityManager;
-using PuGameEntity = NewPVZ.GameEntity;
-using PuInGameUI = NewPVZ.InGameUI;
-using PuPlant = NewPVZ.PlantEntity;
-using PuZombie = NewPVZ.ZombieEntity;
-using PuZombieType = NewPVZ.ZombieType;
-using PuGameAPP = NewPVZ.GameAPP;
 #endif
 
 namespace Magnetar_Client;

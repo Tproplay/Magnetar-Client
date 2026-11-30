@@ -1,13 +1,8 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 using Magnetar_Client.UI.Setting;
 using System;
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
-using PuAudioManager = Il2CppNewPVZ.AudioManager;
-using PuSoundType = Il2CppNewPVZ.SoundType;
-#elif BEPINEX || RELEASE_BEPINEX
-using PuAudioManager = NewPVZ.AudioManager;
-using PuSoundType = NewPVZ.SoundType;
 #endif
 
 namespace Magnetar_Client.Modules;

@@ -6,9 +6,6 @@ using HarmonyLib;
 
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
-using PuBoard = Il2CppNewPVZ.Board;
-#elif BEPINEX || RELEASE_BEPINEX
-using PuBoard = NewPVZ.Board;
 #endif
 using UnityEngine;
 namespace Magnetar_Client.Modules;

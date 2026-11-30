@@ -7,16 +7,8 @@ using Magnetar_Client.Utils;
 
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
-using PuBulletType = Il2CppNewPVZ.BulletType;
-using PuEntityManager = Il2CppNewPVZ.EntityManager;
-using PuPlantType = Il2CppNewPVZ.PlantType;
-using PuZombieType = Il2CppNewPVZ.ZombieType;
 #elif BEPINEX || RELEASE_BEPINEX
 using BepInEx;
-using PuBulletType = NewPVZ.BulletType;
-using PuEntityManager = NewPVZ.EntityManager;
-using PuPlantType = NewPVZ.PlantType;
-using PuZombieType = NewPVZ.ZombieType;
 #endif
 
 namespace Magnetar_Client.UI;

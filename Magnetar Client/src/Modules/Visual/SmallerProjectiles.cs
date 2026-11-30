@@ -7,13 +7,6 @@ using UnityEngine;
 
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
-using PuBullet = Il2CppNewPVZ.BulletEntity;
-using PuBulletType = Il2CppNewPVZ.BulletType;
-using PuEntityManager = Il2CppNewPVZ.EntityManager;
-#elif BEPINEX || RELEASE_BEPINEX
-using PuBullet = NewPVZ.BulletEntity;
-using PuBulletType = NewPVZ.BulletType;
-using PuEntityManager = NewPVZ.EntityManager;
 #endif
 
 namespace Magnetar_Client.Modules;

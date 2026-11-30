@@ -12,12 +12,8 @@ using UnityEngine;
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
 using Il2CppPlaceRule;
-using PuEntityManager = Il2CppNewPVZ.EntityManager;
-using PuPlantType = Il2CppNewPVZ.PlantType;
 #elif BEPINEX || RELEASE_BEPINEX
 using PlaceRule;
-using PuEntityManager = NewPVZ.EntityManager;
-using PuPlantType = NewPVZ.PlantType;
 #endif
 
 namespace Magnetar_Client.Modules;

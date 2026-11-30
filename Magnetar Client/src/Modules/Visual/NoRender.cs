@@ -11,17 +11,6 @@ using Magnetar_Client.Api;
 
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
-using PuBullet = Il2CppNewPVZ.BulletEntity;
-using PuBulletType = Il2CppNewPVZ.BulletType;
-using PuCameraControl = Il2CppNewPVZ.CameraControl;
-using PuEntityManager = Il2CppNewPVZ.EntityManager;
-using PuSun = Il2CppNewPVZ.Sun;
-#elif BEPINEX || RELEASE_BEPINEX
-using PuBullet = NewPVZ.BulletEntity;
-using PuBulletType = NewPVZ.BulletType;
-using PuCameraControl = NewPVZ.CameraControl;
-using PuEntityManager = NewPVZ.EntityManager;
-using PuSun = NewPVZ.Sun;
 #endif
 
 namespace Magnetar_Client.Modules;

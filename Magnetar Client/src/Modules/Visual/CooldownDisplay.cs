@@ -8,12 +8,8 @@ using UnityEngine;
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
 using Il2CppTMPro;
-using PuCard = Il2CppNewPVZ.Card;
-using PuGlove = Il2CppNewPVZ.Glove;
 #elif BEPINEX || RELEASE_BEPINEX
 using TMPro;
-using PuCard = NewPVZ.Card;
-using PuGlove = NewPVZ.Glove;
 #endif
 
 namespace Magnetar_Client.Modules;

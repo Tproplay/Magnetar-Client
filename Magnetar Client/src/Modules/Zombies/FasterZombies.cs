@@ -6,9 +6,6 @@ using System.Collections.Generic;
 
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
-using PuZombieType = Il2CppNewPVZ.ZombieType;
-#elif BEPINEX || RELEASE_BEPINEX
-using PuZombieType = NewPVZ.ZombieType;
 #endif
 
 namespace Magnetar_Client.Modules;

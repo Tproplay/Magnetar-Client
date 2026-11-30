@@ -8,10 +8,8 @@ using UnityEngine;
 
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
-using PuBoardSpawner = Il2CppNewPVZ.BoardSpawner;
 #elif BEPINEX || RELEASE_BEPINEX
 using BepInEx.Unity.IL2CPP.Utils;
-using PuBoardSpawner = NewPVZ.BoardSpawner;
 #endif
 
 namespace Magnetar_Client.Modules;

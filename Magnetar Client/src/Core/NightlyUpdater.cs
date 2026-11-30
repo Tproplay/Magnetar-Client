@@ -27,7 +27,17 @@ internal static class NightlyUpdater
     // Direct public release asset URLs (no authentication required)
     private const string BuildInfoUrl = $"https://github.com/{Repo}/releases/download/{ReleaseTag}/nightly-build.txt";
     private const string ReleaseApiUrl = $"https://api.github.com/repos/{Repo}/releases/tags/{ReleaseTag}";
-    private const string DownloadUrl   = $"https://github.com/{Repo}/releases/download/{ReleaseTag}/MagnetarClient-MelonLoader.zip";
+
+    private static string GetDownloadUrl()
+    {
+        string assetName = MagnetarInfo.Platform switch
+        {
+            MagnetarInfo.PlatformType.Android => "MagnetarClient-Android.zip",
+            MagnetarInfo.PlatformType.BepInEx => "MagnetarClient-BepInEx.zip",
+            _ => "MagnetarClient-MelonLoader.zip"
+        };
+        return $"https://github.com/{Repo}/releases/download/{ReleaseTag}/{assetName}";
+    }
 
     // ── Entry Point ───────────────────────────────────────────────────────────
 
@@ -112,12 +122,13 @@ internal static class NightlyUpdater
         Exception downloadError = null;
         string tempZipPath = Path.Combine(Path.GetTempPath(), $"magnetar_nightly_b{remoteBuild}.zip");
 
+        string downloadUrl = GetDownloadUrl();
         var tDownload = System.Threading.Tasks.Task.Run(async () =>
         {
             try
             {
                 using var client = MakeClient();
-                byte[] data = await client.GetByteArrayAsync(DownloadUrl);
+                byte[] data = await client.GetByteArrayAsync(downloadUrl);
                 await File.WriteAllBytesAsync(tempZipPath, data);
             }
             catch (Exception ex) { downloadError = ex; }
@@ -137,6 +148,7 @@ internal static class NightlyUpdater
         try
         {
             string modsDir = PathsManager.ModsDir;
+            string loaderRootDir = Directory.GetParent(modsDir)?.FullName ?? modsDir;
 
             using var zip = ZipFile.OpenRead(tempZipPath);
             foreach (var entry in zip.Entries)
@@ -145,28 +157,59 @@ internal static class NightlyUpdater
                     continue;
 
                 string entryName = entry.FullName.Replace('\\', '/');
+                string fileName = Path.GetFileName(entryName);
 
-                // DLL staged for next launch
-                if (entryName.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
+                // Skip non-runtime package metadata/docs
+                if (fileName.Equals("How to install.txt", StringComparison.OrdinalIgnoreCase) ||
+                    entryName.Equals("icon.png", StringComparison.OrdinalIgnoreCase) ||
+                    entryName.Equals("modpack.json", StringComparison.OrdinalIgnoreCase))
                 {
-                    string updatePath = Path.Combine(modsDir, "Magnetar Client.dll.update");
-                    entry.ExtractToFile(updatePath, overwrite: true);
-                    DebugLogger.Msg("[NightlyUpdater] New DLL staged as 'Magnetar Client.dll.update'. It will be applied automatically on next launch.");
                     continue;
                 }
 
-                // Data files: strip leading "Mods/" if present
-                string relativePath = entryName;
-                if (relativePath.StartsWith("Mods/", StringComparison.OrdinalIgnoreCase))
-                    relativePath = relativePath.Substring("Mods/".Length);
+                // Stage main Magnetar Client DLL (Android replaces directly; PC stages .update for Launch_Game.bat)
+                if (fileName.Equals("Magnetar Client.dll", StringComparison.OrdinalIgnoreCase))
+                {
+                    string updatePath = Path.Combine(modsDir, "Magnetar Client.dll.update");
+                    entry.ExtractToFile(updatePath, overwrite: true);
 
-                string destPath = Path.Combine(modsDir, relativePath.Replace('/', Path.DirectorySeparatorChar));
+                    if (MagnetarInfo.Platform == MagnetarInfo.PlatformType.Android)
+                    {
+                        string livePath = Path.Combine(modsDir, "Magnetar Client.dll");
+                        try
+                        {
+                            File.Move(updatePath, livePath, overwrite: true);
+                            DebugLogger.Msg("[NightlyUpdater] Android DLL updated directly. Restart the game to load the new build.");
+                        }
+                        catch (Exception ex)
+                        {
+                            DebugLogger.Warning($"[NightlyUpdater] Direct Android DLL replace failed ({ex.Message}); kept 'Magnetar Client.dll.update'.");
+                        }
+                    }
+                    else
+                    {
+                        DebugLogger.Msg("[NightlyUpdater] New DLL staged as 'Magnetar Client.dll.update'. It will be applied automatically on next launch.");
+                    }
+                    continue;
+                }
+
+                string destPath = ResolveDestinationPath(entryName, modsDir, loaderRootDir);
+                if (string.IsNullOrEmpty(destPath))
+                    continue;
+
                 string destDir = Path.GetDirectoryName(destPath);
-
-                if (!Directory.Exists(destDir))
+                if (!string.IsNullOrEmpty(destDir) && !Directory.Exists(destDir))
                     Directory.CreateDirectory(destDir);
 
-                entry.ExtractToFile(destPath, overwrite: true);
+                try
+                {
+                    entry.ExtractToFile(destPath, overwrite: true);
+                }
+                catch (IOException ex)
+                {
+                    // Loaded dependency DLLs (e.g. DiscordRPC, Newtonsoft.Json, AudioImportLib) may be locked while running
+                    DebugLogger.Warning($"[NightlyUpdater] Skipped locked file '{entryName}': {ex.Message}");
+                }
             }
 
             DebugLogger.Msg($"[NightlyUpdater] Data files updated to Build {remoteBuild}! Changes take effect on next launch.");
@@ -179,6 +222,37 @@ internal static class NightlyUpdater
         {
             try { File.Delete(tempZipPath); } catch { }
         }
+    }
+
+    private static string ResolveDestinationPath(string entryName, string modsDir, string loaderRootDir)
+    {
+        // MelonLoader: Mods/... -> modsDir, UserLibs/... -> loaderRootDir/UserLibs/...
+        if (entryName.StartsWith("Mods/", StringComparison.OrdinalIgnoreCase))
+            return CombineRelative(modsDir, entryName.Substring("Mods/".Length));
+
+        if (entryName.StartsWith("UserLibs/", StringComparison.OrdinalIgnoreCase))
+            return CombineRelative(loaderRootDir, entryName);
+
+        // BepInEx (PC): BepInEx/plugins/... -> modsDir, BepInEx/core/... -> loaderRootDir/core/...
+        if (entryName.StartsWith("BepInEx/plugins/", StringComparison.OrdinalIgnoreCase))
+            return CombineRelative(modsDir, entryName.Substring("BepInEx/plugins/".Length));
+
+        if (entryName.StartsWith("BepInEx/core/", StringComparison.OrdinalIgnoreCase))
+            return CombineRelative(Path.Combine(loaderRootDir, "core"), entryName.Substring("BepInEx/core/".Length));
+
+        // Android: plugins/... -> modsDir, core/... -> loaderRootDir/core/...
+        if (entryName.StartsWith("plugins/", StringComparison.OrdinalIgnoreCase))
+            return CombineRelative(modsDir, entryName.Substring("plugins/".Length));
+
+        if (entryName.StartsWith("core/", StringComparison.OrdinalIgnoreCase))
+            return CombineRelative(Path.Combine(loaderRootDir, "core"), entryName.Substring("core/".Length));
+
+        return CombineRelative(modsDir, entryName);
+    }
+
+    private static string CombineRelative(string baseDir, string relativeUnixPath)
+    {
+        return Path.Combine(baseDir, relativeUnixPath.Replace('/', Path.DirectorySeparatorChar));
     }
 
     private static HttpClient MakeClient()

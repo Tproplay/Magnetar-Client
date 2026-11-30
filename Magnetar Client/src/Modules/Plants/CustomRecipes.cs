@@ -189,7 +189,9 @@ public class CustomRecipes : Module
         {
             if (Active)
             {
+                SyncMixDataRecipes();
                 SyncNefRecipes();
+                SyncPuFusionRecipes();
             }
         };
 
@@ -258,7 +260,11 @@ public class CustomRecipes : Module
     private void RebuildPuLookup()
     {
         _puStandardLookup.Clear();
-        if (!Active || PuRecipeSections == null) return;
+        if (!Active || PuRecipeSections == null)
+        {
+            RestorePuFusionRecipes();
+            return;
+        }
 
         foreach (var sec in PuRecipeSections.Sections)
         {
@@ -274,6 +280,75 @@ public class CustomRecipes : Module
             _puStandardLookup[(a, b)] = r;
             if (bi) _puStandardLookup.TryAdd((b, a), r);
         }
+
+        SyncPuFusionRecipes();
+    }
+
+    private readonly List<(Il2CppSystem.ValueTuple<PlantType, PlantType> Key, bool HadOriginal, PlantType OriginalValue)> _mixDataBackups = new();
+    private readonly List<(Il2CppSystem.ValueTuple<PuPlantType, PuPlantType> Key, bool HadOriginal, PuPlantType OriginalValue)> _puFusionBackups = new();
+
+    private void SyncMixDataRecipes()
+    {
+        RestoreMixDataRecipes();
+        if (!Active || MixData._recipes == null || _standardLookup.Count == 0) return;
+
+        foreach (var kvp in _standardLookup)
+        {
+            var key = new Il2CppSystem.ValueTuple<PlantType, PlantType>(kvp.Key.Item1, kvp.Key.Item2);
+            bool hadOrig = MixData._recipes.TryGetValue(key, out PlantType orig);
+            _mixDataBackups.Add((key, hadOrig, orig));
+            MixData._recipes[key] = kvp.Value;
+        }
+    }
+
+    private void RestoreMixDataRecipes()
+    {
+        if (_mixDataBackups.Count == 0) return;
+        if (MixData._recipes != null)
+        {
+            for (int i = _mixDataBackups.Count - 1; i >= 0; i--)
+            {
+                var entry = _mixDataBackups[i];
+                if (entry.HadOriginal)
+                    MixData._recipes[entry.Key] = entry.OriginalValue;
+                else
+                    MixData._recipes.Remove(entry.Key);
+            }
+        }
+        _mixDataBackups.Clear();
+    }
+
+    private void SyncPuFusionRecipes()
+    {
+        RestorePuFusionRecipes();
+        var dic = PuEntityManager.Instance?.fusionRecipes;
+        if (!Active || dic == null || _puStandardLookup.Count == 0) return;
+
+        foreach (var kvp in _puStandardLookup)
+        {
+            var key = new Il2CppSystem.ValueTuple<PuPlantType, PuPlantType>(kvp.Key.Item1, kvp.Key.Item2);
+            bool hadOrig = dic.TryGetValue(key, out PuPlantType orig);
+            _puFusionBackups.Add((key, hadOrig, orig));
+            dic[key] = kvp.Value;
+        }
+    }
+
+    private void RestorePuFusionRecipes()
+    {
+        if (_puFusionBackups.Count == 0) return;
+        var dic = PuEntityManager.Instance?.fusionRecipes;
+        if (dic != null)
+        {
+            for (int i = _puFusionBackups.Count - 1; i >= 0; i--)
+            {
+                var entry = _puFusionBackups[i];
+                if (entry.HadOriginal)
+                    dic[entry.Key] = entry.OriginalValue;
+                else
+                    dic.Remove(entry.Key);
+            }
+        }
+        _puFusionBackups.Clear();
     }
 
     private Dictionary<int, string> BuildTypeCustomNames()
@@ -368,6 +443,8 @@ public class CustomRecipes : Module
 
     public override void OnDisable()
     {
+        RestoreMixDataRecipes();
+        RestorePuFusionRecipes();
         _standardLookup.Clear();
         _puStandardLookup.Clear();
         _mixBombByMiddle.Clear();
@@ -439,6 +516,7 @@ public class CustomRecipes : Module
     private void RebuildAndSync()
     {
         RebuildRecipeLookups();
+        SyncMixDataRecipes();
         SyncNefRecipes();
     }
 
@@ -788,50 +866,6 @@ public class CustomRecipes : Module
     }
 
     // Harmony Patches
-    [HarmonyPatch(typeof(MixData), nameof(MixData.TryGetMix))]
-    public static class MixDataTryGetMixPatch
-    {
-        [ThreadStatic]
-        private static bool _bypassCustomLookup;
-
-        [HarmonyPrefix]
-        public static bool Prefix(PlantType a, PlantType b, ref PlantType c, bool order, ref bool __result)
-        {
-            if (_bypassCustomLookup || instance == null || !instance.Active) return true;
-            if (instance._standardLookup.Count == 0) return true;
-
-            if (instance._standardLookup.TryGetValue((a, b), out PlantType exactResult))
-            {
-                c = exactResult;
-                __result = true;
-                return false;
-            }
-
-            if (!order && instance._standardLookup.TryGetValue((b, a), out PlantType reverseResult))
-            {
-                bool hasExactVanilla;
-                _bypassCustomLookup = true;
-                try
-                {
-                    hasExactVanilla = MixData.TryGetMix(a, b, out _, true);
-                }
-                finally
-                {
-                    _bypassCustomLookup = false;
-                }
-
-                if (!hasExactVanilla)
-                {
-                    c = reverseResult;
-                    __result = true;
-                    return false;
-                }
-            }
-
-            return true;
-        }
-    }
-
     [HarmonyPatch(typeof(MixBombRule), nameof(MixBombRule.Check))]
     public static class MixBombRuleCheckPatch
     {
@@ -1001,23 +1035,6 @@ public class CustomRecipes : Module
                 PendingResult = PlantType.Nothing;
                 CapturedSpawn = null;
             }
-        }
-    }
-
-    [HarmonyPatch(typeof(PuEntityManager), nameof(PuEntityManager.TryGetFusionResult))]
-    public static class PuEntityManagerTryGetFusionResultPatch
-    {
-        [HarmonyPrefix]
-        public static bool Prefix(PuPlantType incoming, PuPlantType existing, ref PuPlantType result, ref bool __result)
-        {
-            if (instance == null || !instance.Active) return true;
-            if (instance._puStandardLookup.TryGetValue((incoming, existing), out PuPlantType customResult))
-            {
-                result = customResult;
-                __result = true;
-                return false;
-            }
-            return true;
         }
     }
 }

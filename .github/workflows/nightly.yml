@@ -105,11 +105,11 @@ jobs:
           echo "build_date=$buildDate" >> $env:GITHUB_OUTPUT
           echo "short_sha=$shortSha" >> $env:GITHUB_OUTPUT
 
-      # 1. Android first (highest probability of failure)
-      - name: Compile Mod (Nightly_Android)
+      # 1. Android first (highest probability of failure, release config)
+      - name: Compile Mod (Android)
         run: >
           dotnet build "Magnetar Client/Magnetar Client.csproj"
-          --configuration Nightly_Android
+          --configuration Android
           /p:PostBuildEvent=
           -p:GenerateAssemblyInfo=false
           --nologo
@@ -196,15 +196,15 @@ jobs:
           if (Test-Path "Builds/Assets/Android/icon.png")     { Copy-Item "Builds/Assets/Android/icon.png"     $stageAndroid -Force }
           if (Test-Path "Builds/Assets/Android/modpack.json") { Copy-Item "Builds/Assets/Android/modpack.json" $stageAndroid -Force }
 
-          Copy-Item "Magnetar Client/bin/Nightly_Android/Magnetar Client.dll" $andPlugins -Force
+          Copy-Item "Magnetar Client/bin/Android/Magnetar Client.dll" $andPlugins -Force
           Copy-MagnetarData -TargetDataDir $andData -TargetPlatform "android"
 
           Copy-Item "Addons/Audio Addon/Project/bin/BepInEx/AudioAddon.dll"                     "$andData/Addons" -Force
           Copy-Item "Addons/Audio Addon/Project/bin/BepInEx/SherkeyXD.BepInEx-Sounds-Loader.dll" $andPlugins -Force
           Copy-Item "Addons/Advanced Difficulty/Project/bin/BepInEx/AdvancedDifficulty.dll"      "$andData/Addons" -Force
 
-          if (Test-Path "Magnetar Client/bin/Nightly_Android/Newtonsoft.Json.dll") {
-              Copy-Item "Magnetar Client/bin/Nightly_Android/Newtonsoft.Json.dll" $andCore -Force
+          if (Test-Path "Magnetar Client/bin/Android/Newtonsoft.Json.dll") {
+              Copy-Item "Magnetar Client/bin/Android/Newtonsoft.Json.dll" $andCore -Force
           }
 
           Compress-Archive -Path "$stageAndroid/*" -DestinationPath "MagnetarClient-Android.zip" -Force
@@ -331,7 +331,7 @@ jobs:
           | **Version** | `${{ steps.version.outputs.version }}` |
           | **Build Number** | `${{ steps.version.outputs.build_number }}` |
           | **Targets** | Android, MelonLoader, BepInEx (FULL, no Translations) |
-          | **Build Order** | `Nightly_Android` → `Nightly_Melon` → `Nightly_Bepinex` |
+          | **Build Order** | `Android` → `Nightly_Melon` → `Nightly_Bepinex` |
           | **Branch** | `${{ github.ref_name }}` |
           | **Commit** | `${{ github.sha }}` |
           | **Release Tag** | `nightly` |

@@ -30,12 +30,9 @@ internal static class NightlyUpdater
 
     private static string GetDownloadUrl()
     {
-        string assetName = MagnetarInfo.Platform switch
-        {
-            MagnetarInfo.PlatformType.Android => "MagnetarClient-Android.zip",
-            MagnetarInfo.PlatformType.BepInEx => "MagnetarClient-BepInEx.zip",
-            _ => "MagnetarClient-MelonLoader.zip"
-        };
+        string assetName = MagnetarInfo.Platform == MagnetarInfo.PlatformType.BepInEx
+            ? "MagnetarClient-BepInEx.zip"
+            : "MagnetarClient-MelonLoader.zip";
         return $"https://github.com/{Repo}/releases/download/{ReleaseTag}/{assetName}";
     }
 
@@ -167,29 +164,12 @@ internal static class NightlyUpdater
                     continue;
                 }
 
-                // Stage main Magnetar Client DLL (Android replaces directly; PC stages .update for Launch_Game.bat)
+                // Stage main Magnetar Client DLL for next launch (do not overwrite other DLLs into .update)
                 if (fileName.Equals("Magnetar Client.dll", StringComparison.OrdinalIgnoreCase))
                 {
                     string updatePath = Path.Combine(modsDir, "Magnetar Client.dll.update");
                     entry.ExtractToFile(updatePath, overwrite: true);
-
-                    if (MagnetarInfo.Platform == MagnetarInfo.PlatformType.Android)
-                    {
-                        string livePath = Path.Combine(modsDir, "Magnetar Client.dll");
-                        try
-                        {
-                            File.Move(updatePath, livePath, overwrite: true);
-                            DebugLogger.Msg("[NightlyUpdater] Android DLL updated directly. Restart the game to load the new build.");
-                        }
-                        catch (Exception ex)
-                        {
-                            DebugLogger.Warning($"[NightlyUpdater] Direct Android DLL replace failed ({ex.Message}); kept 'Magnetar Client.dll.update'.");
-                        }
-                    }
-                    else
-                    {
-                        DebugLogger.Msg("[NightlyUpdater] New DLL staged as 'Magnetar Client.dll.update'. It will be applied automatically on next launch.");
-                    }
+                    DebugLogger.Msg("[NightlyUpdater] New DLL staged as 'Magnetar Client.dll.update'. It will be applied automatically on next launch.");
                     continue;
                 }
 

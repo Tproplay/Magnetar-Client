@@ -11,7 +11,7 @@
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-		<Configurations>melonloader;Release_Melon;Nightly_Melon;Bepinex;Release_bepinex;Nightly_Bepinex;Android;Nightly_Android</Configurations>
+		<Configurations>melonloader;Release_Melon;Nightly_Melon;Bepinex;Release_bepinex;Nightly_Bepinex;Android</Configurations>
 	</PropertyGroup>
 
 	<!-- Suppress higher-version framework conflict warnings across interop stubs -->

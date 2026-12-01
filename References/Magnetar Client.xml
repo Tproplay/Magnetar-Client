@@ -125,6 +125,194 @@
             automatically discovered and registered by AddonManager.
             </summary>
         </member>
+        <member name="T:Magnetar_Client.Api.ModifierOp">
+            <summary>
+            Operations supported when registering a stat modifier in <see cref="T:Magnetar_Client.Api.EntityStatManager"/>.
+            Modifiers are keyed by <c>(Owner, Stat, Op)</c>, allowing a single module to hold
+            <see cref="F:Magnetar_Client.Api.ModifierOp.PreAdd"/>, <see cref="F:Magnetar_Client.Api.ModifierOp.Multiply"/>, and <see cref="F:Magnetar_Client.Api.ModifierOp.PostAdd"/> on the same stat.
+            Evaluation order: BaseOverride -&gt; PreAdd -&gt; Multiply (Rate/Product) -&gt; PostAdd -&gt; Clamp.
+            </summary>
+        </member>
+        <member name="F:Magnetar_Client.Api.ModifierOp.BaseOverride">
+            <summary>Replaces the entity's effective base value before PreAdd and multipliers.</summary>
+        </member>
+        <member name="F:Magnetar_Client.Api.ModifierOp.PreAdd">
+            <summary>Flat addition applied to the effective base before multipliers.</summary>
+        </member>
+        <member name="F:Magnetar_Client.Api.ModifierOp.Multiply">
+            <summary>
+            Scaling multiplier. Under <see cref="F:Magnetar_Client.Api.StatStackMode.HybridRate"/>: values &gt;= 1 stack additively
+            onto base (1 + sum(m - 1)) and values &lt; 1 stack multiplicatively afterward, clamped to &gt;= 0.01.
+            Under <see cref="F:Magnetar_Client.Api.StatStackMode.MultiplicativeOnly"/>: all values multiply together.
+            </summary>
+        </member>
+        <member name="F:Magnetar_Client.Api.ModifierOp.PostAdd">
+            <summary>Flat addition applied after multipliers.</summary>
+        </member>
+        <member name="T:Magnetar_Client.Api.StatStackMode">
+            <summary>
+            Controls how multiple <see cref="F:Magnetar_Client.Api.ModifierOp.Multiply"/> modifiers combine on a stat.
+            </summary>
+        </member>
+        <member name="F:Magnetar_Client.Api.StatStackMode.HybridRate">
+            <summary>
+            Values &gt;= 1 add onto base (1 + sum(m - 1)); values &lt; 1 multiply afterward; final factor clamped &gt;= 0.01.
+            </summary>
+        </member>
+        <member name="F:Magnetar_Client.Api.StatStackMode.MultiplicativeOnly">
+            <summary>
+            Pure product of all multipliers (e.g., two 0.5x scales = 0.25x).
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Api.StatKind">
+            <summary>
+            Distinguishes fixed spawn-time stats from dynamic values that the game mutates at runtime.
+            </summary>
+        </member>
+        <member name="F:Magnetar_Client.Api.StatKind.Base">
+            <summary>Captured once at spawn/registration (e.g. MaxHealth, AttackDamage, AttackInterval).</summary>
+        </member>
+        <member name="F:Magnetar_Client.Api.StatKind.Live">
+            <summary>
+            Re-captured whenever no active modifiers target this stat on the entity,
+            preserving runtime game changes (e.g. slows, size changes, facing flips).
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Api.StatField`1">
+            <summary>
+            Non-generic base descriptor for a tracked stat on <typeparamref name="TEntity"/>.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Api.IntStatField`1">
+            <summary>
+            Stat descriptor for an integer property on <typeparamref name="TEntity"/>.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Api.FloatStatField`1">
+            <summary>
+            Stat descriptor for a floating-point property on <typeparamref name="TEntity"/>.
+            Supports <see cref="P:Magnetar_Client.Api.StatField`1.Inverted"/> for rate-to-interval stats (interval = baseInterval / finalRate).
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Api.Vector3StatField`1">
+            <summary>
+            Stat descriptor for a <see cref="T:UnityEngine.Vector3"/> scale property on <typeparamref name="TEntity"/>.
+            Uses <see cref="F:Magnetar_Client.Api.StatStackMode.MultiplicativeOnly"/> and <see cref="F:Magnetar_Client.Api.StatKind.Live"/> by default.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Api.AnimSpeedStatField`1">
+            <summary>
+            Generic descriptor for entity animation speed, capturing and restoring both
+            an entity's internal speed field and its <see cref="P:UnityEngine.Animator.speed"/> independently.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Api.PlantAnimSpeedStatField">
+            <summary>
+            Specialized descriptor for <see cref="T:Il2Cpp.Plant"/> animation speed, capturing and restoring
+            both <c>thePlantSpeed</c> and the <see cref="P:UnityEngine.Animator.speed"/> independently if they differ.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Api.HealthPoolStatField`1">
+            <summary>
+            Stat descriptor for a paired (MaxHealth, CurrentHealth) pool on <typeparamref name="TEntity"/>.
+            Uses <see cref="T:System.Double"/> precision and caches the HP ratio to prevent rounding drift across module toggles.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Api.PlantStats">
+            <summary>
+            Built-in stat descriptors for <see cref="T:Il2Cpp.Plant"/>.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Api.ZombieStats">
+            <summary>
+            Built-in stat descriptors for <see cref="T:Il2Cpp.Zombie"/>.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Api.PuPlantStats">
+            <summary>
+            Built-in stat descriptors for NewPVZ <see cref="T:Il2CppNewPVZ.PlantEntity"/>.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Api.PuZombieStats">
+            <summary>
+            Built-in stat descriptors for NewPVZ <see cref="T:Il2CppNewPVZ.ZombieEntity"/>.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Api.EntityStatManager">
+            <summary>
+            Unified, extensible stat manager for Plants, Zombies, and arbitrary addon entities.
+            Maintains baselines and recomputes stats deterministically from modifiers keyed by (Owner, Stat, Op).
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.EntityStatManager.ClearAll">
+            <summary>
+            Clears all tracked entity instances across all entity types.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.EntityStatManager.Register``1(``0)">
+            <summary>
+            Registers an entity instance and captures its baseline stats, then applies active modifiers.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.EntityStatManager.ReRegister``1(``0)">
+            <summary>
+            Forces a fresh baseline capture for pooled/recycled entities (e.g. Bullet.InitData).
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.EntityStatManager.Unregister``1(``0)">
+            <summary>
+            Unregisters an entity when destroyed or despawned.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.EntityStatManager.SetModifier``1(System.String,Magnetar_Client.Api.StatField{``0},Magnetar_Client.Api.ModifierOp,System.Double,System.Func{``0,System.Boolean})">
+            <summary>
+            Registers or updates a static modifier keyed by <c>(owner, stat, op)</c>
+            and re-evaluates all tracked entities of that type.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.EntityStatManager.SetModifier``1(System.String,Magnetar_Client.Api.StatField{``0},Magnetar_Client.Api.ModifierOp,System.Func{``0,System.Double},System.Func{``0,System.Boolean})">
+            <summary>
+            Registers or updates a dynamic per-entity modifier keyed by <c>(owner, stat, op)</c>
+            and re-evaluates all tracked entities of that type.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.EntityStatManager.RemoveModifier``1(System.String,Magnetar_Client.Api.StatField{``0},Magnetar_Client.Api.ModifierOp)">
+            <summary>
+            Removes a specific modifier keyed by <c>(owner, stat, op)</c>
+            and re-evaluates all tracked entities of that type.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.EntityStatManager.RemoveModifier``1(System.String,Magnetar_Client.Api.StatField{``0})">
+            <summary>
+            Removes all modifiers for <c>(owner, stat)</c> across all <see cref="T:Magnetar_Client.Api.ModifierOp"/>s
+            and re-evaluates all tracked entities of that type.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.EntityStatManager.AddBase``1(``0,Magnetar_Client.Api.StatField{``0},System.Double)">
+            <summary>
+            Permanently adds to an entity's captured baseline (e.g. ClampZombies absorption).
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.EntityStatManager.SetBase``1(``0,Magnetar_Client.Api.StatField{``0},System.Double)">
+            <summary>
+            Overwrites an entity's captured baseline value (e.g. snapping back to vanilla baseline after spawn-time template overrides).
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.EntityStatManager.MultiplyBase``1(``0,Magnetar_Client.Api.StatField{``0},System.Double)">
+            <summary>
+            Permanently multiplies an entity's captured baseline.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.EntityStatManager.Evaluate``1(``0)">
+            <summary>
+            Re-evaluates all active modifiers on a single entity.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.EntityStatManager.EvaluateAll``1">
+            <summary>
+            Re-evaluates all active modifiers across all tracked entities of type <typeparamref name="TEntity"/>.
+            </summary>
+        </member>
         <member name="T:Magnetar_Client.Api.ServicePriority">
             <summary>
             Common priorities for deterministic execution order. Lower numbers execute earlier.
@@ -461,6 +649,16 @@
             <remarks>
             BepInEx:
             Game Folder / BepInEx / config / Custom_Setups.json
+            </remarks>
+        </member>
+        <member name="P:Magnetar_Client.Api.PathsManager.ChestPresetsDir">
+            <summary>
+            Melonloader:
+            Game Folder / UserData / Chest_Presets
+            </summary>
+            <remarks>
+            BepInEx:
+            Game Folder / BepInEx / config / Chest_Presets
             </remarks>
         </member>
         <member name="P:Magnetar_Client.Api.PathsManager.AddonsDir">
@@ -841,6 +1039,39 @@
             Instance of Board Active.
             </summary>
         </member>
+        <member name="F:Magnetar_Client.GameData.PuBoardInstance">
+            <summary>
+            Active NewPVZ (Parallel Universe) Board instance.
+            </summary>
+        </member>
+        <member name="F:Magnetar_Client.GameData.PuBoardInstanceIsNull">
+            <summary>
+            True when no NewPVZ Board is currently active.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.GameData.InAnyBoard">
+            <summary>
+            True when either a legacy Board or a NewPVZ Board is active.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.GameData.PuPlantList">
+            <summary>Returns a snapshot list of active NewPVZ plants on the current board.</summary>
+        </member>
+        <member name="P:Magnetar_Client.GameData.PuZombieList">
+            <summary>Returns a snapshot list of active NewPVZ zombies on the current board.</summary>
+        </member>
+        <member name="F:Magnetar_Client.GameData.OnPuPlantSpawned">
+            <summary>Invoked when a NewPVZ PlantEntity is spawned/registered.</summary>
+        </member>
+        <member name="F:Magnetar_Client.GameData.OnPuPlantDie">
+            <summary>Invoked when a NewPVZ PlantEntity dies.</summary>
+        </member>
+        <member name="F:Magnetar_Client.GameData.OnPuZombieSpawned">
+            <summary>Invoked when a NewPVZ ZombieEntity is spawned/registered.</summary>
+        </member>
+        <member name="F:Magnetar_Client.GameData.OnPuZombieDie">
+            <summary>Invoked when a NewPVZ ZombieEntity dies.</summary>
+        </member>
         <member name="F:Magnetar_Client.GameData.WheelInstance">
             <summary>
             Instance of Wheel Barrow.
@@ -1004,6 +1235,26 @@
         <member name="P:Magnetar_Client.GameData.StatusCheck.InGamePaused">
             <summary>
             Checks if the player is in a level and has paused the game
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.GameData.StatusCheck.InPUMainMenu">
+            <summary>
+            Checks if the player is in the Parallel Universe MainMenu
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.GameData.StatusCheck.InPUAlmanac">
+            <summary>
+            Checks if the player is checking the Parallel Universe Almanac
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.GameData.StatusCheck.InPUAdventureMenu">
+            <summary>
+            Checks if the player is checking the Parallel Universe Adventure Mode
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.GameData.StatusCheck.OnPUMainMenu">
+            <summary>
+            Checks if the player is specifically on the Parallel Universe MainMenu
             </summary>
         </member>
         <member name="T:Magnetar_Client.HUDElements.ActiveModules">
@@ -1263,6 +1514,11 @@
             Runs once when the module's setting window is closed.
             </summary>
         </member>
+        <member name="M:Magnetar_Client.Modules.Module.OnSettingsRestored">
+            <summary>
+            Runs once when the module's settings are restored from persistent profile storage.
+            </summary>
+        </member>
         <member name="M:Magnetar_Client.Modules.Module.OnUpdate">
             <summary>
             Runs every frame regardless of whether the module is active or not.
@@ -1387,9 +1643,34 @@
             Registers a new category or returns an existing one if already registered.
             </summary>
         </member>
-        <member name="M:Magnetar_Client.Modules.FasterPlants.TryGetPlantMultipliers(System.Int32,System.Single@,System.Single@,System.Single@)">
+        <member name="M:Magnetar_Client.Modules.ChestPreset.GetOrCreateEndChestDict">
             <summary>
-            Priority: Highest-index Section > Lowest-index Section > Global General Settings.
+            Retrieves or creates the global Ender Chest dictionary from Board.Instance.somethings["endChest"].
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Modules.ChestPreset.GetTargetDictionary(Il2Cpp.Pumpiner@)">
+            <summary>
+            Resolves the target PumpinerPlants dictionary based on the currently selected TargetMode.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Modules.ChestPreset.CreatePlant_SetPlant_Patch">
+            <summary>
+            Injects queued preset plant inventories into newly planted Pumpkin Chests.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Modules.NoChestStorageLimit.Pumpiner_Start_Patch">
+            <summary>
+            Expands the initial capacity when a Pumpkin Chest initializes.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Modules.NoChestStorageLimit.Pumpiner_Add_Patch">
+            <summary>
+            Bypasses both the stack size limit and the slot count limit in Pumpiner.Add.
+            </summary>
+        </member>
+        <member name="F:Magnetar_Client.Modules.CooldownDisplay.AutoCompleteArgs">
+            <summary>
+            Autocomplete variable names available inside <see cref="F:Magnetar_Client.Modules.CooldownDisplay.FormatString"/>.
             </summary>
         </member>
         <member name="T:Magnetar_Client.UI.AnimationHandler">
@@ -1483,6 +1764,16 @@
             Manages loading textures and fonts.
             </summary>
         </member>
+        <member name="P:Magnetar_Client.UI.ResourceManager.DefaultFont">
+            <summary>
+            The default client font loaded from the Magnetar UI AssetBundle or Resources.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.ResourceManager.DefaultFontAsset">
+            <summary>
+            TextMeshPro font asset generated from <see cref="P:Magnetar_Client.UI.ResourceManager.DefaultFont"/>.
+            </summary>
+        </member>
         <member name="M:Magnetar_Client.UI.ResourceManager.LoadClientBundle">
             <summary>
             Loads the 'magnetar_ui' Asset Bundle
@@ -1531,6 +1822,21 @@
         <member name="M:Magnetar_Client.UI.ResourceManager.GetBulletTexture(Il2Cpp.BulletType)">
             <summary>
             Gets the texture of bullet from <see cref="P:Il2Cpp.ResourcesManager.bulletPrefabs"/>
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.ResourceManager.GetPuPlantTexture(System.Int32)">
+            <summary>
+            Gets the texture of a NewPVZ (Parallel Universe) plant from <c>EntityManager.plantPreviews</c>.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.ResourceManager.GetPuZombieTexture(System.Int32)">
+            <summary>
+            Gets the texture of a NewPVZ (Parallel Universe) zombie from <c>EntityManager.zombiePreviews</c>.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.ResourceManager.GetPuBulletTexture(System.Int32)">
+            <summary>
+            Gets the texture of a NewPVZ (Parallel Universe) bullet from <c>EntityManager.bulletPrefabs</c>.
             </summary>
         </member>
         <member name="M:Magnetar_Client.UI.ResourceManager.ExtractBestBulletSprite(UnityEngine.GameObject)">
@@ -1706,6 +2012,11 @@
         <member name="M:Magnetar_Client.UI.Setting.BindSetting.StopBinding">
             <summary>
             Stops capturing keybind inputs and unregisters the tab guard.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.BindSetting.CancelBinding">
+            <summary>
+            Clears any in-progress key sequence and stops listening for keybind inputs.
             </summary>
         </member>
         <member name="M:Magnetar_Client.UI.Setting.BindSetting.GetBindString">
@@ -2265,6 +2576,11 @@
         <member name="P:Magnetar_Client.UI.Setting.StringSetting.Text">
             <summary>
             Alias for <see cref="P:Magnetar_Client.UI.Setting.StringSetting.Value"/>
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.StringSetting.FormattedValue">
+            <summary>
+            Gets the string value with escape sequences such as \n converted to actual newline characters.
             </summary>
         </member>
         <member name="M:Magnetar_Client.UI.Setting.StringSetting.SetDirect(System.String)">
@@ -2893,6 +3209,12 @@
             Whether to display the total section count in the group header label.
             </summary>
         </member>
+        <member name="P:Magnetar_Client.UI.Setting.SectionSetting.TranslateTitles">
+            <summary>
+            Whether <see cref="M:Magnetar_Client.UI.Setting.SectionSetting.Draw(System.Single@,System.Single)"/> passes each section's <see cref="F:Magnetar_Client.UI.Setting.SectionInstance.Title"/> through
+            the global translator before rendering. Disable when titles are already localized or dynamic.
+            </summary>
+        </member>
         <member name="P:Magnetar_Client.UI.Setting.SectionSetting.ShowResetButton">
             <summary>
             Whether to render the section group reset button in the footer controls row.
@@ -3031,6 +3353,122 @@
             Returns an enumerator that iterates through the active <see cref="T:Magnetar_Client.UI.Setting.SectionInstance"/> list.
             </summary>
         </member>
+        <member name="T:Magnetar_Client.UI.Setting.StyleFeatures">
+            <summary>
+            Bitmask flags determining which style properties are exposed and configurable in a <see cref="T:Magnetar_Client.UI.Setting.StyleSetting"/>.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.UI.Setting.StyleDefaults">
+            <summary>
+            Default baseline configuration values used when initializing or resetting a <see cref="T:Magnetar_Client.UI.Setting.StyleSetting"/>.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.UI.Setting.StyleSetting">
+            <summary>
+            A modular composite setting that encapsulates visual typography, color, alignment, outline,
+            and layout properties. Can generate and update an IMGUI <see cref="T:UnityEngine.GUIStyle"/>
+            or directly configure a <see cref="T:Il2CppTMPro.TextMeshProUGUI"/> component.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.StyleSetting.Features">
+            <summary>
+            Gets the enabled feature flags for this style setting.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.StyleSetting.IsExpanded">
+            <summary>
+            Whether the style group foldout is currently expanded in the UI.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.StyleSetting.DefaultExpanded">
+            <summary>
+            The default expanded state restored on <see cref="M:Magnetar_Client.UI.Setting.StyleSetting.Reset"/>.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.StyleSetting.OnStyleChanged">
+            <summary>
+            Callback triggered whenever any sub-property within this style changes.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.StyleSetting.Version">
+            <summary>
+            Monotonically increasing revision number incremented on every property mutation.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.StyleSetting.ChildSettings">
+            <summary>
+            Collection of active child settings managed by this style instance.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.StyleSetting.Style">
+            <summary>
+            Gets the current resolved <see cref="T:UnityEngine.GUIStyle"/>, lazily regenerated when dirty.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.StyleSetting.#ctor(System.String,Magnetar_Client.UI.Setting.StyleFeatures,Magnetar_Client.UI.Setting.StyleDefaults,System.Boolean)">
+            <summary>
+            Initializes a new instance of <see cref="T:Magnetar_Client.UI.Setting.StyleSetting"/>.
+            </summary>
+            <param name="name">The display name of the style section.</param>
+            <param name="features">Which style features to activate and display.</param>
+            <param name="defaults">Optional baseline fallback values.</param>
+            <param name="defaultExpanded">Whether the foldout begins expanded.</param>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.StyleSetting.SetChildName(Magnetar_Client.UI.Setting.StyleFeatures,System.String)">
+            <summary>
+            Customizes the display label of a specific child setting.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.StyleSetting.IsFocused">
+            <summary>
+            Indicates whether this style setting or any of its child controls currently has input focus.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.StyleSetting.MarkDirty">
+            <summary>
+            Marks the style dirty, incrementing <see cref="P:Magnetar_Client.UI.Setting.StyleSetting.Version"/> and firing <see cref="P:Magnetar_Client.UI.Setting.StyleSetting.OnStyleChanged"/>.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.StyleSetting.Reset">
+            <summary>
+            Restores all child settings and expansion state to their defaults.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.StyleSetting.GetGUIStyle">
+            <summary>
+            Returns a cached <see cref="T:UnityEngine.GUIStyle"/> synchronized with the current setting values.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.StyleSetting.UpdateGUIStyle(UnityEngine.GUIStyle)">
+            <summary>
+            Applies this style's current active features directly into an existing <see cref="T:UnityEngine.GUIStyle"/>.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.StyleSetting.ApplyTo(Il2CppTMPro.TextMeshProUGUI)">
+            <summary>
+            Applies active font size, color, alignment, and outline settings to a <see cref="T:Il2CppTMPro.TextMeshProUGUI"/> component.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.StyleSetting.DrawOutlinedText(UnityEngine.Rect,System.String)">
+            <summary>
+            Renders text with the configured outline and text style using <see cref="M:Magnetar_Client.UI.GUIHelper.DrawBoxWithOutlinedText(UnityEngine.Rect,System.String,UnityEngine.GUIStyle,UnityEngine.Color,UnityEngine.Color,System.Int32)"/>.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.StyleSetting.ConvertTextAnchorToTMP(UnityEngine.TextAnchor)">
+            <summary>
+            Converts a Unity <see cref="T:UnityEngine.TextAnchor"/> into a TextMeshPro <see cref="T:Il2CppTMPro.TextAlignmentOptions"/>.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.StyleSetting.ConvertFontStyleToTMP(UnityEngine.FontStyle)">
+            <summary>
+            Converts a Unity <see cref="P:Magnetar_Client.UI.Setting.StyleSetting.FontStyle"/> into a TextMeshPro <see cref="T:Il2CppTMPro.FontStyles"/>.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.StyleSetting.Draw(System.Single@,System.Single)">
+            <summary>
+            Renders the style foldout header and child controls into the IMGUI layout.
+            </summary>
+        </member>
         <member name="T:Magnetar_Client.UI.Setting.EntitySelectSetting">
             <summary>
             A multi-select setting specialized for in-game entities (Plants, Zombies, Bullets, or Custom)
@@ -3097,10 +3535,274 @@
             Bullet entities backed by game <c>BulletType</c>.
             </summary>
         </member>
+        <member name="F:Magnetar_Client.UI.Setting.EntityType.PuPlant">
+            <summary>
+            Parallel Universe (NewPVZ) plant entities backed by <c>NewPVZ.PlantType</c>.
+            </summary>
+        </member>
+        <member name="F:Magnetar_Client.UI.Setting.EntityType.PuZombie">
+            <summary>
+            Parallel Universe (NewPVZ) zombie entities backed by <c>NewPVZ.ZombieType</c>.
+            </summary>
+        </member>
+        <member name="F:Magnetar_Client.UI.Setting.EntityType.PuBullet">
+            <summary>
+            Parallel Universe (NewPVZ) bullet entities backed by <c>NewPVZ.BulletType</c>.
+            </summary>
+        </member>
         <member name="F:Magnetar_Client.UI.Setting.EntityType.Custom">
             <summary>
             Custom entity type with user-provided options and textures.
             </summary>
+        </member>
+        <member name="T:Magnetar_Client.UI.Setting.GameObjectPickerManager">
+            <summary>
+            Global manager responsible for lawn object picking, screen-space highlight rendering, and input interaction.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.GameObjectPickerManager.PickEndFrame">
+            <summary>
+            Gets the frame index when picking mode completed or cancelled, used to suppress click bleed-through.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.GameObjectPickerManager.IsPicking">
+            <summary>
+            Gets whether an interactive lawn object picking session is currently in progress.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.GameObjectPickerManager.ActiveSetting">
+            <summary>
+            Gets the setting currently being populated by the lawn picker.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.GameObjectPickerManager.HoveredObject">
+            <summary>
+            Gets the GameObject currently hovered under the mouse cursor that satisfies the target criteria.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.GameObjectPickerManager.RegisterSetting(Magnetar_Client.UI.Setting.GameObjectSettingBase)">
+            <summary>
+            Registers a lawn object setting to receive board lifecycle notifications (e.g. auto-clearing dead references).
+            </summary>
+            <param name="setting">The setting instance to register.</param>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.GameObjectPickerManager.RescueEventSystem">
+            <summary>
+            Rescues and re-enables any Unity EventSystem in the active scene if it was disabled.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.GameObjectPickerManager.Init">
+            <summary>
+            Initializes event hooks for updates, overlay rendering, and board lifecycle events.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.GameObjectPickerManager.StartPicking(Magnetar_Client.UI.Setting.GameObjectSettingBase)">
+            <summary>
+            Initiates picking mode for the specified lawn object setting.
+            </summary>
+            <param name="setting">The setting to populate.</param>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.GameObjectPickerManager.FinishPicking">
+            <summary>
+            Confirms and commits the selection, restoring previous GUI state.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.GameObjectPickerManager.CancelPicking">
+            <summary>
+            Cancels picking mode without altering the setting's previous value, restoring previous GUI state.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.GameObjectPickerManager.Update">
+            <summary>
+            Updates raycasting, mouse hover detection, and picking input every frame.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.GameObjectPickerManager.DrawOverlay">
+            <summary>
+            Renders screen-space highlights, bounding boxes, and target info overlays during picking mode.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.UI.Setting.GameObjectPickerManager.Mouse_Update_PickerPatch">
+            <summary>
+            Suppresses all in-game mouse processing, tools, and clicks during lawn picking sessions and the commit frame.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.UI.Setting.GameObjectSettingBase">
+            <summary>
+            Abstract base class defining common state, matching rules, and UI rendering for lawn object selector settings.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.GameObjectSettingBase.TargetType">
+            <summary>
+            Gets or sets the target component or object type required for a GameObject to be selectable.
+            Defaults to <see cref="T:UnityEngine.GameObject"/> when any matching game object is allowed.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.GameObjectSettingBase.AllowDerivatives">
+            <summary>
+            Gets or sets whether derived subclasses of <see cref="P:Magnetar_Client.UI.Setting.GameObjectSettingBase.TargetType"/> are accepted.
+            When <see langword="false"/>, only exact type matches are permitted.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.GameObjectSettingBase.Filter">
+            <summary>
+            Optional user-defined filter predicate for custom selection conditions.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.GameObjectSettingBase.RawValue">
+            <summary>
+            Gets or sets the untyped selected object value.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.GameObjectSettingBase.HasSelection">
+            <summary>
+            Gets whether a valid, non-destroyed object is currently selected.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.GameObjectSettingBase.CanReset">
+            <summary>
+            Indicates whether this setting can be reset to its cleared state.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.GameObjectSettingBase.IsFocused">
+            <summary>
+            Indicates whether this setting is currently active in the lawn picker.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.GameObjectSettingBase.FormatObjectName(UnityEngine.GameObject)">
+            <summary>
+            Formats a GameObject reference as: "Name (x, y)" without the "(clone)" suffix.
+            </summary>
+            <param name="go">The GameObject to format.</param>
+            <returns>A formatted display string, or "(None)" if null or destroyed.</returns>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.GameObjectSettingBase.GetComponentDynamic(UnityEngine.GameObject,System.Type)">
+            <summary>
+            Safely retrieves a component matching the specified managed type from a GameObject, its parents, or children in IL2CPP.
+            </summary>
+            <param name="go">The target GameObject.</param>
+            <param name="type">The managed Type to search for.</param>
+            <returns>The matching Component if found; otherwise, null.</returns>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.GameObjectSettingBase.IsMatch(UnityEngine.GameObject)">
+            <summary>
+            Tests whether the given GameObject satisfies this setting's target type and filtering criteria.
+            </summary>
+            <param name="go">The candidate GameObject under cursor.</param>
+            <returns><see langword="true"/> if the object can be selected; otherwise, <see langword="false"/>.</returns>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.GameObjectSettingBase.SetSelectedRaw(UnityEngine.GameObject)">
+            <summary>
+            Assigns the selected GameObject to this setting, resolving any required typed components.
+            </summary>
+            <param name="go">The selected GameObject from the lawn.</param>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.GameObjectSettingBase.ClearSelection">
+            <summary>
+            Clears the currently selected object.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.GameObjectSettingBase.GetDisplayText">
+            <summary>
+            Returns the formatted display text representing the current selection.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.GameObjectSettingBase.Reset">
+            <summary>
+            Resets the setting back to its cleared state.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.GameObjectSettingBase.Draw(System.Single@,System.Single)">
+            <summary>
+            Renders the setting row in the module settings window.
+            </summary>
+            <param name="y">Reference to the current vertical layout offset.</param>
+            <param name="width">The total width available for rendering this row.</param>
+        </member>
+        <member name="T:Magnetar_Client.UI.Setting.GameObjectSetting`1">
+            <summary>
+            Generic lawn object setting allowing the user to interactively click and select a GameObject or component on the lawn.
+            </summary>
+            <typeparam name="T">The component type or <see cref="T:UnityEngine.GameObject"/> to target.</typeparam>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.GameObjectSetting`1.Value">
+            <summary>
+            Gets or sets the strongly typed selected object or component reference.
+            Automatically clears dead native IL2CPP references.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.GameObjectSetting`1.TargetGameObject">
+            <summary>
+            Gets the underlying GameObject associated with the current selection.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.GameObjectSetting`1.RawValue">
+            <summary>
+            Gets or sets the untyped selected object value.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.GameObjectSetting`1.HasSelection">
+            <summary>
+            Gets whether a valid, non-destroyed object is currently selected.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.GameObjectSetting`1.OnValueChanged">
+            <summary>
+            Event invoked after the selected object changes.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.GameObjectSetting`1.OnSelectionChanged">
+            <summary>
+            Event invoked after the selected object changes.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.GameObjectSetting`1.OnSelected">
+            <summary>
+            Event invoked when an object is selected.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.GameObjectSetting`1.OnCleared">
+            <summary>
+            Event invoked when the selection is cleared.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.GameObjectSetting`1.#ctor(System.String,System.Boolean,System.Func{UnityEngine.GameObject,System.Boolean})">
+            <summary>
+            Initializes a new instance of the <see cref="T:Magnetar_Client.UI.Setting.GameObjectSetting`1"/> class.
+            </summary>
+            <param name="name">The display name or translation key for this setting.</param>
+            <param name="allowDerivatives">Whether derived subclasses of <typeparamref name="T"/> are allowed.</param>
+            <param name="filter">Optional custom predicate filter.</param>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.GameObjectSetting`1.SetSelectedRaw(UnityEngine.GameObject)">
+            <summary>
+            Assigns the selected GameObject to this setting, extracting the typed <typeparamref name="T"/> component if applicable.
+            </summary>
+            <param name="go">The selected GameObject from the lawn.</param>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.GameObjectSetting`1.ClearSelection">
+            <summary>
+            Clears the current selection.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.GameObjectSetting`1.GetDisplayText">
+            <summary>
+            Returns the formatted display text for the current selection.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.UI.Setting.GameObjectSetting">
+            <summary>
+            Non-generic lawn object selector setting for selecting any GameObject on the lawn, optionally filtered by a component type.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.GameObjectSetting.#ctor(System.String,System.Type,System.Boolean,System.Func{UnityEngine.GameObject,System.Boolean})">
+            <summary>
+            Initializes a new instance of the <see cref="T:Magnetar_Client.UI.Setting.GameObjectSetting"/> class.
+            </summary>
+            <param name="name">The display name or translation key for this setting.</param>
+            <param name="targetType">Optional component type to require on selected GameObjects (e.g. typeof(Plant)).</param>
+            <param name="allowDerivatives">Whether derived subclasses of <paramref name="targetType"/> are allowed.</param>
+            <param name="filter">Optional custom predicate filter.</param>
         </member>
         <member name="T:Magnetar_Client.UI.Setting.BaseMultiSelectSetting">
             <summary>
@@ -3110,6 +3812,18 @@
         <member name="F:Magnetar_Client.UI.Setting.BaseMultiSelectSetting.MaxSelection">
             <summary>
             The maximum number of items that can be selected simultaneously. Set to -1 for unlimited selection.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.BaseMultiSelectSetting.CloseOnSingleSelect">
+            <summary>
+            Whether clicking an option automatically closes the selection window when <see cref="F:Magnetar_Client.UI.Setting.BaseMultiSelectSetting.MaxSelection"/> is 1.
+            Defaults to <c>false</c>.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.BaseMultiSelectSetting.AllowNone">
+            <summary>
+            Whether a "None" / clear option is available in single-selection mode.
+            Defaults to <c>false</c>.
             </summary>
         </member>
         <member name="F:Magnetar_Client.UI.Setting.BaseMultiSelectSetting.NameBlacklist">
@@ -3452,6 +4166,115 @@
             Initializes a new instance of <see cref="T:Magnetar_Client.UI.Setting.SelectSetting"/> populated with sequentially-indexed strings.
             </summary>
         </member>
+        <member name="T:Magnetar_Client.UI.Setting.SingleSelectSetting`1">
+            <summary>
+            A single-selection setting that displays the currently selected option's name directly on its button
+            and opens the searchable modal selection window when clicked.
+            </summary>
+            <typeparam name="T">The type of the option key.</typeparam>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.SingleSelectSetting`1.Options">
+            <summary>
+            The map of all available options, where the key is the option identifier and the value is its internal name.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.SingleSelectSetting`1.CustomNames">
+            <summary>
+            Optional dictionary providing localized or custom formatted display names overriding default names.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.SingleSelectSetting`1.Blacklist">
+            <summary>
+            Option keys explicitly forbidden from being selected or rendered in selection views.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.SingleSelectSetting`1.DefaultValue">
+            <summary>
+            The default option value restored when <see cref="M:Magnetar_Client.UI.Setting.SingleSelectSetting`1.Reset"/> is executed.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.SingleSelectSetting`1.DefaultHasSelection">
+            <summary>
+            Whether the default state has a selected option (<c>true</c>) or is cleared to None (<c>false</c>).
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.SingleSelectSetting`1.AllowNone">
+            <summary>
+            Whether a "None" / clear option is available in the selection modal. Defaults to <c>true</c>.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.SingleSelectSetting`1.NoneText">
+            <summary>
+            Translation key or text displayed when no option is selected. Defaults to <c>"None"</c>.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.SingleSelectSetting`1.OnSelectionChanged">
+            <summary>
+            Event invoked when the selected option value changes.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.SingleSelectSetting`1.OnSelectionCleared">
+            <summary>
+            Event invoked when the selection is cleared to None.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.SingleSelectSetting`1.HasSelection">
+            <summary>
+            Gets whether an option is currently selected.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.SingleSelectSetting`1.Value">
+            <summary>
+            Gets or sets the currently selected option key.
+            Setting a value marks <see cref="P:Magnetar_Client.UI.Setting.SingleSelectSetting`1.HasSelection"/> as <c>true</c> (unless <typeparamref name="T"/> is a reference type and <c>null</c> is passed).
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.SingleSelectSetting`1.CurrentValueDisplayName">
+            <summary>
+            Gets the display name of the currently selected option, or the localized <see cref="P:Magnetar_Client.UI.Setting.SingleSelectSetting`1.NoneText"/> if none is selected.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.SingleSelectSetting`1.AddOption(`0,System.String)">
+            <summary>
+            Adds or updates an available option with the specified key and internal name.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.SingleSelectSetting`1.RemoveOption(`0)">
+            <summary>
+            Removes an option by key. If it was currently selected, clears the selection.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.SingleSelectSetting`1.SetDirect(`0)">
+            <summary>
+            Sets the value directly without invoking events or checking <see cref="P:Magnetar_Client.UI.Setting.Setting.IsDisabled"/>.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.SingleSelectSetting`1.ClearDirect">
+            <summary>
+            Clears the selection directly without invoking events or checking <see cref="P:Magnetar_Client.UI.Setting.Setting.IsDisabled"/>.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.SingleSelectSetting`1.Draw(System.Single@,System.Single)">
+            <summary>
+            Renders the single-select setting row with the selected option's name directly on the button,
+            opening the modal selection window when clicked.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.UI.Setting.StringSingleSelectSetting">
+            <summary>
+            A specialized <see cref="T:Magnetar_Client.UI.Setting.SingleSelectSetting`1"/> keyed by <see cref="T:System.String"/>.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.UI.Setting.SingleSelectSetting">
+            <summary>
+            An integer-keyed single-select modal setting primarily used for Enums and index-based collections.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.SingleSelectSetting.EnumType">
+            <summary>
+            The underlying Enum type if this setting was constructed from an Enum.
+            </summary>
+        </member>
         <member name="T:Magnetar_Client.UI.Setting.Setting">
             <summary>
             Abstract base class defining common state, rendering, and lifecycle behavior for all settings in Magnetar Client.
@@ -3553,9 +4376,30 @@
             Check if any input field or dropdown is active.
             </summary>
         </member>
+        <member name="M:Magnetar_Client.UI.WindowDrawing.DrawSetting.IsTextFieldFocused(System.Boolean)">
+            <summary>
+            Returns <see langword="true"/> when a client text field is active, or (when requested)
+            when a Unity UI / TextMeshPro input field currently has focus.
+            </summary>
+        </member>
         <member name="M:Magnetar_Client.UI.WindowDrawing.DrawSetting.ResetInputBind">
             <summary>
             Unfocuses all the focused input fields and dropdowns.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.WindowDrawing.DrawSetting.CancelActiveBind">
+            <summary>
+            Cancels any currently listening <see cref="T:Magnetar_Client.UI.Setting.BindSetting"/> without disturbing other focused controls.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.WindowDrawing.DrawSetting.MarkEscapeConsumed">
+            <summary>
+            Records that Escape was just consumed by an active setting control in the current frame.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.WindowDrawing.DrawSetting.ActiveBindSetting">
+            <summary>
+            Gets or sets the <see cref="T:Magnetar_Client.UI.Setting.BindSetting"/> currently listening for keyboard input.
             </summary>
         </member>
         <member name="P:Magnetar_Client.UI.WindowDrawing.DrawSetting.FocusedControlId">

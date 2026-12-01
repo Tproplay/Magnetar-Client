@@ -18,8 +18,9 @@ using Il2Cpp;
 
 namespace AudioAddon;
 
-public class CustomMusic : Module
+public partial class CustomMusic : Module
 {
+    public const string VanillaPrefix = "vanilla:";
     // Mod Info
     public override string Name { get; set; } = "Custom Music";
     public override string Description { get; set; } = "Allows you to change ingame's music.";
@@ -35,7 +36,7 @@ public class CustomMusic : Module
 
     public static MusicType CurrentPlayingTrack = MusicType.MainMenu;
 
-    public readonly Dictionary<MusicType, SelectSetting> TrackSettings = new();
+    public readonly Dictionary<MusicType, SingleSelectSetting> TrackSettings = new();
 
     private readonly List<string> _audioFiles = new();
     private static readonly Dictionary<MusicType, AudioClip> _vanillaMusics = new();
@@ -348,29 +349,37 @@ public class CustomMusic : Module
                 // If setting was at vanilla default, preselect the newly downloaded bundle track
                 if (setting.Value == 0)
                 {
-                    for (int i = 0; i < _audioFiles.Count; i++)
+                    int matchIdx = FindDefaultOptionIndex(trackName, defaultSoundtrackOnly: true);
+                    if (matchIdx > 0)
                     {
-                        string item = _audioFiles[i];
-                        if (AudioClipLoader.MusicBundledTracks.TryGetValue(item, out var bTrack) &&
-                            bTrack.IsDefaultSoundtrack &&
-                            bTrack.CleanName.Equals(trackName, StringComparison.OrdinalIgnoreCase))
-                        {
-                            setting.Value = i + 1;
-                            break;
-                        }
+                        setting.Value = matchIdx;
                     }
                 }
             }
         }
 
+        RefreshPuTrackSettingsAfterBundleLoaded();
+
         if (Active)
         {
-            if (_pendingPlayTrack.HasValue)
+            if (_isPuAudioActive)
             {
-                CurrentPlayingTrack = _pendingPlayTrack.Value;
-                _pendingPlayTrack = null;
+                if (_pendingPuPlayTrack.HasValue)
+                {
+                    CurrentPuPlayingTrack = _pendingPuPlayTrack.Value;
+                    _pendingPuPlayTrack = null;
+                }
+                ApplyCurrentPuTrackOverride();
             }
-            ApplyCurrentTrackOverride();
+            else
+            {
+                if (_pendingPlayTrack.HasValue)
+                {
+                    CurrentPlayingTrack = _pendingPlayTrack.Value;
+                    _pendingPlayTrack = null;
+                }
+                ApplyCurrentTrackOverride();
+            }
         }
     }
 
@@ -414,24 +423,113 @@ public class CustomMusic : Module
 
         // 3. Discover loose audio files (.mp3, .ogg, .wav)
         var supportedExts = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ".mp3", ".ogg", ".wav" };
-        var files = Directory.GetFiles(dir);
-
-        foreach (var file in files)
+        if (Directory.Exists(dir))
         {
-            string ext = Path.GetExtension(file);
-            if (supportedExts.Contains(ext))
+            var files = Directory.GetFiles(dir);
+            foreach (var file in files)
             {
-                _audioFiles.Add(file);
-                string fileName = Path.GetFileName(file);
-                _optionsDict[optionIndex] = AudioClipLoader.MusicBundledTracks.Count > 0 ? $"[Custom] {fileName}" : fileName;
-                optionIndex++;
+                string ext = Path.GetExtension(file);
+                if (supportedExts.Contains(ext))
+                {
+                    _audioFiles.Add(file);
+                    string fileName = Path.GetFileName(file);
+                    _optionsDict[optionIndex] = AudioClipLoader.MusicBundledTracks.Count > 0 ? $"[Custom] {fileName}" : fileName;
+                    optionIndex++;
+                }
             }
         }
+
+        // 4. Append original in-game tracks so any music can be swapped with another in-game track
+        foreach (var value in Enum.GetValues(typeof(MusicType)))
+        {
+            string trackName = value.ToString();
+            _audioFiles.Add(VanillaPrefix + trackName);
+            _optionsDict[optionIndex] = $"[Original] {trackName}";
+            optionIndex++;
+        }
+    }
+
+    private int FindDefaultOptionIndex(string trackName, bool defaultSoundtrackOnly = false)
+    {
+        // 1. If musicAB_android or musicAB_windows is present, apply its track as the default setting
+        for (int i = 0; i < _audioFiles.Count; i++)
+        {
+            string item = _audioFiles[i];
+            if (AudioClipLoader.MusicBundledTracks.TryGetValue(item, out var bTrack) &&
+                bTrack.IsDefaultSoundtrack &&
+                bTrack.CleanName.Equals(trackName, StringComparison.OrdinalIgnoreCase))
+            {
+                return i + 1;
+            }
+        }
+
+        if (defaultSoundtrackOnly) return 0;
+
+        // 2. Fallback: Loose custom file matching trackName
+        for (int i = 0; i < _audioFiles.Count; i++)
+        {
+            string item = _audioFiles[i];
+            if (!item.StartsWith(VanillaPrefix, StringComparison.OrdinalIgnoreCase) &&
+                File.Exists(item) &&
+                Path.GetFileNameWithoutExtension(item).Equals(trackName, StringComparison.OrdinalIgnoreCase))
+            {
+                return i + 1;
+            }
+        }
+
+        // 3. Fallback: Any other bundled track matching trackName
+        for (int i = 0; i < _audioFiles.Count; i++)
+        {
+            string item = _audioFiles[i];
+            if (AudioClipLoader.MusicBundledTracks.TryGetValue(item, out var bTrack) &&
+                bTrack.CleanName.Equals(trackName, StringComparison.OrdinalIgnoreCase))
+            {
+                return i + 1;
+            }
+            if (AudioClipLoader.BundleAssetMap.ContainsKey(item) &&
+                item.Equals(trackName, StringComparison.OrdinalIgnoreCase))
+            {
+                return i + 1;
+            }
+        }
+
+        return 0;
+    }
+
+    private static bool TryGetClipImmediate(string sourceKey, out AudioClip clip)
+    {
+        clip = null;
+        if (string.IsNullOrEmpty(sourceKey)) return false;
+
+        if (sourceKey.StartsWith(VanillaPrefix, StringComparison.OrdinalIgnoreCase))
+        {
+            string trackName = sourceKey.Substring(VanillaPrefix.Length);
+            if (Enum.TryParse<MusicType>(trackName, true, out var vanillaTrack))
+            {
+                clip = GetVanillaMusic(vanillaTrack);
+                return clip != null;
+            }
+            return false;
+        }
+
+        clip = AudioClipLoader.GetCachedClip(sourceKey);
+        return clip != null;
+    }
+
+    private static ICoroutineHandle LoadClipAsync(string sourceKey, Action<AudioClip> onLoaded)
+    {
+        if (TryGetClipImmediate(sourceKey, out var immediate))
+        {
+            onLoaded?.Invoke(immediate);
+            return null;
+        }
+
+        return AudioClipLoader.LoadAudioClipAsync(sourceKey, onLoaded);
     }
 
     private void BuildDynamicTrackSettings()
     {
-        var categoryBuckets = new Dictionary<string, List<(MusicType track, SelectSetting setting)>>
+        var categoryBuckets = new Dictionary<string, List<(MusicType track, SingleSelectSetting setting)>>
         {
             { "Adventure Stages", new() },
             { "Dynamic Drums", new() },
@@ -445,59 +543,12 @@ public class CustomMusic : Module
             var track = (MusicType)value;
             string trackName = track.ToString();
 
-            // Find default match:
-            int defaultIndex = 0;
+            // Find default match
+            int defaultIndex = FindDefaultOptionIndex(trackName);
 
-            // 1. If musicAB_android or musicAB_windows is present, apply its track as the default setting
-            for (int i = 0; i < _audioFiles.Count; i++)
+            var setting = new SingleSelectSetting(trackName, _optionsDict, defaultIndex)
             {
-                string item = _audioFiles[i];
-                if (AudioClipLoader.MusicBundledTracks.TryGetValue(item, out var bTrack) &&
-                    bTrack.IsDefaultSoundtrack &&
-                    bTrack.CleanName.Equals(trackName, StringComparison.OrdinalIgnoreCase))
-                {
-                    defaultIndex = i + 1;
-                    break;
-                }
-            }
-
-            // 2. Fallback: Loose custom file matching trackName
-            if (defaultIndex == 0)
-            {
-                for (int i = 0; i < _audioFiles.Count; i++)
-                {
-                    string item = _audioFiles[i];
-                    if (File.Exists(item) && Path.GetFileNameWithoutExtension(item).Equals(trackName, StringComparison.OrdinalIgnoreCase))
-                    {
-                        defaultIndex = i + 1;
-                        break;
-                    }
-                }
-            }
-
-            // 3. Fallback: Any other bundled track matching trackName
-            if (defaultIndex == 0)
-            {
-                for (int i = 0; i < _audioFiles.Count; i++)
-                {
-                    string item = _audioFiles[i];
-                    if (AudioClipLoader.MusicBundledTracks.TryGetValue(item, out var bTrack) &&
-                        bTrack.CleanName.Equals(trackName, StringComparison.OrdinalIgnoreCase))
-                    {
-                        defaultIndex = i + 1;
-                        break;
-                    }
-                    else if (AudioClipLoader.BundleAssetMap.ContainsKey(item) && item.Equals(trackName, StringComparison.OrdinalIgnoreCase))
-                    {
-                        defaultIndex = i + 1;
-                        break;
-                    }
-                }
-            }
-
-            var setting = new SelectSetting(trackName, defaultIndex)
-            {
-                Options = new Dictionary<int, string>(_optionsDict),
+                AllowNone = false,
                 OnSelectionChanged = (newVal) =>
                 {
                     ApplyTrackOverride(track, newVal);
@@ -526,6 +577,8 @@ public class CustomMusic : Module
             }
             EndCategory();
         }
+
+        BuildPuTrackSettings();
     }
 
     private static string GetCategoryForTrack(string trackName)
@@ -614,8 +667,15 @@ public class CustomMusic : Module
 
     public override void OnEnable()
     {
-        CurrentPlayingTrack = ResolveActiveMusicType();
-        ApplyCurrentTrackOverride();
+        if (_isPuAudioActive)
+        {
+            ApplyCurrentPuTrackOverride();
+        }
+        else
+        {
+            CurrentPlayingTrack = ResolveActiveMusicType();
+            ApplyCurrentTrackOverride();
+        }
     }
 
     public override void OnDisable()
@@ -623,6 +683,7 @@ public class CustomMusic : Module
         _activeLoadHandle?.Stop();
         _activeLoadHandle = null;
         RestoreVanillaMusics();
+        RestorePuVanillaMusics();
     }
 
     public void OnSoundManagerLoadedMusic(SoundManager soundMgr)
@@ -681,16 +742,15 @@ public class CustomMusic : Module
 
         string sourceKey = _audioFiles[optionIndex - 1];
 
-        // Check if clip is already cached in memory
-        var cached = AudioClipLoader.GetCachedClip(sourceKey);
-        if (cached != null)
+        // Check if clip is already cached or an original in-game track
+        if (TryGetClipImmediate(sourceKey, out var cached))
         {
             OnTrackClipLoaded(track, cached);
             return;
         }
 
         // Load asynchronously over a frame to avoid freezing the UI/game
-        AudioClipLoader.LoadAudioClipAsync(sourceKey, (clip) =>
+        LoadClipAsync(sourceKey, (clip) =>
         {
             if (clip != null && Active)
             {
@@ -782,15 +842,14 @@ public class CustomMusic : Module
         if (idx >= 0 && idx < _audioFiles.Count)
         {
             string sourceKey = _audioFiles[idx];
-            var cached = AudioClipLoader.GetCachedClip(sourceKey);
-            if (cached != null)
+            if (TryGetClipImmediate(sourceKey, out var cached))
             {
                 OnTrackClipLoaded(track, cached);
             }
             else
             {
                 _activeLoadHandle?.Stop();
-                _activeLoadHandle = AudioClipLoader.LoadAudioClipAsync(sourceKey, (clip) =>
+                _activeLoadHandle = LoadClipAsync(sourceKey, (clip) =>
                 {
                     if (clip != null && Active)
                     {
@@ -958,6 +1017,7 @@ public class CustomMusic : Module
         {
             try
             {
+                _isPuAudioActive = false;
                 CurrentPlayingTrack = id;
 
                 if (Instance == null || !Instance.Active) return true;
@@ -994,8 +1054,7 @@ public class CustomMusic : Module
                     if (fileIdx >= 0 && fileIdx < Instance._audioFiles.Count)
                     {
                         string sourceKey = Instance._audioFiles[fileIdx];
-                        var cached = AudioClipLoader.GetCachedClip(sourceKey);
-                        if (cached != null)
+                        if (TryGetClipImmediate(sourceKey, out var cached))
                         {
                             if (GameAPP.soundManager?.musics != null)
                             {
@@ -1020,7 +1079,7 @@ public class CustomMusic : Module
                                 GameAPP.prelude.audioSource.Stop();
                             }
 
-                            AudioClipLoader.LoadAudioClipAsync(sourceKey, (clip) =>
+                            LoadClipAsync(sourceKey, (clip) =>
                             {
                                 if (clip != null && Instance != null && Instance.Active)
                                 {

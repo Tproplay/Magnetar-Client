@@ -372,6 +372,42 @@ public class CustomKeybind : Module
                     }
                 }
             }
+            else if (!GameData.PuBoardInstanceIsNull && GameData.PuBoardInstance != null &&
+                     GameData.PuBoardInstance.theStatus != PuBoardStatus.Selecting &&
+                     GameData.PuBoardInstance.theStatus != PuBoardStatus.Pause)
+            {
+                var puBoard = GameData.PuBoardInstance;
+                var puUi = puBoard.inGameUI;
+
+                if (PickUpShovel?.BindKeys?.Count > 0 && GetKeyComboDown(PickUpShovel.BindKeys) && puUi != null && puBoard.boardInput != null)
+                {
+                    var shovel = puUi.GetComponentInChildren<Pu.Shovel>(false);
+                    if (shovel != null && shovel.CanPick())
+                        puBoard.boardInput.ChangeInputType(PuInput.InputType.Shovel, shovel);
+                }
+
+                if (PickUpGlove?.BindKeys?.Count > 0 && GetKeyComboDown(PickUpGlove.BindKeys) && puUi != null && puBoard.boardInput != null)
+                {
+                    var glove = puUi.GetComponentInChildren<PuGlove>(false);
+                    if (glove != null && glove.CanPick())
+                        puBoard.boardInput.ChangeInputType(PuInput.InputType.Glove, glove);
+                }
+
+                if (ShowPlantHP?.BindKeys?.Count > 0 && GetKeyComboDown(ShowPlantHP.BindKeys))
+                    puBoard.showPlantHealth = puBoard.showPlantHealth == 0 ? 1 : 0;
+
+                if (ShowZombieHP?.BindKeys?.Count > 0 && GetKeyComboDown(ShowZombieHP.BindKeys))
+                    puBoard.showZombieHealth = !puBoard.showZombieHealth;
+
+                // Active Seed Slots (1 - 14)
+                for (int i = 0; i < SeedSlot.Count; i++)
+                {
+                    if (GetKeyComboDown(SeedSlot[i].BindKeys))
+                    {
+                        ClickSeedSlot(i);
+                    }
+                }
+            }
 
             // Application Shortcuts (Runs everywhere: In-game, menus, etc.)
             HandleApplicationShortcuts();
@@ -431,6 +467,26 @@ public class CustomKeybind : Module
 
     public static void ClickSeedSlot(int slot)
     {
+        if (!GameData.PuBoardInstanceIsNull && GameData.PuBoardInstance != null)
+        {
+            var puBoard = GameData.PuBoardInstance;
+            var puUi = puBoard.inGameUI;
+            if (puBoard.boardInput == null || puUi?.seedBankCards == null) return;
+            if (puBoard.boardInput.inputItem != null && puBoard.boardInput.inputItem.InputType != PuInput.InputType.None) return;
+            if (slot < 0 || slot >= puUi.seedBankCards.Count) return;
+
+            var display = puUi.seedBankCards[slot];
+            if (display?.cards == null || display.cards.Count == 0) return;
+
+            PuCard puCard = display.cards[0];
+            if (puCard == null || !puCard.CanPick()) return;
+
+            puBoard.boardInput.ChangeInputType(
+                puCard.zombieCard ? PuInput.InputType.Planting_zombie : PuInput.InputType.Planting,
+                puCard);
+            return;
+        }
+
         if (Mouse.Instance?.theItemOnMouse != null) return;
         if (InGameUI.Instance == null) return;
         if (slot < 0 || slot >= InGameUI.Instance.Cards.Count) return;

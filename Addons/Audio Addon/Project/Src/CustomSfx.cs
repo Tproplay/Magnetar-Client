@@ -48,23 +48,29 @@ public class CustomSfx : Module
         {
             var audios = GetSfxOptions();
             var enabledSetting = new BoolSetting("Enabled", true);
-            var soundSetting = new MultiSelectSetting("Sound", typeof(SoundType))
+            var soundSetting = new SingleSelectSetting("Sound", typeof(SoundType))
             {
-                MaxSelection = 1,
                 CustomNames = TranslateEnum(typeof(SoundType))
             };
-            var replacementSetting = new MultiSelectSetting<string>("Replacement", audios, GetSfxOptionDisplayName)
-            {
-                MaxSelection = 1
-            };
+            var replacementSetting = new SingleSelectSetting<string>("Replacement", audios, GetSfxOptionDisplayName);
 
             enabledSetting.OnValueChanged = (_) => ApplyAllOverridesAsync();
-            soundSetting.OnSelectionChanged = (_, _) =>
+            soundSetting.OnSelectionChanged = (_) =>
             {
                 UpdateSectionTitles();
                 ApplyAllOverridesAsync();
             };
-            replacementSetting.OnSelectionChanged = (_, _) =>
+            soundSetting.OnSelectionCleared = () =>
+            {
+                UpdateSectionTitles();
+                ApplyAllOverridesAsync();
+            };
+            replacementSetting.OnSelectionChanged = (_) =>
+            {
+                UpdateSectionTitles();
+                ApplyAllOverridesAsync();
+            };
+            replacementSetting.OnSelectionCleared = () =>
             {
                 UpdateSectionTitles();
                 ApplyAllOverridesAsync();
@@ -143,15 +149,15 @@ public class CustomSfx : Module
             var section = SfxOverride.Sections[i];
             if (section == null) continue;
 
-            var soundSet = section.Find<MultiSelectSetting>("Sound");
-            var repSet = section.Find<MultiSelectSetting<string>>("Replacement");
+            var soundSet = section.Find<SingleSelectSetting>("Sound");
+            var repSet = section.Find<SingleSelectSetting<string>>("Replacement");
 
-            string soundName = (soundSet != null && soundSet.SelectedValues.Count > 0)
-                ? ((SoundType)soundSet.SelectedValues.First()).ToString()
+            string soundName = (soundSet != null && soundSet.HasSelection)
+                ? ((SoundType)soundSet.Value).ToString()
                 : "None";
 
-            string repName = (repSet != null && repSet.SelectedValues.Count > 0)
-                ? GetSfxOptionDisplayName(repSet.SelectedValues.First())
+            string repName = (repSet != null && repSet.HasSelection)
+                ? GetSfxOptionDisplayName(repSet.Value)
                 : "None";
 
             section.Title = (soundName != "None" && repName != "None")
@@ -164,7 +170,7 @@ public class CustomSfx : Module
     {
         for (int i = 0; i < SfxOverride.Sections.Count; i++)
         {
-            var soundSet = SfxOverride.Sections[i].Find<MultiSelectSetting>("Sound");
+            var soundSet = SfxOverride.Sections[i].Find<SingleSelectSetting>("Sound");
             if (soundSet != null)
             {
                 soundSet.CustomNames = TranslateEnum(typeof(SoundType));
@@ -236,14 +242,14 @@ public class CustomSfx : Module
             var enabled = section.Find<BoolSetting>("Enabled");
             if (enabled != null && !enabled.Value) continue;
 
-            var soundSet = section.Find<MultiSelectSetting>("Sound");
-            var repSet = section.Find<MultiSelectSetting<string>>("Replacement");
+            var soundSet = section.Find<SingleSelectSetting>("Sound");
+            var repSet = section.Find<SingleSelectSetting<string>>("Replacement");
 
             if (soundSet == null || repSet == null) continue;
-            if (soundSet.SelectedValues.Count == 0 || repSet.SelectedValues.Count == 0) continue;
+            if (!soundSet.HasSelection || !repSet.HasSelection) continue;
 
-            SoundType soundType = (SoundType)soundSet.SelectedValues.First();
-            string selectedPath = repSet.SelectedValues.First();
+            SoundType soundType = (SoundType)soundSet.Value;
+            string selectedPath = repSet.Value;
 
             // If it's a loose relative file path on disk, resolve it to SfxDir
             if (!AudioClipLoader.SfxBundledTracks.ContainsKey(selectedPath) && !File.Exists(selectedPath))

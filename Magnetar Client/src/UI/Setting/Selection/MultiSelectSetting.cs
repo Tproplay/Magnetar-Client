@@ -29,6 +29,12 @@ public abstract class BaseMultiSelectSetting : Setting
     public bool CloseOnSingleSelect { get; set; } = false;
 
     /// <summary>
+    /// Whether a "None" / clear option is available in single-selection mode.
+    /// Defaults to <c>false</c>.
+    /// </summary>
+    public virtual bool AllowNone { get; set; } = false;
+
+    /// <summary>
     /// Option internal names explicitly forbidden from being selected or rendered in selection views.
     /// </summary>
     public HashSet<string> NameBlacklist = new();
@@ -109,6 +115,12 @@ public abstract class BaseMultiSelectSetting : Setting
     /// Clears all currently selected options.
     /// </summary>
     public abstract void ClearSelections();
+
+    internal virtual void ReplaceSelectionRaw(object key)
+    {
+        ClearSelections();
+        SelectRaw(key);
+    }
 
     /// <summary>
     /// Selects all available valid options, optionally caching the state as default.

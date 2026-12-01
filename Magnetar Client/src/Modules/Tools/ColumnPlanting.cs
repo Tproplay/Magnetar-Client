@@ -148,15 +148,30 @@ public class MultiPlanting : Module
     [HarmonyPatch(typeof(PuInputPlanting))]
     public static class PuInputPlantingPatch
     {
-        public static bool IsPlantingByPlayer;
+        private static int _plantingDepth;
+        public static bool IsPlantingByPlayer => _plantingDepth > 0;
+
+        [HarmonyPatch(nameof(PuInputPlanting.MouseLeftDown))]
+        [HarmonyPrefix]
+        public static void MouseLeftDownPrefix() => _plantingDepth++;
+
+        [HarmonyPatch(nameof(PuInputPlanting.MouseLeftDown))]
+        [HarmonyPostfix]
+        public static void MouseLeftDownPostfix()
+        {
+            if (_plantingDepth > 0) _plantingDepth--;
+        }
 
         [HarmonyPatch(nameof(PuInputPlanting.PlaceAtScreenPoint))]
         [HarmonyPrefix]
-        public static void Prefix() => IsPlantingByPlayer = true;
+        public static void Prefix() => _plantingDepth++;
 
         [HarmonyPatch(nameof(PuInputPlanting.PlaceAtScreenPoint))]
         [HarmonyPostfix]
-        public static void Postfix() => IsPlantingByPlayer = false;
+        public static void Postfix()
+        {
+            if (_plantingDepth > 0) _plantingDepth--;
+        }
     }
 
     [HarmonyPatch(typeof(PuEntityManager))]

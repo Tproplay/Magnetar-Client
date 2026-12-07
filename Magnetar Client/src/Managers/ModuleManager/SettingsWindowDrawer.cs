@@ -25,6 +25,16 @@ internal static class SettingsWindowDrawer
     private static Modules.Module _lastActiveModule;
     private static readonly Dictionary<Modules.Module, float> _cachedTargetWidths = new();
 
+    internal static bool TryGetSettingsWindowRect(Modules.Module mod, out Rect rect)
+    {
+        if (mod != null && _settingsPositions.TryGetValue(mod, out rect))
+        {
+            return true;
+        }
+        rect = default;
+        return false;
+    }
+
     private static GUI.WindowFunction GetSettingsDelegate(Modules.Module mod)
     {
         if (!_cachedSettingsDelegates.TryGetValue(mod, out var del))

@@ -436,6 +436,25 @@ public static partial class Translator
                                 TranslationData.ExactTranslations[name] = setTrans;
                         });
                     }
+
+                    if (mod.CustomWindows != null && node.Settings != null)
+                    {
+                        foreach (var window in mod.CustomWindows)
+                        {
+                            if (window == null) continue;
+                            if (window.TranslateTitle && !string.IsNullOrWhiteSpace(window.Title) && node.Settings.TryGetValue(window.Title, out var titleTrans))
+                                TranslationData.ExactTranslations[window.Title] = titleTrans;
+
+                            if (window.Settings != null && window.Settings.Count > 0)
+                            {
+                                ExtractSettingNames(window.Settings, name =>
+                                {
+                                    if (node.Settings.TryGetValue(name, out var setTrans))
+                                        TranslationData.ExactTranslations[name] = setTrans;
+                                });
+                            }
+                        }
+                    }
                 }
 
                 // Reload translated custom phrases and regexes into the module

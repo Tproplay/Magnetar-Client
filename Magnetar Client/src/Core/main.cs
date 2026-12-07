@@ -91,6 +91,7 @@ public class Main
         NEFManager.Init();
         ProfileGUI.Init();
         UI.Setting.GameObjectPickerManager.Init();
+        CustomWindowManager.Init();
 
 
         // 2. Discover and register Addons

@@ -173,6 +173,26 @@ public abstract class Module
     }
 
     /// <summary>
+    /// Additional custom windows registered by this module.
+    /// </summary>
+    public List<UI.CustomWindow> CustomWindows { get; } = new();
+
+    /// <summary>
+    /// Registers a <see cref="UI.CustomWindow"/> with this module, binding its <see cref="UI.CustomWindow.Owner"/>
+    /// so it integrates with settings lifecycle, persistence, and translations.
+    /// </summary>
+    public UI.CustomWindow AddCustomWindow(UI.CustomWindow window)
+    {
+        if (window == null) return null;
+        window.Owner = this;
+        if (!CustomWindows.Contains(window))
+        {
+            CustomWindows.Add(window);
+        }
+        return window;
+    }
+
+    /// <summary>
     /// Runs when the mod's language is changed.
     /// </summary>
     public virtual void OnLanguageChanged() { }

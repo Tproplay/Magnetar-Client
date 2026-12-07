@@ -922,6 +922,21 @@
             Discovers and registers all IClientService implementations from addon assemblies into the ServiceRegistry.
             </summary>
         </member>
+        <member name="T:Magnetar_Client.Core.CustomWindowManager">
+            <summary>
+            Manages rendering, layout, input blocking, and lifecycle of <see cref="T:Magnetar_Client.UI.CustomWindow"/> windows.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.Core.CustomWindowManager.OpenWindows">
+            <summary>
+            Gets a snapshot of currently open custom windows.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Core.CustomWindowManager.Init">
+            <summary>
+            Initializes the <see cref="T:Magnetar_Client.Core.CustomWindowManager"/> service and hooks module lifecycle events.
+            </summary>
+        </member>
         <member name="T:Magnetar_Client.Core.HUDManager">
             <summary>
             Manages the HUD Configuration window.
@@ -1550,6 +1565,17 @@
             </summary>
             <param name="settings">The collection of settings to add.</param>
         </member>
+        <member name="P:Magnetar_Client.Modules.Module.CustomWindows">
+            <summary>
+            Additional custom windows registered by this module.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Modules.Module.AddCustomWindow(Magnetar_Client.UI.CustomWindow)">
+            <summary>
+            Registers a <see cref="T:Magnetar_Client.UI.CustomWindow"/> with this module, binding its <see cref="P:Magnetar_Client.UI.CustomWindow.Owner"/>
+            so it integrates with settings lifecycle, persistence, and translations.
+            </summary>
+        </member>
         <member name="M:Magnetar_Client.Modules.Module.OnLanguageChanged">
             <summary>
             Runs when the mod's language is changed.
@@ -1712,6 +1738,166 @@
             <param name="tab">The target tab to check.</param>
             <param name="renderAction">The render delegate to execute.</param>
             <param name="threshold">Minimum visible alpha threshold.</param>
+        </member>
+        <member name="T:Magnetar_Client.UI.CustomWindow">
+            <summary>
+            Represents an additional custom floating window that can be opened alongside a module's settings
+            (or standalone) with support for both <see cref="T:Magnetar_Client.UI.Setting.Setting"/> controls and custom IMGUI drawing.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.CustomWindow.Title">
+            <summary>
+            The title / translation key displayed in the window's header bar.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.CustomWindow.CustomTitle">
+            <summary>
+            Optional un-translated title override.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.CustomWindow.TranslateTitle">
+            <summary>
+            Whether <see cref="P:Magnetar_Client.UI.CustomWindow.Title"/> should be passed through <see cref="M:Magnetar_Client.Utils.Translator.Translate(System.String)"/>. Defaults to <c>true</c>.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.CustomWindow.DisplayTitle">
+            <summary>
+            Gets the resolved title displayed in the header.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.CustomWindow.Owner">
+            <summary>
+            Optional owning module. Automatically assigned when registered via <see cref="M:Magnetar_Client.Modules.Module.AddCustomWindow(Magnetar_Client.UI.CustomWindow)"/>.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.CustomWindow.IsOpen">
+            <summary>
+            Gets whether this custom window is currently open.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.CustomWindow.CloseWithSettings">
+            <summary>
+            Whether this window automatically closes when its <see cref="P:Magnetar_Client.UI.CustomWindow.Owner"/> module's settings window closes
+            (unless <see cref="P:Magnetar_Client.UI.CustomWindow.IsPinned"/> is <c>true</c>). Defaults to <c>true</c>.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.CustomWindow.CanPin">
+            <summary>
+            Whether the header shows a Pin button allowing the user to keep the window open when closing settings. Defaults to <c>true</c>.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.CustomWindow.IsPinned">
+            <summary>
+            Whether this window is currently pinned (stays open when Settings closes or when returning to Modules view).
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.CustomWindow.ShowOutsideGUI">
+            <summary>
+            Whether this window remains visible even when the main client GUI (<see cref="P:Magnetar_Client.ClientConfig.InGUI"/>) is closed
+            (useful for pinned spawner bars or in-game toolbars). Defaults to <c>false</c>.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.CustomWindow.SaveSettings">
+            <summary>
+            Whether <see cref="T:Magnetar_Client.UI.Setting.Setting"/> values inside this window are persisted in the owning module's profile JSON.
+            Defaults to <c>true</c>.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.CustomWindow.BaseWidth">
+            <summary>
+            Base unscaled width of the custom window. Defaults to <c>440</c>.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.CustomWindow.BaseHeight">
+            <summary>
+            Optional fixed base unscaled height. Leave at <c>0</c> to auto-size to content up to <see cref="P:Magnetar_Client.UI.CustomWindow.MaxHeightPct"/>.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.CustomWindow.MaxHeightPct">
+            <summary>
+            Maximum window height as a fraction of <see cref="F:Magnetar_Client.ClientConfig.NativeHeight"/>. Defaults to <c>0.75f</c>.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.CustomWindow.CustomContentHeight">
+            <summary>
+            Optional height reservation for <see cref="P:Magnetar_Client.UI.CustomWindow.OnDraw"/> when combined with <see cref="P:Magnetar_Client.UI.CustomWindow.Settings"/> or scrolling.
+            When <c>0</c> and <see cref="P:Magnetar_Client.UI.CustomWindow.Settings"/> is empty, defaults to the available viewport height.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.CustomWindow.Settings">
+            <summary>
+            Optional list of <see cref="T:Magnetar_Client.UI.Setting.Setting"/> controls rendered inside this custom window.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.CustomWindow.OnDraw">
+            <summary>
+            Optional custom IMGUI draw callback receiving the content <see cref="T:UnityEngine.Rect"/> inside the scrollable body.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.CustomWindow.OnOpened">
+            <summary>
+            Event invoked when the window is opened.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.CustomWindow.OnClosed">
+            <summary>
+            Event invoked when the window is closed.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.CustomWindow.OnUpdateCallback">
+            <summary>
+            Optional per-frame update callback invoked while the window is open.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.CustomWindow.AddSettings(Magnetar_Client.UI.Setting.Setting[])">
+            <summary>
+            Adds one or more <see cref="T:Magnetar_Client.UI.Setting.Setting"/> controls to this custom window.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.CustomWindow.Open">
+            <summary>
+            Opens this custom window (if not already open) and brings it to front.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.CustomWindow.Close">
+            <summary>
+            Closes this custom window if it is currently open.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.CustomWindow.Toggle">
+            <summary>
+            Toggles the open/closed state of this custom window.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.CustomWindow.ResetPosition">
+            <summary>
+            Resets the window position so it auto-places beside the Settings window on next render.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.CustomWindow.ResetSettings">
+            <summary>
+            Resets all <see cref="P:Magnetar_Client.UI.CustomWindow.Settings"/> in this window to their default values.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.CustomWindow.OnOpen">
+            <summary>
+            Override in subclasses to run logic when the window opens.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.CustomWindow.OnClose">
+            <summary>
+            Override in subclasses to run logic when the window closes.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.CustomWindow.OnUpdate">
+            <summary>
+            Override in subclasses to run per-frame logic while the window is open.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.CustomWindow.DrawContent(System.Single@,System.Single)">
+            <summary>
+            Override in subclasses to draw custom content inside the scrollable body, advancing <paramref name="y"/>.
+            </summary>
         </member>
         <member name="T:Magnetar_Client.UI.GUIHelper">
             <summary>

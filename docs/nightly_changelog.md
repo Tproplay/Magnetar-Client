@@ -9,6 +9,7 @@
 - Vanilla Mode now hides the Modules that are not allowed to turn on
 - Updated to game version 4.2
 - Added `SingleSelectSetting` (`SingleSelectSetting<T>` / `StringSingleSelectSetting`) to display the selected option directly on the button and open the searchable selection modal with an optional `None` choice
+- Added `CustomWindow` and `CustomWindowManager` (`Module.AddCustomWindow`) to allow modules and addons to open additional draggable, scrollable custom windows alongside the settings window
 - Made modules also affect the new Parallel Universe mode
 
 ## Bugfixes

@@ -344,7 +344,14 @@ public static class ModuleManager
                 foreach (var setting in mod.Settings)
                 {
                     try { setting?.Reset(); } catch { }
+                }
+            }
 
+            if (mod.CustomWindows != null)
+            {
+                foreach (var window in mod.CustomWindows)
+                {
+                    try { window?.ResetSettings(); } catch { }
                 }
             }
         }

@@ -296,6 +296,25 @@ public static partial class Translator
                     });
                 }
 
+                if (mod.CustomWindows != null)
+                {
+                    foreach (var window in mod.CustomWindows)
+                    {
+                        if (window == null) continue;
+                        if (window.TranslateTitle && !string.IsNullOrWhiteSpace(window.Title) && !node.Settings.ContainsKey(window.Title))
+                            node.Settings[window.Title] = window.Title;
+
+                        if (window.Settings != null && window.Settings.Count > 0)
+                        {
+                            ExtractSettingNames(window.Settings, name =>
+                            {
+                                if (!node.Settings.ContainsKey(name))
+                                    node.Settings[name] = name;
+                            });
+                        }
+                    }
+                }
+
                 if (mod.SavedTranslationData != null && mod.SavedTranslationData.Count > 0)
                 {
                     node.Translations ??= new(StringComparer.Ordinal);

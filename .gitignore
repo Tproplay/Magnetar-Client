@@ -388,3 +388,4 @@ Addons/*/Sessions/
 
 # Packed Builds artifacts
 Builds/
+/graphify-out

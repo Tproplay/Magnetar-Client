@@ -145,6 +145,20 @@ jobs:
           dotnet build "Addons/Advanced Difficulty/Project/AdvancedDifficulty.csproj" -c MelonLoader --nologo -v:q
           dotnet build "Addons/Advanced Difficulty/Project/AdvancedDifficulty.csproj" -c BepInEx --nologo -v:q
 
+      - name: Download Prebuilt Assist Bot & ML Dependencies
+        shell: pwsh
+        run: |
+          $assistDir = "nightly-staging/assist-bot"
+          $mlDir     = "$assistDir/ml-deps"
+          New-Item -ItemType Directory -Force -Path $mlDir | Out-Null
+
+          $baseUrl = "https://github.com/Tproplay/Magnetar-Client-Modules/releases/download/assist-bot"
+          Invoke-WebRequest -Uri "$baseUrl/AssistBot-MelonLoader.dll" -OutFile "$assistDir/AssistBot-MelonLoader.dll"
+          Invoke-WebRequest -Uri "$baseUrl/AssistBot-BepInEx.dll"     -OutFile "$assistDir/AssistBot-BepInEx.dll"
+          Invoke-WebRequest -Uri "$baseUrl/AssistBot-ML-Deps.zip"     -OutFile "$assistDir/AssistBot-ML-Deps.zip"
+
+          Expand-Archive -Path "$assistDir/AssistBot-ML-Deps.zip" -DestinationPath $mlDir -Force
+          Write-Host "Downloaded Assist Bot and extracted $((Get-ChildItem $mlDir -File).Count) ML dependency DLLs."
       - name: Assemble FULL Release Packages (No Translations)
         shell: pwsh
         run: |
@@ -202,6 +216,8 @@ jobs:
           Copy-Item "Addons/Audio Addon/Project/bin/BepInEx/AudioAddon.dll"                     "$andData/Addons" -Force
           Copy-Item "Addons/Audio Addon/Project/bin/BepInEx/SherkeyXD.BepInEx-Sounds-Loader.dll" $andPlugins -Force
           Copy-Item "Addons/Advanced Difficulty/Project/bin/BepInEx/AdvancedDifficulty.dll"      "$andData/Addons" -Force
+          Copy-Item "nightly-staging/assist-bot/AssistBot-BepInEx.dll"                           "$andData/Addons/Assist Bot.dll" -Force
+          Copy-Item "nightly-staging/assist-bot/ml-deps/*.dll"                                   $andCore -Force
 
           if (Test-Path "Magnetar Client/bin/Android/Newtonsoft.Json.dll") {
               Copy-Item "Magnetar Client/bin/Android/Newtonsoft.Json.dll" $andCore -Force
@@ -230,6 +246,8 @@ jobs:
           Copy-Item "Addons/Audio Addon/Project/bin/MelonLoader/AudioAddon.dll"                "$melonData/Addons" -Force
           Copy-Item "Addons/Audio Addon/Project/bin/MelonLoader/AudioImportLib.dll"            $melonMods -Force
           Copy-Item "Addons/Advanced Difficulty/Project/bin/MelonLoader/AdvancedDifficulty.dll" "$melonData/Addons" -Force
+          Copy-Item "nightly-staging/assist-bot/AssistBot-MelonLoader.dll"                     "$melonData/Addons/Assist Bot.dll" -Force
+          Copy-Item "nightly-staging/assist-bot/ml-deps/*.dll"                                 $melonLibs -Force
 
           Copy-Item "Magnetar Client/bin/Nightly_Melon/DiscordRPC.dll" $melonLibs -Force
           if (Test-Path "Magnetar Client/bin/Nightly_Melon/Newtonsoft.Json.dll") {
@@ -260,6 +278,8 @@ jobs:
           Copy-Item "Addons/Audio Addon/Project/bin/BepInEx/AudioAddon.dll"                     "$bepData/Addons" -Force
           Copy-Item "Addons/Audio Addon/Project/bin/BepInEx/SherkeyXD.BepInEx-Sounds-Loader.dll" $bepPlugins -Force
           Copy-Item "Addons/Advanced Difficulty/Project/bin/BepInEx/AdvancedDifficulty.dll"      "$bepData/Addons" -Force
+          Copy-Item "nightly-staging/assist-bot/AssistBot-BepInEx.dll"                           "$bepData/Addons/Assist Bot.dll" -Force
+          Copy-Item "nightly-staging/assist-bot/ml-deps/*.dll"                                   $bepCore -Force
 
           if (Test-Path "Magnetar Client/bin/Nightly_Bepinex/Newtonsoft.Json.dll") {
               Copy-Item "Magnetar Client/bin/Nightly_Bepinex/Newtonsoft.Json.dll" $bepCore -Force
@@ -286,7 +306,7 @@ jobs:
             Automatic build of the latest commit on `${{ github.ref_name }}`. It may be unstable. Stable versions are on the [releases page](https://github.com/Tproplay/Magnetar-Client/releases).
 
             - Version: ${{ steps.version.outputs.version }} (build ${{ steps.version.outputs.build_number }})
-            - Loaders: Android, MelonLoader, BepInEx (FULL — includes Audio Addon & Advanced Difficulty, excludes Translations)
+            - Loaders: Android, MelonLoader, BepInEx (FULL — includes Assist Bot, Audio Addon & Advanced Difficulty, excludes Translations)
             - Game Version: ${{ steps.version.outputs.game_version }}
             - Commit: [${{ steps.version.outputs.short_sha }}](https://github.com/Tproplay/Magnetar-Client/commit/${{ github.sha }})
             - Built: ${{ steps.version.outputs.build_date }}

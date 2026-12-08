@@ -5,6 +5,7 @@
 
   <img src="https://img.shields.io/github/v/release/Tproplay/Magnetar-Client?style=flat-square&color=blue" alt="Latest Release">
   <img src="https://img.shields.io/github/downloads/Tproplay/Magnetar-Client/total?style=flat-square&color=success" alt="Downloads">
+  <a href="https://discord.gg/mDeAWbfnKP"><img src="https://img.shields.io/badge/Discord-Join%20Server-5865F2?style=flat-square&logo=discord&logoColor=white" alt="Discord Server"></a>
   
 </div>
 
@@ -70,6 +71,12 @@ Magnetar Client is distributed in multiple ready-to-use packages:
 ## ❓ Frequently Asked Questions
 
 For answers to common questions, supported game versions, manual audio downloads, and troubleshooting, please see the **[FAQ Guide](docs/FAQ.md)**.
+
+---
+
+## 💬 Community
+
+Join the official **[Magnetar Client Discord Server](https://discord.gg/mDeAWbfnKP)** for support, updates, bug reports, and discussion.
 
 ---
 

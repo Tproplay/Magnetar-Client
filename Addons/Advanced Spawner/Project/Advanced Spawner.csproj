@@ -1,0 +1,141 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net6.0</TargetFramework>
+        <RootNamespace>AdvancedSpawner</RootNamespace>
+        <AssemblyName>Advanced Spawner</AssemblyName>
+        <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+        <Configurations>MelonLoader;BepInEx</Configurations>
+        <LangVersion>latest</LangVersion>
+    </PropertyGroup>
+
+    <PropertyGroup>
+        <DebugType>none</DebugType>
+        <DebugSymbols>false</DebugSymbols>
+        <GenerateDependencyFile>false</GenerateDependencyFile>
+    </PropertyGroup>
+
+    <ItemDefinitionGroup>
+        <Reference>
+            <Private>false</Private>
+        </Reference>
+    </ItemDefinitionGroup>
+
+    <PropertyGroup>
+        <RefDir>$(MSBuildThisFileDirectory)..\..\..\References</RefDir>
+    </PropertyGroup>
+
+    <!-- Loader Target Constants & Output Paths -->
+    <PropertyGroup Condition="$(Configuration.Contains('MELON')) or $(Configuration.Contains('Melon'))">
+        <OutputPath>bin\$(Configuration)\</OutputPath>
+        <DefineConstants>$(DefineConstants);MELONLOADER</DefineConstants>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="$(Configuration.Contains('BepInEx')) or $(Configuration.Contains('BEPINEX'))">
+        <OutputPath>bin\$(Configuration)\</OutputPath>
+        <DefineConstants>$(DefineConstants);BEPINEX</DefineConstants>
+    </PropertyGroup>
+
+    <!-- Shared Core References -->
+    <ItemGroup>
+        <Reference Include="0Harmony">
+            <HintPath Condition="Exists('$(RefDir)\Melonloader\0Harmony.dll')">$(RefDir)\Melonloader\0Harmony.dll</HintPath>
+            <HintPath Condition="!Exists('$(RefDir)\Melonloader\0Harmony.dll')">$(RefDir)\Bepinex\0Harmony.dll</HintPath>
+        </Reference>
+        <Reference Include="Magnetar Client" Condition="$(Configuration.Contains('BepInEx')) or $(Configuration.Contains('BEPINEX'))">
+            <HintPath Condition="Exists('$(MSBuildThisFileDirectory)..\..\..\Magnetar Client\bin\Release_bepinex\Magnetar Client.dll')">$(MSBuildThisFileDirectory)..\..\..\Magnetar Client\bin\Release_bepinex\Magnetar Client.dll</HintPath>
+            <HintPath Condition="!Exists('$(MSBuildThisFileDirectory)..\..\..\Magnetar Client\bin\Release_bepinex\Magnetar Client.dll')">$(RefDir)\Magnetar Client.dll</HintPath>
+        </Reference>
+        <Reference Include="Magnetar Client" Condition="!($(Configuration.Contains('BepInEx')) or $(Configuration.Contains('BEPINEX')))">
+            <HintPath>$(RefDir)\Magnetar Client.dll</HintPath>
+        </Reference>
+    </ItemGroup>
+
+    <!-- MelonLoader Engine References -->
+    <ItemGroup Condition="$(Configuration.Contains('MELON')) or $(Configuration.Contains('Melon'))">
+        <Reference Include="MelonLoader">
+            <HintPath>$(RefDir)\Melonloader\MelonLoader.dll</HintPath>
+        </Reference>
+        <Reference Include="Il2CppInterop.Common">
+            <HintPath>$(RefDir)\Melonloader\Il2CppInterop.Common.dll</HintPath>
+        </Reference>
+        <Reference Include="Il2CppInterop.Runtime">
+            <HintPath>$(RefDir)\Melonloader\Il2CppInterop.Runtime.dll</HintPath>
+        </Reference>
+        <Reference Include="Assembly-CSharp">
+            <HintPath>$(RefDir)\Melonloader\Il2Cpp\Assembly-CSharp.dll</HintPath>
+        </Reference>
+        <Reference Include="Il2CppNewPVZ">
+            <HintPath>$(RefDir)\Melonloader\Il2Cpp\Il2CppNewPVZ.dll</HintPath>
+        </Reference>
+        <Reference Include="Il2Cppmscorlib">
+            <HintPath>$(RefDir)\Melonloader\Il2Cpp\Il2Cppmscorlib.dll</HintPath>
+        </Reference>
+        <Reference Include="UnityEngine">
+            <HintPath>$(RefDir)\Melonloader\Il2Cpp\UnityEngine.dll</HintPath>
+        </Reference>
+        <Reference Include="UnityEngine.CoreModule">
+            <HintPath>$(RefDir)\Melonloader\Il2Cpp\UnityEngine.CoreModule.dll</HintPath>
+        </Reference>
+        <Reference Include="UnityEngine.IMGUIModule">
+            <HintPath>$(RefDir)\Melonloader\Il2Cpp\UnityEngine.IMGUIModule.dll</HintPath>
+        </Reference>
+        <Reference Include="UnityEngine.InputLegacyModule">
+            <HintPath>$(RefDir)\Melonloader\Il2Cpp\UnityEngine.InputLegacyModule.dll</HintPath>
+        </Reference>
+        <Reference Include="UnityEngine.UI">
+            <HintPath>$(RefDir)\Melonloader\Il2Cpp\UnityEngine.UI.dll</HintPath>
+        </Reference>
+        <Reference Include="Unity.TextMeshPro">
+            <HintPath>$(RefDir)\Melonloader\Il2Cpp\Unity.TextMeshPro.dll</HintPath>
+        </Reference>
+    </ItemGroup>
+
+    <!-- BepInEx Engine References -->
+    <ItemGroup Condition="$(Configuration.Contains('BepInEx')) or $(Configuration.Contains('BEPINEX'))">
+        <Reference Include="BepInEx.Core">
+            <HintPath>$(RefDir)\Bepinex\BepInEx.Core.dll</HintPath>
+        </Reference>
+        <Reference Include="BepInEx.Unity.IL2CPP">
+            <HintPath>$(RefDir)\Bepinex\BepInEx.Unity.IL2CPP.dll</HintPath>
+        </Reference>
+        <Reference Include="Il2CppInterop.Runtime">
+            <HintPath>$(RefDir)\Bepinex\Il2CppInterop.Runtime.dll</HintPath>
+        </Reference>
+        <Reference Include="Assembly-CSharp">
+            <HintPath>$(RefDir)\Bepinex\Il2Cpp\Assembly-CSharp.dll</HintPath>
+        </Reference>
+        <Reference Include="NewPVZ">
+            <HintPath>$(RefDir)\Bepinex\Il2Cpp\NewPVZ.dll</HintPath>
+        </Reference>
+        <Reference Include="Il2Cppmscorlib">
+            <HintPath>$(RefDir)\Bepinex\Il2Cpp\Il2Cppmscorlib.dll</HintPath>
+        </Reference>
+        <Reference Include="UnityEngine">
+            <HintPath>$(RefDir)\Bepinex\Il2Cpp\UnityEngine.dll</HintPath>
+        </Reference>
+        <Reference Include="UnityEngine.CoreModule">
+            <HintPath>$(RefDir)\Bepinex\Il2Cpp\UnityEngine.CoreModule.dll</HintPath>
+        </Reference>
+        <Reference Include="UnityEngine.IMGUIModule">
+            <HintPath>$(RefDir)\Bepinex\Il2Cpp\UnityEngine.IMGUIModule.dll</HintPath>
+        </Reference>
+        <Reference Include="UnityEngine.InputLegacyModule">
+            <HintPath>$(RefDir)\Bepinex\Il2Cpp\UnityEngine.InputLegacyModule.dll</HintPath>
+        </Reference>
+        <Reference Include="UnityEngine.UI">
+            <HintPath>$(RefDir)\Bepinex\Il2Cpp\UnityEngine.UI.dll</HintPath>
+        </Reference>
+        <Reference Include="Unity.TextMeshPro">
+            <HintPath>$(RefDir)\Bepinex\Il2Cpp\Unity.TextMeshPro.dll</HintPath>
+        </Reference>
+    </ItemGroup>
+
+    <Target Name="PostBuild" AfterTargets="PostBuildEvent">
+        <Exec Condition="$(Configuration) == 'MelonLoader'" Command="if not exist &quot;C:\Users\Tproplay\Games\Pvz\Fusion RH\Melonloader Latest\Mods\Magnetar Data\Addons&quot; mkdir &quot;C:\Users\Tproplay\Games\Pvz\Fusion RH\Melonloader Latest\Mods\Magnetar Data\Addons&quot;&#xD;&#xA;copy /Y &quot;$(TargetDir)$(TargetFileName)&quot; &quot;C:\Users\Tproplay\Games\Pvz\Fusion RH\Melonloader Latest\Mods\Magnetar Data\Addons\$(TargetFileName)&quot;&#xD;&#xA;start &quot;&quot; &quot;C:\Users\Tproplay\Games\Pvz\Fusion RH\Melonloader Latest\PlantsVsZombiesRH.exe&quot;" />
+        <Exec Condition="$(Configuration) == 'BepInEx'" Command="if not exist &quot;C:\Users\Tproplay\Games\Pvz\Fusion RH\BepInEx Latest\BepInEx\plugins\Magnetar Data\Addons&quot; mkdir &quot;C:\Users\Tproplay\Games\Pvz\Fusion RH\BepInEx Latest\BepInEx\plugins\Magnetar Data\Addons&quot;&#xD;&#xA;copy /Y &quot;$(TargetDir)$(TargetFileName)&quot; &quot;C:\Users\Tproplay\Games\Pvz\Fusion RH\BepInEx Latest\BepInEx\plugins\Magnetar Data\Addons\$(TargetFileName)&quot;&#xD;&#xA;start &quot;&quot; &quot;C:\Users\Tproplay\Games\Pvz\Fusion RH\BepInEx Latest\PlantsVsZombiesRH.exe&quot;" />
+    </Target>
+
+</Project>

@@ -321,7 +321,7 @@ public abstract class Module
             (int)PlantType.Nothing, (int)PlantType.MagnetInterface,
             (int)PlantType.MagnetBox, (int)PlantType.Pit,
             (int)PlantType.Refrash, (int)PlantType.Extract_single,
-            (int)PlantType.Extract_ten,
+            (int)PlantType.Extract_ten, (int)PlantType.HolographicPlant,
 
             // EnumValueAsmResolver_002EDotNet_002ESerialized_002ESerializedConstant
             261,262,263,264,265,266,267,268,269,270,271,272,273,274,275,

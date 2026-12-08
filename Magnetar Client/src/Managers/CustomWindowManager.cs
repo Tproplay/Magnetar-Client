@@ -111,7 +111,7 @@ public static class CustomWindowManager
             return window.ShowOutsideGUI;
         }
 
-        if (window.IsPinned || window.Owner == null)
+        if (window.IsPinned || window.Owner == null || window.ShowOutsideGUI)
         {
             return true;
         }
@@ -126,7 +126,7 @@ public static class CustomWindowManager
         return true;
     }
 
-    private static void RenderWindows(bool inGui)
+    private static void RenderWindows(bool outsideGuiPass)
     {
         if (_openWindows.Count == 0) return;
 
@@ -134,7 +134,9 @@ public static class CustomWindowManager
         for (int i = 0; i < _openWindows.Count; i++)
         {
             var window = _openWindows[i];
-            if (!ShouldRenderWindow(window, inGui)) continue;
+            if (window == null) continue;
+            if (window.ShowOutsideGUI != outsideGuiPass) continue;
+            if (!ShouldRenderWindow(window, outsideGuiPass ? ClientConfig.InGUI : true)) continue;
 
             float targetW = GUIManager.S(Mathf.Max(220f, window.BaseWidth));
             if (!window.HasPosition)
@@ -347,6 +349,7 @@ public static class CustomWindowManager
 
             if (setting is CategorySetting catSet)
             {
+                if (!catSet.IsVisible) continue;
                 catSet.IsExpanded = MiscDrawing.Seperator(ref y, width, ClientConfig.indent, ClientConfig.spacing, Translate(catSet.Name), true, catSet.IsExpanded);
                 skipSettings = !catSet.IsExpanded;
                 if (skipSettings) y -= ClientConfig.spacing / 2f;
@@ -358,7 +361,7 @@ public static class CustomWindowManager
                 continue;
             }
 
-            if (skipSettings) continue;
+            if (skipSettings || !setting.IsVisible) continue;
 
             BindNestedMultiSelectRouting(setting);
             setting.Draw(ref y, width);
@@ -493,15 +496,12 @@ public static class CustomWindowManager
 
         public void OnGUI()
         {
-            if (!ClientConfig.InGUI)
-            {
-                RenderWindows(inGui: false);
-            }
+            RenderWindows(outsideGuiPass: true);
         }
 
         public void OnMenuGUI()
         {
-            RenderWindows(inGui: true);
+            RenderWindows(outsideGuiPass: false);
         }
 
         public bool OnEscapePressed()

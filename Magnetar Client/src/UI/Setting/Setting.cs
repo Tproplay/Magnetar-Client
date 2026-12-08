@@ -52,6 +52,11 @@ public abstract class Setting
     public bool IsDisabled { get; set; }
 
     /// <summary>
+    /// Gets or sets whether this setting is visible in the settings window.
+    /// </summary>
+    public bool IsVisible { get; set; } = true;
+
+    /// <summary>
     /// Indicates whether this setting or any of its interactive child controls (e.g. text field, slider, dropdown, keybind listener) is currently focused or being actively manipulated.
     /// </summary>
     public virtual bool IsFocused =>

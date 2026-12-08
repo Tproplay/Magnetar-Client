@@ -38,6 +38,12 @@ public static class ModuleManager
     }
     public static WindowType CurrentWindow { get; set; } = WindowType.Modules;
     public static Modules.Module ActiveSettingsModule { get; set; }
+
+    /// <summary>
+    /// Attempts to retrieve the current screen-space rectangle of the settings window for <paramref name="mod"/>.
+    /// </summary>
+    public static bool TryGetSettingsWindowRect(Modules.Module mod, out Rect rect)
+        => SettingsWindowDrawer.TryGetSettingsWindowRect(mod, out rect);
 #if !ANDROID
     private const float _baseSettingsWidth = 630f;
 #else

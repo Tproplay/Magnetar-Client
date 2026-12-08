@@ -418,10 +418,18 @@ internal static class SettingsWindowDrawer
         }
 
         bool skipSettings = false;
+        bool skipCategory = false;
         foreach (var setting in mod.Settings)
         {
             if (setting is CategorySetting catSet)
             {
+                if (!catSet.IsVisible)
+                {
+                    skipCategory = true;
+                    skipSettings = true;
+                    continue;
+                }
+                skipCategory = false;
                 catSet.IsExpanded = MiscDrawing.Seperator(ref y, width, ClientConfig.indent, ClientConfig.spacing, Translate(catSet.Name), true, catSet.IsExpanded);
                 skipSettings = !catSet.IsExpanded;
                 if (skipSettings) y -= ClientConfig.spacing / 2;
@@ -429,11 +437,12 @@ internal static class SettingsWindowDrawer
             }
             else if (setting is EndCategorySetting)
             {
+                skipCategory = false;
                 skipSettings = false;
                 continue;
             }
 
-            if (skipSettings) continue;
+            if (skipCategory || skipSettings || !setting.IsVisible) continue;
 
             if (setting is BaseMultiSelectSetting multiSet)
             {

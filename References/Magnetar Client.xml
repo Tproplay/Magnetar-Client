@@ -577,6 +577,11 @@
             Returns the first registered module of type <typeparamref name="T"/>, or null if not found.
             </summary>
         </member>
+        <member name="M:Magnetar_Client.Api.MagnetarApi.TryGetSettingsWindowRect(Magnetar_Client.Modules.Module,UnityEngine.Rect@)">
+            <summary>
+            Attempts to retrieve the current screen-space rectangle of the settings window for <paramref name="module"/>.
+            </summary>
+        </member>
         <member name="M:Magnetar_Client.Api.MagnetarApi.GetService``1">
             <summary>
             Returns the first registered service of type <typeparamref name="T"/>, or null if not found.
@@ -986,6 +991,11 @@
         <member name="M:Magnetar_Client.Core.HUDManager_.HudTranslationHandler.SyncHudToAllLanguages">
             <summary>
             Synchronizes hud_translations.json from English to all target language directories.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Core.ModuleManager.TryGetSettingsWindowRect(Magnetar_Client.Modules.Module,UnityEngine.Rect@)">
+            <summary>
+            Attempts to retrieve the current screen-space rectangle of the settings window for <paramref name="mod"/>.
             </summary>
         </member>
         <member name="M:Magnetar_Client.Core.ModuleManager_.ModuleTranslationHandler.SaveModuleTranslations(Magnetar_Client.Modules.Module,System.String)">
@@ -2094,6 +2104,51 @@
             <summary>
             Evaluates all registered Tab condition guards.
             Returns true only if every registered guard allows Tab cycling.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.UI.Setting.ButtonGroupSetting">
+            <summary>
+            A horizontal segmented button group setting for switching between discrete modes or actions on a single row.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.ButtonGroupSetting.Options">
+            <summary>
+            The list of option labels/translation keys rendered as side-by-side buttons.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.ButtonGroupSetting.SelectedIndex">
+            <summary>
+            Gets or sets the currently selected button index.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.ButtonGroupSetting.DefaultIndex">
+            <summary>
+            The default index restored if <see cref="M:Magnetar_Client.UI.Setting.ButtonGroupSetting.Reset"/> is called.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.ButtonGroupSetting.OnSelectionChanged">
+            <summary>
+            Invoked when the selected button index changes.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.ButtonGroupSetting.CanReset">
+            <summary>
+            Indicates that segmented mode bars do not show a reset button.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.ButtonGroupSetting.#ctor(System.String,System.String[])">
+            <summary>
+            Initializes a new instance of <see cref="T:Magnetar_Client.UI.Setting.ButtonGroupSetting"/>.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.ButtonGroupSetting.Reset">
+            <summary>
+            Restores <see cref="P:Magnetar_Client.UI.Setting.ButtonGroupSetting.SelectedIndex"/> to <see cref="P:Magnetar_Client.UI.Setting.ButtonGroupSetting.DefaultIndex"/>.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.ButtonGroupSetting.Draw(System.Single@,System.Single)">
+            <summary>
+            Renders the segmented buttons horizontally across a single row.
             </summary>
         </member>
         <member name="T:Magnetar_Client.UI.Setting.ButtonSetting">
@@ -4501,6 +4556,11 @@
         <member name="P:Magnetar_Client.UI.Setting.Setting.IsDisabled">
             <summary>
             Gets or sets whether this setting is disabled, suppressing modifications and user interactions.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.Setting.IsVisible">
+            <summary>
+            Gets or sets whether this setting is visible in the settings window.
             </summary>
         </member>
         <member name="P:Magnetar_Client.UI.Setting.Setting.IsFocused">

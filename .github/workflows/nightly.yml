@@ -3,8 +3,6 @@ name: Nightly Build
 on:
   push:
     branches:
-      - master
-      - main
       - devlop
   workflow_dispatch: # Allows manual trigger anytime from GitHub Actions UI
 

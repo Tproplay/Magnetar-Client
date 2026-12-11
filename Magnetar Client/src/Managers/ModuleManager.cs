@@ -336,8 +336,8 @@ public static class ModuleManager
             }
 
             mod.KeyBind?.Reset();
-            mod.HoldMode = mod.defaultHoldMode;
-            if (mod.Active != mod.defaultActive)
+            mod.HoldMode = mod.DefaultHoldMode;
+            if (mod.Active != mod.DefaultActive)
             {
                 if (VanillaMode.instance == null || VanillaMode.instance.IsAllowed(mod))
                 {

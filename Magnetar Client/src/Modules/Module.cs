@@ -19,43 +19,54 @@ namespace Magnetar_Client.Modules;
 /// </summary>
 public abstract class Module
 {
+    #region Register
+
+    // --- INFO ---
+
     /// <summary>
     /// Name to be displayed
     /// </summary>
     public abstract string Name { get; set; }
-    /// <summary>
-    /// Search hints to be used when searching for the module
-    /// </summary>
-    public abstract string SearchHints { get; set; }
-    /// <summary>
-    /// Optional name for mod author. Supports rich text.
-    /// </summary>
-    public virtual string Author { get; set; } = "";
+
     /// <summary>
     /// Description for the module. Supports rich text.
     /// </summary>
     public abstract string Description { get; set; }
+
+    /// <summary>
+    /// Optional name for mod author. Supports rich text.
+    /// </summary>
+    public virtual string Author { get; set; } = "";
+
     /// <summary>
     /// The category to put the module in.
     /// </summary>
     public abstract ModuleCategory Category { get; set; }
+
+    // --- OTHER ---
+    /// <summary>
+    /// Search hints to be used when searching for the module
+    /// </summary>
+    public abstract string SearchHints { get; set; }
 
     /// <summary>
     /// Should this module be allowed in Vanilla Mode
     /// </summary>
     public virtual bool EnableInVanillaMode { get; set; }
 
-    // These will be in Every ModuleManager.
-    // Edit if you want a different default keybind or want it to be enabled by default.
+    public virtual bool DefaultHoldMode { get; }
+    public virtual bool DefaultActive { get; }
 
-    public BindSetting KeyBind = new("Keybind");
+    #endregion
 
-    public string GetBindString() => KeyBind.GetBindString();
+    #region Core
 
-    public List<KeyCode> BindKeys => KeyBind.BindKeys;
-    public virtual bool HoldMode { get; set; }
+    // --- Active ---
+
+    /// <summary>
+    /// Is this module active?
+    /// </summary>
     public virtual bool Active { get; set; }
-    private bool _showSettings;
 
     /// <summary>
     /// Used to determine whether the setting window of the module is opened.
@@ -81,13 +92,19 @@ public abstract class Module
             }
         }
     }
+    private bool _showSettings;
+
+    // --- OVERRIDE METHODS ---
 
     /// <summary>
-    /// Used to store all the settings for the module.
+    /// Runs once when the module is enabled. Runs Before OnUpdateActive.
     /// </summary>
-    public List<Setting> Settings = new();
-
-    public void Toggle()
+    public virtual void OnEnable() { }
+    /// <summary>
+    /// Runs once when the module is disabled. Runs After OnUpdateActive.
+    /// </summary>
+    public virtual void OnDisable() { }
+    public virtual void Toggle()
     {
         bool prev = Active;
         Active = !Active;
@@ -103,15 +120,6 @@ public abstract class Module
             Api.Actions.Invoke_OnModuleDisabled(this);
         }
     }
-
-    /// <summary>
-    /// Runs once when the module is enabled. Runs Before OnUpdateActive.
-    /// </summary>
-    public virtual void OnEnable() { }
-    /// <summary>
-    /// Runs once when the module is disabled. Runs After OnUpdateActive.
-    /// </summary>
-    public virtual void OnDisable() { }
 
     /// <summary>
     /// Runs once when the module's setting window is opened.
@@ -156,6 +164,44 @@ public abstract class Module
     public virtual void OnGUI() { }
 
     /// <summary>
+    /// Runs when the mod's language is changed.
+    /// </summary>
+    public virtual void OnLanguageChanged() { }
+
+    #endregion
+
+    #region Control
+
+    /// <summary>
+    /// Keybind is used for activating the module without needing to open the menu each time
+    /// </summary>
+    public BindSetting KeyBind = new("Keybind");
+
+    /// <summary>
+    /// Binded keys used to toggle the module without needing to open the menu each time
+    /// </summary>
+    public List<KeyCode> BindKeys => KeyBind.BindKeys;
+    /// <summary>
+    /// Formats the current keybind combination into a user-readable string (e.g., "LeftControl + F").
+    /// </summary>
+    /// <returns>A formatted representation of the bound keys, or "None" if empty.</returns>
+    public string GetBindString() => KeyBind.GetBindString();
+
+    /// <summary>
+    /// Toggle on KeyBind release?
+    /// </summary>
+    public virtual bool HoldMode { get; set; }
+
+    #endregion
+
+    #region Settings
+
+    /// <summary>
+    /// Used to store all the settings for the module.
+    /// </summary>
+    public List<Setting> Settings = new();
+
+    /// <summary>
     /// Static method to add settings to the module. Call this in the constructor of your module with all the settings you want to add.
     /// </summary>
     public void AddSettings(params Setting[] settings)
@@ -172,63 +218,6 @@ public abstract class Module
         Settings.AddRange(settings);
     }
 
-    /// <summary>
-    /// Additional custom windows registered by this module.
-    /// </summary>
-    public List<UI.CustomWindow> CustomWindows { get; } = new();
-
-    /// <summary>
-    /// Registers a <see cref="UI.CustomWindow"/> with this module, binding its <see cref="UI.CustomWindow.Owner"/>
-    /// so it integrates with settings lifecycle, persistence, and translations.
-    /// </summary>
-    public UI.CustomWindow AddCustomWindow(UI.CustomWindow window)
-    {
-        if (window == null) return null;
-        window.Owner = this;
-        if (!CustomWindows.Contains(window))
-        {
-            CustomWindows.Add(window);
-        }
-        return window;
-    }
-
-    /// <summary>
-    /// Runs when the mod's language is changed.
-    /// </summary>
-    public virtual void OnLanguageChanged() { }
-
-    /// <summary>
-    /// Translates an enum using the central Translator.
-    /// </summary>
-    public static Dictionary<int, string> TranslateEnum(Type enumType, bool enumKey = true)
-    {
-        if (enumType == null || !enumType.IsEnum) return new Dictionary<int, string>();
-
-        var names = Translator.TranslateEnum(enumType);
-        if (enumKey)
-        {
-            foreach (var kvp in names.ToList())
-            {
-                names[kvp.Key] = $"{kvp.Value} ({kvp.Key})";
-            }
-        }
-
-        return names;
-    }
-
-    /// <summary>
-    /// Translates a Enum to { Enum_val : Translated_name }
-    /// </summary>
-    public static Dictionary<int, string> TranslateEnum<T>() => TranslateEnum(typeof(T));
-    /// <summary>
-    /// Translates a Enum to { Enum_val : Translated_name }
-    /// </summary>
-    public static Dictionary<int, string> TranslateEnum<T>(bool enumKey = true) => TranslateEnum(typeof(T), enumKey);
-
-    /// <summary>
-    /// Override the width of this Module
-    /// </summary>
-    public virtual float SettingsWidth { get; set; } = ModuleManager.SettingsWidth;
 
     /// <summary>
     /// Creates a new Category. Use <see cref="EndCategory"/> to define the end.
@@ -258,6 +247,60 @@ public abstract class Module
     {
         AddSettings(new EndCategorySetting());
     }
+
+
+    /// <summary>
+    /// Additional custom windows registered by this module.
+    /// </summary>
+    public List<UI.CustomWindow> CustomWindows { get; } = new();
+
+    /// <summary>
+    /// Registers a <see cref="UI.CustomWindow"/> with this module, binding its <see cref="UI.CustomWindow.Owner"/>
+    /// so it integrates with settings lifecycle, persistence, and translations.
+    /// </summary>
+    public UI.CustomWindow AddCustomWindow(UI.CustomWindow window)
+    {
+        if (window == null) return null;
+        window.Owner = this;
+        if (!CustomWindows.Contains(window))
+        {
+            CustomWindows.Add(window);
+        }
+        return window;
+    }
+
+
+    #endregion
+
+    #region Methods
+
+    /// <summary>
+    /// Translates an enum using the central Translator.
+    /// </summary>
+    public static Dictionary<int, string> TranslateEnum(Type enumType, bool enumKey = true)
+    {
+        if (enumType == null || !enumType.IsEnum) return new Dictionary<int, string>();
+
+        var names = Translator.TranslateEnum(enumType);
+        if (enumKey)
+        {
+            foreach (var kvp in names.ToList())
+            {
+                names[kvp.Key] = $"{kvp.Value} ({kvp.Key})";
+            }
+        }
+
+        return names;
+    }
+
+    /// <summary>
+    /// Translates a Enum to { Enum_val : Translated_name }
+    /// </summary>
+    public static Dictionary<int, string> TranslateEnum<T>() => TranslateEnum(typeof(T));
+    /// <summary>
+    /// Translates a Enum to { Enum_val : Translated_name }
+    /// </summary>
+    public static Dictionary<int, string> TranslateEnum<T>(bool enumKey = true) => TranslateEnum(typeof(T), enumKey);
 
     public static bool GetKeyComboDown(List<KeyCode> keyCodes, bool ignoreGUI = false)
     {
@@ -309,57 +352,14 @@ public abstract class Module
         }
         return true;
     }
+    #endregion
 
-    /// <summary>
-    /// Contains default Banned HashSets for Plants and Zombies
-    /// </summary>
-    public struct Banned
-    {
-        public static HashSet<int> PlantTypeBanned = new()
-        {
-            // Not a plant
-            (int)PlantType.Nothing, (int)PlantType.MagnetInterface,
-            (int)PlantType.MagnetBox, (int)PlantType.Pit,
-            (int)PlantType.Refrash, (int)PlantType.Extract_single,
-            (int)PlantType.Extract_ten, (int)PlantType.HolographicPlant,
-
-            // EnumValueAsmResolver_002EDotNet_002ESerialized_002ESerializedConstant
-            261,262,263,264,265,266,267,268,269,270,271,272,273,274,275,
-
-            // Unreleased
-            3000,
-        };
-        public static HashSet<int> ZombieTypeBanned = new()
-        {
-            // Not a zombie
-            (int)ZombieType.Nothing,
-        };
-    }
-
-    public virtual bool defaultHoldMode { get; }
-    public virtual bool defaultActive { get; }
-
-    public virtual void ResetBuiltIns()
-    {
-        if (KeyBind != null)
-        {
-            KeyBind.Reset();
-        }
-
-        HoldMode = defaultHoldMode;
-
-        if (Active != defaultActive)
-        {
-            Toggle();
-        }
-    }
-
+    #region Custom Saved Profile Data
+    
     /// <summary>
     /// Should the data of this module be saved in profile
     /// </summary>
     public virtual bool SaveData { get; } = true;
-
-    #region Custom Saved Profile Data
 
     /// <summary>
     /// Arbitrary key-value store for module state (floats, ints, bools, strings, objects).
@@ -521,4 +521,30 @@ public abstract class Module
     }
 
     #endregion
+
+    /// <summary>
+    /// Contains default Banned HashSets for Plants and Zombies
+    /// </summary>
+    public struct Banned
+    {
+        public static HashSet<int> PlantTypeBanned = new()
+        {
+            // Not a plant
+            (int)PlantType.Nothing, (int)PlantType.MagnetInterface,
+            (int)PlantType.MagnetBox, (int)PlantType.Pit,
+            (int)PlantType.Refrash, (int)PlantType.Extract_single,
+            (int)PlantType.Extract_ten, (int)PlantType.HolographicPlant,
+
+            // EnumValueAsmResolver_002EDotNet_002ESerialized_002ESerializedConstant
+            261,262,263,264,265,266,267,268,269,270,271,272,273,274,275,
+
+            // Unreleased
+            3000,
+        };
+        public static HashSet<int> ZombieTypeBanned = new()
+        {
+            // Not a zombie
+            (int)ZombieType.Nothing,
+        };
+    }
 }

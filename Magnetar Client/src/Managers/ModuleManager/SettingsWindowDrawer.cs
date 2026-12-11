@@ -509,7 +509,7 @@ internal static class SettingsWindowDrawer
 
         if (GUI.Button(holdResetRect, Setting.ResetSymbol, ThemeManager.ResetButtonStyle))
         {
-            mod.HoldMode = mod.defaultHoldMode;
+            mod.HoldMode = mod.DefaultHoldMode;
             e.Use();
         }
 
@@ -530,7 +530,7 @@ internal static class SettingsWindowDrawer
 
         if (GUI.Button(enabledResetRect, Setting.ResetSymbol, ThemeManager.ResetButtonStyle))
         {
-            if (mod.Active != mod.defaultActive)
+            if (mod.Active != mod.DefaultActive)
             {
                 if (VanillaMode.instance.IsAllowed(mod)) mod.Toggle();
             }

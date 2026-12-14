@@ -21,13 +21,16 @@ public class BanPlant : Module
     // Mod Data
     public static BanPlant instance;
     public EntitySelectSetting selectedPlants;
+    public EntitySelectSetting selectedPuPlants;
 
     // Fast O(1) Cache for active card instances
     public static readonly HashSet<CardUI> ActiveCards = new();
+    public static readonly HashSet<PuCard> ActivePuCards = new();
 
     public BanPlant()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         CreateCategory("General");
 
@@ -38,13 +41,20 @@ public class BanPlant : Module
             OnSelectionChanged = UpdateSelection
         };
 
-        AddSettings(selectedPlants);
+        selectedPuPlants = new EntitySelectSetting("PU Entities", EntitySelectSetting.PuPlant)
+        {
+            CustomNames = TranslateEnum(typeof(PuPlantType)),
+            OnSelectionChanged = UpdatePuSelection
+        };
+
+        AddSettings(selectedPlants, selectedPuPlants);
         EndCategory();
     }
 
     public override void OnLanguageChanged()
     {
         selectedPlants.CustomNames = TranslateEnum(typeof(PlantType));
+        selectedPuPlants.CustomNames = TranslateEnum(typeof(PuPlantType));
     }
 
     private void UpdateSelection(int id, bool val)
@@ -57,6 +67,19 @@ public class BanPlant : Module
             if (card != null && (int)card.thePlantType == id)
             {
                 BanCard(card, val);
+            }
+        }
+    }
+
+    private void UpdatePuSelection(int id, bool val)
+    {
+        if (!Active) return;
+
+        foreach (var card in ActivePuCards)
+        {
+            if (card != null && !card.zombieCard && (int)card.thePlantType == id)
+            {
+                BanPuCard(card, val);
             }
         }
     }
@@ -80,6 +103,14 @@ public class BanPlant : Module
             bool shouldBan = isEnabling && selectedPlants.IsSelected((int)card.thePlantType);
             BanCard(card, shouldBan);
         }
+
+        foreach (var card in ActivePuCards)
+        {
+            if (card == null || card.zombieCard) continue;
+
+            bool shouldBan = isEnabling && selectedPuPlants.IsSelected((int)card.thePlantType);
+            BanPuCard(card, shouldBan);
+        }
     }
 
     public static void BanCard(CardUI card, bool value)
@@ -90,6 +121,16 @@ public class BanPlant : Module
         if (shadow != null)
         {
             shadow.gameObject.SetActive(value);
+        }
+    }
+
+    public static void BanPuCard(PuCard card, bool value)
+    {
+        if (card == null) return;
+
+        if (card.interactMask != null)
+        {
+            card.interactMask.gameObject.SetActive(value);
         }
     }
 
@@ -140,6 +181,65 @@ public class BanPlant : Module
                 return false;
             }
 
+            return true;
+        }
+    }
+
+    [HarmonyPatch(typeof(PuCard))]
+    public static class PuCardPatches
+    {
+        [HarmonyPatch("Start")]
+        [HarmonyPostfix]
+        public static void StartPostfix(PuCard __instance)
+        {
+            if (__instance == null) return;
+            ActivePuCards.Add(__instance);
+
+            if (instance != null && instance.Active && !__instance.zombieCard)
+            {
+                bool shouldBan = instance.selectedPuPlants.IsSelected((int)__instance.thePlantType);
+                BanPuCard(__instance, shouldBan);
+            }
+        }
+
+        [HarmonyPatch("OnDisable")]
+        [HarmonyPrefix]
+        public static void OnDisablePrefix(PuCard __instance)
+        {
+            if (__instance != null) ActivePuCards.Remove(__instance);
+        }
+
+        [HarmonyPatch(nameof(PuCard.RefreshDisplay))]
+        [HarmonyPostfix]
+        public static void RefreshDisplayPostfix(PuCard __instance)
+        {
+            if (__instance == null || instance == null || !instance.Active || __instance.zombieCard) return;
+            if (instance.selectedPuPlants.IsSelected((int)__instance.thePlantType))
+            {
+                BanPuCard(__instance, true);
+            }
+        }
+
+        [HarmonyPatch(nameof(PuCard.CanPick))]
+        [HarmonyPostfix]
+        public static void CanPickPostfix(PuCard __instance, ref bool __result)
+        {
+            if (__instance == null || instance == null || !instance.Active || __instance.zombieCard) return;
+            if (instance.selectedPuPlants.IsSelected((int)__instance.thePlantType))
+            {
+                __result = false;
+            }
+        }
+
+        [HarmonyPatch(nameof(PuCard.OnPointerDown))]
+        [HarmonyPrefix]
+        public static bool OnPointerDownPrefix(PuCard __instance)
+        {
+            if (__instance == null || instance == null || !instance.Active || __instance.zombieCard) return true;
+            if (instance.selectedPuPlants.IsSelected((int)__instance.thePlantType))
+            {
+                return false;
+            }
             return true;
         }
     }

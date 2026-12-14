@@ -23,7 +23,7 @@ from pathlib import Path
 # Paths
 SCRIPT_DIR = Path(__file__).resolve().parent
 ROOT_DIR = SCRIPT_DIR.parent.parent
-DEFAULT_TEST_DIR = Path(r"C:\Users\Tproplay\Games\Pvz\Fusion RH\Melonloader 4.1")
+DEFAULT_TEST_DIR = Path(r"C:\Users\Tproplay\Games\Pvz\Fusion RH\Melonloader Latest")
 
 DIR1_ENGLISH = ROOT_DIR / "Magnetar Client" / "Magnetar Data" / "Magnetar Translation" / "English"
 

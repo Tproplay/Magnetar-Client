@@ -1,4 +1,4 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 using Magnetar_Client.UI.Setting;
 using Magnetar_Client.Utils;
 using System;
@@ -32,6 +32,7 @@ public class ColumnShovel : Module
     public ColumnShovel()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         var strings = new string[]
         {
@@ -182,6 +183,43 @@ public class ColumnShovel : Module
         }
     }
 
-    
+    [HarmonyPatch(typeof(PuInputShovel))]
+    public static class PuInputShovelPatch
+    {
+        [HarmonyPatch("UseOn")]
+        [HarmonyPrefix]
+        public static void Prefix(PuBoardInput boardInput, PuPlant plant)
+        {
+            if (DieByMod || instance == null || !instance.Active || plant == null) return;
+
+            DieByMod = true;
+            try
+            {
+                var puPlants = PuPlantList;
+                for (int i = puPlants.Count - 1; i >= 0; i--)
+                {
+                    PuPlant p = puPlants[i];
+                    if (p == null || p.IsDead || p.Pointer == plant.Pointer) continue;
+                    if (instance.OnlySame.Value && p.thePlantType != plant.thePlantType) continue;
+
+                    bool match = instance.Mode.Value switch
+                    {
+                        0 => p.theColumn == plant.theColumn,
+                        1 => p.theRow == plant.theRow,
+                        2 => p.theColumn == plant.theColumn || p.theRow == plant.theRow,
+                        3 => Math.Abs(p.theColumn - plant.theColumn) <= 1 && Math.Abs(p.theRow - plant.theRow) <= 1,
+                        4 => true,
+                        _ => false
+                    };
+
+                    if (match) p.Die();
+                }
+            }
+            finally
+            {
+                DieByMod = false;
+            }
+        }
+    }
     
 }

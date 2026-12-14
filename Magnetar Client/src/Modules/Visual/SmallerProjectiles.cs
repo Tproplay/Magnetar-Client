@@ -21,17 +21,18 @@ public class SmallerProjectiles : Module
         "projectilesize projectil smallbullet clear screen projectilevisual smallammo ammoclutter pea size hitclutter tinyprojectiles " +
         "lagclutter projectils";
     public override ModuleCategory Category { get; set; } = ModuleCategory.Visual;
-    public override bool EnableInVanillaMode { get; set; } = true;
 
     public static SmallerProjectiles instance;
 
     // Mod Data
     public EntitySelectSetting BulletTypeSetting;
+    public EntitySelectSetting PuBulletTypeSetting;
     public FloatSetting ScaleSetting;
 
     public SmallerProjectiles()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.VanillaRuleId, Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         CreateCategory("General");
 
@@ -41,7 +42,15 @@ public class SmallerProjectiles : Module
         };
 
         BulletTypeSetting.SelectAll(setDefault: true);
-        AddSettings(BulletTypeSetting);
+
+        PuBulletTypeSetting = new EntitySelectSetting("PU Bullet Types", EntitySelectSetting.PuBullet)
+        {
+            CustomNames = TranslateEnum(typeof(PuBulletType)),
+        };
+
+        PuBulletTypeSetting.SelectAll(setDefault: true);
+
+        AddSettings(BulletTypeSetting, PuBulletTypeSetting);
 
         ScaleSetting = new FloatSetting("Scale Multiplier", 0.1f, 2f, 0.5f, 3, 0);
         AddSettings(ScaleSetting);
@@ -53,6 +62,7 @@ public class SmallerProjectiles : Module
     public override void OnLanguageChanged()
     {
         BulletTypeSetting.CustomNames = TranslateEnum(typeof(BulletType));
+        PuBulletTypeSetting.CustomNames = TranslateEnum(typeof(PuBulletType));
     }
 
 
@@ -97,14 +107,26 @@ public class SmallerProjectiles : Module
             }
         }
         originalScales.Clear();
+
+        var allPuBullets = Resources.FindObjectsOfTypeAll<PuBullet>();
+        foreach (var bullet in allPuBullets)
+        {
+            if (bullet != null && puOriginalScales.TryGetValue(bullet.Pointer, out Vector3 origScale))
+            {
+                bullet.transform.localScale = origScale;
+            }
+        }
+        puOriginalScales.Clear();
     }
 
     public override void OnUpdateActive()
     {
         if (GameData.BoardInstanceIsNull) originalScales.Clear();
+        if (GameData.PuBoardInstanceIsNull) puOriginalScales.Clear();
     }
 
     public static Dictionary<IntPtr, Vector3> originalScales = new();
+    public static Dictionary<IntPtr, Vector3> puOriginalScales = new();
 
     [HarmonyPatch(typeof(Bullet))]
     public static class BulletSpawnPatch
@@ -150,6 +172,35 @@ public class SmallerProjectiles : Module
         public static void OnDestroyPostfix()
         {
             originalScales.Clear();
+        }
+    }
+
+    [HarmonyPatch(typeof(PuEntityManager))]
+    public static class PuBulletSpawnPatch
+    {
+        [HarmonyPatch(nameof(PuEntityManager.CreateBullet))]
+        [HarmonyPostfix]
+        public static void Postfix(PuBullet __result)
+        {
+            if (__result == null) return;
+
+            IntPtr ptr = __result.Pointer;
+
+            if (!puOriginalScales.TryGetValue(ptr, out Vector3 orig))
+            {
+                orig = __result.transform.localScale;
+                puOriginalScales[ptr] = orig;
+            }
+
+            if (instance != null && instance.Active && instance.PuBulletTypeSetting.IsSelected((int)__result.bulletType))
+            {
+                float mult = instance.ScaleSetting.Value;
+                __result.transform.localScale = new Vector3(orig.x * mult, orig.y * mult, orig.z);
+            }
+            else
+            {
+                __result.transform.localScale = orig;
+            }
         }
     }
 }

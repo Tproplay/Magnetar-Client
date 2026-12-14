@@ -38,6 +38,12 @@ public static class ModuleManager
     }
     public static WindowType CurrentWindow { get; set; } = WindowType.Modules;
     public static Modules.Module ActiveSettingsModule { get; set; }
+
+    /// <summary>
+    /// Attempts to retrieve the current screen-space rectangle of the settings window for <paramref name="mod"/>.
+    /// </summary>
+    public static bool TryGetSettingsWindowRect(Modules.Module mod, out Rect rect)
+        => SettingsWindowDrawer.TryGetSettingsWindowRect(mod, out rect);
 #if !ANDROID
     private const float _baseSettingsWidth = 630f;
 #else
@@ -81,6 +87,7 @@ public static class ModuleManager
     public static void Init()
     {
         ModuleCategory.Init();
+        EntityStatManager.Init();
 
         #region Register All Internal Modules
         Type[] exportedTypes;
@@ -117,6 +124,7 @@ public static class ModuleManager
         SearchWindowDrawer.Initialize();
 
         ServiceRegistry.Register(new ModuleManagerService());
+        ServiceRegistry.Register(new ParallelUniverseWatcher());
 
         AnimationHandler.SetViewImmediate(Group, WindowType.Modules.ToString(), 1f);
 
@@ -193,7 +201,11 @@ public static class ModuleManager
 
     public static void OpenModuleSettings(Modules.Module mod)
     {
+        if (mod == null) return;
+        if (!ModuleFilterRegistry.IsAllowed(mod)) return;
+
         MobileInputHandler.Reset();
+        if (ActiveSettingsModule != mod) ResetInputBind();
 
         if (ActiveSettingsModule != null && ActiveSettingsModule != mod)
         {
@@ -217,6 +229,7 @@ public static class ModuleManager
             ActiveSettingsModule = null;
         }
 
+        ResetInputBind();
         CurrentWindow = WindowType.Modules;
         AnimationHandler.SwitchView(Group, CurrentWindow.ToString());
     }
@@ -291,18 +304,18 @@ public static class ModuleManager
             {
                 if (allKeysHeld && anyKeyJustPressed && !mod.Active)
                 {
-                    if (VanillaMode.instance.IsAllowed(mod)) mod.Toggle();
+                    if (ModuleFilterRegistry.IsAllowed(mod)) mod.Toggle();
                 }
                 else if (mod.Active && anyKeyJustReleased)
                 {
-                    if (VanillaMode.instance.IsAllowed(mod)) mod.Toggle();
+                    if (ModuleFilterRegistry.IsAllowed(mod)) mod.Toggle();
                 }
             }
             else
             {
                 if (allKeysHeld && anyKeyJustPressed)
                 {
-                    if (VanillaMode.instance.IsAllowed(mod)) mod.Toggle();
+                    if (ModuleFilterRegistry.IsAllowed(mod)) mod.Toggle();
                 }
             }
         }
@@ -324,15 +337,28 @@ public static class ModuleManager
             }
 
             mod.KeyBind?.Reset();
-            mod.HoldMode = mod.defaultHoldMode;
-            if (mod.Active != mod.defaultActive) mod.Toggle();
+            mod.HoldMode = mod.DefaultHoldMode;
+            if (mod.Active != mod.DefaultActive)
+            {
+                if (ModuleFilterRegistry.IsAllowed(mod))
+                {
+                    mod.Toggle();
+                }
+            }
 
             if (mod.Settings != null)
             {
                 foreach (var setting in mod.Settings)
                 {
                     try { setting?.Reset(); } catch { }
+                }
+            }
 
+            if (mod.CustomWindows != null)
+            {
+                foreach (var window in mod.CustomWindows)
+                {
+                    try { window?.ResetSettings(); } catch { }
                 }
             }
         }

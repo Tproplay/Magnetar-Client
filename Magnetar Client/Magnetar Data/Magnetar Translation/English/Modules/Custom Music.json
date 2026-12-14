@@ -28,12 +28,19 @@
     "Snow_boss": "Snow_boss",
     "HorseBoss": "HorseBoss",
     "SeaBoss": "SeaBoss",
+    "BossJacksonDriver": "BossJacksonDriver",
     "Menu & Mini-games": "Menu & Mini-games",
     "MainMenu": "MainMenu",
     "SelectCard": "SelectCard",
     "Roof_pre": "Roof_pre",
     "Loon": "Loon",
     "IZ": "IZ",
-    "Garden": "Garden"
+    "Garden": "Garden",
+    "Parallel Universe": "Parallel Universe",
+    "PU: MainMenu": "PU: MainMenu",
+    "PU: SelectCard": "PU: SelectCard",
+    "PU: Day": "PU: Day",
+    "PU: UltimateBattle": "PU: UltimateBattle",
+    "PU: Loon": "PU: Loon"
   }
 }

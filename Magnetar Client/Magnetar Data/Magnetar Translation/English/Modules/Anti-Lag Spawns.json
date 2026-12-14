@@ -5,6 +5,7 @@
   "settings": {
     "General": "General",
     "Frames Between Spawns": "Frames Between Spawns",
-    "Unaffected Entities": "Unaffected Entities"
+    "Unaffected Entities": "Unaffected Entities",
+    "PU Unaffected Entities": "PU Unaffected Entities"
   }
 }

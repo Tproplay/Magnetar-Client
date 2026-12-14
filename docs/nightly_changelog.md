@@ -1,27 +1,30 @@
-**Supported Game version:** `4.1`
+**Supported Game version:** `4.2`
 
 ## Changelogs
 
-- Added seperate `Fertilizer` in `No Render` module
-- Added a new `Advanced Difficulty` Addon
-- Added model cache in `Assist Bot`
-- A temporary module to access new Adventure Realm Mode
-- added show active modules hud element
-- Performance optimization in HUD display
-- Added Outline in Hud Elements
-- Added more HUD Elements: Active Bullets, Closest Zombie Threat, Sun Production Rate, Plant Capacity, Total Fusions, Freeze Timer, Lawn Mowers Remaining.
-- Added Seperate Color for HUD Element Background
-- Added a Entity Select Setting
-- New Module: `Right Click Menu`
+- changed "Titanium" to "Prismatic" in `Gods Evolved Hack`
+- New Modules: `Custom Plant Data`, `Custom Zombie Data`, `Custom Recipes`, `Cooldown Display`, `Scratch-Off Hack`, `Auto Scratch`, `Chest Preset`, `No Chest Storage Limit`
+- Added `StyleSetting` to generalize customizable typography, colors, outlines, and alignment for IMGUI and TextMeshPro
+- Added `GameObjectSetting<T>` (`EntitySelectSetting<T>`) and `GameObjectPickerManager` to allow selecting and highlighting any GameObject or component on the lawn interactively with the cursor
+- Vanilla Mode now hides the Modules that are not allowed to turn on
+- Updated to game version 4.2
+- Added `SingleSelectSetting` (`SingleSelectSetting<T>` / `StringSingleSelectSetting`) to display the selected option directly on the button and open the searchable selection modal with an optional `None` choice
+- Added `CustomWindow` and `CustomWindowManager` (`Module.AddCustomWindow`) to allow modules and addons to open additional draggable, scrollable custom windows alongside the settings window
+- Made modules also affect the new Parallel Universe mode
+- Magnetar Client now auto updates when closed the game and also includes the addons
 
 ## Bugfixes
 
-- When Time scale is 0, the rgb text pauses transition
-- Vanilla Mode didn't reenabled the modules after a game restart
-- Multiselect Setting Shift drag caused the first option to get toggled twice
-- CPU and GPU Names weren't affected by rbg rainbow color
-- Opening a MultiSelect or EntitySelect setting after scrolling another to the bottom caused the list to appear empty until scrolled
-- Values typed into IntSetting text fields always resetting to 0
-- The topbar's buttons were scaled more than the text inside them
-- NEF was missing UltimateFurnace recipe
-- NEF was showing zombie recipies on language change
+- Escape key didn't worked while `Custom Keybind` module was active
+- Pressing Escape while a Bind Setting was focused triggered the settings window Escape instead of just unfocusing the Bind Setting
+- Menu's show/hide key worked while focused on a text field
+- Color tag inside Text fields lead to weird functionality
+- Fixed literal `\n` in format strings not creating line breaks in TextMeshPro
+- Restored colored curly bracket syntax highlighting in text fields without swallowing rich text tags or misaligning cursor navigation
+- Fixed a bug where the Toggle Slow Mode of `Custom Keybind` won't trigger in normal levels
+- Fixed clicks on buttons and controls inside the module settings window bleeding through to background
+- Fixed a crash on android
+
+## Others
+
+- Nightly build now include BepInEx and Android(Not auto-updated) as well

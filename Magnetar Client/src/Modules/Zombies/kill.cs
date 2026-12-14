@@ -28,6 +28,7 @@ public class KillZombies : Module
 
     public EntitySelectSetting ZombiesSelectedSetting;
     public EntitySelectSetting HypnoZombiesSelectedSetting;
+    public EntitySelectSetting PuZombiesSelectedSetting;
 
     public bool TurnOffAfterUse = true;
     public BoolSetting AutoTurnOff;
@@ -37,6 +38,7 @@ public class KillZombies : Module
     public KillZombies()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         CreateCategory("General");
 
@@ -54,7 +56,13 @@ public class KillZombies : Module
         };
         HypnoZombiesSelectedSetting.SelectAll(setDefault: true);
 
-        AddSettings(ZombiesSelectedSetting, HypnoZombiesSelectedSetting);
+        PuZombiesSelectedSetting = new EntitySelectSetting("PU Entities", EntitySelectSetting.PuZombie)
+        {
+            CustomNames = TranslateEnum(typeof(PuZombieType)),
+        };
+        PuZombiesSelectedSetting.SelectAll(setDefault: true);
+
+        AddSettings(ZombiesSelectedSetting, HypnoZombiesSelectedSetting, PuZombiesSelectedSetting);
         EndCategory();
 
         CreateCategory("Extra");
@@ -70,6 +78,7 @@ public class KillZombies : Module
     {
         HypnoZombiesSelectedSetting.CustomNames = TranslateEnum(typeof(ZombieType));
         ZombiesSelectedSetting.CustomNames = TranslateEnum(typeof(ZombieType));
+        PuZombiesSelectedSetting.CustomNames = TranslateEnum(typeof(PuZombieType));
     }
 
     // Mod Logic
@@ -86,15 +95,28 @@ public class KillZombies : Module
             }
         }
 
-        if (BoardInstanceIsNull) return; 
-
-        foreach (var zombie in ZombieList)
+        if (!BoardInstanceIsNull)
         {
-
-            if (ZombiesSelectedSetting.IsSelected((int)zombie.theZombieType)
-                || HypnoZombiesSelectedSetting.IsSelected((int)zombie.theZombieType))
+            foreach (var zombie in ZombieList)
             {
-                zombie.theHealth = 0;
+                if (ZombiesSelectedSetting.IsSelected((int)zombie.theZombieType)
+                    || HypnoZombiesSelectedSetting.IsSelected((int)zombie.theZombieType))
+                {
+                    zombie.theHealth = 0;
+                }
+            }
+        }
+
+        if (!PuBoardInstanceIsNull)
+        {
+            var puZombies = PuZombieList;
+            for (int i = puZombies.Count - 1; i >= 0; i--)
+            {
+                var zombie = puZombies[i];
+                if (zombie != null && !zombie.IsDead && PuZombiesSelectedSetting.IsSelected((int)zombie.theZombieType))
+                {
+                    zombie.Die();
+                }
             }
         }
         

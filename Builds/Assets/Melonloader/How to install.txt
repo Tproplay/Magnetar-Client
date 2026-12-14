@@ -1,0 +1,44 @@
+======================================================================
+               MAGNETAR CLIENT - MELONLOADER INSTALL GUIDE
+======================================================================
+
+[PREREQUISITES]
+Ensure you have MelonLoader installed on your game before proceeding.
+If needed, download it from: https://melonwiki.xyz
+
+----------------------------------------------------------------------
+INSTALLATION STEPS
+----------------------------------------------------------------------
+1. Extract the contents of this downloaded zip archive.
+2. Copy the contents of the "Mods" folder into your game's "Mods" 
+   folder.
+3. Copy the contents of the "UserLibs" folder into your game's 
+   "UserLibs" folder.
+4. Launch the game to activate the client!
+
+* OPTIONAL NOTE: If you are installing on the Multi-lang version, 
+  remove "Blooms_QOL.dll" as it might conflict with it.
+
+----------------------------------------------------------------------
+EXPECTED FOLDER STRUCTURE
+----------------------------------------------------------------------
+After installing, your game directory should look like this:
+
+Game-Files/
+├── MelonLoader/
+├── Mods/                    <-- (Paste Mods file in here)
+│   ├── Magnetar Data/
+│   └── Magnetar Client.dll
+├── PlantsVsZombiesRH_Data/
+├── UserData/
+├── UserLibs/                <-- (Paste UserLibs file in here)
+├── baselib.dll
+├── GameAssembly.dll
+├── PlantsVsZombiesRH.exe    <-- (Your game executable)
+├── UnityCrashHandler64.exe
+├── UnityPlayer.dll
+└── version.dll
+
+======================================================================
+Enjoy playing!
+======================================================================

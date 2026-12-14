@@ -19,7 +19,6 @@ public partial class DebugMode : Module
         " debugtrace debugpanel infolog";
 
     public override ModuleCategory Category { get; set; } = ModuleCategory.Misc;
-    public override bool EnableInVanillaMode { get; set; } = true;
 
     // Mod Data
     public static DebugMode instance;
@@ -51,6 +50,7 @@ public partial class DebugMode : Module
     public DebugMode()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.VanillaRuleId, Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         ParticleNameTranslated = TranslateEnum(typeof(ParticleType));
 

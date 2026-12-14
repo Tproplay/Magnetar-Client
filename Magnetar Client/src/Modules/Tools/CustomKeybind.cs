@@ -25,8 +25,7 @@ public class CustomKeybind : Module
         "keyconfig keyrebind keyboardlayout keybindcustomizer keybindmod rebind keys customkey" +
         " keyremapping settingskey binds bind rhythm movement wasd shovel hammer pause bag";
 
-    public override ModuleCategory Category { get; set; } = ModuleCategory.Misc;
-    public override bool EnableInVanillaMode { get; set; } = true;
+    public override ModuleCategory Category { get; set; } = ModuleCategory.Tools;
 
     // Singleton Instance
     public static CustomKeybind instance;
@@ -108,6 +107,7 @@ public class CustomKeybind : Module
     public CustomKeybind()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.VanillaRuleId, Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         RegisterRegexTranslation("Seed Slot (\\d+)", "Seed Slot {1}");
 
@@ -346,8 +346,7 @@ public class CustomKeybind : Module
 
                 if (SlowMode?.BindKeys?.Count > 0 && GetKeyComboDown(SlowMode.BindKeys))
                 {
-                    SlowTrigger slowTrigger = GameAPP.board?.GetComponent<SlowTrigger>();
-                    if (slowTrigger != null) slowTrigger.TriggerSlow();
+                    TriggerSlowMode();
                 }
 
                 if (ShowPlantHP?.BindKeys?.Count > 0 && GetKeyComboDown(ShowPlantHP.BindKeys) && GameData.BoardInstance != null)
@@ -363,6 +362,42 @@ public class CustomKeybind : Module
                 {
                     ToggleUIVisibility();
                 }
+
+                // Active Seed Slots (1 - 14)
+                for (int i = 0; i < SeedSlot.Count; i++)
+                {
+                    if (GetKeyComboDown(SeedSlot[i].BindKeys))
+                    {
+                        ClickSeedSlot(i);
+                    }
+                }
+            }
+            else if (!GameData.PuBoardInstanceIsNull && GameData.PuBoardInstance != null &&
+                     GameData.PuBoardInstance.theStatus != PuBoardStatus.Selecting &&
+                     GameData.PuBoardInstance.theStatus != PuBoardStatus.Pause)
+            {
+                var puBoard = GameData.PuBoardInstance;
+                var puUi = puBoard.inGameUI;
+
+                if (PickUpShovel?.BindKeys?.Count > 0 && GetKeyComboDown(PickUpShovel.BindKeys) && puUi != null && puBoard.boardInput != null)
+                {
+                    var shovel = puUi.GetComponentInChildren<Pu.Shovel>(false);
+                    if (shovel != null && shovel.CanPick())
+                        puBoard.boardInput.ChangeInputType(PuInput.InputType.Shovel, shovel);
+                }
+
+                if (PickUpGlove?.BindKeys?.Count > 0 && GetKeyComboDown(PickUpGlove.BindKeys) && puUi != null && puBoard.boardInput != null)
+                {
+                    var glove = puUi.GetComponentInChildren<PuGlove>(false);
+                    if (glove != null && glove.CanPick())
+                        puBoard.boardInput.ChangeInputType(PuInput.InputType.Glove, glove);
+                }
+
+                if (ShowPlantHP?.BindKeys?.Count > 0 && GetKeyComboDown(ShowPlantHP.BindKeys))
+                    puBoard.showPlantHealth = puBoard.showPlantHealth == 0 ? 1 : 0;
+
+                if (ShowZombieHP?.BindKeys?.Count > 0 && GetKeyComboDown(ShowZombieHP.BindKeys))
+                    puBoard.showZombieHealth = !puBoard.showZombieHealth;
 
                 // Active Seed Slots (1 - 14)
                 for (int i = 0; i < SeedSlot.Count; i++)
@@ -432,6 +467,26 @@ public class CustomKeybind : Module
 
     public static void ClickSeedSlot(int slot)
     {
+        if (!GameData.PuBoardInstanceIsNull && GameData.PuBoardInstance != null)
+        {
+            var puBoard = GameData.PuBoardInstance;
+            var puUi = puBoard.inGameUI;
+            if (puBoard.boardInput == null || puUi?.seedBankCards == null) return;
+            if (puBoard.boardInput.inputItem != null && puBoard.boardInput.inputItem.InputType != PuInput.InputType.None) return;
+            if (slot < 0 || slot >= puUi.seedBankCards.Count) return;
+
+            var display = puUi.seedBankCards[slot];
+            if (display?.cards == null || display.cards.Count == 0) return;
+
+            PuCard puCard = display.cards[0];
+            if (puCard == null || !puCard.CanPick()) return;
+
+            puBoard.boardInput.ChangeInputType(
+                puCard.zombieCard ? PuInput.InputType.Planting_zombie : PuInput.InputType.Planting,
+                puCard);
+            return;
+        }
+
         if (Mouse.Instance?.theItemOnMouse != null) return;
         if (InGameUI.Instance == null) return;
         if (slot < 0 || slot >= InGameUI.Instance.Cards.Count) return;
@@ -458,6 +513,49 @@ public class CustomKeybind : Module
         }
     }
 
+    private static void TriggerSlowMode()
+    {
+        // 1. Normal levels: InGameUI has SlowTrigger component on InGameUI.Instance.SlowTrigger
+        SlowTrigger slowTrigger = InGameUI.Instance?.SlowTrigger?.GetComponent<SlowTrigger>()
+            ?? InGameUI.Instance?.GetComponentInChildren<SlowTrigger>(true)
+            ?? UnityEngine.Object.FindObjectOfType<SlowTrigger>();
+
+        if (slowTrigger != null)
+        {
+            slowTrigger.TriggerSlow();
+            return;
+        }
+
+        // 2. I-Zombie: IZBottomMenu has InGameBtn (buttonNumber == 3)
+        if (IZBottomMenu.Instance != null)
+        {
+            var btns = IZBottomMenu.Instance.GetComponentsInChildren<InGameBtn>(true);
+            if (btns != null)
+            {
+                for (int i = 0; i < btns.Length; i++)
+                {
+                    if (btns[i] != null && btns[i].buttonNumber == 3)
+                    {
+                        btns[i].SpeedTrigger();
+                        return;
+                    }
+                }
+            }
+        }
+
+        // 3. Fallback: Directly toggle timeScale matching game speed logic
+        float currentTimeScale = Time.timeScale;
+        if (Mathf.Abs(currentTimeScale - 0.2f) > 0.001f)
+        {
+            Time.timeScale = 0.2f;
+        }
+        else
+        {
+            float normalSpeed = GameAPP.config != null ? GameAPP.config.gameSpeed : 1f;
+            Time.timeScale = normalSpeed > 0f ? normalSpeed : 1f;
+        }
+    }
+
     #endregion
 
     #region UI & Tools Patches (Raw Input Handling)
@@ -472,6 +570,21 @@ public class CustomKeybind : Module
             if (instance == null || !instance.Active || RanbyMod || Input.GetMouseButtonDown(0))
                 return true;
             return false;
+        }
+    }
+
+    [HarmonyPatch(typeof(InGameBtn))]
+    public static class InGameBtnPatch
+    {
+        [HarmonyPatch(nameof(InGameBtn.Update))]
+        [HarmonyPrefix]
+        private static bool UpdatePrefix(InGameBtn __instance)
+        {
+            if (instance == null || !instance.Active || RanbyMod || Input.GetMouseButtonDown(0))
+                return true;
+            if (__instance != null && __instance.buttonNumber == 3)
+                return false;
+            return true;
         }
     }
 
@@ -547,6 +660,25 @@ public class CustomKeybind : Module
         public static void UpdatePostfix()
         {
             InputPatch.GameAPPBlockKeys = false;
+        }
+    }
+
+    [HarmonyPatch(typeof(PuInGameTool))]
+    public static class PuInGameToolPatch
+    {
+        [HarmonyPatch(nameof(PuInGameTool.OnUpdate))]
+        [HarmonyPrefix]
+        public static void OnUpdatePrefix()
+        {
+            if (instance != null && instance.Active)
+                InputPatch.PuToolBlockKeys = true;
+        }
+
+        [HarmonyPatch(nameof(PuInGameTool.OnUpdate))]
+        [HarmonyPostfix]
+        public static void OnUpdatePostfix()
+        {
+            InputPatch.PuToolBlockKeys = false;
         }
     }
 
@@ -671,6 +803,7 @@ public class CustomKeybind : Module
         public static bool GameAPPBlockKeys;
         public static bool BoardBlockKeys;
         public static bool ShootingManagerBlockKeys;
+        public static bool PuToolBlockKeys;
 
         private static bool isResolvingKey;
         private static bool isResolvingKeyDown;
@@ -704,7 +837,13 @@ public class CustomKeybind : Module
         [HarmonyPrefix]
         public static bool InputGetKeyDown(KeyCode key, ref bool __result)
         {
-            if (isResolvingKeyDown) return true;
+            if (isResolvingKeyDown || ClientConfig.InGUI) return true;
+
+            if (PuToolBlockKeys)
+            {
+                __result = false;
+                return false;
+            }
 
             // Block vanilla GameAPP raw keys so HandleApplicationShortcuts handles them
             if (GameAPPBlockKeys)

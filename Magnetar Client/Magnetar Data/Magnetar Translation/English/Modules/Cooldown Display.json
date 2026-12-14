@@ -1,0 +1,25 @@
+{
+  "Name": "Cooldown Display",
+  "Description": "Displays the remaining cooldown on tools and cards.",
+  "Search Hints": "cddisplay cooldown displaycooldown cooldowntimer cooldownoverlay timerdisplay cooldownhud cooldowntracker cardcooldown toolcooldown cooldowndisplayer abilitycooldown cooldowncounter cooldownmonitor cooldownshow cooldownstatus cooldownview skillcooldown cooldownindicator",
+  "settings": {
+    "General": "General",
+    "Show on Cards": "Show on Cards",
+    "Show on Hammer": "Show on Hammer",
+    "Show on Glove": "Show on Glove",
+    "Show on Wheel Barrow": "Show on Wheel Barrow",
+    "Show on I-Zombie Cards": "Show on I-Zombie Cards",
+    "Format": "Format",
+    "Display Format": "Display Format",
+    "Speed-Adjusted Time": "Speed-Adjusted Time",
+    "Decimal Places": "Decimal Places",
+    "Appearance": "Appearance",
+    "Card Style": "Card Style",
+    "Text Color": "Text Color",
+    "Font Size": "Font Size",
+    "Text Outline": "Text Outline",
+    "Outline Color": "Outline Color",
+    "Outline Width": "Outline Width",
+    "Tool Style": "Tool Style"
+  }
+}

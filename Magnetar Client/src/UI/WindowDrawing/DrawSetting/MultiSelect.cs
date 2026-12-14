@@ -128,7 +128,7 @@ public static partial class DrawSetting
             if (e.type == EventType.MouseDown && e.button == 0 && isHovered)
             {
                 e.Use();
-                onClose?.Invoke();
+                CloseSelectionWindow(onClose);
                 return;
             }
 
@@ -141,8 +141,9 @@ public static partial class DrawSetting
 
         float padX = GUIManager.S(10f);
         float availWidth = multiSelectWindowRect.width - (padX * 2f);
-        float toggleWidth = Mathf.Min(GUIManager.S(115f), availWidth * 0.32f);
-        float searchWidth = availWidth - toggleWidth - spacing;
+        bool showHeaderActionBtn = activeMultiSelect.MaxSelection != 1 || activeMultiSelect.AllowNone;
+        float toggleWidth = showHeaderActionBtn ? Mathf.Min(GUIManager.S(115f), availWidth * 0.32f) : 0f;
+        float searchWidth = showHeaderActionBtn ? (availWidth - toggleWidth - spacing) : availWidth;
 
         Rect searchRect = new(padX, searchY, searchWidth, searchHeight);
         Rect toggleRect = new(padX + searchWidth + spacing, searchY, toggleWidth, searchHeight);
@@ -204,40 +205,65 @@ public static partial class DrawSetting
 
         totalContentHeight = filteredItems.Count * rowStep;
         int selectedCount = activeMultiSelect.SelectedCount;
-        bool allSelected = filteredItems.Count > 0 && selectedCount >= filteredItems.Count;
 
-        if (activeMultiSelect.MaxSelection >= 0 && selectedCount >= activeMultiSelect.MaxSelection)
+        if (showHeaderActionBtn)
         {
-            allSelected = true;
-        }
-
-        string toggleLabel = allSelected
-            ? Translate("Deselect All")
-            : Translate("Select All");
-
-        GUIStyle toggleStyle = !allSelected
-            ? ThemeManager.SettingOn
-            : ThemeManager.SettingOff;
-
-        GUI.Box(toggleRect, toggleLabel, toggleStyle);
-
-        if (e.type == EventType.MouseDown && e.button == 0 && toggleRect.Contains(e.mousePosition))
-        {
-            foreach (var item in filteredItems)
+            if (activeMultiSelect.MaxSelection == 1)
             {
-                if (allSelected)
-                {
-                    activeMultiSelect.DeselectRaw(item.Key);
-                }
-                else
-                {
-                    if (activeMultiSelect.MaxSelection >= 0 && activeMultiSelect.SelectedCount >= activeMultiSelect.MaxSelection)
-                        break;
+                bool hasSelection = selectedCount > 0;
+                GUIStyle noneStyle = hasSelection ? ThemeManager.SettingOff : ThemeManager.SettingOn;
+                GUI.Box(toggleRect, Translate("None"), noneStyle);
 
-                    activeMultiSelect.SelectRaw(item.Key);
+                if (e.type == EventType.MouseDown && e.button == 0 && toggleRect.Contains(e.mousePosition))
+                {
+                    Input.ResetInputAxes();
+                    activeMultiSelect.ClearSelections();
+                    e.Use();
+                    if (activeMultiSelect.CloseOnSingleSelect)
+                    {
+                        CloseSelectionWindow(onClose);
+                        return;
+                    }
                 }
             }
-            e.Use();
+            else
+            {
+                bool allSelected = filteredItems.Count > 0 && selectedCount >= filteredItems.Count;
+
+                if (activeMultiSelect.MaxSelection >= 0 && selectedCount >= activeMultiSelect.MaxSelection)
+                {
+                    allSelected = true;
+                }
+
+                string toggleLabel = allSelected
+                    ? Translate("Deselect All")
+                    : Translate("Select All");
+
+                GUIStyle toggleStyle = !allSelected
+                    ? ThemeManager.SettingOn
+                    : ThemeManager.SettingOff;
+
+                GUI.Box(toggleRect, toggleLabel, toggleStyle);
+
+                if (e.type == EventType.MouseDown && e.button == 0 && toggleRect.Contains(e.mousePosition))
+                {
+                    foreach (var item in filteredItems)
+                    {
+                        if (allSelected)
+                        {
+                            activeMultiSelect.DeselectRaw(item.Key);
+                        }
+                        else
+                        {
+                            if (activeMultiSelect.MaxSelection >= 0 && activeMultiSelect.SelectedCount >= activeMultiSelect.MaxSelection)
+                                break;
+
+                            activeMultiSelect.SelectRaw(item.Key);
+                        }
+                    }
+                    e.Use();
+                }
+            }
         }
 
         float contentStartY = searchY + searchHeight + spacing;
@@ -339,6 +365,7 @@ public static partial class DrawSetting
 
         float listWidth = availWidth - scrollbarWidth - GUIManager.S(6f);
         Rect listGroupRect = new(padX, contentStartY, listWidth, viewHeight);
+        bool shouldCloseWindow = false;
         GUI.BeginGroup(listGroupRect);
         {
             Vector2 mousePos = e.mousePosition;
@@ -352,7 +379,7 @@ public static partial class DrawSetting
                 {
                     _isMobileHolding = false;
                 }
-                else if (Time.realtimeSinceStartup - _mobileHoldStartTime >= MobileShiftHoldThreshold)
+                else if (activeMultiSelect.MaxSelection != 1 && Time.realtimeSinceStartup - _mobileHoldStartTime >= MobileShiftHoldThreshold)
                 {
                     _mobileShiftDragActive = true;
                     _isMobileHolding = false;
@@ -478,19 +505,7 @@ public static partial class DrawSetting
                     if (_mobileHoldItemIdx >= 0 && _mobileHoldItemIdx < filteredItems.Count)
                     {
                         object itemKey = filteredItems[_mobileHoldItemIdx].Key;
-
-                        if (activeMultiSelect.MaxSelection == 1)
-                        {
-                            activeMultiSelect.ClearSelections();
-                            activeMultiSelect.SelectRaw(itemKey);
-                        }
-                        else
-                        {
-                            if (activeMultiSelect.IsSelectedRaw(itemKey))
-                                activeMultiSelect.DeselectRaw(itemKey);
-                            else
-                                ToggleWithLimit(activeMultiSelect, itemKey);
-                        }
+                        shouldCloseWindow = HandleSelectionItemClick(activeMultiSelect, itemKey);
 
                         e.Use();
                     }
@@ -618,18 +633,7 @@ public static partial class DrawSetting
                 else if (!_isListSwiping && _clickedItemIdx >= 0 && _clickedItemIdx < filteredItems.Count)
                 {
                     object itemKey = filteredItems[_clickedItemIdx].Key;
-                    bool isCurrentlySelected = activeMultiSelect.IsSelectedRaw(itemKey);
-
-                    if (activeMultiSelect.MaxSelection == 1)
-                    {
-                        activeMultiSelect.ClearSelections();
-                        activeMultiSelect.SelectRaw(itemKey);
-                    }
-                    else
-                    {
-                        if (isCurrentlySelected) activeMultiSelect.DeselectRaw(itemKey);
-                        else ToggleWithLimit(activeMultiSelect, itemKey);
-                    }
+                    shouldCloseWindow = HandleSelectionItemClick(activeMultiSelect, itemKey);
 
                     e.Use();
                 }
@@ -682,6 +686,38 @@ public static partial class DrawSetting
         GUI.Box(new Rect(scrollX + (scrollbarWidth / 2f) - 1f, trackStartY, 2, trackHeight), "", ThemeManager.SeparatorStyle);
         bool shouldHighlight = (ActiveSliderId == sliderId) || (Time.unscaledTime - lastSliderUpdateTime < 1.0f);
         GUI.Box(handleRect, "", shouldHighlight ? ThemeManager.SettingOn : ThemeManager.SettingOff);
+
+        if (shouldCloseWindow)
+        {
+            CloseSelectionWindow(onClose);
+        }
+    }
+
+    private static bool HandleSelectionItemClick(BaseMultiSelectSetting setting, object itemKey)
+    {
+        if (setting.MaxSelection == 1)
+        {
+            setting.ReplaceSelectionRaw(itemKey);
+            return setting.CloseOnSingleSelect;
+        }
+
+        if (setting.IsSelectedRaw(itemKey))
+        {
+            setting.DeselectRaw(itemKey);
+        }
+        else
+        {
+            ToggleWithLimit(setting, itemKey);
+        }
+
+        return false;
+    }
+
+    private static void CloseSelectionWindow(Action onClose)
+    {
+        ResetInputBind();
+        activeMultiSelect = null;
+        onClose?.Invoke();
     }
 
     private static void ToggleWithLimit(BaseMultiSelectSetting activeMultiSelect, object val)

@@ -4,6 +4,7 @@
   "Search Hints": "changebullets bulletchanger projectilechanger bulletswap projectileswap changebullet switchbullets bulletskins bullettype projectiletype bulletmodifier changeammo ammoswitch bulleteditor bulletcustomizer projectilecustomizer changebulletts changebullits changebullits changebulits projectilemod ammomod bulletvariant projectileskin bulletoverride ammovariant shootchange bulletprojectile bullettransformation bulletreplace",
   "settings": {
     "General": "General",
-    "Allowed bullets": "Allowed bullets"
+    "Allowed bullets": "Allowed bullets",
+    "PU Allowed bullets": "PU Allowed bullets"
   }
 }

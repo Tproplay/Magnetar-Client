@@ -5,6 +5,7 @@
   "settings": {
     "General": "General",
     "Entities": "Entities",
+    "PU Entities": "PU Entities",
     "Extra": "Extra",
     "Auto Turn Off": "Auto Turn Off"
   }

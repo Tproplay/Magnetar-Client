@@ -35,7 +35,7 @@ public static class MobileInputHandler
     {
         if (_pressedModule == mod && !_hasTriggeredLongPress)
         {
-            if (VanillaMode.instance.IsAllowed(mod)) mod.Toggle();
+            if (Api.ModuleFilterRegistry.IsAllowed(mod)) mod.Toggle();
             Reset();
         }
     }
@@ -67,7 +67,7 @@ public static class MobileInputHandler
                 if (!_hasTriggeredLongPress)
                 {
                     float moveDist = Vector2.Distance(currentEvent.mousePosition, _pressStartScreenPos);
-                    if (moveDist <= GUIManager.S(22f) && VanillaMode.instance.IsAllowed(_pressedModule))
+                    if (moveDist <= GUIManager.S(22f) && Api.ModuleFilterRegistry.IsAllowed(_pressedModule))
                     {
                         _pressedModule.Toggle();
                     }

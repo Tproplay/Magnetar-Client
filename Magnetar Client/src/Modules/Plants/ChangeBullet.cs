@@ -27,11 +27,13 @@ public class ChangeBullet : Module
     public static ChangeBullet instance;
 
     public EntitySelectSetting selectBulletsSetting;
+    public EntitySelectSetting selectPuBulletsSetting;
 
 
     public ChangeBullet()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         CreateCategory("General");
 
@@ -42,7 +44,14 @@ public class ChangeBullet : Module
 
         selectBulletsSetting.SelectAll(setDefault: true);
 
-        Settings.Add(selectBulletsSetting);
+        selectPuBulletsSetting = new EntitySelectSetting("PU Allowed bullets", EntitySelectSetting.PuBullet)
+        {
+            CustomNames = TranslateEnum(typeof(PuBulletType)),
+        };
+
+        selectPuBulletsSetting.SelectAll(setDefault: true);
+
+        AddSettings(selectBulletsSetting, selectPuBulletsSetting);
 
         EndCategory();
 
@@ -52,6 +61,7 @@ public class ChangeBullet : Module
     public override void OnLanguageChanged()
     {
         selectBulletsSetting.CustomNames = TranslateEnum(typeof(BulletType));
+        selectPuBulletsSetting.CustomNames = TranslateEnum(typeof(PuBulletType));
     }
 
     // Mod Logic
@@ -82,4 +92,25 @@ public class ChangeBullet : Module
         }
     }
 
+    [HarmonyPatch(typeof(PuEntityManager))]
+    public static class PuEntityManagerPatch
+    {
+        [HarmonyPatch(nameof(PuEntityManager.CreateBullet))]
+        [HarmonyPrefix]
+        public static void CreateBulletPrefix(PuBoard board, ref PuBulletType bulletType)
+        {
+            if (instance == null || GameData.PuBoardInstanceIsNull || !instance.Active) return;
+
+            PuBulletType newType = bulletType;
+
+            if (instance.selectPuBulletsSetting.SelectedValues.Count == 1)
+                newType = (PuBulletType)instance.selectPuBulletsSetting.SelectedValues.First();
+            else if (instance.selectPuBulletsSetting.SelectedValues.Count > 1)
+                newType = (PuBulletType)instance.selectPuBulletsSetting.SelectedValues.ElementAt(
+                    UnityEngine.Random.RandomRangeInt(0, instance.selectPuBulletsSetting.SelectedValues.Count));
+
+            if (instance.selectPuBulletsSetting.IsSelected((int)newType))
+                bulletType = newType;
+        }
+    }
 }

@@ -1,6 +1,9 @@
-using System.Collections.Generic;
+using Magnetar_Client.Api;
 using Magnetar_Client.UI.Setting;
+using System.Collections.Generic;
 using UnityEngine;
+
+
 
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
@@ -20,31 +23,44 @@ public class SmallerPlants : Module
     public override ModuleCategory Category { get; set; } = ModuleCategory.Plant;
 
     // Mod Data
-
     public static SmallerPlants instance;
 
     public FloatSetting plantSize;
     public EntitySelectSetting PlantsSelectedSetting;
+    public EntitySelectSetting PuPlantsSelectedSetting;
 
     public LabelSetting AdvancedLabel;
     public SectionSetting IndividualPlantsSectionSetting;
+    private bool _dirty;
 
     public SmallerPlants()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         CreateCategory("General");
 
-        plantSize = new FloatSetting("Scale multiplier", 0.5f, 2f, 0.75f, 3, 0f);
+        plantSize = new FloatSetting("Scale multiplier", 0.5f, 2f, 0.75f, 3, 0f)
+        {
+            OnValueChanged = _ => _dirty = true
+        };
 
         PlantsSelectedSetting = new EntitySelectSetting("Entities", EntitySelectSetting.Plant)
         {
             Blacklist = Banned.PlantTypeBanned,
-            CustomNames = TranslateEnum(typeof(PlantType))
+            CustomNames = TranslateEnum(typeof(PlantType)),
+            OnSelectionChanged = (_, _) => _dirty = true
         };
         PlantsSelectedSetting.SelectAll(setDefault: true);
 
-        AddSettings(plantSize, PlantsSelectedSetting);
+        PuPlantsSelectedSetting = new EntitySelectSetting("PU Entities", EntitySelectSetting.PuPlant)
+        {
+            CustomNames = TranslateEnum(typeof(PuPlantType)),
+            OnSelectionChanged = (_, _) => _dirty = true
+        };
+        PuPlantsSelectedSetting.SelectAll(setDefault: true);
+
+        AddSettings(plantSize, PlantsSelectedSetting, PuPlantsSelectedSetting);
 
         EndCategory();
 
@@ -58,10 +74,14 @@ public class SmallerPlants : Module
                 new EntitySelectSetting("Entities", EntitySelectSetting.Plant)
                 {
                     Blacklist = Banned.PlantTypeBanned,
-                    CustomNames = TranslateEnum(typeof(PlantType))
+                    CustomNames = TranslateEnum(typeof(PlantType)),
+                    OnSelectionChanged = (_, _) => _dirty = true
                 },
-                new FloatSetting("Scale multiplier", 0.5f, 2f, 1f, 3, 0f),
-            }, 0);
+                new FloatSetting("Scale multiplier", 0.5f, 2f, 1f, 3, 0f) { OnValueChanged = _ => _dirty = true },
+            }, 0)
+        {
+            OnSectionsChanged = () => _dirty = true
+        };
 
         AddSettings(AdvancedLabel, IndividualPlantsSectionSetting);
         EndCategory();
@@ -70,6 +90,7 @@ public class SmallerPlants : Module
     public override void OnLanguageChanged()
     {
         PlantsSelectedSetting.CustomNames = TranslateEnum(typeof(PlantType));
+        PuPlantsSelectedSetting.CustomNames = TranslateEnum(typeof(PuPlantType));
         foreach (var section in IndividualPlantsSectionSetting.Sections)
         {
             if (section.Find<MultiSelectSetting>("Entities", out var setting))
@@ -80,7 +101,6 @@ public class SmallerPlants : Module
     }
 
     // Mod Logic
-
     private bool TryGetPlantMultipliers(int plantId, out float scaleMult)
     {
         var sections = IndividualPlantsSectionSetting.Sections;
@@ -90,7 +110,6 @@ public class SmallerPlants : Module
             if (sec.Find<MultiSelectSetting>("Entities", out var secMulti) && secMulti.IsSelected(plantId))
             {
                 var scale = sec.Find<FloatSetting>("Scale multiplier");
-
                 scaleMult = scale != null ? scale.Value : 1f;
                 return true;
             }
@@ -106,50 +125,33 @@ public class SmallerPlants : Module
         return false;
     }
 
-    Dictionary<Plant, Vector3> originalthePlantScale = new();
+    public override void OnEnable()
+    {
+        _dirty = false;
+        UpdateModifiers();
+    }
+
     public override void OnUpdateActive()
     {
-        if (GameData.BoardInstanceIsNull) return;
-
-        foreach (var plant in GameData.PlantList)
-        {
-            int plantId = (int)plant.thePlantType;
-            bool isTargeted = TryGetPlantMultipliers(plantId, out float scaleMult);
-
-            if (isTargeted)
-            {
-                if (!originalthePlantScale.ContainsKey(plant))
-                {
-                    originalthePlantScale[plant] = plant.transform.localScale;
-                }
-
-                Vector3 targetScale = originalthePlantScale[plant] * scaleMult;
-                if (plant.transform.localScale != targetScale)
-                {
-                    plant.transform.localScale = targetScale;
-                }
-            }
-            else if (originalthePlantScale.TryGetValue(plant, out Vector3 origScale))
-            {
-                plant.transform.localScale = origScale;
-                originalthePlantScale.Remove(plant);
-            }
-
-        }
-
+        if (!_dirty) return;
+        _dirty = false;
+        UpdateModifiers();
     }
 
     public override void OnDisable()
     {
-        foreach (var plant in GameData.PlantList)
-        {
-            if (originalthePlantScale.TryGetValue(plant, out var origScale))
-            {
-                plant.transform.localScale = origScale;
-            }
-        }
-
-        originalthePlantScale.Clear();
+        _dirty = false;
+        EntityStatManager.RemoveModifier(Name, PlantStats.Scale);
+        EntityStatManager.RemoveModifier(Name, PuPlantStats.Scale);
     }
 
+    private void UpdateModifiers()
+    {
+        if (!Active) return;
+
+        EntityStatManager.SetModifier(Name, PlantStats.Scale, ModifierOp.Multiply,
+            p => TryGetPlantMultipliers((int)p.thePlantType, out float m) ? m : 1f);
+        EntityStatManager.SetModifier(Name, PuPlantStats.Scale, ModifierOp.Multiply,
+            p => PuPlantsSelectedSetting.IsSelected((int)p.thePlantType) ? plantSize.Value : 1f);
+    }
 }

@@ -1,7 +1,5 @@
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
-
-#elif BEPINEX || RELEASE_BEPINEX
 #endif
 using Magnetar_Client.UI.Setting;
 using UnityEngine;
@@ -28,6 +26,7 @@ public class KillPlants : Module
     public static KillPlants instance;
 
     public EntitySelectSetting PlantsSelectedSetting;
+    public EntitySelectSetting PuPlantsSelectedSetting;
 
     public bool TurnOffAfterUse = true;
     public BoolSetting AutoTurnOff;
@@ -37,6 +36,7 @@ public class KillPlants : Module
     public KillPlants()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         CreateCategory("General");
 
@@ -48,7 +48,14 @@ public class KillPlants : Module
 
         PlantsSelectedSetting.SelectAll(setDefault: true);
 
-        AddSettings(PlantsSelectedSetting);
+        PuPlantsSelectedSetting = new EntitySelectSetting("PU Entities", EntitySelectSetting.PuPlant)
+        {
+            CustomNames = TranslateEnum(typeof(PuPlantType))
+        };
+
+        PuPlantsSelectedSetting.SelectAll(setDefault: true);
+
+        AddSettings(PlantsSelectedSetting, PuPlantsSelectedSetting);
 
         EndCategory();
         CreateCategory("Extra");
@@ -63,6 +70,7 @@ public class KillPlants : Module
     public override void OnLanguageChanged()
     {
         PlantsSelectedSetting.CustomNames = TranslateEnum(typeof(PlantType));
+        PuPlantsSelectedSetting.CustomNames = TranslateEnum(typeof(PuPlantType));
     }
 
     // Mod Logic
@@ -79,14 +87,28 @@ public class KillPlants : Module
             }
         }
 
-        if (BoardInstanceIsNull) return;
-
-        for (int i = PlantList.Count - 1; i >= 0; i--)
+        if (!BoardInstanceIsNull)
         {
-            Plant plant = PlantList[i];
-            if (plant != null)
+            for (int i = PlantList.Count - 1; i >= 0; i--)
             {
-                plant.Die(Plant.DieReason.BySelf);
+                Plant plant = PlantList[i];
+                if (plant != null)
+                {
+                    plant.Die(Plant.DieReason.BySelf);
+                }
+            }
+        }
+
+        if (!PuBoardInstanceIsNull)
+        {
+            var puPlants = PuPlantList;
+            for (int i = puPlants.Count - 1; i >= 0; i--)
+            {
+                PuPlant plant = puPlants[i];
+                if (plant != null && !plant.IsDead && PuPlantsSelectedSetting.IsSelected((int)plant.thePlantType))
+                {
+                    plant.Die();
+                }
             }
         }
     }

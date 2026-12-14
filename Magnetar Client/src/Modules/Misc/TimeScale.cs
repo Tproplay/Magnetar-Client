@@ -1,4 +1,4 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 using Magnetar_Client.UI.Setting;
 using UnityEngine;
 using System.Collections.Generic;
@@ -19,7 +19,6 @@ public class TimeScale : Module
         " bullettime speedup speeddown velocitycontrol timingmultiplier timefactor";
 
     public override ModuleCategory Category { get; set; } = ModuleCategory.Misc;
-    public override bool EnableInVanillaMode { get; set; } = true;
 
     // Mod data
     public static TimeScale instance;
@@ -37,6 +36,7 @@ public class TimeScale : Module
     public TimeScale()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.VanillaRuleId, Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         CreateCategory("General");
 
@@ -145,7 +145,8 @@ public class TimeScale : Module
     private bool IsGamePaused()
     {
         var status = GameAPP.theGameStatus;
-        bool isPausedStatus = (status == GameStatus.OpenOptions || status == GameStatus.Pause);
+        bool isPausedStatus = (status == GameStatus.OpenOptions || status == GameStatus.Pause)
+            || (!GameData.PuBoardInstanceIsNull && GameData.PuBoardInstance.theStatus == PuBoardStatus.Pause);
         return Time.timeScale == 0f && isPausedStatus;
     }
 

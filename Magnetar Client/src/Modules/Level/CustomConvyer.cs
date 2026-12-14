@@ -35,14 +35,17 @@ public class CustomConveyor : Module
     public static CustomConveyor instance;
 
     public EntitySelectSetting ConveyorPlantsSetting;
+    public EntitySelectSetting PuConveyorPlantsSetting;
     public BoolSetting ForceShowConveyer;
 
     private bool wasSeedBankenable;
     private readonly Il2CppSystem.Collections.Generic.List<PlantType> plantList = new();
+    private readonly Il2CppSystem.Collections.Generic.List<PuPlantType> puPlantList = new();
 
     public CustomConveyor()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         CreateCategory("General");
 
@@ -57,11 +60,24 @@ public class CustomConveyor : Module
             Blacklist = Banned.PlantTypeBanned,
             OnSelectionChanged = UpdatePlantList,
         };
-        AddSettings(ForceShowConveyer, ConveyorPlantsSetting);
+        PuConveyorPlantsSetting = new EntitySelectSetting("PU Allowed Plants", EntitySelectSetting.PuPlant)
+        {
+            CustomNames = TranslateEnum(typeof(PuPlantType)),
+            OnSelectionChanged = UpdatePuPlantList,
+        };
+        AddSettings(ForceShowConveyer, ConveyorPlantsSetting, PuConveyorPlantsSetting);
 
         EndCategory();
 
         GameData.Actions.OnBoardInstantiated += (_) =>
+        {
+            if (Active && ForceShowConveyer.Value)
+            {
+                EnableConveyer(true);
+            }
+        };
+
+        GameData.Actions.OnPuBoardInstantiated += (_) =>
         {
             if (Active && ForceShowConveyer.Value)
             {
@@ -83,6 +99,7 @@ public class CustomConveyor : Module
     public override void OnLanguageChanged()
     {
         ConveyorPlantsSetting.CustomNames = TranslateEnum(typeof(PlantType));
+        PuConveyorPlantsSetting.CustomNames = TranslateEnum(typeof(PuPlantType));
     }
 
     // Mod Logic
@@ -99,6 +116,19 @@ public class CustomConveyor : Module
         }
     }
 
+    private void UpdatePuPlantList(int id, bool selected)
+    {
+        var plant = (PuPlantType)id;
+        if (selected)
+        {
+            if (!puPlantList.Contains(plant)) puPlantList.Add(plant);
+        }
+        else
+        {
+            puPlantList.Remove(plant);
+        }
+    }
+
     private void ForceShowConveyerCall(bool value)
     {
         if (!Active) return;
@@ -107,6 +137,12 @@ public class CustomConveyor : Module
 
     public void EnableConveyer(bool enable)
     {
+        if (!GameData.PuBoardInstanceIsNull && GameData.PuBoardInstance?.inGameUI != null)
+        {
+            var puUi = GameData.PuBoardInstance.inGameUI;
+            if (puUi.ConveyBelt != null) puUi.ConveyBelt.SetActive(enable);
+        }
+
         if (InGameUI.Instance == null) return;
         var ui = InGameUI.Instance.transform;
         if (ui == null) return;
@@ -169,5 +205,18 @@ public class CustomConveyor : Module
         }
     }
 
-
+    [HarmonyPatch(typeof(PuInGameUI))]
+    public static class PuConveyBeltPatch
+    {
+        [HarmonyPatch(nameof(PuInGameUI.ConveyUpdate))]
+        [HarmonyPrefix]
+        public static void Prefix(PuInGameUI __instance)
+        {
+            if (instance == null || !instance.Active || __instance == null) return;
+            if (instance.puPlantList.Count > 0)
+            {
+                __instance.beltPlantPool = instance.puPlantList;
+            }
+        }
+    }
 }

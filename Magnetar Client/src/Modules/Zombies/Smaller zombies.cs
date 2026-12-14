@@ -1,7 +1,9 @@
-using HarmonyLib;
-using System.Collections.Generic;
+using Magnetar_Client.Api;
 using Magnetar_Client.UI.Setting;
+using System.Collections.Generic;
 using UnityEngine;
+
+
 
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
@@ -22,102 +24,74 @@ public class SmallerZombies : Module
 
     public FloatSetting sizeMultiplier;
     public EntitySelectSetting selectedZombies;
+    public EntitySelectSetting selectedPuZombies;
+
+    private bool _dirty;
 
     public SmallerZombies()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         CreateCategory("General");
 
-        sizeMultiplier = new FloatSetting("Scale multiplier", 0.5f, 2f, 0.75f, 3, 0f);
+        sizeMultiplier = new FloatSetting("Scale multiplier", 0.5f, 2f, 0.75f, 3, 0f)
+        {
+            OnValueChanged = _ => _dirty = true
+        };
 
         selectedZombies = new EntitySelectSetting("Entities", EntitySelectSetting.Zombie)
         {
             CustomNames = TranslateEnum(typeof(ZombieType)),
             Blacklist = Banned.ZombieTypeBanned,
+            OnSelectionChanged = (_, _) => _dirty = true
         };
         selectedZombies.SelectAll(setDefault: true);
 
-        AddSettings(sizeMultiplier, selectedZombies);
+        selectedPuZombies = new EntitySelectSetting("PU Entities", EntitySelectSetting.PuZombie)
+        {
+            CustomNames = TranslateEnum(typeof(PuZombieType)),
+            OnSelectionChanged = (_, _) => _dirty = true
+        };
+        selectedPuZombies.SelectAll(setDefault: true);
 
+        AddSettings(sizeMultiplier, selectedZombies, selectedPuZombies);
         EndCategory();
-
-        GameData.Actions.OnBoardDestroyed += () => originaltheZombieScale.Clear();
     }
 
     public override void OnLanguageChanged()
     {
         selectedZombies.CustomNames = TranslateEnum(typeof(ZombieType));
+        selectedPuZombies.CustomNames = TranslateEnum(typeof(PuZombieType));
     }
 
-    public static Dictionary<Zombie, Vector3> originaltheZombieScale = new();
+    public override void OnEnable()
+    {
+        _dirty = false;
+        UpdateModifier();
+    }
 
     public override void OnUpdateActive()
     {
-        if (GameData.BoardInstanceIsNull) return;
-
-        float currentMultiplier = sizeMultiplier.Value;
-
-        foreach (var zombie in GameData.ZombieList)
-        {
-            if (zombie == null) continue;
-
-            bool isSelected = selectedZombies.IsSelected((int)zombie.theZombieType);
-            bool hasOriginal = originaltheZombieScale.TryGetValue(zombie, out Vector3 origScale);
-
-            if (isSelected)
-            {
-                if (!hasOriginal)
-                {
-                    origScale = zombie.transform.localScale;
-                    originaltheZombieScale[zombie] = origScale;
-                }
-
-                Vector3 targetScale = origScale * currentMultiplier;
-                if (zombie.transform.localScale != targetScale)
-                {
-                    zombie.transform.localScale = targetScale;
-                }
-            }
-            else if (hasOriginal)
-            {
-                zombie.transform.localScale = origScale;
-                originaltheZombieScale.Remove(zombie);
-            }
-        }
+        if (!_dirty) return;
+        _dirty = false;
+        UpdateModifier();
     }
 
     public override void OnDisable()
     {
-        foreach (var zombie in GameData.ZombieList)
-        {
-            if (zombie == null) continue;
-            if (originaltheZombieScale.TryGetValue(zombie, out Vector3 origScale))
-            {
-                zombie.transform.localScale = origScale;
-            }
-        }
-
-        originaltheZombieScale.Clear();
+        _dirty = false;
+        EntityStatManager.RemoveModifier(Name, ZombieStats.Scale);
+        EntityStatManager.RemoveModifier(Name, PuZombieStats.Scale);
     }
 
-    [HarmonyPatch(typeof(Zombie))]
-    public static class ZombieCleanupPatch
+    private void UpdateModifier()
     {
-        [HarmonyPatch(nameof(Zombie.Die))]
-        [HarmonyPostfix]
-        public static void DiePostfix(Zombie __instance)
-        {
-            if (__instance != null) originaltheZombieScale.Remove(__instance);
-        }
+        if (!Active) return;
 
-        [HarmonyPatch(nameof(Zombie.DestoryZombie))]
-        [HarmonyPostfix]
-        public static void DestroyPostfix(Zombie __instance)
-        {
-            if (__instance != null) originaltheZombieScale.Remove(__instance);
-        }
+        EntityStatManager.SetModifier(Name, ZombieStats.Scale, ModifierOp.Multiply, sizeMultiplier.Value,
+            z => selectedZombies.IsSelected((int)z.theZombieType));
+        EntityStatManager.SetModifier(Name, PuZombieStats.Scale, ModifierOp.Multiply, sizeMultiplier.Value,
+            z => selectedPuZombies.IsSelected((int)z.theZombieType));
     }
-
-
 }

@@ -5,6 +5,7 @@
   "settings": {
     "General": "General",
     "Scale multiplier": "Scale multiplier",
-    "Entities": "Entities"
+    "Entities": "Entities",
+    "PU Entities": "PU Entities"
   }
 }

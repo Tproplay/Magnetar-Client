@@ -15,7 +15,6 @@ public class SeedBankOnTop : Module
         " seedbankposition seedbankfront topmostseedbank seedbankordering uiorder seedbankdepth seedbanktop canvasorder" +
         " seedbankoverlay topui seedbankmanager seedbankplacement";
     public override ModuleCategory Category { get; set; } = ModuleCategory.Visual;
-    public override bool EnableInVanillaMode { get; set; } = true;
 
     // Mod Data
 
@@ -24,6 +23,7 @@ public class SeedBankOnTop : Module
     public SeedBankOnTop()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.VanillaRuleId);
         GameData.Actions.OnInGameUIInstantiated += (_) => { if (Active) OnEnable(); };
     }
 

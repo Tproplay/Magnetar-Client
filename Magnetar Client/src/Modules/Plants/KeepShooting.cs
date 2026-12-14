@@ -26,10 +26,12 @@ public class KeepShooting : Module
     public static KeepShooting instance;
 
     public EntitySelectSetting PlantsSelectedSetting;
+    public EntitySelectSetting PuPlantsSelectedSetting;
 
     public KeepShooting()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         CreateCategory("General");
 
@@ -41,7 +43,14 @@ public class KeepShooting : Module
 
         PlantsSelectedSetting.SelectAll(setDefault: true);
 
-        Settings.Add(PlantsSelectedSetting);
+        PuPlantsSelectedSetting = new EntitySelectSetting("PU Entities", EntitySelectSetting.PuPlant)
+        {
+            CustomNames = TranslateEnum(typeof(PuPlantType))
+        };
+
+        PuPlantsSelectedSetting.SelectAll(setDefault: true);
+
+        AddSettings(PlantsSelectedSetting, PuPlantsSelectedSetting);
 
         EndCategory();
     }
@@ -49,6 +58,7 @@ public class KeepShooting : Module
     public override void OnLanguageChanged()
     {
         PlantsSelectedSetting.CustomNames = TranslateEnum(typeof(PlantType));
+        PuPlantsSelectedSetting.CustomNames = TranslateEnum(typeof(PuPlantType));
     }
 
     // Mod Logic
@@ -66,6 +76,25 @@ public class KeepShooting : Module
 
             if (instance.PlantsSelectedSetting.IsSelected((int)__instance.thePlantType))
                 __result = true;
+        }
+    }
+
+    [HarmonyPatch(typeof(Pu.EnermyDetectComponent))]
+    public static class PuEnermyDetectPatch
+    {
+        [HarmonyPatch(nameof(Pu.EnermyDetectComponent.HandleNotice))]
+        [HarmonyPrefix]
+        public static bool HandleNoticePrefix(Pu.EnermyDetectComponent __instance, PuNoticeType noticeType)
+        {
+            if (instance == null || !instance.Active || GameData.PuBoardInstanceIsNull) return true;
+            if (__instance == null || noticeType != PuNoticeType.ReadyToShoot) return true;
+
+            var plant = __instance.Entity?.TryCast<PuPlant>();
+            if (plant == null || plant.IsDead || plant.isAsleep) return true;
+            if (!instance.PuPlantsSelectedSetting.IsSelected((int)plant.thePlantType)) return true;
+
+            plant.Notice(PuNoticeType.StartShoot);
+            return false;
         }
     }
 }

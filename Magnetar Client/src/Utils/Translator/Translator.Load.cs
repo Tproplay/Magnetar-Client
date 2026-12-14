@@ -436,6 +436,25 @@ public static partial class Translator
                                 TranslationData.ExactTranslations[name] = setTrans;
                         });
                     }
+
+                    if (mod.CustomWindows != null && node.Settings != null)
+                    {
+                        foreach (var window in mod.CustomWindows)
+                        {
+                            if (window == null) continue;
+                            if (window.TranslateTitle && !string.IsNullOrWhiteSpace(window.Title) && node.Settings.TryGetValue(window.Title, out var titleTrans))
+                                TranslationData.ExactTranslations[window.Title] = titleTrans;
+
+                            if (window.Settings != null && window.Settings.Count > 0)
+                            {
+                                ExtractSettingNames(window.Settings, name =>
+                                {
+                                    if (node.Settings.TryGetValue(name, out var setTrans))
+                                        TranslationData.ExactTranslations[name] = setTrans;
+                                });
+                            }
+                        }
+                    }
                 }
 
                 // Reload translated custom phrases and regexes into the module
@@ -451,12 +470,21 @@ public static partial class Translator
         }
     }
 
+    private static string GetEnumFileBaseName(Type enumType)
+    {
+        bool isPu = enumType.Namespace != null &&
+            (enumType.Namespace.StartsWith("NewPVZ", StringComparison.Ordinal) ||
+             enumType.Namespace.StartsWith("Il2CppNewPVZ", StringComparison.Ordinal));
+        return isPu ? $"PU_{enumType.Name}" : enumType.Name;
+    }
+
     internal static Dictionary<int, string> LoadEnumTranslations(Type enumType)
     {
+        string enumBaseName = GetEnumFileBaseName(enumType);
         string englishEnumsDir = Path.Combine(TranslationRootDir, "English", "Enums");
         if (!Directory.Exists(englishEnumsDir)) Directory.CreateDirectory(englishEnumsDir);
 
-        string englishEnumFile = Path.Combine(englishEnumsDir, $"{enumType.Name}.json");
+        string englishEnumFile = Path.Combine(englishEnumsDir, $"{enumBaseName}.json");
 
         Dictionary<int, string> englishEnumDict = new();
         if (File.Exists(englishEnumFile))
@@ -490,7 +518,7 @@ public static partial class Translator
         string activeEnumsDir = Path.Combine(TranslationRootDir, activeLang, "Enums");
         if (!Directory.Exists(activeEnumsDir)) Directory.CreateDirectory(activeEnumsDir);
 
-        string activeEnumFile = Path.Combine(activeEnumsDir, $"{enumType.Name}.json");
+        string activeEnumFile = Path.Combine(activeEnumsDir, $"{enumBaseName}.json");
 
         if (!string.Equals(activeLang, "English", StringComparison.OrdinalIgnoreCase))
         {
@@ -511,7 +539,7 @@ public static partial class Translator
             }
             catch (Exception ex)
             {
-                TranslatorLogger.Error($"Failed parsing enum file {enumType.Name}.json: {ex.Message}");
+                TranslatorLogger.Error($"Failed parsing enum file {enumBaseName}.json: {ex.Message}");
             }
         }
 

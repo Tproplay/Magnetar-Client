@@ -93,6 +93,14 @@ public static partial class Translator
                     catch { }
                 }
             }
+
+            if (setting is StyleSetting style)
+            {
+                if (style.ChildSettings != null && style.ChildSettings.Count > 0)
+                {
+                    ExtractSettingNames(style.ChildSettings, onFoundName, onlySavable);
+                }
+            }
         }
     }
 
@@ -286,6 +294,25 @@ public static partial class Translator
                         if (!node.Settings.ContainsKey(name))
                             node.Settings[name] = name;
                     });
+                }
+
+                if (mod.CustomWindows != null)
+                {
+                    foreach (var window in mod.CustomWindows)
+                    {
+                        if (window == null) continue;
+                        if (window.TranslateTitle && !string.IsNullOrWhiteSpace(window.Title) && !node.Settings.ContainsKey(window.Title))
+                            node.Settings[window.Title] = window.Title;
+
+                        if (window.Settings != null && window.Settings.Count > 0)
+                        {
+                            ExtractSettingNames(window.Settings, name =>
+                            {
+                                if (!node.Settings.ContainsKey(name))
+                                    node.Settings[name] = name;
+                            });
+                        }
+                    }
                 }
 
                 if (mod.SavedTranslationData != null && mod.SavedTranslationData.Count > 0)

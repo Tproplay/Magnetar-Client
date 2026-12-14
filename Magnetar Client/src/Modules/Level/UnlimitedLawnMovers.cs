@@ -1,4 +1,4 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 using System.Linq;
 using UnityEngine;
 
@@ -33,6 +33,7 @@ public class UnlimitedLawnMowers : Module
     public UnlimitedLawnMowers()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
     }
 
     // Mod Logic
@@ -126,5 +127,37 @@ public class UnlimitedLawnMowers : Module
         }
     }
 
+    [HarmonyPatch(typeof(PuLawnMower))]
+    public static class PuLawnMowerPatch
+    {
+        private static readonly HashSet<int> processedPuMowerIDs = new();
 
+        [HarmonyPatch("Update")]
+        [HarmonyPostfix]
+        public static void UpdatePostfix(PuLawnMower __instance)
+        {
+            if (instance == null || !instance.Active || __instance == null || !__instance.started) return;
+
+            int id = __instance.GetInstanceID();
+            if (processedPuMowerIDs.Contains(id)) return;
+            processedPuMowerIDs.Add(id);
+
+            if (__instance.board == null) return;
+
+            var cloneGo = UnityEngine.Object.Instantiate(__instance.gameObject, __instance.transform.parent);
+            if (cloneGo == null) return;
+            var cloneMower = cloneGo.GetComponent<PuLawnMower>();
+            if (cloneMower != null)
+            {
+                cloneMower.started = false;
+                cloneMower.Initialize(__instance.board, __instance.row);
+            }
+        }
+
+        static PuLawnMowerPatch()
+        {
+            GameData.Actions.OnPuBoardDestroyed += () => processedPuMowerIDs.Clear();
+            GameData.Actions.OnPuBoardDied += () => processedPuMowerIDs.Clear();
+        }
+    }
 }

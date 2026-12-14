@@ -1,7 +1,7 @@
-using HarmonyLib;
+using Magnetar_Client.Api;
 using Magnetar_Client.UI.Setting;
-using System;
 using System.Collections.Generic;
+
 
 
 #if MELONLOADER || RELEASE_MELON
@@ -24,18 +24,19 @@ public class FasterZombies : Module
     public override ModuleCategory Category { get; set; } = ModuleCategory.Zombie;
 
     // Mod Data
-
     public static FasterZombies instance;
 
     public EntitySelectSetting ZombieSelectedSetting;
+    public EntitySelectSetting PuZombieSelectedSetting;
     public FloatSetting theSpeedSetting;
     public override bool Active { get; set; }
 
-    public static Dictionary<IntPtr, float> originalSpeedData = new();
+    private bool _dirty;
 
     public FasterZombies()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         CreateCategory("General");
 
@@ -43,88 +44,59 @@ public class FasterZombies : Module
         {
             CustomNames = TranslateEnum(typeof(ZombieType)),
             Blacklist = Banned.ZombieTypeBanned,
+            OnSelectionChanged = (_, _) => _dirty = true
         };
         ZombieSelectedSetting.SelectAll(setDefault: true);
 
-        theSpeedSetting = new FloatSetting("Speed", 0.1f, 10f, 2f,3);
+        PuZombieSelectedSetting = new EntitySelectSetting("PU Entities", EntitySelectSetting.PuZombie)
+        {
+            CustomNames = TranslateEnum(typeof(PuZombieType)),
+            OnSelectionChanged = (_, _) => _dirty = true
+        };
+        PuZombieSelectedSetting.SelectAll(setDefault: true);
 
-        AddSettings(ZombieSelectedSetting, theSpeedSetting);
+        theSpeedSetting = new FloatSetting("Speed", 0.1f, 10f, 2f, 3)
+        {
+            OnValueChanged = _ => _dirty = true
+        };
+
+        AddSettings(ZombieSelectedSetting, PuZombieSelectedSetting, theSpeedSetting);
         EndCategory();
     }
 
     public override void OnLanguageChanged()
     {
         ZombieSelectedSetting.CustomNames = TranslateEnum(typeof(ZombieType));
+        PuZombieSelectedSetting.CustomNames = TranslateEnum(typeof(PuZombieType));
     }
 
-    // Mod Logic
+    public override void OnEnable()
+    {
+        _dirty = false;
+        UpdateModifier();
+    }
+
     public override void OnUpdateActive()
     {
-        if (GameData.BoardInstanceIsNull) return;
-
-        float currentMultiplier = theSpeedSetting.Value;
-        var selectedZombies = ZombieSelectedSetting.SelectedValues;
-
-        foreach (var zombie in GameData.ZombieList)
-        {
-            if (zombie == null || zombie.gameObject == null) continue;
-
-            IntPtr ptr = zombie.Pointer;
-            bool isSelected = selectedZombies.Contains((int)zombie.theZombieType);
-
-            bool hasStoredSpeed = originalSpeedData.TryGetValue(ptr, out float origSpeed);
-
-            if (isSelected)
-            {
-                if (!hasStoredSpeed)
-                {
-                    origSpeed = zombie.uniqueSpeed;
-                    originalSpeedData[ptr] = origSpeed;
-                }
-
-                float targetSpeed = origSpeed * currentMultiplier;
-
-                // Only assign if different to prevent redundant memory writing
-                if (zombie.uniqueSpeed != targetSpeed)
-                {
-                    zombie.uniqueSpeed = targetSpeed;
-                }
-            }
-            else if (hasStoredSpeed)
-            {
-                // Zombie was deselected in the UI while the module is still active
-                zombie.uniqueSpeed = origSpeed;
-                originalSpeedData.Remove(ptr);
-            }
-        }
+        if (!_dirty) return;
+        _dirty = false;
+        UpdateModifier();
     }
 
     public override void OnDisable()
     {
-        foreach (var zombie in GameData.ZombieList)
-        {
-            if (zombie == null) continue;
-
-            IntPtr ptr = zombie.Pointer;
-            if (originalSpeedData.TryGetValue(ptr, out float origSpeed))
-            {
-                zombie.uniqueSpeed = origSpeed;
-            }
-        }
-        originalSpeedData.Clear();
+        _dirty = false;
+        EntityStatManager.RemoveModifier(Name, ZombieStats.Speed);
+        EntityStatManager.RemoveModifier(Name, PuZombieStats.Speed);
     }
 
-    [HarmonyPatch(typeof(Zombie))]
-    public static class ZombieCleanupPatch
+    private void UpdateModifier()
     {
-        [HarmonyPatch(nameof(Zombie.Die))]
-        [HarmonyPostfix]
-        public static void DiePostfix(Zombie __instance)
-        {
-            if (__instance != null)
-            {
-                originalSpeedData.Remove(__instance.Pointer);
-            }
-        }
+        if (!Active) return;
+
+        EntityStatManager.SetModifier(Name, ZombieStats.Speed, ModifierOp.Multiply, theSpeedSetting.Value,
+            z => ZombieSelectedSetting.IsSelected((int)z.theZombieType));
+        EntityStatManager.SetModifier(Name, PuZombieStats.Speed, ModifierOp.Multiply, theSpeedSetting.Value,
+            z => PuZombieSelectedSetting.IsSelected((int)z.theZombieType));
     }
 }

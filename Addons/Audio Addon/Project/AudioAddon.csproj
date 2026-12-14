@@ -67,6 +67,9 @@
         <Reference Include="Assembly-CSharp">
             <HintPath>$(RefDir)\Melonloader\Il2Cpp\Assembly-CSharp.dll</HintPath>
         </Reference>
+        <Reference Include="Il2CppNewPVZ">
+            <HintPath>$(RefDir)\Melonloader\Il2Cpp\Il2CppNewPVZ.dll</HintPath>
+        </Reference>
         <Reference Include="Il2Cppmscorlib">
             <HintPath>$(RefDir)\Melonloader\Il2Cpp\Il2Cppmscorlib.dll</HintPath>
         </Reference>
@@ -110,6 +113,9 @@
         </Reference>
         <Reference Include="Assembly-CSharp">
             <HintPath>$(RefDir)\Bepinex\Il2Cpp\Assembly-CSharp.dll</HintPath>
+        </Reference>
+        <Reference Include="NewPVZ">
+            <HintPath>$(RefDir)\Bepinex\Il2Cpp\NewPVZ.dll</HintPath>
         </Reference>
         <Reference Include="Il2Cppmscorlib">
             <HintPath>$(RefDir)\Bepinex\Il2Cpp\Il2Cppmscorlib.dll</HintPath>

@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using Magnetar_Client.UI.Setting;
 
 using static Magnetar_Client.Utils.Magnetar_Logger;
@@ -85,6 +85,18 @@ public class NoCraters : Module
             return true;
         }
     }
+
+    [HarmonyPatch(typeof(PuGrid))]
+    public static class PuGridCraterPatch
+    {
+        [HarmonyPatch(nameof(PuGrid.CanPlace), new[] { typeof(PuPlantType) })]
+        [HarmonyPrefix]
+        public static void CanPlacePrefix(PuGrid __instance)
+        {
+            if (instance == null || !instance.Active || __instance == null) return;
+            __instance.hasCrater = false;
+        }
+    }
 }
 
 
@@ -118,6 +130,7 @@ public class NoGridItem : Module
     public NoGridItem()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         CreateCategory("General");
 
@@ -200,6 +213,21 @@ public class NoGridItem : Module
             if (instance.selectedGridItems.IsSelected((int)theType))
                 return false;
             return true;
+        }
+    }
+
+    [HarmonyPatch(typeof(PuGrid))]
+    public static class PuGridItemPatch
+    {
+        [HarmonyPatch(nameof(PuGrid.CanPlace), new[] { typeof(PuPlantType) })]
+        [HarmonyPrefix]
+        public static void CanPlacePrefix(PuGrid __instance)
+        {
+            if (instance == null || !instance.Active || __instance == null) return;
+            __instance.hasGrave = false;
+            __instance.hasCrater = false;
+            __instance.hasIce = false;
+            __instance.hasVase = false;
         }
     }
 }

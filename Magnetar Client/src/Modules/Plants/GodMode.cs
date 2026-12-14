@@ -22,6 +22,7 @@ public class GodMode : Module
     public static GodMode instance;
 
     public EntitySelectSetting PlantsSelectedSetting;
+    public EntitySelectSetting PuPlantsSelectedSetting;
 
     public BoolSetting ImmuneToDamage;
     public BoolSetting ImmuneToVehicle;
@@ -31,6 +32,7 @@ public class GodMode : Module
     public GodMode()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         CreateCategory("General");
 
@@ -42,14 +44,18 @@ public class GodMode : Module
 
         PlantsSelectedSetting.SelectAll(setDefault: true);
 
+        PuPlantsSelectedSetting = new EntitySelectSetting("PU Entities", EntitySelectSetting.PuPlant)
+        {
+            CustomNames = TranslateEnum(typeof(PuPlantType))
+        };
+
+        PuPlantsSelectedSetting.SelectAll(setDefault: true);
+
         ImmuneToDamage = new BoolSetting("Immune To Damage", true);
         ImmuneToVehicle = new BoolSetting("Immune To Vehicle", true);
         ImmuneToShovel = new BoolSetting("Immune To Shovel", true);
 
-        Settings.Add(PlantsSelectedSetting);
-        Settings.Add(ImmuneToDamage);
-        Settings.Add(ImmuneToVehicle);
-        Settings.Add(ImmuneToShovel);
+        AddSettings(PlantsSelectedSetting, PuPlantsSelectedSetting, ImmuneToDamage, ImmuneToVehicle, ImmuneToShovel);
 
         EndCategory();
 
@@ -58,6 +64,7 @@ public class GodMode : Module
     public override void OnLanguageChanged()
     {
         PlantsSelectedSetting.CustomNames = TranslateEnum(typeof(PlantType));
+        PuPlantsSelectedSetting.CustomNames = TranslateEnum(typeof(PuPlantType));
     }
 
 
@@ -134,6 +141,26 @@ public class GodMode : Module
                     return false;
                 }
                 return true;
+            }
+
+            return true;
+        }
+    }
+
+    [HarmonyPatch(typeof(PuHealthComponent))]
+    public static class PuPlantGodModePatch
+    {
+        [HarmonyPatch(nameof(PuHealthComponent.TakeDamage))]
+        [HarmonyPrefix]
+        public static bool TakeDamagePrefix(PuHealthComponent __instance)
+        {
+            if (instance == null || GameData.PuBoardInstanceIsNull) return true;
+            if (!instance.Active || !instance.ImmuneToDamage.Value) return true;
+
+            var plant = __instance?.Entity?.TryCast<PuPlant>();
+            if (plant != null && instance.PuPlantsSelectedSetting.IsSelected((int)plant.thePlantType))
+            {
+                return false;
             }
 
             return true;

@@ -42,11 +42,65 @@ public static class BoardDifficultyPatch
 
         var config = DifficultyConfigManager.GetBoardConfig(GameAPP.config.difficulty);
 
-        if (config.conveyInterval > 0) __instance.config.conveyInterval = config.conveyInterval;
-        if (config.firstWaveArrivedTimer > 0) __instance.config.firstWaveArrivedTimer = config.firstWaveArrivedTimer;
+        if (config.conveyInterval >= 0)
+        {
+            __instance.config.conveyInterval = config.conveyInterval;
+            ConveyManagerPatch.ApplyConveyInterval();
+        }
+        if (config.firstWaveArrivedTimer >= 0) __instance.config.firstWaveArrivedTimer = config.firstWaveArrivedTimer;
         if (config.zombieSpeedMultiplier > 0) __instance.config.zombieSpeedMultiplier *= config.zombieSpeedMultiplier;
         if (config.waveInterval > 0) __instance.config.waveInterval = config.waveInterval;
         if (config.zombieCountMultiplier > 0) __instance.config.zombieCountMultiplier = config.zombieCountMultiplier;
+
+        ApplyFirstWaveTimer(__instance, config);
+    }
+
+    public static void ApplyFirstWaveTimer(Board board = null, AdvancedDifficulties.BoardConfig? boardConfig = null)
+    {
+        if (AdvancedDifficulties.instance == null || !AdvancedDifficulties.instance.Active) return;
+        if (GameAPP.config == null) return;
+
+        board ??= Board.Instance;
+        if (board == null || board.theSurvivalMaxRound > 0 || board.theWave > 0) return;
+
+        var config = boardConfig ?? DifficultyConfigManager.GetBoardConfig(GameAPP.config.difficulty);
+        float firstWaveTime = config.firstWaveArrivedTimer >= 0
+            ? config.firstWaveArrivedTimer
+            : (config.waveInterval > 0 ? config.waveInterval : -1f);
+
+        if (firstWaveTime >= 0)
+        {
+            board.timeUntilNextWave = firstWaveTime;
+            if (board.config != null)
+            {
+                board.config.firstWaveArrivedTimer = firstWaveTime;
+            }
+        }
+    }
+}
+
+[HarmonyPatch(typeof(InGameUI))]
+public static class InGameUIBattlePatch
+{
+    [HarmonyPatch(nameof(InGameUI.OnStartBattleButtonClick))]
+    [HarmonyPostfix]
+    public static void OnStartBattleButtonClickPostfix()
+    {
+        BoardDifficultyPatch.ApplyFirstWaveTimer();
+    }
+}
+
+[HarmonyPatch(typeof(InGameBtn))]
+public static class InGameBtnBattlePatch
+{
+    [HarmonyPatch(nameof(InGameBtn.OnMouseUpAsButton))]
+    [HarmonyPostfix]
+    public static void OnMouseUpAsButtonPostfix(InGameBtn __instance)
+    {
+        if (__instance != null && __instance.buttonNumber == 4)
+        {
+            BoardDifficultyPatch.ApplyFirstWaveTimer();
+        }
     }
 }
 

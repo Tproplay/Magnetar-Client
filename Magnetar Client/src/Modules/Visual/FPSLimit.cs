@@ -11,7 +11,6 @@ public class FPSLimit : Module
         "maxfps fpsfix fpsunlocked framecap framepersecond fpslimiter fpxlimit fpaslimit fps-limit fpsbypass bypassfps nofpslimit " +
         "unlimitedfps fpsset setfps fps-cap morefps fpsboost lagfix frameslimit";
     public override ModuleCategory Category { get; set; } = ModuleCategory.Visual;
-    public override bool EnableInVanillaMode { get; set; } = true;
 
     // Mod Data
 
@@ -25,6 +24,7 @@ public class FPSLimit : Module
     public FPSLimit()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.VanillaRuleId, Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         CreateCategory("General");
 

@@ -1,4 +1,4 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
 #endif
@@ -24,6 +24,7 @@ public class PlantAnywhere : Module
     public PlantAnywhere()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
     }
 
     [HarmonyPatch(typeof(CreatePlant))]
@@ -41,6 +42,28 @@ public class PlantAnywhere : Module
             return true;
         }
 
+    }
+
+    [HarmonyPatch(typeof(PuGrid))]
+    public static class PuGridPatch
+    {
+        [HarmonyPatch(nameof(PuGrid.TryResolvePlantPlacement))]
+        [HarmonyPrefix]
+        public static bool TryResolvePlantPlacementPrefix(
+            PuGrid __instance,
+            PuPlantType plantType,
+            ref PuPlantType result,
+            ref PuPlant replaced,
+            ref bool __result)
+        {
+            if (instance == null || !instance.Active || __instance == null) return true;
+            if (__instance.column < 0 || __instance.row < 0 || __instance.board == null) return true;
+
+            result = plantType;
+            replaced = null;
+            __result = true;
+            return false;
+        }
     }
 
 }

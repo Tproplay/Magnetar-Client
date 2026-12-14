@@ -25,6 +25,16 @@ internal static class SettingsWindowDrawer
     private static Modules.Module _lastActiveModule;
     private static readonly Dictionary<Modules.Module, float> _cachedTargetWidths = new();
 
+    internal static bool TryGetSettingsWindowRect(Modules.Module mod, out Rect rect)
+    {
+        if (mod != null && _settingsPositions.TryGetValue(mod, out rect))
+        {
+            return true;
+        }
+        rect = default;
+        return false;
+    }
+
     private static GUI.WindowFunction GetSettingsDelegate(Modules.Module mod)
     {
         if (!_cachedSettingsDelegates.TryGetValue(mod, out var del))
@@ -179,6 +189,7 @@ internal static class SettingsWindowDrawer
 
             if (e.type == EventType.MouseDown && e.button == 0 && isHovered)
             {
+                Input.ResetInputAxes();
                 e.Use();
                 ModuleManager.CloseModuleSettings();
                 return;
@@ -364,6 +375,15 @@ internal static class SettingsWindowDrawer
                 if (setting == null || string.IsNullOrEmpty(setting.Name)) continue;
                 float w = ThemeManager.SettingLabelStyle.CalcSize(new GUIContent(Translate(setting.Name))).x;
                 if (w > maxNameWidth) maxNameWidth = w;
+                if (setting is StyleSetting styleSet)
+                {
+                    foreach (var child in styleSet.ChildSettings)
+                    {
+                        if (child == null || string.IsNullOrEmpty(child.Name)) continue;
+                        float cw = ThemeManager.SettingLabelStyle.CalcSize(new GUIContent(Translate(child.Name))).x;
+                        if (cw > maxNameWidth) maxNameWidth = cw;
+                    }
+                }
             }
         }
 
@@ -398,10 +418,18 @@ internal static class SettingsWindowDrawer
         }
 
         bool skipSettings = false;
+        bool skipCategory = false;
         foreach (var setting in mod.Settings)
         {
             if (setting is CategorySetting catSet)
             {
+                if (!catSet.IsVisible)
+                {
+                    skipCategory = true;
+                    skipSettings = true;
+                    continue;
+                }
+                skipCategory = false;
                 catSet.IsExpanded = MiscDrawing.Seperator(ref y, width, ClientConfig.indent, ClientConfig.spacing, Translate(catSet.Name), true, catSet.IsExpanded);
                 skipSettings = !catSet.IsExpanded;
                 if (skipSettings) y -= ClientConfig.spacing / 2;
@@ -409,11 +437,12 @@ internal static class SettingsWindowDrawer
             }
             else if (setting is EndCategorySetting)
             {
+                skipCategory = false;
                 skipSettings = false;
                 continue;
             }
 
-            if (skipSettings) continue;
+            if (skipCategory || skipSettings || !setting.IsVisible) continue;
 
             if (setting is BaseMultiSelectSetting multiSet)
             {
@@ -430,6 +459,16 @@ internal static class SettingsWindowDrawer
                         {
                             BindMultiSelectRouting(nestedMulti);
                         }
+                    }
+                }
+            }
+            else if (setting is StyleSetting styleSet)
+            {
+                foreach (var child in styleSet.ChildSettings)
+                {
+                    if (child is BaseMultiSelectSetting nestedMulti)
+                    {
+                        BindMultiSelectRouting(nestedMulti);
                     }
                 }
             }
@@ -470,7 +509,7 @@ internal static class SettingsWindowDrawer
 
         if (GUI.Button(holdResetRect, Setting.ResetSymbol, ThemeManager.ResetButtonStyle))
         {
-            mod.HoldMode = mod.defaultHoldMode;
+            mod.HoldMode = mod.DefaultHoldMode;
             e.Use();
         }
 
@@ -485,15 +524,15 @@ internal static class SettingsWindowDrawer
         GUI.Box(enabledRect, mod.Active ? Translate("ON") : Translate("OFF"), mod.Active ? ThemeManager.SettingOn : ThemeManager.SettingOff);
         if (enabledRect.Contains(e.mousePosition) && isLeftClick)
         {
-            if (VanillaMode.instance.IsAllowed(mod)) mod.Toggle();
+            if (Api.ModuleFilterRegistry.IsAllowed(mod)) mod.Toggle();
             e.Use();
         }
 
         if (GUI.Button(enabledResetRect, Setting.ResetSymbol, ThemeManager.ResetButtonStyle))
         {
-            if (mod.Active != mod.defaultActive)
+            if (mod.Active != mod.DefaultActive)
             {
-                if (VanillaMode.instance.IsAllowed(mod)) mod.Toggle();
+                if (Api.ModuleFilterRegistry.IsAllowed(mod)) mod.Toggle();
             }
             e.Use();
         }
@@ -507,6 +546,7 @@ internal static class SettingsWindowDrawer
     {
         multiSet.OnWindowOpen = () =>
         {
+            DrawSetting.ResetInputBind();
             MultiSelectWindowDrawer.ActiveMultiSelect = multiSet;
             DrawSetting.manualScrollY = 0f;
             DrawSetting.targetScrollY = 0f;

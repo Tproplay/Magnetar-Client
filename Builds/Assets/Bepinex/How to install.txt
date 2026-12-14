@@ -1,0 +1,46 @@
+======================================================================
+                MAGNETAR CLIENT - BEPINEX INSTALL GUIDE
+======================================================================
+
+[PREREQUISITES]
+Ensure you have BepInEx installed on your game before proceeding.
+If needed, view the guide at: https://bepinex.dev
+
+----------------------------------------------------------------------
+INSTALLATION STEPS
+----------------------------------------------------------------------
+1. Extract the contents of this downloaded zip archive.
+2. Copy the contents of the "BepInEx\plugins" folder into your 
+   game's "BepInEx\plugins" folder.
+3. Copy the "Newtonsoft.Json.dll" file from the "BepInEx\core" folder 
+   into your game's "BepInEx\core" folder.
+4. Launch the game to activate the client!
+
+----------------------------------------------------------------------
+EXPECTED FOLDER STRUCTURE
+----------------------------------------------------------------------
+After installing, your game directory should look like this:
+
+Game-Files/
+├── BepInEx/
+│   ├── core/
+│   │   └── Newtonsoft.Json.dll <-- (Paste Newtonsoft.Json.dll here)
+│   └── plugins/                <-- (Paste plugins files in here)
+│       ├── Magnetar Data/
+│       ├── DiscordRPC.dll
+│       └── Magnetar Client.dll
+├── dotnet/
+├── PlantsVsZombiesRH_Data/
+├── .doorstop_version
+├── baselib.dll
+├── changelog.txt
+├── doorstop_config.ini
+├── GameAssembly.dll
+├── PlantsVsZombiesRH.exe
+├── UnityCrashHandler64.exe
+├── UnityPlayer.dll
+└── winhttp.dll
+
+======================================================================
+Enjoy playing!
+======================================================================

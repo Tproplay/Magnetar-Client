@@ -44,7 +44,7 @@ public class ModuleSaveHandler : ISaveHandler
 
                 var modData = new ModuleSaveData
                 {
-                    Active = mod.Active || (VanillaMode.instance != null && VanillaMode.instance.Active && VanillaMode.instance.IsModuleSuppressed(mod.Name)),
+                    Active = mod.Active || Api.ModuleFilterRegistry.IsSuppressed(mod.Name),
                     HoldMode = mod.HoldMode,
                     KeyBinds = mod.BindKeys != null ? new List<KeyCode>(mod.BindKeys) : new List<KeyCode>(),
                     SavedData = mod.SavedData != null ? new Dictionary<string, object>(mod.SavedData) : new()
@@ -71,6 +71,42 @@ public class ModuleSaveHandler : ISaveHandler
                         seenKeys.Add(saveKey);
                         object serialized = SaveLoadData.SerializeSettingValue(setting);
                         if (serialized != null) modData.Settings[saveKey] = serialized;
+                    }
+                }
+
+                if (mod.CustomWindows != null)
+                {
+                    foreach (var window in mod.CustomWindows)
+                    {
+                        if (window == null || !window.SaveSettings || string.IsNullOrEmpty(window.Title) || window.Settings == null || window.Settings.Count == 0)
+                            continue;
+
+                        var windowSettings = new Dictionary<string, object>();
+                        var seenKeys = new HashSet<string>();
+                        foreach (var setting in window.Settings)
+                        {
+                            if (setting == null || string.IsNullOrEmpty(setting.Name)) continue;
+                            string saveKey = setting.SaveKey;
+                            if (seenKeys.Contains(saveKey))
+                            {
+                                int counter = 2;
+                                string uniqueKey = $"{saveKey} {counter}";
+                                while (seenKeys.Contains(uniqueKey))
+                                {
+                                    counter++;
+                                    uniqueKey = $"{saveKey} {counter}";
+                                }
+                                saveKey = uniqueKey;
+                            }
+                            seenKeys.Add(saveKey);
+                            object serialized = SaveLoadData.SerializeSettingValue(setting);
+                            if (serialized != null) windowSettings[saveKey] = serialized;
+                        }
+
+                        if (windowSettings.Count > 0)
+                        {
+                            modData.CustomWindows[window.Title] = windowSettings;
+                        }
                     }
                 }
 
@@ -207,11 +243,38 @@ public class ModuleSaveHandler : ISaveHandler
             }
         }
 
+        if (modData.CustomWindows != null && mod.CustomWindows != null)
+        {
+            foreach (var window in mod.CustomWindows)
+            {
+                if (window == null || !window.SaveSettings || string.IsNullOrEmpty(window.Title) || window.Settings == null)
+                    continue;
+
+                if (!modData.CustomWindows.TryGetValue(window.Title, out var windowSettings) || windowSettings == null)
+                    continue;
+
+                foreach (var setting in window.Settings)
+                {
+                    if (setting == null || string.IsNullOrEmpty(setting.Name)) continue;
+                    if (windowSettings.TryGetValue(setting.SaveKey, out object rawValue))
+                    {
+                        SaveLoadData.RestoreSettingValue(setting, rawValue);
+                    }
+                    else if (windowSettings.TryGetValue(setting.Name, out rawValue))
+                    {
+                        SaveLoadData.RestoreSettingValue(setting, rawValue);
+                    }
+                }
+            }
+        }
+
+        mod.OnSettingsRestored();
+
         if (mod.Active != modData.Active)
         {
-            if (modData.Active && VanillaMode.instance != null && VanillaMode.instance.Active && !VanillaMode.instance.IsAllowed(mod))
+            if (modData.Active && !Api.ModuleFilterRegistry.IsAllowed(mod))
             {
-                VanillaMode.instance.RegisterDisabledModule(mod.Name);
+                Api.ModuleFilterRegistry.MarkSuppressed(mod.Name);
             }
             else
             {
@@ -234,4 +297,5 @@ public class ModuleSaveData
     public List<KeyCode> KeyBinds = new();
     public Dictionary<string, object> Settings = new();
     public Dictionary<string, object> SavedData = new();
+    public Dictionary<string, Dictionary<string, object>> CustomWindows = new(StringComparer.OrdinalIgnoreCase);
 }

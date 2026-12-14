@@ -1,4 +1,4 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
 #endif
@@ -20,7 +20,11 @@ public class NoLose : Module
     public static NoLose instance;
 
 
-    public NoLose() { instance = this; }
+    public NoLose()
+    {
+        instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
+    }
 
     // Mod Logic
 
@@ -45,6 +49,19 @@ public class NoLose : Module
 
             // Don't Trigger lose
             __instance.canTriggerLose = false;
+        }
+    }
+
+    [HarmonyPatch(typeof(PuBoard), nameof(PuBoard.TryLoseFromZombie))]
+    public static class NewPvzNoLosePatch
+    {
+        [HarmonyPrefix]
+        public static bool Prefix(PuZombie zombie, ref bool __result)
+        {
+            if (instance == null || !instance.Active) return true;
+
+            __result = false;
+            return false;
         }
     }
 }

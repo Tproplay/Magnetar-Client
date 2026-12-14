@@ -21,6 +21,21 @@ public enum EntityType
     Bullet,
 
     /// <summary>
+    /// Parallel Universe (NewPVZ) plant entities backed by <c>NewPVZ.PlantType</c>.
+    /// </summary>
+    PuPlant,
+
+    /// <summary>
+    /// Parallel Universe (NewPVZ) zombie entities backed by <c>NewPVZ.ZombieType</c>.
+    /// </summary>
+    PuZombie,
+
+    /// <summary>
+    /// Parallel Universe (NewPVZ) bullet entities backed by <c>NewPVZ.BulletType</c>.
+    /// </summary>
+    PuBullet,
+
+    /// <summary>
     /// Custom entity type with user-provided options and textures.
     /// </summary>
     Custom

@@ -110,6 +110,12 @@ public static class MagnetarApi
         => ModuleManager.Modules.Find(m => m is T) as T;
 
     /// <summary>
+    /// Attempts to retrieve the current screen-space rectangle of the settings window for <paramref name="module"/>.
+    /// </summary>
+    public static bool TryGetSettingsWindowRect(Module module, out UnityEngine.Rect rect)
+        => ModuleManager.TryGetSettingsWindowRect(module, out rect);
+
+    /// <summary>
     /// Returns the first registered service of type <typeparamref name="T"/>, or null if not found.
     /// </summary>
     public static T GetService<T>() where T : class, IClientService

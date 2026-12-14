@@ -17,8 +17,7 @@ public class DimBackground : Module
     public override ModuleCategory Category { get; set; } = ModuleCategory.Misc;
 
     public override bool Active { get; set; } = true;
-    public override bool defaultActive { get; } = true;
-    public override bool EnableInVanillaMode { get; set; } = true;
+    public override bool DefaultActive { get; } = true;
 
     // Mod Data
 
@@ -27,6 +26,7 @@ public class DimBackground : Module
     public DimBackground()
     {
         instance = this;
+        AllowInMode(ModuleFilterRegistry.VanillaRuleId, ModuleFilterRegistry.ParallelUniverseRuleId);
         ClientConfig.dimBg = Active;
     }
 

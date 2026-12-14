@@ -386,6 +386,11 @@ Addons/*/Project/References/
 # Collected ML session telemetry files
 Addons/*/Sessions/
 
-# Packed Builds artifacts
-Builds/
-/graphify-out
+# Packed Builds artifacts (keep Builds/Assets tracked)
+Builds/*
+!Builds/Assets/
+
+# Graphify output folder
+graphify-out/
+
+scratch/

@@ -90,6 +90,8 @@ public class Main
         GUIManager.Init();
         NEFManager.Init();
         ProfileGUI.Init();
+        UI.Setting.GameObjectPickerManager.Init();
+        CustomWindowManager.Init();
 
 
         // 2. Discover and register Addons
@@ -119,6 +121,10 @@ public class Main
     internal void OnUpdate()
     {
         LockUI.BlockKeys = false;
+        if (!ClientConfig.InGUI && !UI.Setting.GameObjectPickerManager.IsPicking && Time.frameCount > UI.Setting.GameObjectPickerManager.PickEndFrame && LockUI.BlockCanvas)
+        {
+            LockUI.BlockCanvas = false;
+        }
 
         UI.GUIHelper.OnUpdate();
         AnimationHandler.UpdateTransition();
@@ -129,10 +135,13 @@ public class Main
         {
             if (!ClientConfig.showgui)
             {
-                ClientConfig.showgui = true;
-                Actions.Invoke_OnMenuOpen();
+                if (!DrawSetting.IsTextFieldFocused(includeUnityInputFields: true))
+                {
+                    ClientConfig.showgui = true;
+                    Actions.Invoke_OnMenuOpen();
+                }
             }
-            else if (ClientConfig.MenuOpenKey != KeyCode.Escape)
+            else if (ClientConfig.MenuOpenKey != KeyCode.Escape && !DrawSetting.IsTextFieldFocused())
             {
                 ClientConfig.showgui = false;
                 DrawSetting.ResetInputBind();
@@ -179,15 +188,11 @@ public class Main
         {
             if (Input.GetKeyDown(KeyCode.Escape))
             {
-                // Check if Escape was consumed by an input field in OnGUI this frame
-                bool consumedByTextField = (Time.frameCount == DrawSetting.LastEscapeFrame)
-                                        || (Time.unscaledTime - DrawSetting.LastEscapeTime < 0.15f);
-
-                if (consumedByTextField || DrawSetting.IsFocused)
+                // Check if Escape was consumed by an input field or bind setting in OnGUI this frame
+                if (DrawSetting.WasEscapeConsumedRecently || DrawSetting.IsFocused)
                 {
                     DrawSetting.ResetInputBind();
-                    DrawSetting.LastEscapeTime = Time.unscaledTime;
-                    DrawSetting.LastEscapeFrame = Time.frameCount;
+                    DrawSetting.MarkEscapeConsumed();
                     Input.ResetInputAxes();
                     return;
                 }
@@ -203,6 +208,7 @@ public class Main
                     ClientConfig.showgui = false;
                     SaveLoad.Save();
                     Input.ResetInputAxes();
+                    Actions.Invoke_OnMenuClosed();
                 }
                 DrawSetting.ResetInputBind();
             }

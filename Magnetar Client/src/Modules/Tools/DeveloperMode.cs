@@ -1,4 +1,4 @@
-﻿#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
 #endif
 namespace Magnetar_Client.Modules;
@@ -17,14 +17,22 @@ public class DeveloperMode : Module
 
     public override bool Active
     {
-        get => GameAPP.developerMode;
-        set => GameAPP.developerMode = value;
+        get => GameAPP.developerMode || PuGameAPP.developMode;
+        set
+        {
+            GameAPP.developerMode = value;
+            PuGameAPP.developMode = value;
+        }
     }
     // Mod Data
 
     public static DeveloperMode instance;
 
-    public DeveloperMode() { instance = this; }
+    public DeveloperMode()
+    {
+        instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
+    }
 
 
     

@@ -26,7 +26,6 @@ public class CustomSfx : Module
         " soundpack audioaddon effectschanger sfxsubstitute soundreplacer";
     public override string Author { get; set; } = "Tproplay";
     public override ModuleCategory Category { get; set; } = ModuleCategory.Addon;
-    public override bool EnableInVanillaMode { get; set; } = true;
 
     // Mod Data
     public static CustomSfx Instance { get; private set; }

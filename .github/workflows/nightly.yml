@@ -136,12 +136,17 @@ jobs:
         run: |
           Copy-Item "Magnetar Client/bin/Nightly_Melon/Magnetar Client.dll" "References/Magnetar Client.dll" -Force
 
-      - name: Compile Addons (AudioAddon & AdvancedDifficulty)
-        run: |
-          dotnet build "Addons/Audio Addon/Project/AudioAddon.csproj" -c MelonLoader --nologo -v:q
-          dotnet build "Addons/Audio Addon/Project/AudioAddon.csproj" -c BepInEx --nologo -v:q
-          dotnet build "Addons/Advanced Difficulty/Project/AdvancedDifficulty.csproj" -c MelonLoader --nologo -v:q
-          dotnet build "Addons/Advanced Difficulty/Project/AdvancedDifficulty.csproj" -c BepInEx --nologo -v:q
+      - name: Compile AudioAddon (MelonLoader)
+        run: dotnet build "Addons/Audio Addon/Project/AudioAddon.csproj" -c MelonLoader --nologo -v:q
+
+      - name: Compile AudioAddon (BepInEx)
+        run: dotnet build "Addons/Audio Addon/Project/AudioAddon.csproj" -c BepInEx --nologo -v:q
+
+      - name: Compile AdvancedDifficulty (MelonLoader)
+        run: dotnet build "Addons/Advanced Difficulty/Project/AdvancedDifficulty.csproj" -c MelonLoader --nologo -v:q
+
+      - name: Compile AdvancedDifficulty (BepInEx)
+        run: dotnet build "Addons/Advanced Difficulty/Project/AdvancedDifficulty.csproj" -c BepInEx --nologo -v:q
 
       - name: Assemble FULL Release Packages (No Translations)
         shell: pwsh

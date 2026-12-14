@@ -66,8 +66,7 @@ public class AntiLagSpawns : Module
         PuUnaffectedZombies.SetCurrentAsDefault();
 
         AddSettings(UnaffectedZombies, PuUnaffectedZombies);
-
-        GameData.OnPuZombieSpawned += OnPuZombieSpawned;
+        GameData.Actions.OnPuZombieSpawned += OnPuZombieSpawned;
         GameData.Actions.OnPuBoardInstantiated += _ => ResetPuQueue();
         GameData.Actions.OnPuBoardDestroyed += ResetPuQueue;
         GameData.Actions.OnPuBoardDied += ResetPuQueue;

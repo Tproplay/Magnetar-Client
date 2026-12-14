@@ -57,6 +57,11 @@ public abstract class Module
     public virtual bool DefaultHoldMode { get; }
     public virtual bool DefaultActive { get; }
 
+    /// <summary>
+    /// Override the width of this Module
+    /// </summary>
+    public virtual float SettingsWidth { get; set; } = ModuleManager.SettingsWidth;
+
     #endregion
 
     #region Core

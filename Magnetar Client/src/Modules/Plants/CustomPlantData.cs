@@ -159,8 +159,7 @@ public class CustomPlantData : Module
         AddSettings(PuSections);
 
         EndCategory();
-
-        GameData.OnPlantSpawned += OnPlantSpawned;
+        GameData.Actions.OnPlantSpawned += OnPlantSpawned;
         GameData.Actions.OnBoardDestroyed += ClearTrackedEntities;
         GameData.Actions.OnBoardDied += ClearTrackedEntities;
         GameData.Actions.OnInGameUIDestroyed += ClearTrackedCards;

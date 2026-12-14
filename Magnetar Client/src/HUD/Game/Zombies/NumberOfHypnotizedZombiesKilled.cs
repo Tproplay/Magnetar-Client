@@ -7,7 +7,7 @@ public class NumberOfHypnotizedZombiesKilled : HudElement
     public NumberOfHypnotizedZombiesKilled() : base("Hypnotized Zombies Killed", HudElement.NewRect(220))
     {
         UpdateInterval = 0.2f;
-        GameData.OnZombieDie += (zombie) => Hypno_Zombies_Killed += zombie.isMindControlled ? 1 : 0;
+        GameData.Actions.OnZombieDie += (zombie) => Hypno_Zombies_Killed += zombie.isMindControlled ? 1 : 0;
         RegisterTranslation("Hypno Zombies Killed: NA", "Hypno Zombies Killed: NA");
         RegisterRegexTranslation(@"^Hypno Zombies Killed: (.*)$", "Hypno Zombies Killed: {1}");
     }

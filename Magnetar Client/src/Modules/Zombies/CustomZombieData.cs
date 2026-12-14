@@ -328,8 +328,7 @@ public class CustomZombieData : Module
         };
         AddSettings(PuZombieSections);
         EndCategory();
-
-        GameData.OnZombieSpawned += OnZombieSpawned;
+        GameData.Actions.OnZombieSpawned += OnZombieSpawned;
         GameData.Actions.OnBoardDestroyed += ClearLiveCaches;
         GameData.Actions.OnBoardDied += ClearLiveCaches;
     }

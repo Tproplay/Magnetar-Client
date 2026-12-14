@@ -1262,11 +1262,10 @@ public static class EntityStatManager
                     if (z != null && z.gameObject != null) tracker.Register(z, evaluate: false);
                 }
             });
-
-        GameData.OnPlantSpawned += Register;
-        GameData.OnPlantDie += Unregister;
-        GameData.OnZombieSpawned += Register;
-        GameData.OnZombieDie += Unregister;
+        GameData.Actions.OnPlantSpawned += Register;
+        GameData.Actions.OnPlantDie += Unregister;
+        GameData.Actions.OnZombieSpawned += Register;
+        GameData.Actions.OnZombieDie += Unregister;
         GameData.Actions.OnBoardDestroyed += ClearAll;
         GameData.Actions.OnBoardDied += ClearAll;
 
@@ -1297,11 +1296,10 @@ public static class EntityStatManager
                     if (z != null && z.gameObject != null) tracker.Register(z, evaluate: false);
                 }
             });
-
-        GameData.OnPuPlantSpawned += Register;
-        GameData.OnPuPlantDie += Unregister;
-        GameData.OnPuZombieSpawned += Register;
-        GameData.OnPuZombieDie += Unregister;
+        GameData.Actions.OnPuPlantSpawned += Register;
+        GameData.Actions.OnPuPlantDie += Unregister;
+        GameData.Actions.OnPuZombieSpawned += Register;
+        GameData.Actions.OnPuZombieDie += Unregister;
         GameData.Actions.OnPuBoardDestroyed += ClearAll;
         GameData.Actions.OnPuBoardDied += ClearAll;
     }

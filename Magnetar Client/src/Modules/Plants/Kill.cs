@@ -36,6 +36,7 @@ public class KillPlants : Module
     public KillPlants()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         CreateCategory("General");
 

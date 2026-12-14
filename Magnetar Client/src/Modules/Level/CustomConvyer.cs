@@ -45,6 +45,7 @@ public class CustomConveyor : Module
     public CustomConveyor()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         CreateCategory("General");
 

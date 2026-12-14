@@ -16,7 +16,6 @@ public class SoundMuffler : Module
         "soundblocker audiosettings volumecontrol soundmute noisecontrol disablesounds soundcleaner audioblock " +
         "soundfix muteeffects audiomute soundmanager customaudio soundfilter audiodampener soundkiller";
     public override ModuleCategory Category { get; set; } = ModuleCategory.Visual;
-    public override bool EnableInVanillaMode { get; set; } = true;
 
     // Mod Data
 
@@ -28,6 +27,7 @@ public class SoundMuffler : Module
     public SoundMuffler()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.VanillaRuleId, Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         CreateCategory("General");
 

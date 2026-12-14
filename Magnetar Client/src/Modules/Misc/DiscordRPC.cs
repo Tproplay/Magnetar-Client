@@ -27,7 +27,6 @@ public class DiscordRPC : Module
         "rpcpresence discordrp discordstat discordlive discordsync discordgame discordapi discrodrpc discordrcp discordrps " +
         "discordrich discordpresance discordpresense discordconection discordintigration rpcbot rpcclient rpcactive";
     public override ModuleCategory Category { get; set; } = ModuleCategory.Misc;
-    public override bool EnableInVanillaMode { get; set; } = true;
 
     // Mod Data
     public static DiscordRPC instance;
@@ -60,6 +59,7 @@ public class DiscordRPC : Module
     public DiscordRPC()
     {
         instance = this;
+        AllowInMode(ModuleFilterRegistry.VanillaRuleId, ModuleFilterRegistry.ParallelUniverseRuleId);
 
         // 1. Register module-specific phrases to SavedTranslationData
         RegisterTranslations(Translator.CreateDictionary(

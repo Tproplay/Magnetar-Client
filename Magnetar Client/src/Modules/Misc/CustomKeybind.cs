@@ -26,7 +26,6 @@ public class CustomKeybind : Module
         " keyremapping settingskey binds bind rhythm movement wasd shovel hammer pause bag";
 
     public override ModuleCategory Category { get; set; } = ModuleCategory.Misc;
-    public override bool EnableInVanillaMode { get; set; } = true;
 
     // Singleton Instance
     public static CustomKeybind instance;
@@ -108,6 +107,7 @@ public class CustomKeybind : Module
     public CustomKeybind()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.VanillaRuleId, Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         RegisterRegexTranslation("Seed Slot (\\d+)", "Seed Slot {1}");
 

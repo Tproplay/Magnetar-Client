@@ -524,7 +524,7 @@ internal static class SettingsWindowDrawer
         GUI.Box(enabledRect, mod.Active ? Translate("ON") : Translate("OFF"), mod.Active ? ThemeManager.SettingOn : ThemeManager.SettingOff);
         if (enabledRect.Contains(e.mousePosition) && isLeftClick)
         {
-            if (VanillaMode.instance.IsAllowed(mod)) mod.Toggle();
+            if (Api.ModuleFilterRegistry.IsAllowed(mod)) mod.Toggle();
             e.Use();
         }
 
@@ -532,7 +532,7 @@ internal static class SettingsWindowDrawer
         {
             if (mod.Active != mod.DefaultActive)
             {
-                if (VanillaMode.instance.IsAllowed(mod)) mod.Toggle();
+                if (Api.ModuleFilterRegistry.IsAllowed(mod)) mod.Toggle();
             }
             e.Use();
         }

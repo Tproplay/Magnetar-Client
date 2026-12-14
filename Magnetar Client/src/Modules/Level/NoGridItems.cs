@@ -130,6 +130,7 @@ public class NoGridItem : Module
     public NoGridItem()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         CreateCategory("General");
 

@@ -24,6 +24,7 @@ public class PlantAnywhere : Module
     public PlantAnywhere()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
     }
 
     [HarmonyPatch(typeof(CreatePlant))]

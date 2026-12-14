@@ -36,6 +36,7 @@ public class BuffZombies : Module
     public BuffZombies()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         CreateCategory("General");
 

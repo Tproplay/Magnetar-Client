@@ -48,6 +48,7 @@ public class SunHack : Module
     public SunHack()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         CreateCategory("Unlimited Sun");
         UnlimitedSun = new BoolSetting("Unlimited Sun", true);

@@ -20,8 +20,6 @@ public class AntiLagSpawns : Module
         " counterbreak zombiecounter smoothspawn logicbreak massspawnfix antilagmod lagspawns antispawnlag laglessspawns";
     public override ModuleCategory Category { get; set; } = ModuleCategory.Zombie;
 
-    public override bool EnableInVanillaMode { get; set; } = true;
-
     public static AntiLagSpawns instance;
 
     public IntSetting FrameDelaySetting;
@@ -39,6 +37,7 @@ public class AntiLagSpawns : Module
     public AntiLagSpawns()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.VanillaRuleId, Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         CreateCategory("General");
 

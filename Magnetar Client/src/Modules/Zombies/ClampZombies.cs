@@ -31,6 +31,7 @@ public class ClampZombies : Module
     public ClampZombies()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         CreateCategory("General");
 

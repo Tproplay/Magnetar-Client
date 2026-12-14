@@ -28,7 +28,11 @@ public class DeveloperMode : Module
 
     public static DeveloperMode instance;
 
-    public DeveloperMode() { instance = this; }
+    public DeveloperMode()
+    {
+        instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
+    }
 
 
     

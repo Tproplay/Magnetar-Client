@@ -29,7 +29,6 @@ public partial class CustomMusic : Module
         "musicswitcher audioextension songmanager trackchanger audiopack musicmanager soundpack customaudio";
     public override string Author { get; set; } = "Tproplay";
     public override ModuleCategory Category { get; set; } = ModuleCategory.Addon;
-    public override bool EnableInVanillaMode { get; set; } = true;
 
     // Mod Data
     public static CustomMusic Instance { get; private set; }
@@ -53,6 +52,8 @@ public partial class CustomMusic : Module
     public CustomMusic()
     {
         Instance = this;
+
+        AllowInMode(ModuleFilterRegistry.VanillaRuleId, ModuleFilterRegistry.ParallelUniverseRuleId);
 
         _hasLocalBundles = HasLocalBundles();
         _isInitializingBundles = _hasLocalBundles;

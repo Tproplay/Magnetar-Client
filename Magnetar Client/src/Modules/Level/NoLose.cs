@@ -20,7 +20,11 @@ public class NoLose : Module
     public static NoLose instance;
 
 
-    public NoLose() { instance = this; }
+    public NoLose()
+    {
+        instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
+    }
 
     // Mod Logic
 

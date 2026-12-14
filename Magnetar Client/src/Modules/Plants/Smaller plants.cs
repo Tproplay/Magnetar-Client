@@ -36,6 +36,7 @@ public class SmallerPlants : Module
     public SmallerPlants()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         CreateCategory("General");
 

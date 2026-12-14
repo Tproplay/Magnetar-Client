@@ -44,7 +44,7 @@ public class ModuleSaveHandler : ISaveHandler
 
                 var modData = new ModuleSaveData
                 {
-                    Active = mod.Active || (VanillaMode.instance != null && VanillaMode.instance.Active && VanillaMode.instance.IsModuleSuppressed(mod.Name)),
+                    Active = mod.Active || Api.ModuleFilterRegistry.IsSuppressed(mod.Name),
                     HoldMode = mod.HoldMode,
                     KeyBinds = mod.BindKeys != null ? new List<KeyCode>(mod.BindKeys) : new List<KeyCode>(),
                     SavedData = mod.SavedData != null ? new Dictionary<string, object>(mod.SavedData) : new()
@@ -272,9 +272,9 @@ public class ModuleSaveHandler : ISaveHandler
 
         if (mod.Active != modData.Active)
         {
-            if (modData.Active && VanillaMode.instance != null && VanillaMode.instance.Active && !VanillaMode.instance.IsAllowed(mod))
+            if (modData.Active && !Api.ModuleFilterRegistry.IsAllowed(mod))
             {
-                VanillaMode.instance.RegisterDisabledModule(mod.Name);
+                Api.ModuleFilterRegistry.MarkSuppressed(mod.Name);
             }
             else
             {

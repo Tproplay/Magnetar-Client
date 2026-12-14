@@ -21,7 +21,6 @@ public class SmallerProjectiles : Module
         "projectilesize projectil smallbullet clear screen projectilevisual smallammo ammoclutter pea size hitclutter tinyprojectiles " +
         "lagclutter projectils";
     public override ModuleCategory Category { get; set; } = ModuleCategory.Visual;
-    public override bool EnableInVanillaMode { get; set; } = true;
 
     public static SmallerProjectiles instance;
 
@@ -33,6 +32,7 @@ public class SmallerProjectiles : Module
     public SmallerProjectiles()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.VanillaRuleId, Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         CreateCategory("General");
 

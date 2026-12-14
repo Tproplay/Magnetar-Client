@@ -44,6 +44,7 @@ public class WaveHack : Module
     public WaveHack()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         CreateCategory("Cooldown");
 

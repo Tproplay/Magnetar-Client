@@ -31,6 +31,7 @@ public class SmallerZombies : Module
     public SmallerZombies()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         CreateCategory("General");
 

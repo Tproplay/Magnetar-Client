@@ -32,6 +32,7 @@ public class GodMode : Module
     public GodMode()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         CreateCategory("General");
 

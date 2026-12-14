@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
+using Magnetar_Client.Api;
 using Magnetar_Client.Utils;
 
 namespace Magnetar_Client.Modules;
@@ -17,17 +17,16 @@ public class VanillaMode : Module
 
     public override ModuleCategory Category { get; set; } = ModuleCategory.Misc;
 
-    public override bool Active {
+    public override bool Active
+    {
         get => base.Active;
         set
         {
-            if (GameData.BoardInstanceIsNull) base.Active = value;
+            if (GameData.BoardInstanceIsNull && GameData.PuBoardInstanceIsNull) base.Active = value;
         }
     }
 
-    public override bool EnableInVanillaMode { get; set; } = true;
     // Mod Data
-
     public static VanillaMode instance;
 
     public const string DisabledModulesKey = "DisabledModules";
@@ -35,113 +34,47 @@ public class VanillaMode : Module
     public VanillaMode()
     {
         instance = this;
-    }
-
-    /// <summary>
-    /// Gets the list of module names suppressed by Vanilla Mode.
-    /// </summary>
-    public List<string> GetSuppressedModuleNames()
-    {
-        return GetSaved<List<string>>(DisabledModulesKey, null) ?? new List<string>();
-    }
-
-    /// <summary>
-    /// Checks whether a module with the specified name is currently suppressed by Vanilla Mode.
-    /// </summary>
-    public bool IsModuleSuppressed(string moduleName)
-    {
-        if (!Active || string.IsNullOrEmpty(moduleName)) return false;
-        var list = GetSaved<List<string>>(DisabledModulesKey, null);
-        return list != null && list.Contains(moduleName, StringComparer.OrdinalIgnoreCase);
-    }
-
-    /// <summary>
-    /// Registers a module name as suppressed by Vanilla Mode.
-    /// </summary>
-    public void RegisterDisabledModule(string moduleName)
-    {
-        if (string.IsNullOrEmpty(moduleName)) return;
-        var list = GetSuppressedModuleNames();
-        if (!list.Contains(moduleName, StringComparer.OrdinalIgnoreCase))
-        {
-            list.Add(moduleName);
-            SetSaved(DisabledModulesKey, list);
-        }
+        ModuleFilterRegistry.RegisterRule(
+            ModuleFilterRegistry.VanillaRuleId,
+            ModuleFilterMode.AllowList,
+            ModuleFilterEffect.HideAndDisable);
+        AllowInMode(ModuleFilterRegistry.VanillaRuleId, ModuleFilterRegistry.ParallelUniverseRuleId);
     }
 
     // Mod Logic
     public override void OnEnable()
     {
-        var disabledList = GetSuppressedModuleNames();
-
-        foreach (var module in Core.ModuleManager.Modules)
+        // Migrate any legacy DisabledModules saved before ModuleFilterRegistry
+        var legacyList = GetSaved<List<string>>(DisabledModulesKey, null);
+        if (legacyList != null && legacyList.Count > 0)
         {
-            if (module == null || module == this) continue;
-
-            if (!module.EnableInVanillaMode && module.Active)
+            foreach (var modName in legacyList)
             {
-                module.Active = false;
-                try { module.OnDisable(); } catch { }
-                Api.Actions.Invoke_OnModuleDisabled(module);
-
-                if (!disabledList.Contains(module.Name, StringComparer.OrdinalIgnoreCase))
-                {
-                    disabledList.Add(module.Name);
-                }
+                ModuleFilterRegistry.MarkSuppressed(modName);
             }
+            legacyList.Clear();
+            SetSaved(DisabledModulesKey, legacyList);
         }
 
-        SetSaved(DisabledModulesKey, disabledList);
-
-        if (Core.ModuleManager.ActiveSettingsModule != null && !IsAllowed(Core.ModuleManager.ActiveSettingsModule))
-        {
-            Core.ModuleManager.CloseModuleSettings();
-        }
-
-        Core.ModuleManager_.CategoryWindowDrawer.InvalidateModuleCache();
-
-        if (HUDElements.VanillaMode.instance != null)
-        { 
-            HUDElements.VanillaMode.instance.VanillaModeEnabled = Active;
-            HUDElements.VanillaMode.instance.UpdateText();
-        }
+        ModuleFilterRegistry.SetRuleActive(ModuleFilterRegistry.VanillaRuleId, true);
+        UpdateHud();
     }
 
     public override void OnDisable()
     {
         if (Active) return;
 
-        var disabledList = GetSaved<List<string>>(DisabledModulesKey, null);
-        if (disabledList != null && disabledList.Count > 0)
-        {
-            foreach (var modName in disabledList)
-            {
-                var module = Core.ModuleManager.Modules.Find(m => string.Equals(m.Name, modName, StringComparison.OrdinalIgnoreCase));
-                if (module != null && !module.Active)
-                {
-                    module.Active = true;
-                    try { module.OnEnable(); } catch { }
-                    Api.Actions.Invoke_OnModuleEnabled(module);
-                }
-            }
-            disabledList.Clear();
-            SetSaved(DisabledModulesKey, disabledList);
-            SaveLoad.Save(force: true);
-        }
+        ModuleFilterRegistry.SetRuleActive(ModuleFilterRegistry.VanillaRuleId, false);
+        SaveLoad.Save(force: true);
+        UpdateHud();
+    }
 
-        Core.ModuleManager_.CategoryWindowDrawer.InvalidateModuleCache();
-
+    private void UpdateHud()
+    {
         if (HUDElements.VanillaMode.instance != null)
         {
             HUDElements.VanillaMode.instance.VanillaModeEnabled = Active;
             HUDElements.VanillaMode.instance.UpdateText();
         }
-    }
-
-    public bool IsAllowed(Module module)
-    {
-        if (!Active) return true;
-
-        return module.EnableInVanillaMode;
     }
 }

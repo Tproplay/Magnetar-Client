@@ -40,6 +40,7 @@ public class FasterPlants : Module
     public FasterPlants()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         CreateCategory("General");
 

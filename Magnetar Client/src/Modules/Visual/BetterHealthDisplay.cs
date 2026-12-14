@@ -28,7 +28,6 @@ public class BetterHealthDisplay : Module
 
     public override bool Active { get; set; } = true; // On by default
     public override bool DefaultActive { get; } = true;
-    public override bool EnableInVanillaMode { get; set; } = true;
 
     // Mod Data
     public static BetterHealthDisplay instance;
@@ -45,6 +44,7 @@ public class BetterHealthDisplay : Module
     public BetterHealthDisplay()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.VanillaRuleId, Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         CreateCategory("General");
 

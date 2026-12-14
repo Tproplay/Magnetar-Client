@@ -100,6 +100,7 @@ public class CustomPlantData : Module
     public CustomPlantData()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         CreateCategory("General");
 

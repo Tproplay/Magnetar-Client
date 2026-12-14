@@ -31,6 +31,7 @@ public class KeepShooting : Module
     public KeepShooting()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         CreateCategory("General");
 

@@ -30,6 +30,7 @@ public class BanPlant : Module
     public BanPlant()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         CreateCategory("General");
 

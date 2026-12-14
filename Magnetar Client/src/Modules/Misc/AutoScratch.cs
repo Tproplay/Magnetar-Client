@@ -18,7 +18,6 @@ public class AutoScratch : Module
         "quickscratch scratchsolver scratchclearer ticketreveal scratchbot autouncover scratchhelper scratchmod scratchassist" +
         " instantscratch scratchcells scratchautomation ticketbot scratchcheat";
     public override ModuleCategory Category { get; set; } = ModuleCategory.Misc;
-    public override bool EnableInVanillaMode { get; set; } = true;
 
     // Singleton Instance
     public static AutoScratch instance;
@@ -33,6 +32,7 @@ public class AutoScratch : Module
     public AutoScratch()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.VanillaRuleId);
 
         CreateCategory("General");
 

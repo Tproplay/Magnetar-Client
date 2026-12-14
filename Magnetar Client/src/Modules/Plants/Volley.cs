@@ -36,6 +36,7 @@ public class Volley : Module
     public Volley()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         CreateCategory("General");
 

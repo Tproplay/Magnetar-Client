@@ -37,6 +37,7 @@ public class MultiPlanting : Module
     public MultiPlanting()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         var strings = new string[]
         {

@@ -32,6 +32,7 @@ public class ColumnShovel : Module
     public ColumnShovel()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         var strings = new string[]
         {

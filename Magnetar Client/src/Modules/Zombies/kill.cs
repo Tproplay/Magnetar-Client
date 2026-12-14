@@ -38,6 +38,7 @@ public class KillZombies : Module
     public KillZombies()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         CreateCategory("General");
 

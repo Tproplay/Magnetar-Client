@@ -297,6 +297,7 @@ public class CustomZombieData : Module
     public CustomZombieData()
     {
         Instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
         RegisterTranslations(Translator.CreateDictionary(TranslationKeys));
 
         CreateCategory(KeyGeneral);

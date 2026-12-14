@@ -596,6 +596,89 @@
         <member name="M:Magnetar_Client.Api.MagnetarApi.LogError(System.String)">
             <summary>Logs an error message.</summary>
         </member>
+        <member name="T:Magnetar_Client.Api.ModuleFilterMode">
+            <summary>
+            Determines whether a filter rule acts as an allowlist or a blocklist.
+            </summary>
+        </member>
+        <member name="F:Magnetar_Client.Api.ModuleFilterMode.AllowList">
+            <summary>Only registered modules are allowed/visible when the rule is active.</summary>
+        </member>
+        <member name="F:Magnetar_Client.Api.ModuleFilterMode.BlockList">
+            <summary>Registered modules are hidden/blocked when the rule is active.</summary>
+        </member>
+        <member name="T:Magnetar_Client.Api.ModuleFilterEffect">
+            <summary>
+            Determines what happens to affected modules when a filter rule is active.
+            </summary>
+        </member>
+        <member name="F:Magnetar_Client.Api.ModuleFilterEffect.HideOnly">
+            <summary>Hides affected modules from the UI without disabling them.</summary>
+        </member>
+        <member name="F:Magnetar_Client.Api.ModuleFilterEffect.HideAndDisable">
+            <summary>Hides affected modules from the UI, blocks toggling/hotkeys, and disables active ones until the rule is deactivated.</summary>
+        </member>
+        <member name="T:Magnetar_Client.Api.ModuleFilterRule">
+            <summary>
+            Represents a named module visibility/restriction rule registered in <see cref="T:Magnetar_Client.Api.ModuleFilterRegistry"/>.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Api.ModuleFilterRegistry">
+            <summary>
+            String-keyed rule registry for hiding and/or suppressing modules across client modes and addons.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.Api.ModuleFilterRegistry.FilterVersion">
+            <summary>
+            Monotonically incremented whenever a rule's active state or membership changes.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.ModuleFilterRegistry.RegisterRule(System.String,Magnetar_Client.Api.ModuleFilterMode,Magnetar_Client.Api.ModuleFilterEffect)">
+            <summary>
+            Registers a filter rule by string ID, or returns the existing rule if already registered.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.ModuleFilterRegistry.Allow(System.String,Magnetar_Client.Modules.Module)">
+            <summary>
+            Registers a module instance into an AllowList rule (auto-creating the rule if not yet registered).
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.ModuleFilterRegistry.Allow``1(System.String)">
+            <summary>
+            Registers a module type into an AllowList rule (auto-creating the rule if not yet registered).
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.ModuleFilterRegistry.Block(System.String,Magnetar_Client.Modules.Module)">
+            <summary>
+            Registers a module instance into a BlockList rule (auto-creating the rule if not yet registered).
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.ModuleFilterRegistry.Block``1(System.String)">
+            <summary>
+            Registers a module type into a BlockList rule (auto-creating the rule if not yet registered).
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.ModuleFilterRegistry.IsVisible(Magnetar_Client.Modules.Module)">
+            <summary>
+            Returns true if the module should be visible in the module list UI.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.ModuleFilterRegistry.IsAllowed(Magnetar_Client.Modules.Module)">
+            <summary>
+            Returns true if the module is allowed to be enabled/toggled/configured under all active rules.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.ModuleFilterRegistry.SetRuleActive(System.String,System.Boolean)">
+            <summary>
+            Activates or deactivates a registered rule, reconciling suppressed modules and invalidating UI caches.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.ModuleFilterRegistry.ReconcileSuppressedModules">
+            <summary>
+            Disables newly disallowed active modules and restores previously suppressed modules
+            once all active rules allow them again.
+            </summary>
+        </member>
         <member name="T:Magnetar_Client.Api.PathsManager">
             <summary>
             Contains consistent paths for all mod loaders
@@ -1009,6 +1092,12 @@
             Syncs a single module translation file from English to all other language folders.
             </summary>
         </member>
+        <member name="T:Magnetar_Client.Core.ModuleManager_.ParallelUniverseWatcher">
+            <summary>
+            Watches scene transitions into and out of Parallel Universe ("NewPVZ") and toggles
+            the <see cref="F:Magnetar_Client.Api.ModuleFilterRegistry.ParallelUniverseRuleId"/> allowlist rule.
+            </summary>
+        </member>
         <member name="T:Magnetar_Client.Core.TopBar">
             <summary>
             Manages the different Tabs present at the top. Create a new tab using <see cref="T:Magnetar_Client.Core.TabType"/>.
@@ -1029,34 +1118,46 @@
             Contains useful Game Stats like the plants place, zombies in the lawn, etc.
             </summary>
         </member>
+        <member name="F:Magnetar_Client.GameData.Actions.OnPlantSpawned">
+            <summary>
+            Invoked when a <see cref="T:Il2Cpp.Plant"/> is spawned/created
+            </summary>
+        </member>
+        <member name="F:Magnetar_Client.GameData.Actions.OnPlantDie">
+            <summary>
+            Invoked when a <see cref="T:Il2Cpp.Plant"/> is about to die, after it has been removed from <see cref="P:Magnetar_Client.GameData.PlantList"/>.
+            </summary>
+        </member>
+        <member name="F:Magnetar_Client.GameData.Actions.OnZombieSpawned">
+            <summary>
+            Invoked when a <see cref="T:Il2Cpp.Zombie"/> is spawned/created
+            </summary>
+        </member>
+        <member name="F:Magnetar_Client.GameData.Actions.OnZombieDie">
+            <summary>
+            Invoked when a <see cref="T:Il2Cpp.Zombie"/> is about to die, after it has been removed from <see cref="P:Magnetar_Client.GameData.ZombieList"/>.
+            </summary>
+        </member>
+        <member name="F:Magnetar_Client.GameData.Actions.OnPuPlantSpawned">
+            <summary>Invoked when a NewPVZ PlantEntity is spawned/registered.</summary>
+        </member>
+        <member name="F:Magnetar_Client.GameData.Actions.OnPuPlantDie">
+            <summary>Invoked when a NewPVZ PlantEntity dies.</summary>
+        </member>
+        <member name="F:Magnetar_Client.GameData.Actions.OnPuZombieSpawned">
+            <summary>Invoked when a NewPVZ ZombieEntity is spawned/registered.</summary>
+        </member>
+        <member name="F:Magnetar_Client.GameData.Actions.OnPuZombieDie">
+            <summary>Invoked when a NewPVZ ZombieEntity dies.</summary>
+        </member>
         <member name="P:Magnetar_Client.GameData.PlantList">
             <summary>
             Sorted List of the current active plants on the BoardInstance.
             </summary>
         </member>
-        <member name="F:Magnetar_Client.GameData.OnPlantSpawned">
-            <summary>
-            Invoked when a <see cref="T:Il2Cpp.Plant"/> is spawned/created
-            </summary>
-        </member>
-        <member name="F:Magnetar_Client.GameData.OnPlantDie">
-            <summary>
-            Invoked when a <see cref="T:Il2Cpp.Plant"/> is about to die, after it has been removed from <see cref="P:Magnetar_Client.GameData.PlantList"/>.
-            </summary>
-        </member>
         <member name="P:Magnetar_Client.GameData.ZombieList">
             <summary>
             Sorted List of the current active (non-idle) zombies on the BoardInstance.
-            </summary>
-        </member>
-        <member name="F:Magnetar_Client.GameData.OnZombieSpawned">
-            <summary>
-            Invoked when a <see cref="T:Il2Cpp.Zombie"/> is spawned/created
-            </summary>
-        </member>
-        <member name="F:Magnetar_Client.GameData.OnZombieDie">
-            <summary>
-            Invoked when a <see cref="T:Il2Cpp.Zombie"/> is about to die, after it has been removed from <see cref="P:Magnetar_Client.GameData.ZombieList"/>.
             </summary>
         </member>
         <member name="F:Magnetar_Client.GameData.BoardInstance">
@@ -1084,18 +1185,6 @@
         </member>
         <member name="P:Magnetar_Client.GameData.PuZombieList">
             <summary>Returns a snapshot list of active NewPVZ zombies on the current board.</summary>
-        </member>
-        <member name="F:Magnetar_Client.GameData.OnPuPlantSpawned">
-            <summary>Invoked when a NewPVZ PlantEntity is spawned/registered.</summary>
-        </member>
-        <member name="F:Magnetar_Client.GameData.OnPuPlantDie">
-            <summary>Invoked when a NewPVZ PlantEntity dies.</summary>
-        </member>
-        <member name="F:Magnetar_Client.GameData.OnPuZombieSpawned">
-            <summary>Invoked when a NewPVZ ZombieEntity is spawned/registered.</summary>
-        </member>
-        <member name="F:Magnetar_Client.GameData.OnPuZombieDie">
-            <summary>Invoked when a NewPVZ ZombieEntity dies.</summary>
         </member>
         <member name="F:Magnetar_Client.GameData.WheelInstance">
             <summary>
@@ -1459,21 +1548,6 @@
             Temporarily overrides a button's text, then restores it after <paramref name="duration"/> seconds.
             </summary>
         </member>
-        <member name="M:Magnetar_Client.Modules.VanillaMode.GetSuppressedModuleNames">
-            <summary>
-            Gets the list of module names suppressed by Vanilla Mode.
-            </summary>
-        </member>
-        <member name="M:Magnetar_Client.Modules.VanillaMode.IsModuleSuppressed(System.String)">
-            <summary>
-            Checks whether a module with the specified name is currently suppressed by Vanilla Mode.
-            </summary>
-        </member>
-        <member name="M:Magnetar_Client.Modules.VanillaMode.RegisterDisabledModule(System.String)">
-            <summary>
-            Registers a module name as suppressed by Vanilla Mode.
-            </summary>
-        </member>
         <member name="T:Magnetar_Client.Modules.Module">
             <summary>
             Base class for all modules
@@ -1484,9 +1558,9 @@
             Name to be displayed
             </summary>
         </member>
-        <member name="P:Magnetar_Client.Modules.Module.SearchHints">
+        <member name="P:Magnetar_Client.Modules.Module.Description">
             <summary>
-            Search hints to be used when searching for the module
+            Description for the module. Supports rich text.
             </summary>
         </member>
         <member name="P:Magnetar_Client.Modules.Module.Author">
@@ -1494,29 +1568,39 @@
             Optional name for mod author. Supports rich text.
             </summary>
         </member>
-        <member name="P:Magnetar_Client.Modules.Module.Description">
-            <summary>
-            Description for the module. Supports rich text.
-            </summary>
-        </member>
         <member name="P:Magnetar_Client.Modules.Module.Category">
             <summary>
             The category to put the module in.
             </summary>
         </member>
-        <member name="P:Magnetar_Client.Modules.Module.EnableInVanillaMode">
+        <member name="P:Magnetar_Client.Modules.Module.SearchHints">
             <summary>
-            Should this module be allowed in Vanilla Mode
+            Search hints to be used when searching for the module
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Modules.Module.AllowInMode(System.String[])">
+            <summary>
+            Registers this module as allowed in the specified filter rule IDs (e.g. "vanilla", "parallel_universe").
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Modules.Module.BlockInMode(System.String[])">
+            <summary>
+            Registers this module as blocked in the specified filter rule IDs.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.Modules.Module.SettingsWidth">
+            <summary>
+            Override the width of this Module
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.Modules.Module.Active">
+            <summary>
+            Is this module active?
             </summary>
         </member>
         <member name="P:Magnetar_Client.Modules.Module.ShowSettings">
             <summary>
             Used to determine whether the setting window of the module is opened.
-            </summary>
-        </member>
-        <member name="F:Magnetar_Client.Modules.Module.Settings">
-            <summary>
-            Used to store all the settings for the module.
             </summary>
         </member>
         <member name="M:Magnetar_Client.Modules.Module.OnEnable">
@@ -1564,6 +1648,37 @@
             Runs every frame on UnityEngine.OnEarlyGUI
             </summary>
         </member>
+        <member name="M:Magnetar_Client.Modules.Module.OnLanguageChanged">
+            <summary>
+            Runs when the mod's language is changed.
+            </summary>
+        </member>
+        <member name="F:Magnetar_Client.Modules.Module.KeyBind">
+            <summary>
+            Keybind is used for activating the module without needing to open the menu each time
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.Modules.Module.BindKeys">
+            <summary>
+            Binded keys used to toggle the module without needing to open the menu each time
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Modules.Module.GetBindString">
+            <summary>
+            Formats the current keybind combination into a user-readable string (e.g., "LeftControl + F").
+            </summary>
+            <returns>A formatted representation of the bound keys, or "None" if empty.</returns>
+        </member>
+        <member name="P:Magnetar_Client.Modules.Module.HoldMode">
+            <summary>
+            Toggle on KeyBind release?
+            </summary>
+        </member>
+        <member name="F:Magnetar_Client.Modules.Module.Settings">
+            <summary>
+            Used to store all the settings for the module.
+            </summary>
+        </member>
         <member name="M:Magnetar_Client.Modules.Module.AddSettings(Magnetar_Client.UI.Setting.Setting[])">
             <summary>
             Static method to add settings to the module. Call this in the constructor of your module with all the settings you want to add.
@@ -1574,42 +1689,6 @@
             Adds a collection of settings to the module. Call this in the constructor of your module with all the settings you want to add.
             </summary>
             <param name="settings">The collection of settings to add.</param>
-        </member>
-        <member name="P:Magnetar_Client.Modules.Module.CustomWindows">
-            <summary>
-            Additional custom windows registered by this module.
-            </summary>
-        </member>
-        <member name="M:Magnetar_Client.Modules.Module.AddCustomWindow(Magnetar_Client.UI.CustomWindow)">
-            <summary>
-            Registers a <see cref="T:Magnetar_Client.UI.CustomWindow"/> with this module, binding its <see cref="P:Magnetar_Client.UI.CustomWindow.Owner"/>
-            so it integrates with settings lifecycle, persistence, and translations.
-            </summary>
-        </member>
-        <member name="M:Magnetar_Client.Modules.Module.OnLanguageChanged">
-            <summary>
-            Runs when the mod's language is changed.
-            </summary>
-        </member>
-        <member name="M:Magnetar_Client.Modules.Module.TranslateEnum(System.Type,System.Boolean)">
-            <summary>
-            Translates an enum using the central Translator.
-            </summary>
-        </member>
-        <member name="M:Magnetar_Client.Modules.Module.TranslateEnum``1">
-            <summary>
-            Translates a Enum to { Enum_val : Translated_name }
-            </summary>
-        </member>
-        <member name="M:Magnetar_Client.Modules.Module.TranslateEnum``1(System.Boolean)">
-            <summary>
-            Translates a Enum to { Enum_val : Translated_name }
-            </summary>
-        </member>
-        <member name="P:Magnetar_Client.Modules.Module.SettingsWidth">
-            <summary>
-            Override the width of this Module
-            </summary>
         </member>
         <member name="M:Magnetar_Client.Modules.Module.CreateCategory(System.String,System.Boolean)">
             <summary>
@@ -1629,9 +1708,30 @@
             Ends a Category
             </summary>
         </member>
-        <member name="T:Magnetar_Client.Modules.Module.Banned">
+        <member name="P:Magnetar_Client.Modules.Module.CustomWindows">
             <summary>
-            Contains default Banned HashSets for Plants and Zombies
+            Additional custom windows registered by this module.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Modules.Module.AddCustomWindow(Magnetar_Client.UI.CustomWindow)">
+            <summary>
+            Registers a <see cref="T:Magnetar_Client.UI.CustomWindow"/> with this module, binding its <see cref="P:Magnetar_Client.UI.CustomWindow.Owner"/>
+            so it integrates with settings lifecycle, persistence, and translations.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Modules.Module.TranslateEnum(System.Type,System.Boolean)">
+            <summary>
+            Translates an enum using the central Translator.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Modules.Module.TranslateEnum``1">
+            <summary>
+            Translates a Enum to { Enum_val : Translated_name }
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Modules.Module.TranslateEnum``1(System.Boolean)">
+            <summary>
+            Translates a Enum to { Enum_val : Translated_name }
             </summary>
         </member>
         <member name="P:Magnetar_Client.Modules.Module.SaveData">
@@ -1666,6 +1766,11 @@
             <summary>
             Translates an input string checking module-specific translations and regexes first,
             then falling back to the global Translator.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Modules.Module.Banned">
+            <summary>
+            Contains default Banned HashSets for Plants and Zombies
             </summary>
         </member>
         <member name="M:Magnetar_Client.Modules.ModuleCategory.Init">

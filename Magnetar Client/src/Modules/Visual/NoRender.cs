@@ -26,7 +26,6 @@ public class NoRender : Module
         "hidelawn seebackground hiderenderer seeground norend hidedraw no particles remove particles particletypes remove" +
         "particles disable particles clear particles";
     public override ModuleCategory Category { get; set; } = ModuleCategory.Visual;
-    public override bool EnableInVanillaMode { get; set; } = true;
 
     // Mod Data
     public static NoRender instance;
@@ -49,6 +48,7 @@ public class NoRender : Module
     public NoRender()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.VanillaRuleId, Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         var strings = new string[]
         {

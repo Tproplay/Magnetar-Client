@@ -130,6 +130,7 @@ public class CustomRecipes : Module
     public CustomRecipes()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         RegisterTranslations(Translator.CreateDictionary(new[]
         {

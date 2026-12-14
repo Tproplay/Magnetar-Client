@@ -23,7 +23,6 @@ public class CooldownDisplay : Module
         "cooldownhud cooldowntracker cardcooldown toolcooldown cooldowndisplayer abilitycooldown cooldowncounter cooldownmonitor " +
         "cooldownshow cooldownstatus cooldownview skillcooldown cooldownindicator";
     public override ModuleCategory Category { get; set; } = ModuleCategory.Visual;
-    public override bool EnableInVanillaMode { get; set; } = true;
 
     public static CooldownDisplay instance;
 
@@ -95,6 +94,7 @@ public class CooldownDisplay : Module
     public CooldownDisplay()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.VanillaRuleId, Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         CreateCategory("General");
         ShowCards = new BoolSetting("Show on Cards", true);

@@ -33,6 +33,7 @@ public class UnlimitedLawnMowers : Module
     public UnlimitedLawnMowers()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
     }
 
     // Mod Logic

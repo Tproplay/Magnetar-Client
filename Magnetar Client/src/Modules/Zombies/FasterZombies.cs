@@ -36,6 +36,7 @@ public class FasterZombies : Module
     public FasterZombies()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         CreateCategory("General");
 

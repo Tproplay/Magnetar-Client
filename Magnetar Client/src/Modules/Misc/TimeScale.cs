@@ -19,7 +19,6 @@ public class TimeScale : Module
         " bullettime speedup speeddown velocitycontrol timingmultiplier timefactor";
 
     public override ModuleCategory Category { get; set; } = ModuleCategory.Misc;
-    public override bool EnableInVanillaMode { get; set; } = true;
 
     // Mod data
     public static TimeScale instance;
@@ -37,6 +36,7 @@ public class TimeScale : Module
     public TimeScale()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.VanillaRuleId, Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         CreateCategory("General");
 

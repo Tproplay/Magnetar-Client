@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using Magnetar_Client.Api;
 using Magnetar_Client.Core;
 using Magnetar_Client.UI.Setting;
 using Magnetar_Client.Utils;
@@ -50,9 +51,30 @@ public abstract class Module
     public abstract string SearchHints { get; set; }
 
     /// <summary>
-    /// Should this module be allowed in Vanilla Mode
+    /// Registers this module as allowed in the specified filter rule IDs (e.g. "vanilla", "parallel_universe").
     /// </summary>
-    public virtual bool EnableInVanillaMode { get; set; }
+    protected void AllowInMode(params string[] ruleIds)
+    {
+        if (ruleIds == null) return;
+        for (int i = 0; i < ruleIds.Length; i++)
+        {
+            if (!string.IsNullOrWhiteSpace(ruleIds[i]))
+                ModuleFilterRegistry.Allow(ruleIds[i], this);
+        }
+    }
+
+    /// <summary>
+    /// Registers this module as blocked in the specified filter rule IDs.
+    /// </summary>
+    protected void BlockInMode(params string[] ruleIds)
+    {
+        if (ruleIds == null) return;
+        for (int i = 0; i < ruleIds.Length; i++)
+        {
+            if (!string.IsNullOrWhiteSpace(ruleIds[i]))
+                ModuleFilterRegistry.Block(ruleIds[i], this);
+        }
+    }
 
     public virtual bool DefaultHoldMode { get; }
     public virtual bool DefaultActive { get; }

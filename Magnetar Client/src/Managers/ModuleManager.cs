@@ -124,6 +124,7 @@ public static class ModuleManager
         SearchWindowDrawer.Initialize();
 
         ServiceRegistry.Register(new ModuleManagerService());
+        ServiceRegistry.Register(new ParallelUniverseWatcher());
 
         AnimationHandler.SetViewImmediate(Group, WindowType.Modules.ToString(), 1f);
 
@@ -201,7 +202,7 @@ public static class ModuleManager
     public static void OpenModuleSettings(Modules.Module mod)
     {
         if (mod == null) return;
-        if (VanillaMode.instance != null && !VanillaMode.instance.IsAllowed(mod)) return;
+        if (!ModuleFilterRegistry.IsAllowed(mod)) return;
 
         MobileInputHandler.Reset();
         if (ActiveSettingsModule != mod) ResetInputBind();
@@ -303,18 +304,18 @@ public static class ModuleManager
             {
                 if (allKeysHeld && anyKeyJustPressed && !mod.Active)
                 {
-                    if (VanillaMode.instance.IsAllowed(mod)) mod.Toggle();
+                    if (ModuleFilterRegistry.IsAllowed(mod)) mod.Toggle();
                 }
                 else if (mod.Active && anyKeyJustReleased)
                 {
-                    if (VanillaMode.instance.IsAllowed(mod)) mod.Toggle();
+                    if (ModuleFilterRegistry.IsAllowed(mod)) mod.Toggle();
                 }
             }
             else
             {
                 if (allKeysHeld && anyKeyJustPressed)
                 {
-                    if (VanillaMode.instance.IsAllowed(mod)) mod.Toggle();
+                    if (ModuleFilterRegistry.IsAllowed(mod)) mod.Toggle();
                 }
             }
         }
@@ -339,7 +340,7 @@ public static class ModuleManager
             mod.HoldMode = mod.DefaultHoldMode;
             if (mod.Active != mod.DefaultActive)
             {
-                if (VanillaMode.instance == null || VanillaMode.instance.IsAllowed(mod))
+                if (ModuleFilterRegistry.IsAllowed(mod))
                 {
                     mod.Toggle();
                 }

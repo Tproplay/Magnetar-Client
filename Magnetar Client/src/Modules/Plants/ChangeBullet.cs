@@ -33,6 +33,7 @@ public class ChangeBullet : Module
     public ChangeBullet()
     {
         instance = this;
+        AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         CreateCategory("General");
 

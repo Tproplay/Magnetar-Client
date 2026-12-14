@@ -71,13 +71,6 @@ def build_all_projects(skip_build: bool = False):
         run_command(["dotnet", "build", str(MAGNETAR_PROJ), "-c", cfg, "/p:PostBuildEvent=", "--nologo", "-v:q"])
 
     log("==========================================")
-    log("Building Assist Bot Configurations")
-    log("==========================================")
-    for cfg in ["MelonLoader", "MELON LOCAL", "BepInEx", "BEPINEX LOCAL"]:
-        log(f"Building Assist Bot [{cfg}]...")
-        run_command(["dotnet", "build", str(ASSIST_BOT_PROJ), "-c", cfg, "--nologo", "-v:q"])
-
-    log("==========================================")
     log("Building Audio Addon Configurations")
     log("==========================================")
     for cfg in ["MelonLoader", "BepInEx"]:
@@ -212,7 +205,6 @@ def package_melonloader(version: str):
     bin_melon = ROOT_DIR / "Magnetar Client" / "bin" / "Release_Melon"
     install_txt = ASSETS_DIR / "Melonloader" / "How to install.txt"
     spawner_dll = get_simple_spawner_dll("Melonloader")
-    assist_bot_bin = ROOT_DIR / "Addons" / "Assist Bot" / "Project" / "bin" / "MelonLoader"
 
     client_zip = OUTPUTS_DIR / f"MagnetarClient-{version}-Melonloader.zip"
     full_zip = OUTPUTS_DIR / f"MagnetarClient-{version}-Melonloader-FULL.zip"
@@ -237,8 +229,6 @@ def package_melonloader(version: str):
         zf.write(spawner_dll, f"Mods/{spawner_dll.name}")
         add_magnetar_data(zf, prefix="Mods", target_platform="pc")
         # Addons
-        zf.write(assist_bot_bin / "Assist Bot.dll", "Mods/Magnetar Data/Addons/Assist Bot.dll")
-
         audio_melon_bin = ROOT_DIR / "Addons" / "Audio Addon" / "Project" / "bin" / "MelonLoader"
         zf.write(audio_melon_bin / "AudioAddon.dll", "Mods/Magnetar Data/Addons/AudioAddon.dll")
         zf.write(audio_melon_bin / "AudioImportLib.dll", "Mods/AudioImportLib.dll")
@@ -246,9 +236,6 @@ def package_melonloader(version: str):
         zf.write(bin_melon / "DiscordRPC.dll", "UserLibs/DiscordRPC.dll")
         if (bin_melon / "Newtonsoft.Json.dll").exists():
             zf.write(bin_melon / "Newtonsoft.Json.dll", "UserLibs/Newtonsoft.Json.dll")
-
-        for ml_dll in get_assist_bot_ml_dlls(assist_bot_bin):
-            zf.write(ml_dll, f"UserLibs/{ml_dll.name}")
 
     log(f"Created: {full_zip.name}")
 
@@ -258,7 +245,6 @@ def package_bepinex(version: str):
     bin_bep = ROOT_DIR / "Magnetar Client" / "bin" / "Release_bepinex"
     install_txt = ASSETS_DIR / "Bepinex" / "How to install.txt"
     spawner_dll = get_simple_spawner_dll("Bepinex")
-    assist_bot_bin = ROOT_DIR / "Addons" / "Assist Bot" / "Project" / "bin" / "BepInEx"
 
     client_zip = OUTPUTS_DIR / f"MagnetarClient-{version}-Bepinex.zip"
     full_zip = OUTPUTS_DIR / f"MagnetarClient-{version}-Bepinex-FULL.zip"
@@ -284,17 +270,12 @@ def package_bepinex(version: str):
         zf.write(spawner_dll, f"BepInEx/plugins/{spawner_dll.name}")
         add_magnetar_data(zf, prefix="BepInEx/plugins", target_platform="pc")
         # Addons
-        zf.write(assist_bot_bin / "Assist Bot.dll", "BepInEx/plugins/Magnetar Data/Addons/Assist Bot.dll")
-
         audio_bep_bin = ROOT_DIR / "Addons" / "Audio Addon" / "Project" / "bin" / "BepInEx"
         zf.write(audio_bep_bin / "AudioAddon.dll", "BepInEx/plugins/Magnetar Data/Addons/AudioAddon.dll")
         zf.write(audio_bep_bin / "SherkeyXD.BepInEx-Sounds-Loader.dll", "BepInEx/plugins/SherkeyXD.BepInEx-Sounds-Loader.dll")
 
         if (bin_bep / "Newtonsoft.Json.dll").exists():
             zf.write(bin_bep / "Newtonsoft.Json.dll", "BepInEx/core/Newtonsoft.Json.dll")
-
-        for ml_dll in get_assist_bot_ml_dlls(assist_bot_bin):
-            zf.write(ml_dll, f"BepInEx/core/{ml_dll.name}")
 
     log(f"Created: {full_zip.name}")
 
@@ -304,7 +285,6 @@ def package_android(version: str):
     bin_android = ROOT_DIR / "Magnetar Client" / "bin" / "Android"
     icon_png = ASSETS_DIR / "Android" / "icon.png"
     modpack_json = ASSETS_DIR / "Android" / "modpack.json"
-    assist_bot_bin = ROOT_DIR / "Addons" / "Assist Bot" / "Project" / "bin" / "BepInEx"
 
     client_zip = OUTPUTS_DIR / f"MagnetarClient-{version}-Android.zip"
     full_zip = OUTPUTS_DIR / f"MagnetarClient-{version}-Android-FULL.zip"
@@ -322,7 +302,7 @@ def package_android(version: str):
 
     log(f"Created: {client_zip.name}")
 
-    # FULL Android (Client + AssistBot Online, NO SimpleSpawner)
+    # FULL Android (Client + AudioAddon, NO SimpleSpawner)
     with zipfile.ZipFile(full_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         if icon_png.exists():
             zf.write(icon_png, "icon.png")
@@ -331,8 +311,6 @@ def package_android(version: str):
         zf.write(bin_android / "Magnetar Client.dll", "plugins/Magnetar Client.dll")
         add_magnetar_data(zf, prefix="plugins", target_platform="android")
         # Addons
-        zf.write(assist_bot_bin / "Assist Bot.dll", "plugins/Magnetar Data/Addons/Assist Bot.dll")
-
         audio_bep_bin = ROOT_DIR / "Addons" / "Audio Addon" / "Project" / "bin" / "BepInEx"
         zf.write(audio_bep_bin / "AudioAddon.dll", "plugins/Magnetar Data/Addons/AudioAddon.dll")
         zf.write(audio_bep_bin / "SherkeyXD.BepInEx-Sounds-Loader.dll", "plugins/SherkeyXD.BepInEx-Sounds-Loader.dll")
@@ -340,69 +318,16 @@ def package_android(version: str):
         if (bin_android / "Newtonsoft.Json.dll").exists():
             zf.write(bin_android / "Newtonsoft.Json.dll", "core/Newtonsoft.Json.dll")
 
-        for ml_dll in get_assist_bot_ml_dlls(assist_bot_bin):
-            zf.write(ml_dll, f"core/{ml_dll.name}")
-
     log(f"Created: {full_zip.name}")
 
 
-def package_addons(version: str, model_path: Path):
+def package_addons(version: str):
     log("Packaging Addons archive...")
-    assist_bot_root = ROOT_DIR / "Addons" / "Assist Bot" / "Project" / "bin"
     audio_addon_root = ROOT_DIR / "Addons" / "Audio Addon" / "Project" / "bin"
 
-    # Staging assist bot 4 archives into temporary files
-    assist_zips = {}
-
-    # 1. BepInEx Offline
-    bin_bep_local = assist_bot_root / "BEPINEX LOCAL"
-    bep_offline_name = f"MagnetarClient.AssistBot-{version}-BepInEx-Offline.zip"
-    bep_offline_tmp = OUTPUTS_DIR / bep_offline_name
-    with zipfile.ZipFile(bep_offline_tmp, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        zf.write(bin_bep_local / "Assist Bot.dll", "BepInEx/plugins/Magnetar Data/Addons/Assist Bot.dll")
-        zf.write(model_path, "BepInEx/plugins/Magnetar Data/Addons/ML/buff_model.zip")
-        for ml_dll in get_assist_bot_ml_dlls(bin_bep_local):
-            zf.write(ml_dll, f"BepInEx/core/{ml_dll.name}")
-    assist_zips[bep_offline_name] = bep_offline_tmp
-
-    # 2. BepInEx Online
-    bin_bep = assist_bot_root / "BepInEx"
-    bep_online_name = f"MagnetarClient.AssistBot-{version}-BepInEx-Online.zip"
-    bep_online_tmp = OUTPUTS_DIR / bep_online_name
-    with zipfile.ZipFile(bep_online_tmp, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        zf.write(bin_bep / "Assist Bot.dll", "BepInEx/plugins/Magnetar Data/Addons/Assist Bot.dll")
-        for ml_dll in get_assist_bot_ml_dlls(bin_bep):
-            zf.write(ml_dll, f"BepInEx/core/{ml_dll.name}")
-    assist_zips[bep_online_name] = bep_online_tmp
-
-    # 3. MelonLoader Offline
-    bin_melon_local = assist_bot_root / "MELON LOCAL"
-    melon_offline_name = f"MagnetarClient.AssistBot-{version}-Melonloader-Offline.zip"
-    melon_offline_tmp = OUTPUTS_DIR / melon_offline_name
-    with zipfile.ZipFile(melon_offline_tmp, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        zf.write(bin_melon_local / "Assist Bot.dll", "Mods/Magnetar Data/Addons/Assist Bot.dll")
-        zf.write(model_path, "Mods/Magnetar Data/Addons/ML/buff_model.zip")
-        for ml_dll in get_assist_bot_ml_dlls(bin_melon_local):
-            zf.write(ml_dll, f"UserLibs/{ml_dll.name}")
-    assist_zips[melon_offline_name] = melon_offline_tmp
-
-    # 4. MelonLoader Online
-    bin_melon = assist_bot_root / "MelonLoader"
-    melon_online_name = f"MagnetarClient.AssistBot-{version}-Melonloader-Online.zip"
-    melon_online_tmp = OUTPUTS_DIR / melon_online_name
-    with zipfile.ZipFile(melon_online_tmp, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        zf.write(bin_melon / "Assist Bot.dll", "Mods/Magnetar Data/Addons/Assist Bot.dll")
-        for ml_dll in get_assist_bot_ml_dlls(bin_melon):
-            zf.write(ml_dll, f"UserLibs/{ml_dll.name}")
-    assist_zips[melon_online_name] = melon_online_tmp
-
-    # Master Addons Zip: Option B (Assist Bot folder with 4 zips, Audio Addon folder with subfolders)
+    # Master Addons Zip (Audio Addon only while Assist Bot is disabled)
     addons_zip = OUTPUTS_DIR / f"MagnetarClient-{version}-Addons.zip"
     with zipfile.ZipFile(addons_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        # Assist Bot folder with the 4 zips
-        for arc_name, file_path in assist_zips.items():
-            zf.write(file_path, f"Assist Bot/{arc_name}")
-
         # Audio Addon MelonLoader
         audio_melon_bin = audio_addon_root / "MelonLoader"
         zf.write(audio_melon_bin / "AudioAddon.dll", "Audio Addon/Melonloader/Addons/AudioAddon.dll")
@@ -414,11 +339,6 @@ def package_addons(version: str, model_path: Path):
         zf.write(audio_bep_bin / "SherkeyXD.BepInEx-Sounds-Loader.dll", "Audio Addon/BepInEx/plugins/SherkeyXD.BepInEx-Sounds-Loader.dll")
 
     log(f"Created: {addons_zip.name}")
-
-    # Clean up the temporary standalone Assist Bot zips from Outputs dir
-    for tmp_zip in assist_zips.values():
-        if tmp_zip.exists():
-            tmp_zip.unlink()
 
 
 def copy_client_xml():
@@ -453,14 +373,11 @@ def main():
     # 1. Build projects
     build_all_projects(skip_build=skip_build)
 
-    # 2. Get buff_model
-    model_path = ensure_buff_model()
-
-    # 3. Create packages
+    # 2. Create packages
     package_melonloader(version)
     package_bepinex(version)
     package_android(version)
-    package_addons(version, model_path)
+    package_addons(version)
     copy_client_xml()
 
     log("=====================================================")

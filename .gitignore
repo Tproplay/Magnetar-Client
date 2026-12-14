@@ -392,3 +392,5 @@ Builds/*
 
 # Graphify output folder
 graphify-out/
+
+scratch/

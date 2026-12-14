@@ -67,9 +67,18 @@ public class CustomCDCards : Module
     }
 
     // Mod Logics
-    private Dictionary<CardUI, float> originalCD = new();
+    private readonly Dictionary<CardUI, float> originalCD = new();
+    private readonly Dictionary<PuCard, float> originalPuCD = new();
 
     public override void OnUpdateActive()
+    {
+        float customCD = CustomCDSetting.Value;
+
+        UpdateLegacyCards(customCD);
+        UpdatePuCards(customCD);
+    }
+
+    private void UpdateLegacyCards(float customCD)
     {
         if (GameData.BoardInstanceIsNull || InGameUI.Instance == null || InGameUI.Instance.Cards.Count == 0)
         {
@@ -77,47 +86,82 @@ public class CustomCDCards : Module
             return;
         }
 
-        float customCD = CustomCDSetting.Value;
-
         foreach (CardUI card in InGameUI.Instance.Cards)
         {
             if (card == null) continue;
 
-            // Save original cd
             if (!originalCD.ContainsKey(card))
             {
                 originalCD[card] = card.fullCD;
             }
 
-            // If card is original
-            if (!card.isExtra)
-            {
-                if (!selectedSeeds.IsSelected((int)card.thePlantType)) continue;
+            bool isSelected = card.isExtra
+                ? selectedSeeds_dup.IsSelected((int)card.thePlantType)
+                : selectedSeeds.IsSelected((int)card.thePlantType);
 
-                if (!selectedSeeds.IsSelected((int)card.thePlantType) &&
-                    originalCD.ContainsKey(card))
-                {
-                    card.fullCD = originalCD[card];
-                    originalCD.Remove(card);
-                }
+            if (!isSelected)
+            {
+                card.fullCD = originalCD[card];
+                originalCD.Remove(card);
+                continue;
             }
 
-            // If card is duplicate
-            if (card.isExtra)
+            float targetCD = originalCD[card] / customCD;
+            if (card.fullCD != targetCD)
             {
-                if (!selectedSeeds_dup.IsSelected((int)card.thePlantType)) continue;
-
-                if (!selectedSeeds_dup.IsSelected((int)card.thePlantType) &&
-                    originalCD.ContainsKey(card))
-                {
-                    card.fullCD = originalCD[card];
-                    originalCD.Remove(card);
-                }
+                card.fullCD = targetCD;
             }
+        }
+    }
 
-            if (card.fullCD != originalCD[card] / customCD)
+    private void UpdatePuCards(float customCD)
+    {
+        if (GameData.PuBoardInstanceIsNull)
+        {
+            originalPuCD.Clear();
+            return;
+        }
+
+        var seedBankCards = GameData.PuBoardInstance.inGameUI?.seedBankCards;
+        if (seedBankCards == null || seedBankCards.Count == 0)
+        {
+            originalPuCD.Clear();
+            return;
+        }
+
+        for (int i = 0; i < seedBankCards.Count; i++)
+        {
+            var display = seedBankCards[i];
+            if (display?.cards == null) continue;
+
+            for (int j = 0; j < display.cards.Count; j++)
             {
-                card.fullCD = originalCD[card] / customCD;
+                var card = display.cards[j];
+                if (card == null || card.zombieCard) continue;
+
+                if (!originalPuCD.TryGetValue(card, out float baseMaxCD))
+                {
+                    baseMaxCD = card.maxCD;
+                    originalPuCD[card] = baseMaxCD;
+                }
+
+                if (!selectedPuSeeds.IsSelected((int)card.thePlantType))
+                {
+                    card.maxCD = baseMaxCD;
+                    originalPuCD.Remove(card);
+                    continue;
+                }
+
+                float targetMaxCD = baseMaxCD / customCD;
+                if (card.maxCD != targetMaxCD)
+                {
+                    card.maxCD = targetMaxCD;
+                }
+
+                if (card.CD > card.maxCD)
+                {
+                    card.CD = card.maxCD;
+                }
             }
         }
     }
@@ -126,10 +170,15 @@ public class CustomCDCards : Module
     {
         foreach (var card in originalCD)
         {
-            card.Key.fullCD = card.Value;
+            if (card.Key != null) card.Key.fullCD = card.Value;
         }
-
         originalCD.Clear();
+
+        foreach (var card in originalPuCD)
+        {
+            if (card.Key != null) card.Key.maxCD = card.Value;
+        }
+        originalPuCD.Clear();
     }
 
     [HarmonyPatch(typeof(CardUI))]
@@ -142,21 +191,6 @@ public class CustomCDCards : Module
             if (__instance.CD > __instance.fullCD)
             {
                 __instance.CD = __instance.fullCD;
-            }
-        }
-    }
-
-    [HarmonyPatch(typeof(PuCard))]
-    public static class PuCardPatch
-    {
-        [HarmonyPatch(nameof(PuCard.CDUpdate))]
-        [HarmonyPrefix]
-        public static void CDUpdatePrefix(PuCard __instance, ref float dt)
-        {
-            if (instance == null || !instance.Active || __instance == null || __instance.zombieCard) return;
-            if (instance.selectedPuSeeds.IsSelected((int)__instance.thePlantType))
-            {
-                dt *= instance.CustomCDSetting.Value;
             }
         }
     }

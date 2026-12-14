@@ -77,14 +77,6 @@ def build_all_projects(skip_build: bool = False):
         log(f"Building Audio Addon [{cfg}]...")
         run_command(["dotnet", "build", str(AUDIO_ADDON_PROJ), "-c", cfg, "--nologo", "-v:q"])
 
-    if SIMPLE_SPAWNER_PROJ.exists():
-        log("==========================================")
-        log("Building Simple Spawner Configurations")
-        log("==========================================")
-        for cfg in ["Melonloader", "Bepinex"]:
-            log(f"Building Simple Spawner [{cfg}]...")
-            run_command(["dotnet", "build", str(SIMPLE_SPAWNER_PROJ), "-c", cfg, "--nologo", "-v:q"])
-
 
 def ensure_buff_model() -> Path:
     """Download buff_model.zip or retrieve from cache / existing staging."""
@@ -112,25 +104,35 @@ def ensure_buff_model() -> Path:
 
 
 def get_simple_spawner_dll(loader: str) -> Path:
-    """Return SimpleSpawner dll path for Melonloader or Bepinex."""
-    loader_lower = loader.lower()
-    if "melon" in loader_lower:
-        candidates = [
-            SIMPLE_SPAWNER_DEFAULT_DIR / "Melonloader" / "SimpleSpawner.Melonloader.dll",
-            SIMPLE_SPAWNER_DEFAULT_DIR / "Melonloader" / "SimpleSpawner.melonloader.dll",
-            SIMPLE_SPAWNER_DEFAULT_DIR / "Melonloader" / "SimpleSpawner.dll",
-        ]
-    else:
-        candidates = [
-            SIMPLE_SPAWNER_DEFAULT_DIR / "Bepinex" / "SimpleSpawner.Bepinex.dll",
-            SIMPLE_SPAWNER_DEFAULT_DIR / "Bepinex" / "SimpleSpawner.bepinex.dll",
-            SIMPLE_SPAWNER_DEFAULT_DIR / "Bepinex" / "SimpleSpawner.dll",
-        ]
+    """Download SimpleSpawner dll from the latest GitHub release into Builds/.cache/."""
+    import json
+    MODEL_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    loader_key = "melonloader" if "melon" in loader.lower() else "bepinex"
+    cached_dll = MODEL_CACHE_DIR / f"SimpleSpawner.{loader_key}.dll"
 
-    for c in candidates:
-        if c.exists():
-            return c
-    raise FileNotFoundError(f"SimpleSpawner DLL for {loader} not found. Checked: {[str(c) for c in candidates]}")
+    api_url = "https://api.github.com/repos/Tproplay/Simple-Spawner/releases/latest"
+    log(f"Fetching latest SimpleSpawner ({loader_key}) from {api_url}...")
+    try:
+        req = urllib.request.Request(api_url, headers={"User-Agent": "MagnetarBuildPipeline/1.0"})
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            release_data = json.loads(resp.read().decode("utf-8"))
+        for asset in release_data.get("assets", []):
+            name = asset.get("name", "")
+            if loader_key in name.lower() and name.lower().endswith(".dll"):
+                dl_url = asset["browser_download_url"]
+                log(f"Downloading {name}...")
+                dl_req = urllib.request.Request(dl_url, headers={"User-Agent": "MagnetarBuildPipeline/1.0"})
+                with urllib.request.urlopen(dl_req, timeout=30) as dl_resp:
+                    cached_dll.write_bytes(dl_resp.read())
+                return cached_dll
+    except Exception as e:
+        log(f"SimpleSpawner download failed ({e}). Checking cache...")
+
+    if cached_dll.exists() and cached_dll.stat().st_size > 0:
+        log(f"Using cached SimpleSpawner DLL: {cached_dll}")
+        return cached_dll
+
+    raise FileNotFoundError(f"Could not download or find cached SimpleSpawner DLL for {loader}.")
 
 
 def add_magnetar_data(zf: zipfile.ZipFile, prefix: str, target_platform: str):

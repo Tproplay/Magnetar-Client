@@ -6,6 +6,8 @@
     "Entities": "Entities",
     "Select Plant": "Select Plant",
     "Select Zombie": "Select Zombie",
+    "Select Plant (PU)": "Select Plant (PU)",
+    "Select Zombie (PU)": "Select Zombie (PU)",
     "General": "General",
     "Spawn Plant": "Spawn Plant",
     "Spawn Zombie": "Spawn Zombie",
@@ -36,6 +38,12 @@
     "Spawn Pet Imp": "Spawn Pet Imp",
     "Spawn Pet Kirov": "Spawn Pet Kirov",
     "Spawn Pet Paper": "Spawn Pet Paper",
+    "Cards": "Cards",
+    "Card Max Uses": "Card Max Uses",
+    "Spawn Plant Card": "Spawn Plant Card",
+    "Spawn Zombie Card": "Spawn Zombie Card",
+    "Spawn Zomboss 1 Card": "Spawn Zomboss 1 Card",
+    "Spawn Zomboss 2 Card": "Spawn Zomboss 2 Card",
     "Items": "Items",
     "Spawn Fertilizer": "Spawn Fertilizer",
     "Spawn Bucket": "Spawn Bucket",
@@ -45,14 +53,6 @@
     "Spawn Machine": "Spawn Machine",
     "Spawn Super Machine": "Spawn Super Machine",
     "Spawn Portal Heart": "Spawn Portal Heart",
-    "Spawn Sprout Pot Prize": "Spawn Sprout Pot Prize",
-    "Select Plant (PU)": "Select Plant (PU)",
-    "Select Zombie (PU)": "Select Zombie (PU)",
-    "Cards": "Cards",
-    "Card Max Uses": "Card Max Uses",
-    "Spawn Plant Card": "Spawn Plant Card",
-    "Spawn Zombie Card": "Spawn Zombie Card",
-    "Spawn Zomboss 1 Card": "Spawn Zomboss 1 Card",
-    "Spawn Zomboss 2 Card": "Spawn Zomboss 2 Card"
+    "Spawn Sprout Pot Prize": "Spawn Sprout Pot Prize"
   }
 }

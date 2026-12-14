@@ -1038,4 +1038,41 @@ public class CustomRecipes : Module
             }
         }
     }
+
+    [HarmonyPatch(typeof(PuEntityManager))]
+    public static class PuEntityManagerPatch
+    {
+        [HarmonyPatch(nameof(PuEntityManager.TryGetFusionResult))]
+        [HarmonyPrefix]
+        public static bool TryGetFusionResultPrefix(
+            PuPlantType incoming,
+            PuPlantType existing,
+            ref PuPlantType result,
+            ref bool __result)
+        {
+            if (instance != null && instance.Active &&
+                instance._puStandardLookup.TryGetValue((incoming, existing), out var customResult))
+            {
+                result = customResult;
+                __result = true;
+                return false;
+            }
+            return true;
+        }
+    }
+
+    [HarmonyPatch(typeof(Pu.GameLevel.DaytimeProgress))]
+    public static class PuDaytimeProgressPatch
+    {
+        [HarmonyPatch(nameof(Pu.GameLevel.DaytimeProgress.IsRecipeUnlocked))]
+        [HarmonyPostfix]
+        public static void IsRecipeUnlockedPostfix(PuPlantType result, ref bool __result)
+        {
+            if (__result || instance == null || !instance.Active) return;
+            if (instance._puStandardLookup.ContainsValue(result))
+            {
+                __result = true;
+            }
+        }
+    }
 }

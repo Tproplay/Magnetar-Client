@@ -79,22 +79,22 @@ public class KeepShooting : Module
         }
     }
 
-    [HarmonyPatch(typeof(PuShootComponent))]
-    public static class PuShootComponentPatch
+    [HarmonyPatch(typeof(Pu.EnermyDetectComponent))]
+    public static class PuEnermyDetectPatch
     {
-        [HarmonyPatch(nameof(PuShootComponent.OnUpdate))]
-        [HarmonyPostfix]
-        public static void OnUpdatePostfix(PuShootComponent __instance)
+        [HarmonyPatch(nameof(Pu.EnermyDetectComponent.HandleNotice))]
+        [HarmonyPrefix]
+        public static bool HandleNoticePrefix(Pu.EnermyDetectComponent __instance, PuNoticeType noticeType)
         {
-            if (instance == null || !instance.Active || GameData.PuBoardInstanceIsNull) return;
-            if (__instance == null || __instance.manualCooldown || __instance.shootTimer > 0f || __instance.shootInterval <= 0f) return;
+            if (instance == null || !instance.Active || GameData.PuBoardInstanceIsNull) return true;
+            if (__instance == null || noticeType != PuNoticeType.ReadyToShoot) return true;
 
             var plant = __instance.Entity?.TryCast<PuPlant>();
-            if (plant == null || plant.IsDead || plant.isAsleep) return;
-            if (!instance.PuPlantsSelectedSetting.IsSelected((int)plant.thePlantType)) return;
+            if (plant == null || plant.IsDead || plant.isAsleep) return true;
+            if (!instance.PuPlantsSelectedSetting.IsSelected((int)plant.thePlantType)) return true;
 
-            __instance.shootTimer = __instance.shootInterval;
             plant.Notice(PuNoticeType.StartShoot);
+            return false;
         }
     }
 }

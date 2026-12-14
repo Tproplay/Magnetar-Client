@@ -1,13 +1,10 @@
-using HarmonyLib;
+using Magnetar_Client.Api;
 using Magnetar_Client.UI.Setting;
-using Il2CppSystem;
 using Magnetar_Client.Utils;
 using System.Collections.Generic;
 using System.IO;
-using UnityEngine;
 using System.Linq;
-using Magnetar_Client.Api;
-
+using UnityEngine;
 
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
@@ -15,7 +12,7 @@ using Il2Cpp;
 
 namespace Magnetar_Client.Modules;
 
-public class NoRender : Module
+public partial class NoRender : Module
 {
     // Mod Info
     public override string Name { get; set; } = "No Render";
@@ -40,15 +37,15 @@ public class NoRender : Module
 
     public BoolSetting ScreenShakeSetting;
 
-    private Dictionary<int, string> fxDatabase = new();
-    private Dictionary<string, int> fxNameToId = new(System.StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<int, string> fxDatabase = new();
+    private readonly Dictionary<string, int> fxNameToId = new(System.StringComparer.OrdinalIgnoreCase);
     private int nextId;
     private float _particleScanTimer;
 
     public NoRender()
     {
         instance = this;
-        AllowInMode(Api.ModuleFilterRegistry.VanillaRuleId, Api.ModuleFilterRegistry.ParallelUniverseRuleId);
+        AllowInMode(ModuleFilterRegistry.VanillaRuleId, ModuleFilterRegistry.ParallelUniverseRuleId);
 
         var strings = new string[]
         {
@@ -92,7 +89,7 @@ public class NoRender : Module
             {
                 if (!Active || GameData.BoardInstanceIsNull) return;
                 bool dirty = false;
-                foreach (var ps in UnityEngine.Object.FindObjectsOfType<ParticleSystem>())
+                foreach (var ps in Object.FindObjectsOfType<ParticleSystem>())
                 {
                     if (ps == null || ps.gameObject == null) continue;
                     string psName = ps.gameObject.name;
@@ -235,6 +232,17 @@ public class NoRender : Module
         PuBulletSetting = new EntitySelectSetting("PU Bullets", EntitySelectSetting.PuBullet)
         {
             CustomNames = TranslateEnum(typeof(PuBulletType)),
+            OnSelectionChanged = (bulletTypeId, selected) =>
+            {
+                if (!Active || GameData.PuBoardInstanceIsNull) return;
+                foreach (var kv in PuBulletRenderPatch.RendererCache)
+                {
+                    if (kv.Key == null || (int)kv.Key.bulletType != bulletTypeId) continue;
+                    foreach (var r in kv.Value)
+                        if (r != null) r.enabled = !selected;
+                }
+            },
+            Width = 90,
         };
 
         AddSettings(ParticlesSetting, ParticleTypeSetting, GameObjectsSetting, BulletSetting, PuBulletSetting, EffectSetting, OtherSetting);
@@ -248,6 +256,7 @@ public class NoRender : Module
         EndCategory();
 
         GameData.Actions.OnBoardDestroyed += () => BulletPatch.RendererCache.Clear();
+        GameData.Actions.OnPuBoardDestroyed += () => PuBulletRenderPatch.RendererCache.Clear();
     }
 
     public override void OnLanguageChanged()
@@ -274,7 +283,7 @@ public class NoRender : Module
             _particleScanTimer = 0f;
 
             bool isFileDirty = false;
-            var allParticleSystems = UnityEngine.Object.FindObjectsOfType<ParticleSystem>();
+            var allParticleSystems = Object.FindObjectsOfType<ParticleSystem>();
 
             foreach (var ps in allParticleSystems)
             {
@@ -321,7 +330,7 @@ public class NoRender : Module
 
     public override void OnDisable()
     {
-        var allParticleSystems = UnityEngine.Object.FindObjectsOfType<ParticleSystem>();
+        var allParticleSystems = Object.FindObjectsOfType<ParticleSystem>();
         foreach (var ps in allParticleSystems)
         {
             if (ps != null && ps.gameObject != null)
@@ -336,17 +345,13 @@ public class NoRender : Module
         }
 
         // Buckets
-        var Buckets = GameObject.FindObjectsOfType<Bucket>();
-
-        foreach (var bucket in Buckets)
+        var buckets = GameObject.FindObjectsOfType<Bucket>();
+        foreach (var bucket in buckets)
         {
             var renderers = bucket.GetComponentsInChildren<Renderer>(true);
             foreach (var renderer in renderers)
             {
-                if (renderer != null)
-                {
-                    renderer.enabled = true;
-                }
+                if (renderer != null) renderer.enabled = true;
             }
         }
 
@@ -356,8 +361,17 @@ public class NoRender : Module
             if (bullet == null) continue;
             foreach (var renderer in BulletPatch.RendererCache[bullet])
             {
-                if (renderer != null)
-                    renderer.enabled = true;
+                if (renderer != null) renderer.enabled = true;
+            }
+        }
+
+        // PU Bullets
+        foreach (var kv in PuBulletRenderPatch.RendererCache)
+        {
+            if (kv.Key == null) continue;
+            foreach (var renderer in kv.Value)
+            {
+                if (renderer != null) renderer.enabled = true;
             }
         }
     }
@@ -365,9 +379,8 @@ public class NoRender : Module
     public override void OnEnable()
     {
         // Buckets
-        var Buckets = GameObject.FindObjectsOfType<Bucket>();
-
-        foreach (var bucket in Buckets)
+        var buckets = GameObject.FindObjectsOfType<Bucket>();
+        foreach (var bucket in buckets)
         {
             if (bucket is Fertilize) continue;
             if (GameObjectsSetting.IsSelected((int)bucket.theBucketType))
@@ -375,10 +388,7 @@ public class NoRender : Module
                 var renderers = bucket.GetComponentsInChildren<Renderer>(true);
                 foreach (var renderer in renderers)
                 {
-                    if (renderer != null)
-                    {
-                        renderer.enabled = false;
-                    }
+                    if (renderer != null) renderer.enabled = false;
                 }
             }
         }
@@ -390,10 +400,7 @@ public class NoRender : Module
                 if (fert == null) continue;
                 foreach (var renderer in fert.GetComponentsInChildren<Renderer>(true))
                 {
-                    if (renderer != null)
-                    {
-                        renderer.enabled = false;
-                    }
+                    if (renderer != null) renderer.enabled = false;
                 }
             }
         }
@@ -404,256 +411,18 @@ public class NoRender : Module
             if (bullet == null || !BulletSetting.IsSelected((int)bullet.theBulletType)) continue;
             foreach (var renderer in BulletPatch.RendererCache[bullet])
             {
-                if (renderer != null)
-                    renderer.enabled = false;
+                if (renderer != null) renderer.enabled = false;
             }
         }
-    }
 
-    [HarmonyPatch(typeof(Bucket))]
-    public class BucketPatch
-    {
-        [HarmonyPatch(nameof(Bucket.Start))]
-        [HarmonyPostfix]
-        public static void StartPatch(Bucket __instance)
+        // PU Bullets
+        foreach (var kv in PuBulletRenderPatch.RendererCache)
         {
-            if (instance == null || !instance.Active || __instance is Fertilize ||
-                !instance.GameObjectsSetting.IsSelected((int)__instance.theBucketType)) return;
-
-            var renderers = __instance.GetComponentsInChildren<Renderer>();
-
-            foreach (var renderer in renderers)
+            if (kv.Key == null || !PuBulletSetting.IsSelected((int)kv.Key.bulletType)) continue;
+            foreach (var renderer in kv.Value)
             {
-                renderer.enabled = false;
-            }
-        }
-
-    }
-
-    [HarmonyPatch(typeof(Fertilize))]
-    public static class FertilizePatch
-    {
-        [HarmonyPatch(nameof(Fertilize.Start))]
-        [HarmonyPostfix]
-        public static void StartPostfix(Fertilize __instance)
-        {
-            if (instance == null || !instance.Active || __instance == null || !instance.OtherSetting.IsSelected(2)) return;
-
-            var renderers = __instance.GetComponentsInChildren<Renderer>(true);
-            foreach (var renderer in renderers)
-            {
-                if (renderer != null)
-                {
-                    renderer.enabled = false;
-                }
+                if (renderer != null) renderer.enabled = false;
             }
         }
     }
-
-    [HarmonyPatch(typeof(Bullet))]
-    public static class BulletPatch
-    {
-        public static readonly Dictionary<Bullet, Renderer[]> RendererCache = new();
-
-        [HarmonyPatch(nameof(Bullet.InitData))]
-        [HarmonyPostfix]
-        public static void InitDataPatch(Bullet __instance)
-        {
-            if (instance == null) return;
-
-            // Populate cache on first encounter of this Bullet instance.
-            if (!RendererCache.TryGetValue(__instance, out var comp))
-            {
-                comp = __instance.GetComponentsInChildren<Renderer>(true);
-                RendererCache[__instance] = comp;
-            }
-
-            bool shouldHide = instance.Active && instance.BulletSetting.IsSelected((int)__instance.theBulletType);
-
-            foreach (var renderer in comp)
-            {
-                if (renderer != null)
-                    renderer.enabled = !shouldHide;
-            }
-        }
-
-
-    }
-
-    [HarmonyPatch(typeof(IceExplodeControl))]
-    public static class IceExplodeControlPatch
-    {
-        [HarmonyPatch(nameof(IceExplodeControl.Start))]
-        [HarmonyPostfix]
-        public static void StartPostfix(IceExplodeControl __instance)
-        {
-            if (instance == null || !instance.Active || __instance==null || !instance.EffectSetting.IsSelected(1)) return;
-            
-            var effect = __instance.GetComponent<SpriteRenderer>();
-            if (effect != null)
-            {
-                effect.enabled = false;
-            }
-        }
-    }
-
-    [HarmonyPatch(typeof(Particle_doom))]
-    public static class DoomPatch
-    {
-        [HarmonyPatch(nameof(Particle_doom.Start))]
-        [HarmonyPostfix]
-        public static void StartPostfix(Particle_doom __instance)
-        {
-            if (instance==null || !instance.Active) return;
-
-            if (instance.EffectSetting.IsSelected(2))
-            {
-                var effect = __instance.transform.Find("sprit");
-                if (effect != null)
-                {
-                    effect.gameObject.active = false;
-                }
-            }
-            if (instance.EffectSetting.IsSelected(4))
-            {
-                for (int i = 0; i < __instance.transform.childCount; i++)
-                {
-                    Transform child = __instance.transform.GetChild(i);
-
-                    if (child != null && child.gameObject != null)
-                    {
-                        child.gameObject.active = false;
-                    }
-                }
-            }
-        }
-    }
-
-    [HarmonyPatch(typeof(BoardAction))]
-    public static class BoardActionPatch
-    {
-        [HarmonyPatch(nameof(BoardAction.CreateFireAnim))]
-        [HarmonyPrefix]
-        public static bool CreateFireAnim(GameObject __instance)
-        {
-            if (instance == null || !instance.Active || !instance.EffectSetting.IsSelected(3)) return true;
-            return false;
-        }
-
-    }
-
-    [HarmonyPatch(typeof(ScreenShake))]
-    public static class ScreenShakePatch
-    {
-        [HarmonyPatch(nameof(ScreenShake.TriggerShake))]
-        [HarmonyPrefix]
-        public static bool TriggerShakePrefix()
-        {
-            if (instance == null || !instance.Active || !instance.ScreenShakeSetting.Value) return true;
-
-            return false;
-        }
-    }
-
-    [HarmonyPatch(typeof(ParticleManager))]
-    public static class ParticleManagerPatch
-    {
-        [HarmonyPatch(nameof(ParticleManager.SetParticle))]
-        [HarmonyPrefix]
-        public static void SetParticlePrefix(ParticleType particleType, ref Vector2 position)
-        {
-            if (instance == null || !instance.Active || !instance.ParticleTypeSetting.IsSelected((int)particleType)) return;
-
-            position = new Vector2(999, 999);
-        }
-    }
-
-    [HarmonyPatch(typeof(CoinSun))]
-    public static class CoinSunPatch
-    {
-        [HarmonyPatch(nameof(CoinSun.Start))]
-        [HarmonyPostfix]
-        public static void StartPostfix(CoinSun __instance)
-        {
-            if (instance == null || !instance.Active || !instance.OtherSetting.IsSelected(0)) return;
-
-            var comps = __instance.GetComponentsInChildren<SpriteRenderer>();
-            foreach ( var comp in comps)
-            {
-                comp.enabled = false;
-            }
-
-        }
-    }
-
-    [HarmonyPatch(typeof(CoinMoney))]
-    public static class CoinMoneyPatch
-    {
-        [HarmonyPatch(nameof(CoinMoney.Start))]
-        [HarmonyPostfix]
-        public static void StartPostfix(CoinMoney __instance)
-        {
-            if (instance == null || !instance.Active || !instance.OtherSetting.IsSelected(1)) return;
-
-            var comps = __instance.GetComponentsInChildren<SpriteRenderer>();
-            foreach (var comp in comps)
-            {
-                comp.enabled = false;
-            }
-
-        }
-    }
-
-    [HarmonyPatch(typeof(PuCameraControl))]
-    public static class PuCameraControlPatch
-    {
-        [HarmonyPatch(nameof(PuCameraControl.Shake))]
-        [HarmonyPrefix]
-        public static bool ShakePrefix()
-        {
-            if (instance == null || !instance.Active || !instance.ScreenShakeSetting.Value) return true;
-            return false;
-        }
-    }
-
-    [HarmonyPatch(typeof(PuEntityManager))]
-    public static class PuBulletRenderPatch
-    {
-        [HarmonyPatch(nameof(PuEntityManager.CreateBullet))]
-        [HarmonyPostfix]
-        public static void Postfix(PuBullet __result)
-        {
-            if (instance == null || !instance.Active || __result == null) return;
-            if (!instance.PuBulletSetting.IsSelected((int)__result.bulletType)) return;
-
-            var comps = __result.GetComponentsInChildren<SpriteRenderer>();
-            foreach (var comp in comps)
-            {
-                if (comp != null) comp.enabled = false;
-            }
-        }
-    }
-
-    [HarmonyPatch(typeof(PuSun))]
-    public static class PuSunRenderPatch
-    {
-        [HarmonyPatch(nameof(PuSun.BeginDrop))]
-        [HarmonyPostfix]
-        public static void BeginDropPostfix(PuSun __instance) => HideSun(__instance);
-
-        [HarmonyPatch(nameof(PuSun.BeginThrow))]
-        [HarmonyPostfix]
-        public static void BeginThrowPostfix(PuSun __instance) => HideSun(__instance);
-
-        private static void HideSun(PuSun sun)
-        {
-            if (instance == null || !instance.Active || sun == null || !instance.OtherSetting.IsSelected(0)) return;
-            var comps = sun.GetComponentsInChildren<SpriteRenderer>();
-            foreach (var comp in comps)
-            {
-                if (comp != null) comp.enabled = false;
-            }
-        }
-    }
-
 }

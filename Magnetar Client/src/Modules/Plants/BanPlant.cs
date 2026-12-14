@@ -230,5 +230,17 @@ public class BanPlant : Module
                 __result = false;
             }
         }
+
+        [HarmonyPatch(nameof(PuCard.OnPointerDown))]
+        [HarmonyPrefix]
+        public static bool OnPointerDownPrefix(PuCard __instance)
+        {
+            if (__instance == null || instance == null || !instance.Active || __instance.zombieCard) return true;
+            if (instance.selectedPuPlants.IsSelected((int)__instance.thePlantType))
+            {
+                return false;
+            }
+            return true;
+        }
     }
 }

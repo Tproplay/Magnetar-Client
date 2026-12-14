@@ -47,16 +47,22 @@ public class PlantAnywhere : Module
     [HarmonyPatch(typeof(PuGrid))]
     public static class PuGridPatch
     {
-        [HarmonyPatch(nameof(PuGrid.CanPlace), new[] { typeof(PuPlantType) })]
+        [HarmonyPatch(nameof(PuGrid.TryResolvePlantPlacement))]
         [HarmonyPrefix]
-        public static bool CanPlacePrefix(ref bool __result)
+        public static bool TryResolvePlantPlacementPrefix(
+            PuGrid __instance,
+            PuPlantType plantType,
+            ref PuPlantType result,
+            ref PuPlant replaced,
+            ref bool __result)
         {
-            if (instance != null && instance.Active)
-            {
-                __result = true;
-                return false;
-            }
-            return true;
+            if (instance == null || !instance.Active || __instance == null) return true;
+            if (__instance.column < 0 || __instance.row < 0 || __instance.board == null) return true;
+
+            result = plantType;
+            replaced = null;
+            __result = true;
+            return false;
         }
     }
 

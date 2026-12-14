@@ -36,7 +36,9 @@ public class BetterHealthDisplay : Module
     public BoolSetting AutoEnable_ShowHp_Plant;
     public BoolSetting AutoEnable_ShowHp_Zombie;
     public EntitySelectSetting SelectedPlants;
+    public EntitySelectSetting SelectedPuPlants;
     public EntitySelectSetting SelectedZombies;
+    public EntitySelectSetting SelectedPuZombies;
     public BoolSetting SumHpSetting;
 
     public BoolSetting ShowControlledPlant;
@@ -72,7 +74,13 @@ public class BetterHealthDisplay : Module
         };
         SelectedPlants.SelectAll(setDefault: true);
 
-        AddSettings(SelectedPlants, ShowMaxHealth);
+        SelectedPuPlants = new EntitySelectSetting("Whitelist PU Plants", EntitySelectSetting.PuPlant)
+        {
+            CustomNames = TranslateEnum(typeof(PuPlantType)),
+        };
+        SelectedPuPlants.SelectAll(setDefault: true);
+
+        AddSettings(SelectedPlants, SelectedPuPlants, ShowMaxHealth);
 
         EndCategory();
 
@@ -85,7 +93,13 @@ public class BetterHealthDisplay : Module
         };
         SelectedZombies.SelectAll(setDefault: true);
 
-        AddSettings(SelectedZombies);
+        SelectedPuZombies = new EntitySelectSetting("Whitelist PU Zombies", EntitySelectSetting.PuZombie)
+        {
+            CustomNames = TranslateEnum(typeof(PuZombieType)),
+        };
+        SelectedPuZombies.SelectAll(setDefault: true);
+
+        AddSettings(SelectedZombies, SelectedPuZombies);
 
         EndCategory();
 
@@ -102,6 +116,14 @@ public class BetterHealthDisplay : Module
         EndCategory();
     }
 
+    public override void OnLanguageChanged()
+    {
+        SelectedPlants.CustomNames = TranslateEnum(typeof(PlantType));
+        SelectedPuPlants.CustomNames = TranslateEnum(typeof(PuPlantType));
+        SelectedZombies.CustomNames = TranslateEnum(typeof(ZombieType));
+        SelectedPuZombies.CustomNames = TranslateEnum(typeof(PuZombieType));
+    }
+
     // Mod Logic
 
     static void UpdateTexts()
@@ -114,6 +136,20 @@ public class BetterHealthDisplay : Module
         foreach (Zombie zombie in ZombieList)
         {
             zombie.UpdateHealthText();
+        }
+
+        if (!PuBoardInstanceIsNull && PuBoardInstance?.HealthDisplay?.targets != null)
+        {
+            foreach (var kv in PuBoardInstance.HealthDisplay.targets)
+            {
+                if (kv.Value == null) continue;
+                kv.Value.shownHealth = -1;
+                if (kv.Value.PlantView != null)
+                {
+                    kv.Value.PlantView.shownHealth = -1;
+                }
+                kv.Value.UpdateHealthText();
+            }
         }
     }
 
@@ -272,6 +308,70 @@ public class BetterHealthDisplay : Module
             if (instance == null || !instance.Active) return;
             if (instance.AutoEnable_ShowHp_Plant.Value) __instance.showPlantHealth = 1;
             if (instance.AutoEnable_ShowHp_Zombie.Value) __instance.showZombieHealth = true;
+        }
+    }
+
+    [HarmonyPatch(typeof(Pu.BoardHealthDisplay.Target))]
+    public static class PuHealthTargetPatch
+    {
+        [HarmonyPatch(nameof(Pu.BoardHealthDisplay.Target.UpdateHealthText))]
+        [HarmonyPostfix]
+        public static void UpdateHealthTextPostfix(Pu.BoardHealthDisplay.Target __instance)
+        {
+            if (instance == null || !instance.Active || __instance == null || __instance.Health == null) return;
+
+            int baseHp = UnityEngine.Mathf.CeilToInt(__instance.Health.Health);
+            int baseMax = UnityEngine.Mathf.CeilToInt(__instance.Health.MaxHealth);
+            int armorHp = __instance.armor != null ? UnityEngine.Mathf.CeilToInt(__instance.armor.Health) : 0;
+            int armorMax = __instance.armor != null ? UnityEngine.Mathf.CeilToInt(__instance.armor.maxHealth) : 0;
+            int shieldHp = __instance.shield != null ? UnityEngine.Mathf.CeilToInt(__instance.shield.Health) : 0;
+            int shieldMax = __instance.shield != null ? UnityEngine.Mathf.CeilToInt(__instance.shield.maxHealth) : 0;
+
+            if (__instance.plant != null)
+            {
+                if (__instance.PlantView == null) return;
+
+                if (!instance.SelectedPuPlants.IsSelected((int)__instance.plant.thePlantType))
+                {
+                    if (__instance.PlantView.fillText != null) __instance.PlantView.fillText.text = string.Empty;
+                    if (__instance.PlantView.healthText != null) __instance.PlantView.healthText.text = string.Empty;
+                    return;
+                }
+
+                int extraHp = armorHp + shieldHp;
+                string formattedCurrent = (instance.SumHpSetting.Value || extraHp <= 0)
+                    ? FormatInternational((long)baseHp + extraHp)
+                    : $"{FormatInternational(baseHp)}+{FormatInternational(extraHp)}";
+
+                string finalText = formattedCurrent;
+                if (instance.ShowMaxHealth.Value)
+                {
+                    string formattedMax = FormatInternational((long)baseMax + armorMax + shieldMax);
+                    finalText = $"{formattedCurrent} / {formattedMax}";
+                }
+
+                if (__instance.PlantView.fillText != null) __instance.PlantView.fillText.text = finalText;
+                if (__instance.PlantView.healthText != null) __instance.PlantView.healthText.text = finalText;
+            }
+            else if (__instance.ZombieText != null)
+            {
+                var zombie = __instance.Entity?.TryCast<PuZombie>();
+                if (zombie != null && !instance.SelectedPuZombies.IsSelected((int)zombie.theZombieType))
+                {
+                    __instance.ZombieText.text = string.Empty;
+                    return;
+                }
+
+                long currentHp = (long)baseHp + armorHp + shieldHp;
+                long maxHp = (long)baseMax + armorMax + shieldMax;
+
+                string formattedCurrent = FormatInternational(currentHp);
+                string finalText = instance.ShowMaxHealth.Value
+                    ? $"{formattedCurrent} / {FormatInternational(maxHp)}"
+                    : formattedCurrent;
+
+                __instance.ZombieText.text = finalText;
+            }
         }
     }
 }

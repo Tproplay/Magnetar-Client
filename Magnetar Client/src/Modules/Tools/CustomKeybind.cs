@@ -25,7 +25,7 @@ public class CustomKeybind : Module
         "keyconfig keyrebind keyboardlayout keybindcustomizer keybindmod rebind keys customkey" +
         " keyremapping settingskey binds bind rhythm movement wasd shovel hammer pause bag";
 
-    public override ModuleCategory Category { get; set; } = ModuleCategory.Misc;
+    public override ModuleCategory Category { get; set; } = ModuleCategory.Tools;
 
     // Singleton Instance
     public static CustomKeybind instance;
@@ -663,6 +663,25 @@ public class CustomKeybind : Module
         }
     }
 
+    [HarmonyPatch(typeof(PuInGameTool))]
+    public static class PuInGameToolPatch
+    {
+        [HarmonyPatch(nameof(PuInGameTool.OnUpdate))]
+        [HarmonyPrefix]
+        public static void OnUpdatePrefix()
+        {
+            if (instance != null && instance.Active)
+                InputPatch.PuToolBlockKeys = true;
+        }
+
+        [HarmonyPatch(nameof(PuInGameTool.OnUpdate))]
+        [HarmonyPostfix]
+        public static void OnUpdatePostfix()
+        {
+            InputPatch.PuToolBlockKeys = false;
+        }
+    }
+
     [HarmonyPatch(typeof(Board))]
     public static class BoardPatch
     {
@@ -784,6 +803,7 @@ public class CustomKeybind : Module
         public static bool GameAPPBlockKeys;
         public static bool BoardBlockKeys;
         public static bool ShootingManagerBlockKeys;
+        public static bool PuToolBlockKeys;
 
         private static bool isResolvingKey;
         private static bool isResolvingKeyDown;
@@ -818,6 +838,12 @@ public class CustomKeybind : Module
         public static bool InputGetKeyDown(KeyCode key, ref bool __result)
         {
             if (isResolvingKeyDown || ClientConfig.InGUI) return true;
+
+            if (PuToolBlockKeys)
+            {
+                __result = false;
+                return false;
+            }
 
             // Block vanilla GameAPP raw keys so HandleApplicationShortcuts handles them
             if (GameAPPBlockKeys)

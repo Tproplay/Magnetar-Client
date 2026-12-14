@@ -179,13 +179,17 @@ public class CooldownDisplay : Module
 
     public override void OnUpdateActive()
     {
-        if (GameData.BoardInstanceIsNull || Board.Instance == null)
+        bool hasNormalBoard = !GameData.BoardInstanceIsNull && Board.Instance != null;
+        bool hasPuBoard = !GameData.PuBoardInstanceIsNull && GameData.PuBoardInstance != null;
+
+        if (!hasNormalBoard && !hasPuBoard)
         {
             if (_overlays.Count > 0) ClearAllOverlays();
             return;
         }
 
-        if (GameAPP.theGameStatus == GameStatus.Selecting)
+        if ((hasNormalBoard && GameAPP.theGameStatus == GameStatus.Selecting) ||
+            (hasPuBoard && (int)GameData.PuBoardInstance.theStatus == 1))
         {
             HideAllOverlays();
             return;
@@ -195,43 +199,51 @@ public class CooldownDisplay : Module
 
         if (ShowCards.Value)
         {
-            UpdateNormalCards(frame);
-            if (ShowOnIZCards.Value)
+            if (hasNormalBoard)
             {
-                UpdateIZCards(frame);
+                UpdateNormalCards(frame);
+                if (ShowOnIZCards.Value)
+                {
+                    UpdateIZCards(frame);
+                }
             }
-            UpdatePuCards(frame);
+            if (hasPuBoard)
+            {
+                UpdatePuCards(frame);
+            }
         }
 
-        UpdateTools(frame);
-        UpdatePuTools(frame);
+        if (hasNormalBoard) UpdateTools(frame);
+        if (hasPuBoard) UpdatePuTools(frame);
         SweepUnusedOverlays(frame);
     }
 
     private void UpdatePuCards(int frame)
     {
-        if (GameData.PuBoardInstanceIsNull || GameData.PuBoardInstance?.inGameUI?.cardLayout_seedBank == null) return;
-        var cards = GameData.PuBoardInstance.inGameUI.cardLayout_seedBank.GetComponentsInChildren<PuCard>(false);
+        var ui = GameData.PuBoardInstance?.inGameUI;
+        if (ui == null || ui.cardLayout_seedBank == null) return;
+        var cards = ui.cardLayout_seedBank.GetComponentsInChildren<PuCard>(false);
         if (cards == null) return;
 
         for (int i = 0; i < cards.Length; i++)
         {
             var card = cards[i];
             if (card == null || card.gameObject == null || !card.gameObject.activeInHierarchy) continue;
-            if (card.maxCD <= 0f || card.CD >= card.maxCD) continue;
+            if (card.maxCD <= 0f || card.CD <= 0f) continue;
 
             if (_cachedFont == null && card.costText != null) _cachedFont = card.costText.font;
 
             float speed = SpeedAdjusted.Value ? Math.Max(0.0001f, card.coolSpeed) : 1f;
-            UpdateOverlay(card.Pointer, card.transform, isTool: false, card.CD, card.maxCD, speed, frame, card.costText);
+            float elapsed = Mathf.Max(0f, card.maxCD - card.CD);
+            UpdateOverlay(card.Pointer, card.transform, isTool: false, elapsed, card.maxCD, speed, frame, card.costText);
         }
     }
 
     private void UpdatePuTools(int frame)
     {
-        if (!ShowGlove.Value || GameData.PuBoardInstanceIsNull || GameData.PuBoardInstance?.inGameUI == null) return;
-        var glove = GameData.PuBoardInstance.inGameUI.GetComponentInChildren<PuGlove>(false);
-        if (glove == null || !glove.gameObject.activeInHierarchy) return;
+        if (!ShowGlove.Value) return;
+        var glove = GameData.PuBoardInstance?.inGameUI?.gloveTool;
+        if (glove == null || glove.gameObject == null || !glove.gameObject.activeInHierarchy) return;
         if (glove.MaxCooldown <= 0f || glove.CooldownRemaining <= 0f) return;
 
         UpdateOverlay(glove.Pointer, glove.transform, isTool: true, glove.MaxCooldown - glove.CooldownRemaining, glove.MaxCooldown, 1f, frame, null);

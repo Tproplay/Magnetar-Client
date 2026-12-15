@@ -221,22 +221,11 @@ public class BindSetting : Setting
             Event e = Event.current;
             bool isLeftClick = e.type == EventType.MouseDown && e.button == 0;
 
-            float indent = ClientConfig.indent;
-            float gap = SettingValues.Gap;
-            float resetBtnW = SettingValues.ResetButtonW;
-            float settingW = ClientConfig.SettingWidth;
+            SettingRowLayout row = GetRowLayout(y, width);
+            DrawLabel(row.LabelRect, DisplayName);
 
-            // Label: occupies remaining width on the left
-            float labelW = width - (indent * 2f) - settingW - gap - resetBtnW;
-            Rect labelRect = new(indent, y, labelW, ClientConfig.elementHeight);
-            DrawLabel(labelRect, DisplayName);
-
-            // Right-aligned elements: [Control Button] [gap] [Reset Button]
-            float resetStartX = width - indent - resetBtnW;
-            float bindStartX = resetStartX - gap - settingW;
-
-            Rect bindRect = new(bindStartX, y, settingW, ClientConfig.elementHeight);
-            Rect resetRect = new(resetStartX, y, resetBtnW, ClientConfig.elementHeight);
+            Rect bindRect = row.ControlRect;
+            Rect resetRect = row.ResetRect;
 
             string bindText = IsBinding ? "[...]" : GetBindString();
             GUI.Box(bindRect, bindText, IsBinding ? ThemeManager.SettingOn : ThemeManager.SettingOff);

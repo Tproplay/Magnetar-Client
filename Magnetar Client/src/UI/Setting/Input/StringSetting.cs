@@ -110,23 +110,13 @@ public class StringSetting : Setting
         try
         {
             float elemH = ClientConfig.elementHeight;
-            float indent = ClientConfig.indent;
-            float gap = SettingValues.Gap;
-            float resetBtnW = SettingValues.ResetButtonW;
             float controlW = Mathf.Min(ClientConfig.SettingWidth * 1.25f, width * 0.52f);
 
-            // Label on the left occupies remaining width
-            float labelW = width - (indent * 2f) - controlW - gap - resetBtnW;
-            Rect labelRect = new(indent, y, labelW, elemH);
+            SettingRowLayout row = GetRowLayout(y, width, hasResetSlot: true, controlWidth: controlW);
+            Rect inputRect = row.ControlRect;
+            Rect resetRect = row.ResetRect;
 
-            // Right-to-left layout: [Control] [gap] [Reset]
-            float resetStartX = width - indent - resetBtnW;
-            float inputStartX = resetStartX - gap - controlW;
-
-            Rect inputRect = new(inputStartX, y, controlW, elemH);
-            Rect resetRect = new(resetStartX, y, resetBtnW, elemH);
-
-            DrawLabel(labelRect, DisplayName);
+            DrawLabel(row.LabelRect, DisplayName);
             Value = DrawSetting.DrawManualTextField(inputRect, Value, "", AutocompleteVars, this);
 
             if (!IsDisabled && DrawResetButton(resetRect))

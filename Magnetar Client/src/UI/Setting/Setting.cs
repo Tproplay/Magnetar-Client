@@ -131,6 +131,45 @@ public abstract class Setting
     }
 
     /// <summary>
+    /// Standard horizontal column rectangles for a single-row setting.
+    /// </summary>
+    protected readonly struct SettingRowLayout
+    {
+        public readonly Rect LabelRect;
+        public readonly Rect ControlRect;
+        public readonly Rect ResetRect;
+
+        public SettingRowLayout(Rect labelRect, Rect controlRect, Rect resetRect)
+        {
+            LabelRect = labelRect;
+            ControlRect = controlRect;
+            ResetRect = resetRect;
+        }
+    }
+
+    /// <summary>
+    /// Computes aligned label, control, and optional reset button rectangles for a single setting row.
+    /// </summary>
+    protected static SettingRowLayout GetRowLayout(float y, float width, bool hasResetSlot = true, float controlWidth = -1f)
+    {
+        float indent = ClientConfig.indent;
+        float gap = SettingValues.Gap;
+        float resetBtnW = hasResetSlot ? SettingValues.ResetButtonW : 0f;
+        float ctrlW = controlWidth > 0f ? controlWidth : ClientConfig.SettingWidth;
+        float elemH = ClientConfig.elementHeight;
+
+        float resetStartX = width - indent - resetBtnW;
+        float ctrlStartX = hasResetSlot ? (resetStartX - gap - ctrlW) : (width - indent - ctrlW);
+        float labelW = Mathf.Max(0f, ctrlStartX - indent - gap);
+
+        return new SettingRowLayout(
+            new Rect(indent, y, labelW, elemH),
+            new Rect(ctrlStartX, y, ctrlW, elemH),
+            hasResetSlot ? new Rect(resetStartX, y, resetBtnW, elemH) : Rect.zero
+        );
+    }
+
+    /// <summary>
     /// Helper method that renders a standardized reset button and detects left-click events.
     /// </summary>
     /// <param name="rect">The screen rectangle where the reset button will be drawn.</param>

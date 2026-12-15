@@ -82,23 +82,11 @@ public class BoolSetting : Setting
         bool prevGUIEnabled = GUI.enabled;
         if (IsDisabled) GUI.enabled = false;
 
-        float indent = ClientConfig.indent;
-        float gap = SettingValues.Gap;
-        float resetBtnW = SettingValues.ResetButtonW;
-        float btnW = ClientConfig.SettingWidth;
+        SettingRowLayout row = GetRowLayout(y, width);
+        DrawLabel(row.LabelRect, DisplayName);
 
-        // Label: occupies remaining width on the left
-        float labelW = width - (indent * 2f) - btnW - gap - resetBtnW;
-        Rect labelRect = new(indent, y, labelW, ClientConfig.elementHeight);
-        GUI.Label(labelRect, DisplayName, ThemeManager.SettingLabelStyle);
-        RegisterTooltipHover(labelRect);
-
-        // Right-aligned elements: [Toggle Button] [gap] [Reset Button]
-        float resetStartX = width - indent - resetBtnW;
-        float btnStartX = resetStartX - gap - btnW;
-
-        Rect btnRect = new(btnStartX, y, btnW, ClientConfig.elementHeight);
-        Rect resetRect = new(resetStartX, y, resetBtnW, ClientConfig.elementHeight);
+        Rect btnRect = row.ControlRect;
+        Rect resetRect = row.ResetRect;
 
         GUI.Box(btnRect, Value ? Translate("ON") : Translate("OFF"),
             Value ? ThemeManager.SettingOn : ThemeManager.SettingOff);

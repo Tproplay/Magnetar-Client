@@ -93,22 +93,12 @@ public abstract class BaseSelectSetting : Setting
         float elemH = ClientConfig.elementHeight;
         try
         {
-        float indent = ClientConfig.indent;
-        float gap = SettingValues.Gap;
-        float resetBtnW = SettingValues.ResetButtonW;
         float btnW = ClientConfig.SettingWidth;
+        SettingRowLayout row = GetRowLayout(y, width);
+        DrawLabel(row.LabelRect, DisplayName);
 
-        // Label on the left: fills remaining horizontal space
-        float labelW = width - (indent * 2f) - btnW - gap - resetBtnW;
-        Rect labelRect = new(indent, y, labelW, elemH);
-        DrawLabel(labelRect, DisplayName);
-
-        // Right-to-left layout: [Dropdown Button] [gap] [Reset Button]
-        float resetStartX = width - indent - resetBtnW;
-        float btnStartX = resetStartX - gap - btnW;
-
-        Rect resetRect = new(resetStartX, y, resetBtnW, elemH);
-        Rect btnRect = new(btnStartX, y, btnW, elemH);
+        Rect resetRect = row.ResetRect;
+        Rect btnRect = row.ControlRect;
 
         string currentValName = CurrentValueDisplayName;
 

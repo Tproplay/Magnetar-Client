@@ -21,7 +21,6 @@ public static class CustomWindowManager
     private static readonly List<CustomWindow> _allWindows = new();
     private static readonly List<CustomWindow> _openWindows = new();
     private static readonly Dictionary<int, GUI.WindowFunction> _cachedDelegates = new();
-    private static CustomWindow _draggingScrollbarWindow;
 
     /// <summary>
     /// Gets a snapshot of currently open custom windows.
@@ -62,10 +61,9 @@ public static class CustomWindowManager
     {
         if (window == null) return;
         _openWindows.Remove(window);
-        if (_draggingScrollbarWindow == window)
-        {
-            _draggingScrollbarWindow = null;
-        }
+        window.ScrollState.IsDraggingScrollbar = false;
+        window.ScrollState.IsTouchDragging = false;
+        window.ScrollState.HasTouchStart = false;
     }
 
     internal static void BringToFront(CustomWindow window)
@@ -147,9 +145,9 @@ public static class CustomWindowManager
 
                 window.WindowRect = ComputeInitialRect(window, targetW, initialH);
                 window.HasPosition = true;
-                window.ContentHeight = 0f;
-                window.TargetContentHeight = 0f;
-                window.ScrollY = 0f;
+                window.ScrollState.ContentHeight = 0f;
+                window.ScrollState.TargetContentHeight = 0f;
+                window.ScrollState.ScrollY = 0f;
             }
             else
             {
@@ -217,49 +215,26 @@ public static class CustomWindowManager
 
         Event e = Event.current;
         float windowWidth = window.WindowRect.width;
+        ScrollableWindowState scrollState = window.ScrollState;
 
-        if (e != null)
-        {
-            Rect localWindowRect = new(0, 0, windowWidth, window.WindowRect.height);
-            if (localWindowRect.Contains(e.mousePosition))
-            {
-                if (e.type == EventType.MouseDown || e.rawType == EventType.MouseDown
-                    || Input.GetMouseButtonDown(0) || Input.GetMouseButtonDown(1) || Input.GetMouseButtonDown(2))
-                {
-                    Input.ResetInputAxes();
-                }
-            }
-        }
+        ScrollableWindowHelper.BlockClickThrough(windowWidth, window.WindowRect.height, e);
 
-#if ANDROID
-        float headerHeight = GUIManager.S(26f) * 1.30f;
-#else
-        float headerHeight = GUIManager.S(26f);
-#endif
+        float headerHeight = ScrollableWindowHelper.GetHeaderHeight();
         float maxWindowHeight = ClientConfig.NativeHeight * Mathf.Clamp(window.MaxHeightPct, 0.25f, 0.95f);
-        float maxViewHeight = maxWindowHeight - headerHeight;
 
         float btnSize = GUIManager.S(20f);
         float btnGap = GUIManager.S(4f);
         float rightControlsWidth = btnSize + GUIManager.S(8f) + (window.CanPin ? btnSize + btnGap : 0f);
 
-        GUI.DragWindow(new Rect(0, 0, Mathf.Max(0f, windowWidth - rightControlsWidth), headerHeight));
-        GUI.Box(new Rect(0, 0, windowWidth, headerHeight), window.DisplayTitle, ThemeManager.SettingsWndowStyle);
-
-        float closeX = windowWidth - btnSize - GUIManager.S(4f);
-        float btnY = (headerHeight - btnSize) / 2f;
-        Rect closeRect = new(closeX, btnY, btnSize, btnSize);
-        if (e != null && e.type == EventType.MouseDown && e.button == 0 && closeRect.Contains(e.mousePosition))
+        if (ScrollableWindowHelper.DrawHeader(windowWidth, headerHeight, window.DisplayTitle, rightControlsWidth, true, window.Close, e))
         {
-            Input.ResetInputAxes();
-            e.Use();
-            window.Close();
             return;
         }
-        GUI.Box(closeRect, "✕", ThemeManager.CloseButtonStyle);
 
         if (window.CanPin)
         {
+            float closeX = windowWidth - btnSize - GUIManager.S(4f);
+            float btnY = (headerHeight - btnSize) / 2f;
             Rect pinRect = new(closeX - btnSize - btnGap, btnY, btnSize, btnSize);
             if (e != null && e.type == EventType.MouseDown && e.button == 0 && pinRect.Contains(e.mousePosition))
             {
@@ -272,19 +247,19 @@ public static class CustomWindowManager
 
         if (window.BaseHeight > 0f)
         {
-            window.ContentHeight = Mathf.Max(0f, GUIManager.S(window.BaseHeight) - headerHeight);
+            scrollState.ContentHeight = Mathf.Max(0f, GUIManager.S(window.BaseHeight) - headerHeight);
         }
         else
         {
-            window.ContentHeight = Mathf.Lerp(window.ContentHeight, window.TargetContentHeight,
+            scrollState.ContentHeight = Mathf.Lerp(scrollState.ContentHeight, scrollState.TargetContentHeight,
                 Time.unscaledDeltaTime * ModuleManager.SettingsScrollLerpSpeed);
-            if (Mathf.Abs(window.ContentHeight - window.TargetContentHeight) < 0.5f)
-                window.ContentHeight = window.TargetContentHeight;
+            if (Mathf.Abs(scrollState.ContentHeight - scrollState.TargetContentHeight) < 0.5f)
+                scrollState.ContentHeight = scrollState.TargetContentHeight;
         }
 
         float windowHeight = window.BaseHeight > 0f
             ? Mathf.Min(GUIManager.S(window.BaseHeight), maxWindowHeight)
-            : Mathf.Min(Mathf.Max(GUIManager.S(80f), window.ContentHeight) + headerHeight, maxWindowHeight);
+            : Mathf.Min(Mathf.Max(GUIManager.S(80f), scrollState.ContentHeight) + headerHeight, maxWindowHeight);
         float viewHeight = Mathf.Max(1f, windowHeight - headerHeight);
 
         if (e != null && e.type == EventType.Layout)
@@ -296,31 +271,31 @@ public static class CustomWindowManager
             window.WindowRect = r;
         }
 
-        bool needsScrollbar = window.TargetContentHeight > viewHeight + 0.5f;
-        float maxScroll = needsScrollbar ? Mathf.Max(0f, window.TargetContentHeight - viewHeight) : 0f;
+        bool needsScrollbar = scrollState.TargetContentHeight > viewHeight + 0.5f;
+        float maxScroll = needsScrollbar ? Mathf.Max(0f, scrollState.TargetContentHeight - viewHeight) : 0f;
         float contentWidth = needsScrollbar ? windowWidth - GUIManager.S(16f) : windowWidth;
-        float currentScroll = Mathf.Clamp(window.ScrollY, 0f, maxScroll);
+        float currentScroll = Mathf.Clamp(scrollState.ScrollY, 0f, maxScroll);
 
         Rect outRect = new(0, headerHeight, windowWidth, viewHeight);
-        currentScroll = HandleScrollInput(window, outRect, currentScroll, maxScroll, needsScrollbar, windowWidth, headerHeight, viewHeight, e);
-        window.ScrollY = Mathf.Clamp(currentScroll, 0f, maxScroll);
+        currentScroll = ScrollableWindowHelper.HandleScrollInput(scrollState, outRect, currentScroll, maxScroll, needsScrollbar, windowWidth, headerHeight, viewHeight, viewHeight, e);
+        scrollState.ScrollY = Mathf.Clamp(currentScroll, 0f, maxScroll);
 
         DrawSetting.CurrentWindowGroupOffsetY = headerHeight;
         GUI.BeginGroup(outRect);
 
-        float y = ClientConfig.spacing - window.ScrollY;
+        float y = ClientConfig.spacing - scrollState.ScrollY;
         float startY = y;
 
-        DrawWindowSettings(window, ref y, contentWidth);
+        ScrollableWindowHelper.DrawSettingsList(window.Settings, ref y, contentWidth, BindMultiSelectRouting);
         window.DrawContent(ref y, contentWidth);
 
         float actualHeightDrawn = Mathf.Max(0f, y - startY);
-        window.TargetContentHeight = actualHeightDrawn;
+        scrollState.TargetContentHeight = actualHeightDrawn;
 
         float dynamicMaxScroll = Mathf.Max(0f, actualHeightDrawn - viewHeight);
-        if (window.ScrollY > dynamicMaxScroll)
+        if (scrollState.ScrollY > dynamicMaxScroll)
         {
-            window.ScrollY = dynamicMaxScroll;
+            scrollState.ScrollY = dynamicMaxScroll;
         }
 
         if (DrawSetting.OnPostDraw != null)
@@ -333,148 +308,18 @@ public static class CustomWindowManager
 
         if (needsScrollbar)
         {
-            DrawScrollbar(windowWidth, headerHeight, viewHeight, window.TargetContentHeight, window.ScrollY, dynamicMaxScroll);
+            ScrollableWindowHelper.DrawScrollbar(scrollState, windowWidth, headerHeight, viewHeight, viewHeight, scrollState.ScrollY, dynamicMaxScroll);
         }
     }
 
-    private static void DrawWindowSettings(CustomWindow window, ref float y, float width)
+    private static void BindMultiSelectRouting(BaseMultiSelectSetting multiSet)
     {
-        if (window.Settings == null || window.Settings.Count == 0) return;
-
-        bool skipSettings = false;
-        for (int i = 0; i < window.Settings.Count; i++)
+        multiSet.OnWindowOpen = () =>
         {
-            var setting = window.Settings[i];
-            if (setting == null) continue;
-
-            if (setting is CategorySetting catSet)
-            {
-                if (!catSet.IsVisible) continue;
-                catSet.IsExpanded = MiscDrawing.Seperator(ref y, width, ClientConfig.indent, ClientConfig.spacing, Translate(catSet.Name), true, catSet.IsExpanded, tooltipSetting: catSet);
-                skipSettings = !catSet.IsExpanded;
-                if (skipSettings) y -= ClientConfig.spacing / 2f;
-                continue;
-            }
-            else if (setting is EndCategorySetting)
-            {
-                skipSettings = false;
-                continue;
-            }
-
-            if (skipSettings || !setting.IsVisible) continue;
-
-            BindNestedMultiSelectRouting(setting);
-            setting.Draw(ref y, width);
-        }
-    }
-
-    private static void BindNestedMultiSelectRouting(Setting setting)
-    {
-        if (setting is BaseMultiSelectSetting multiSet)
-        {
-            multiSet.OnWindowOpen = () =>
-            {
-                MultiSelectWindowDrawer.ActiveMultiSelect = multiSet;
-                ModuleManager.CurrentWindow = ModuleManager.WindowType.SelectionGUI;
-                AnimationHandler.SwitchView(ModuleManager.Group, ModuleManager.WindowType.SelectionGUI.ToString());
-            };
-        }
-        else if (setting is SectionSetting secSet)
-        {
-            foreach (var sectionInstance in secSet.Sections)
-            {
-                if (sectionInstance?.ChildSettings == null) continue;
-                foreach (var child in sectionInstance.ChildSettings)
-                {
-                    BindNestedMultiSelectRouting(child);
-                }
-            }
-        }
-        else if (setting is StyleSetting styleSet)
-        {
-            foreach (var child in styleSet.ChildSettings)
-            {
-                BindNestedMultiSelectRouting(child);
-            }
-        }
-    }
-
-    private static float HandleScrollInput(
-        CustomWindow window,
-        Rect outRect,
-        float currentScroll,
-        float maxScroll,
-        bool needsScrollbar,
-        float windowWidth,
-        float headerHeight,
-        float viewHeight,
-        Event e)
-    {
-        if (!needsScrollbar || e == null) return 0f;
-
-        if (outRect.Contains(e.mousePosition) && e.type == EventType.ScrollWheel)
-        {
-            if (DrawSetting.ActiveDropdownId != -1 && DrawSetting.ActiveDropdownWindowRect.Contains(e.mousePosition))
-            {
-                return currentScroll;
-            }
-
-            if (DrawSetting.ActiveDropdownId != -1)
-            {
-                DrawSetting.ResetDropdownState();
-            }
-
-            currentScroll = Mathf.Clamp(currentScroll + e.delta.y * ModuleManager.ScrollSensitivity, 0f, maxScroll);
-            e.Use();
-            return currentScroll;
-        }
-
-        float trackX = windowWidth - GUIManager.S(14f);
-        float trackY = headerHeight + GUIManager.S(5f);
-        float trackHeight = viewHeight - GUIManager.S(10f);
-        float handleHeight = Mathf.Max(GUIManager.S(20f), (viewHeight / Mathf.Max(1f, window.TargetContentHeight)) * trackHeight);
-        Rect scrollbarHitBox = new(trackX - GUIManager.S(10f), trackY, GUIManager.S(25f), trackHeight);
-
-        if (e.type == EventType.MouseDown && e.button == 0 && scrollbarHitBox.Contains(e.mousePosition))
-        {
-            _draggingScrollbarWindow = window;
-            float clickPct = Mathf.Clamp01((e.mousePosition.y - trackY - (handleHeight / 2f)) / Mathf.Max(1f, trackHeight - handleHeight));
-            currentScroll = clickPct * maxScroll;
-            e.Use();
-            return currentScroll;
-        }
-
-        if (_draggingScrollbarWindow == window)
-        {
-            if (Input.GetMouseButton(0))
-            {
-                float dragPct = Mathf.Clamp01((e.mousePosition.y - trackY - (handleHeight / 2f)) / Mathf.Max(1f, trackHeight - handleHeight));
-                currentScroll = dragPct * maxScroll;
-                if (e.isMouse && e.type != EventType.Repaint && e.type != EventType.Layout)
-                {
-                    e.Use();
-                }
-                return currentScroll;
-            }
-
-            _draggingScrollbarWindow = null;
-        }
-
-        return currentScroll;
-    }
-
-    private static void DrawScrollbar(float windowWidth, float headerHeight, float viewHeight, float targetContentHeight, float currentScroll, float maxScroll)
-    {
-        float trackX = windowWidth - GUIManager.S(14f);
-        float trackY = headerHeight + GUIManager.S(5f);
-        float trackHeight = viewHeight - GUIManager.S(10f);
-        float handleWidth = GUIManager.S(8f);
-        float handleHeight = Mathf.Max(GUIManager.S(20f), (viewHeight / Mathf.Max(1f, targetContentHeight)) * trackHeight);
-        float scrollPct = maxScroll > 0f ? currentScroll / maxScroll : 0f;
-        float handleY = trackY + scrollPct * (trackHeight - handleHeight);
-
-        GUI.Box(new Rect(trackX + (handleWidth / 2f) - 1f, trackY, 2f, trackHeight), "", ThemeManager.SeparatorStyle);
-        GUI.Box(new Rect(trackX, handleY, handleWidth, handleHeight), "", ThemeManager.SettingOn);
+            MultiSelectWindowDrawer.ActiveMultiSelect = multiSet;
+            ModuleManager.CurrentWindow = ModuleManager.WindowType.SelectionGUI;
+            AnimationHandler.SwitchView(ModuleManager.Group, ModuleManager.WindowType.SelectionGUI.ToString());
+        };
     }
 
     private class CustomWindowService : IUpdatable, IRenderable, IMenuRenderable, ICloseHandler

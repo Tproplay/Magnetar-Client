@@ -392,15 +392,11 @@ public class SingleSelectSetting<T> : BaseMultiSelectSetting
 
         try
         {
-            float labelW = Mathf.Max(0f, width - (indent * 2f) - btnW - gap - resetBtnW);
-            Rect labelRect = new(indent, y, labelW, elemH);
-            DrawLabel(labelRect, DisplayName);
+            SettingRowLayout row = GetRowLayout(y, width);
+            DrawLabel(row.LabelRect, DisplayName);
 
-            float resetStartX = width - indent - resetBtnW;
-            float btnStartX = resetStartX - gap - btnW;
-
-            Rect resetRect = new(resetStartX, y, resetBtnW, elemH);
-            Rect btnRect = new(btnStartX, y, btnW, elemH);
+            Rect resetRect = row.ResetRect;
+            Rect btnRect = row.ControlRect;
 
             if (!IsDisabled && btnRect.Contains(e.mousePosition) && e.type == EventType.MouseDown && e.button == 0)
             {

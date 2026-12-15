@@ -67,37 +67,6 @@ public static partial class DrawSetting
 #endif
 
     /// <summary>
-    /// Renders a string setting control with a label and editable text input box.
-    /// </summary>
-    /// <param name="strSet">The <see cref="StringSetting"/> to draw and handle.</param>
-    /// <param name="y">The vertical drawing coordinate reference.</param>
-    /// <param name="width">The total available width for the control.</param>
-    public static void HandleStringSetting(StringSetting strSet, ref float y, float width)
-    {
-        bool prevGUIEnabled = GUI.enabled;
-        if (strSet != null && strSet.IsDisabled) GUI.enabled = false;
-        try
-        {
-            float elemH = ClientConfig.elementHeight;
-            string translatedName = strSet.DisplayName;
-
-            float controlW = Mathf.Min(ClientConfig.SettingWidth * 1.25f, width * 0.55f);
-            float gap = GUIManager.S(8f);
-            float labelW = Mathf.Max(width * 0.38f, width - (ClientConfig.indent * 2f) - controlW - gap);
-
-            Rect labelRect = new(ClientConfig.indent, y, labelW, elemH);
-            Rect inputRect = new(width - ClientConfig.indent - controlW, y, controlW, elemH);
-
-            strSet.DrawLabel(labelRect, translatedName);
-            strSet.Value = DrawManualTextField(inputRect, strSet.Value, "", strSet.AutocompleteVars, strSet);
-        }
-        finally
-        {
-            GUI.enabled = prevGUIEnabled;
-        }
-    }
-
-    /// <summary>
     /// Wraps text inside brackets (including brackets) with rich text color tags using <see cref="ThemeManager.RichTextColor"/>.
     /// </summary>
     /// <param name="input">The raw text string to format.</param>

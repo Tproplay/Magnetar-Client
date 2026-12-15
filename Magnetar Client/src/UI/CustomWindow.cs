@@ -18,9 +18,7 @@ public class CustomWindow
     internal int WindowId { get; }
     internal bool HasPosition { get; set; }
     internal Rect WindowRect { get; set; }
-    internal float ScrollY { get; set; }
-    internal float ContentHeight { get; set; }
-    internal float TargetContentHeight { get; set; }
+    internal WindowDrawing.ScrollableWindowState ScrollState { get; } = new();
 
     /// <summary>
     /// The title / translation key displayed in the window's header bar.

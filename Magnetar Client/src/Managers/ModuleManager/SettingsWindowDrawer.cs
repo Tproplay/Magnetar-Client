@@ -13,17 +13,20 @@ namespace Magnetar_Client.Core.ModuleManager_;
 internal static class SettingsWindowDrawer
 {
     private static readonly Dictionary<Modules.Module, Rect> _settingsPositions = new();
-    private static readonly Dictionary<Modules.Module, Vector2> _settingsScrollPositions = new();
-    private static readonly Dictionary<Modules.Module, float> _moduleContentHeights = new();
-    private static readonly Dictionary<Modules.Module, float> _targetContentHeights = new();
+    private static readonly Dictionary<Modules.Module, ScrollableWindowState> _scrollStates = new();
     private static readonly Dictionary<Modules.Module, GUI.WindowFunction> _cachedSettingsDelegates = new();
-
-    private static readonly Dictionary<Modules.Module, float> _touchStartY = new();
-    private static readonly Dictionary<Modules.Module, float> _touchStartScroll = new();
-    private static readonly Dictionary<Modules.Module, bool> _isDragging = new();
-    private static bool _isDraggingScrollbar;
     private static Modules.Module _lastActiveModule;
     private static readonly Dictionary<Modules.Module, float> _cachedTargetWidths = new();
+
+    private static ScrollableWindowState GetScrollState(Modules.Module mod)
+    {
+        if (!_scrollStates.TryGetValue(mod, out var state))
+        {
+            state = new ScrollableWindowState();
+            _scrollStates[mod] = state;
+        }
+        return state;
+    }
 
     internal static bool TryGetSettingsWindowRect(Modules.Module mod, out Rect rect)
     {
@@ -95,8 +98,9 @@ internal static class SettingsWindowDrawer
                 popupHeight
             );
 
-            _moduleContentHeights[targetMod] = 0f;
-            _targetContentHeights[targetMod] = 0f;
+            var state = GetScrollState(targetMod);
+            state.ContentHeight = 0f;
+            state.TargetContentHeight = 0f;
         }
         else
         {
@@ -146,57 +150,35 @@ internal static class SettingsWindowDrawer
         ModuleManager.ActiveSettingsModule = mod;
         float windowWidth = _settingsPositions[mod].width;
 
-#if ANDROID
-        float headerHeight = GUIManager.S(26f) * 1.30f;
-#else
-        float headerHeight = GUIManager.S(26f);
-#endif
+        float headerHeight = ScrollableWindowHelper.GetHeaderHeight();
         float maxWindowHeight = ClientConfig.NativeHeight * ModuleManager.MaxSettingsWindowHeightPct;
         float maxViewHeight = maxWindowHeight - headerHeight;
 
-        if (!_moduleContentHeights.ContainsKey(mod)) _moduleContentHeights[mod] = 0f;
-        if (!_targetContentHeights.ContainsKey(mod)) _targetContentHeights[mod] = 0f;
-        if (!_settingsScrollPositions.ContainsKey(mod)) _settingsScrollPositions[mod] = Vector2.zero;
-
-        // Top DragWindow call so it catches drag events immediately
-        float closeBtnSize = GUIManager.S(20f);
-        GUI.DragWindow(new Rect(0, 0, windowWidth - closeBtnSize - GUIManager.S(10f), headerHeight));
-
-        // Header Banner using SettingsWndowStyle
-        Rect headerBgRect = new(0, 0, windowWidth, headerHeight);
-        GUI.Box(headerBgRect, Translate(mod.Name), ThemeManager.SettingsWndowStyle);
-
-        _moduleContentHeights[mod] = Mathf.Lerp(_moduleContentHeights[mod], _targetContentHeights[mod],
-            Time.unscaledDeltaTime * ModuleManager.SettingsScrollLerpSpeed);
-
-        if (Mathf.Abs(_moduleContentHeights[mod] - _targetContentHeights[mod]) < 0.5f)
-            _moduleContentHeights[mod] = _targetContentHeights[mod];
-
-        float contentHeight = _moduleContentHeights[mod];
-        float windowHeight = Mathf.Min(contentHeight + headerHeight, maxWindowHeight);
-        float viewHeight = windowHeight - headerHeight;
-
+        ScrollableWindowState scrollState = GetScrollState(mod);
         Event e = Event.current;
 
-        if (GUIManager.ShowMobileButtons)
+        float closeBtnSize = GUIManager.S(20f);
+        if (ScrollableWindowHelper.DrawHeader(
+            windowWidth,
+            headerHeight,
+            Translate(mod.Name),
+            closeBtnSize + GUIManager.S(10f),
+            GUIManager.ShowMobileButtons,
+            ModuleManager.CloseModuleSettings,
+            e))
         {
-            float btnSize = GUIManager.S(22f);
-            float btnY = (headerHeight - btnSize) / 2f;
-            float btnX = windowWidth - GUIManager.S(26f);
-            Rect closeButtonRect = new(btnX, btnY, btnSize, btnSize);
-
-            bool isHovered = closeButtonRect.Contains(e.mousePosition);
-
-            if (e.type == EventType.MouseDown && e.button == 0 && isHovered)
-            {
-                Input.ResetInputAxes();
-                e.Use();
-                ModuleManager.CloseModuleSettings();
-                return;
-            }
-
-            GUI.Box(closeButtonRect, "✕", ThemeManager.CloseButtonStyle);
+            return;
         }
+
+        scrollState.ContentHeight = Mathf.Lerp(scrollState.ContentHeight, scrollState.TargetContentHeight,
+            Time.unscaledDeltaTime * ModuleManager.SettingsScrollLerpSpeed);
+
+        if (Mathf.Abs(scrollState.ContentHeight - scrollState.TargetContentHeight) < 0.5f)
+            scrollState.ContentHeight = scrollState.TargetContentHeight;
+
+        float contentHeight = scrollState.ContentHeight;
+        float windowHeight = Mathf.Min(contentHeight + headerHeight, maxWindowHeight);
+        float viewHeight = windowHeight - headerHeight;
 
         if (e.type == EventType.Layout)
         {
@@ -215,32 +197,33 @@ internal static class SettingsWindowDrawer
             _settingsPositions[mod] = r;
         }
 
-        bool needsScrollbar = _targetContentHeights[mod] > maxViewHeight;
-        float maxScroll = needsScrollbar ? (_targetContentHeights[mod] - maxViewHeight) : 0f;
+        bool needsScrollbar = scrollState.TargetContentHeight > maxViewHeight;
+        float maxScroll = needsScrollbar ? (scrollState.TargetContentHeight - maxViewHeight) : 0f;
         float contentWidth = needsScrollbar ? windowWidth - GUIManager.S(16f) : windowWidth;
-        float currentScroll = Mathf.Clamp(_settingsScrollPositions[mod].y, 0f, maxScroll);
-        _settingsScrollPositions[mod] = new Vector2(0, currentScroll);
+        float currentScroll = Mathf.Clamp(scrollState.ScrollY, 0f, maxScroll);
+        scrollState.ScrollY = currentScroll;
 
         Rect outRect = new(0, headerHeight, windowWidth, viewHeight);
 
         // Unified Scroll Handling (Mouse Wheel + Mobile Touch Drag + Scrollbar Drag)
-        currentScroll = HandleScrollInput(mod, outRect, currentScroll, maxScroll, needsScrollbar, windowWidth, headerHeight, viewHeight, _targetContentHeights[mod], maxViewHeight, e);
+        currentScroll = ScrollableWindowHelper.HandleScrollInput(
+            scrollState, outRect, currentScroll, maxScroll, needsScrollbar, windowWidth, headerHeight, viewHeight, maxViewHeight, e);
 
         // Ensure clamped after input
         currentScroll = Mathf.Clamp(currentScroll, 0f, maxScroll);
-        _settingsScrollPositions[mod] = new Vector2(0, currentScroll);
+        scrollState.ScrollY = currentScroll;
 
         DrawSetting.CurrentWindowGroupOffsetY = headerHeight;
         GUI.BeginGroup(outRect);
         float actualHeightDrawn = DrawSettingsBody(mod, -currentScroll, contentWidth);
 
         // Update target content height and immediately clamp if content shrunk this frame
-        _targetContentHeights[mod] = actualHeightDrawn;
+        scrollState.TargetContentHeight = actualHeightDrawn;
         float dynamicMaxScroll = Mathf.Max(0f, actualHeightDrawn - maxViewHeight);
         if (currentScroll > dynamicMaxScroll)
         {
             currentScroll = dynamicMaxScroll;
-            _settingsScrollPositions[mod] = new Vector2(0, currentScroll);
+            scrollState.ScrollY = currentScroll;
         }
 
         if (DrawSetting.OnPostDraw != null)
@@ -252,117 +235,11 @@ internal static class SettingsWindowDrawer
 
         if (needsScrollbar)
         {
-            DrawSettingsScrollbar(windowWidth, headerHeight, viewHeight, _targetContentHeights[mod], maxViewHeight, currentScroll, dynamicMaxScroll);
+            ScrollableWindowHelper.DrawScrollbar(scrollState, windowWidth, headerHeight, viewHeight, maxViewHeight, currentScroll, dynamicMaxScroll);
         }
 
         GUI.color = prevColor;
         GUI.contentColor = prevContentColor;
-    }
-
-    private static float HandleScrollInput(
-        Modules.Module mod,
-        Rect outRect,
-        float currentScroll,
-        float maxScroll,
-        bool needsScrollbar,
-        float windowWidth,
-        float headerHeight,
-        float viewHeight,
-        float targetContentHeight,
-        float maxViewHeight,
-        Event e)
-    {
-        if (!needsScrollbar) return 0f;
-
-        // 1. Mouse ScrollWheel
-        if (outRect.Contains(e.mousePosition) && e.type == EventType.ScrollWheel)
-        {
-            if (DrawSetting.ActiveDropdownId != -1 && DrawSetting.ActiveDropdownWindowRect.Contains(e.mousePosition))
-            {
-                // Mouse is over active dropdown: yield scroll to the dropdown!
-                return currentScroll;
-            }
-
-            if (DrawSetting.ActiveDropdownId != -1)
-            {
-                DrawSetting.ResetDropdownState();
-            }
-
-            currentScroll = Mathf.Clamp(currentScroll + e.delta.y * ModuleManager.ScrollSensitivity, 0f, maxScroll);
-            e.Use();
-            return currentScroll;
-        }
-
-        // 2. Direct Scrollbar Dragging
-        float trackX = windowWidth - GUIManager.S(14f);
-        float trackY = headerHeight + GUIManager.S(5f);
-        float trackHeight = viewHeight - GUIManager.S(10f);
-        float handleHeight = Mathf.Max(GUIManager.S(20f), (maxViewHeight / targetContentHeight) * trackHeight);
-        Rect scrollbarHitBox = new(trackX - GUIManager.S(10f), trackY, GUIManager.S(25f), trackHeight);
-
-        if (e.type == EventType.MouseDown && e.button == 0 && scrollbarHitBox.Contains(e.mousePosition))
-        {
-            _isDraggingScrollbar = true;
-            float clickPct = Mathf.Clamp01((e.mousePosition.y - trackY - (handleHeight / 2f)) / Mathf.Max(1f, trackHeight - handleHeight));
-            currentScroll = clickPct * maxScroll;
-            e.Use();
-            return currentScroll;
-        }
-
-        if (_isDraggingScrollbar)
-        {
-            if (Input.GetMouseButton(0))
-            {
-                float dragPct = Mathf.Clamp01((e.mousePosition.y - trackY - (handleHeight / 2f)) / Mathf.Max(1f, trackHeight - handleHeight));
-                currentScroll = dragPct * maxScroll;
-                if (e.isMouse && e.type != EventType.Repaint && e.type != EventType.Layout)
-                {
-                    e.Use();
-                }
-                return currentScroll;
-            }
-
-            _isDraggingScrollbar = false;
-        }
-
-#if ANDROID
-        bool canTouchScroll = !DrawSetting.IsFocused && !_isDraggingScrollbar;
-#else
-        bool canTouchScroll = !DrawSetting.IsFocused && !_isDraggingScrollbar && Input.touchSupported && Input.touchCount > 0;
-#endif
-
-        if (canTouchScroll)
-        {
-            if (e.type == EventType.MouseDown && outRect.Contains(e.mousePosition) && !scrollbarHitBox.Contains(e.mousePosition))
-            {
-                _touchStartY[mod] = e.mousePosition.y;
-                _touchStartScroll[mod] = currentScroll;
-                _isDragging[mod] = false;
-            }
-            else if ((e.type == EventType.MouseDrag || Input.GetMouseButton(0)) && _touchStartY.ContainsKey(mod))
-            {
-                float deltaY = _touchStartY[mod] - e.mousePosition.y;
-                if (Mathf.Abs(deltaY) > GUIManager.S(6f) || (_isDragging.TryGetValue(mod, out bool dragging) && dragging))
-                {
-                    _isDragging[mod] = true;
-                    MobileInputHandler.Reset();
-                    currentScroll = Mathf.Clamp(_touchStartScroll[mod] + deltaY, 0f, maxScroll);
-                    if (e.type == EventType.MouseDrag) e.Use();
-                }
-            }
-            else if (e.rawType == EventType.MouseUp || e.type == EventType.MouseUp || !Input.GetMouseButton(0))
-            {
-                _isDragging[mod] = false;
-                _touchStartY.Remove(mod);
-            }
-        }
-        else if (e.rawType == EventType.MouseUp || e.type == EventType.MouseUp || !Input.GetMouseButton(0))
-        {
-            _isDragging[mod] = false;
-            _touchStartY.Remove(mod);
-        }
-
-        return currentScroll;
     }
 
     private static float CalculateTargetWidth(Modules.Module mod)
@@ -417,64 +294,7 @@ internal static class SettingsWindowDrawer
             y += authorLineHeight + ClientConfig.spacing;
         }
 
-        bool skipSettings = false;
-        bool skipCategory = false;
-        foreach (var setting in mod.Settings)
-        {
-            if (setting is CategorySetting catSet)
-            {
-                if (!catSet.IsVisible)
-                {
-                    skipCategory = true;
-                    skipSettings = true;
-                    continue;
-                }
-                skipCategory = false;
-                catSet.IsExpanded = MiscDrawing.Seperator(ref y, width, ClientConfig.indent, ClientConfig.spacing, Translate(catSet.Name), true, catSet.IsExpanded, tooltipSetting: catSet);
-                skipSettings = !catSet.IsExpanded;
-                if (skipSettings) y -= ClientConfig.spacing / 2;
-                continue;
-            }
-            else if (setting is EndCategorySetting)
-            {
-                skipCategory = false;
-                skipSettings = false;
-                continue;
-            }
-
-            if (skipCategory || skipSettings || !setting.IsVisible) continue;
-
-            if (setting is BaseMultiSelectSetting multiSet)
-            {
-                BindMultiSelectRouting(multiSet);
-            }
-            else if (setting is SectionSetting secSet)
-            {
-                foreach (var sectionInstance in secSet.Sections)
-                {
-                    if (sectionInstance?.ChildSettings == null) continue;
-                    foreach (var child in sectionInstance.ChildSettings)
-                    {
-                        if (child is BaseMultiSelectSetting nestedMulti)
-                        {
-                            BindMultiSelectRouting(nestedMulti);
-                        }
-                    }
-                }
-            }
-            else if (setting is StyleSetting styleSet)
-            {
-                foreach (var child in styleSet.ChildSettings)
-                {
-                    if (child is BaseMultiSelectSetting nestedMulti)
-                    {
-                        BindMultiSelectRouting(nestedMulti);
-                    }
-                }
-            }
-
-            setting.Draw(ref y, width);
-        }
+        ScrollableWindowHelper.DrawSettingsList(mod.Settings, ref y, width, BindMultiSelectRouting);
 
         MiscDrawing.Seperator(ref y, width, ClientConfig.indent, ClientConfig.spacing, Translate("KeyBind"));
 
@@ -555,19 +375,5 @@ internal static class SettingsWindowDrawer
             ModuleManager.CurrentWindow = ModuleManager.WindowType.SelectionGUI;
             AnimationHandler.SwitchView(ModuleManager.Group, ModuleManager.CurrentWindow.ToString());
         };
-    }
-
-    private static void DrawSettingsScrollbar(float windowWidth, float headerHeight, float viewHeight, float targetContentHeight, float maxViewHeight, float currentScroll, float maxScroll)
-    {
-        float trackX = windowWidth - GUIManager.S(14f);
-        float trackY = headerHeight + GUIManager.S(5f);
-        float trackHeight = viewHeight - GUIManager.S(10f);
-
-        float handleHeight = Mathf.Max(GUIManager.S(20f), (maxViewHeight / targetContentHeight) * trackHeight);
-        float scrollPct = maxScroll > 0 ? currentScroll / maxScroll : 0f;
-        float handleY = trackY + (scrollPct * (trackHeight - handleHeight));
-
-        GUI.Box(new Rect(trackX + GUIManager.S(5f), trackY, GUIManager.S(2f), trackHeight), "", ThemeManager.SeparatorStyle);
-        GUI.Box(new Rect(trackX, handleY, GUIManager.S(12f), handleHeight), "", _isDraggingScrollbar ? ThemeManager.CategoryModuleOnStyle : ThemeManager.CategoryModuleOffStyle);
     }
 }

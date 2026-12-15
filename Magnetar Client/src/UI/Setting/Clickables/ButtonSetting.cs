@@ -82,7 +82,7 @@ public class ButtonSetting : Setting
             // Label
             float labelW = width - indent * 2 - ClientConfig.SettingWidth;
             Rect labelRect = new(indent, y, labelW, ClientConfig.elementHeight);
-            GUI.Label(labelRect, localizedName, ThemeManager.SettingLabelStyle);
+            DrawLabel(labelRect, localizedName);
 
             // Button
             float btnW = ClientConfig.SettingWidth;

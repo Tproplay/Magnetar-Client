@@ -82,7 +82,8 @@ public static partial class DrawSetting
         int controlId = selSet.GetHashCode();
 
         string translatedName = selSet.DisplayName;
-        GUI.Label(new Rect(ClientConfig.indent, y, width - ClientConfig.indent * 2 - ClientConfig.SettingWidth, ClientConfig.elementHeight), translatedName, ThemeManager.SettingLabelStyle);
+        Rect labelRect = new(ClientConfig.indent, y, width - ClientConfig.indent * 2 - ClientConfig.SettingWidth, ClientConfig.elementHeight);
+        selSet.DrawLabel(labelRect, translatedName);
 
         string currentValName = selSet.CurrentValueDisplayName;
 

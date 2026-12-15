@@ -105,7 +105,7 @@ public class LabelSetting : Setting
         if (IsDisabled) GUI.enabled = false;
         try
         {
-            GUI.Label(labelRect, textToDisplay, ThemeManager.SettingsDescriptionStyle);
+            DrawLabel(labelRect, textToDisplay, ThemeManager.SettingsDescriptionStyle);
         }
         finally
         {

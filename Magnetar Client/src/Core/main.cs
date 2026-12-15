@@ -268,6 +268,7 @@ public class Main
             }
 
             Actions.Invoke_OnLateGUI();
+            UI.TooltipManager.Render();
         }
         catch (Exception ex)
         {

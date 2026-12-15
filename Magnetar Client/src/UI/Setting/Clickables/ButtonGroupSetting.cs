@@ -98,6 +98,7 @@ public class ButtonGroupSetting : Setting
                 string label = Translator.Translate(Options[i]);
 
                 GUI.Box(btnRect, label, style);
+                RegisterTooltipHover(btnRect);
 
                 if (btnRect.Contains(e.mousePosition) && e.type == EventType.MouseDown && e.button == 0)
                 {

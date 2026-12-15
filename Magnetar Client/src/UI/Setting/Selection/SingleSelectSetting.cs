@@ -394,7 +394,7 @@ public class SingleSelectSetting<T> : BaseMultiSelectSetting
         {
             float labelW = Mathf.Max(0f, width - (indent * 2f) - btnW - gap - resetBtnW);
             Rect labelRect = new(indent, y, labelW, elemH);
-            GUI.Label(labelRect, DisplayName, ThemeManager.SettingLabelStyle);
+            DrawLabel(labelRect, DisplayName);
 
             float resetStartX = width - indent - resetBtnW;
             float btnStartX = resetStartX - gap - btnW;

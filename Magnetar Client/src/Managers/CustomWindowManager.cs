@@ -350,7 +350,7 @@ public static class CustomWindowManager
             if (setting is CategorySetting catSet)
             {
                 if (!catSet.IsVisible) continue;
-                catSet.IsExpanded = MiscDrawing.Seperator(ref y, width, ClientConfig.indent, ClientConfig.spacing, Translate(catSet.Name), true, catSet.IsExpanded);
+                catSet.IsExpanded = MiscDrawing.Seperator(ref y, width, ClientConfig.indent, ClientConfig.spacing, Translate(catSet.Name), true, catSet.IsExpanded, tooltipSetting: catSet);
                 skipSettings = !catSet.IsExpanded;
                 if (skipSettings) y -= ClientConfig.spacing / 2f;
                 continue;

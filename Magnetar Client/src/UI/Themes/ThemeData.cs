@@ -146,6 +146,19 @@ public class SliderTheme
 }
 
 [Serializable]
+public class TooltipTheme
+{
+    [JsonProperty("text", NullValueHandling = NullValueHandling.Ignore)]
+    public string Text { get; set; }
+
+    [JsonProperty("background color", NullValueHandling = NullValueHandling.Ignore)]
+    public string BackgroundColor { get; set; }
+
+    [JsonProperty("border color", NullValueHandling = NullValueHandling.Ignore)]
+    public string BorderColor { get; set; }
+}
+
+[Serializable]
 public class SectionSettingTheme
 {
     [JsonProperty("group header", NullValueHandling = NullValueHandling.Ignore)]
@@ -232,6 +245,9 @@ public class ThemeDefinition
 
     [JsonProperty("Section", NullValueHandling = NullValueHandling.Ignore)]
     public SectionSettingTheme Section { get; set; }
+
+    [JsonProperty("Tooltip", NullValueHandling = NullValueHandling.Ignore)]
+    public TooltipTheme Tooltip { get; set; }
 }
 #endregion
 
@@ -255,6 +271,7 @@ public static class ThemeData
     public static Color EntitySelectOffColor { get; set; }
     public static Color SeparatorColor { get; set; }
     public static Color RichTextColor { get; set; }
+    public static Color TooltipBorderColor { get; set; }
 
     // --- Hardcoded Default Theme ---
     public static readonly ThemeDefinition InternalDefaultTheme = new()
@@ -370,6 +387,12 @@ public static class ThemeData
             TrackOn = "#FF3D3DFF",
             Thumb = "#FF3D3DFF",
             ThumbHover = "#FF3D3DFF"
+        },
+        Tooltip = new TooltipTheme
+        {
+            Text = "#FFFFFFFF",
+            BackgroundColor = "#141414F0",
+            BorderColor = "#FF3D3DFF"
         }
     };
 
@@ -487,6 +510,12 @@ public static class ThemeData
             TrackOn = "#00ff9d",
             Thumb = "#00ff9d",
             ThumbHover = "#00ff9d"
+        },
+        Tooltip = new TooltipTheme
+        {
+            Text = "#E6EDF3FF",
+            BackgroundColor = "#11141BF0",
+            BorderColor = "#8B0FFFFF"
         }
     };
 

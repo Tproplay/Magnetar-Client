@@ -298,7 +298,9 @@ public class IntSetting : Setting
         Rect sliderRect = new(sliderStartX, y + ((elemH - trackH) / 2f), sliderW, trackH);
 
         float labelW = sliderStartX - indent - gap;
-        GUI.Label(new Rect(indent, y, labelW, elemH), translatedName, ThemeManager.SettingLabelStyle);
+        Rect numericLabelRect = new(indent, y, labelW, elemH);
+        GUI.Label(numericLabelRect, translatedName, ThemeManager.SettingLabelStyle);
+        (setting as Setting)?.RegisterTooltipHover(numericLabelRect);
 
         Event e = Event.current;
 

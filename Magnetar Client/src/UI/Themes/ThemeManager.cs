@@ -44,6 +44,7 @@ public static class ThemeManager
     public static Color EntitySelectOffColor => ThemeData.EntitySelectOffColor;
     public static Color SeparatorColor => ThemeData.SeparatorColor;
     public static Color RichTextColor => ThemeData.RichTextColor;
+    public static Color TooltipBorderColor => ThemeData.TooltipBorderColor;
 
     public static Dictionary<string, ThemeDefinition> LoadedThemes => ThemeData.LoadedThemes;
     public static ThemeDefinition InternalDefaultTheme => ThemeData.InternalDefaultTheme;
@@ -91,6 +92,8 @@ public static class ThemeManager
     public static GUIStyle SectionRemoveButtonStyle { get; private set; }
     public static GUIStyle SectionAddButtonStyle { get; private set; }
     public static GUIStyle MultiSelectCountTextStyle { get; private set; }
+    public static GUIStyle TooltipStyle { get; private set; }
+    public static GUIStyle TooltipBorderStyle { get; private set; }
     
     #endregion
 
@@ -129,6 +132,9 @@ public static class ThemeManager
     private const int NEFNodePaddingBottom = 5;
 
     private const int TextFontSize = 13;
+    private const int TooltipFontSize = 12;
+    private const int TooltipPaddingLR = 8;
+    private const int TooltipPaddingTB = 5;
     #endregion
 
     private static float _lastScale = -1f;
@@ -396,6 +402,21 @@ public static class ThemeManager
         SliderThumbStyle.hover.background = ThemeData.GetCircleTex(thumbHoverColor);
         SliderThumbStyle.active.background = ThemeData.GetCircleTex(thumbHoverColor);
 
+        // 11. Tooltip
+        Color tooltipText = ThemeData.ParseColor(theme.Tooltip?.Text ?? theme.Typography?.Text, d.Tooltip.Text);
+        Color tooltipBg = ThemeData.ParseColor(theme.Tooltip?.BackgroundColor ?? theme.SettingsWindow?.WindowBackground, d.Tooltip.BackgroundColor);
+        Color tooltipBorder = ThemeData.ParseColor(theme.Tooltip?.BorderColor ?? theme.CategoryModuleOn?.BackgroundColor?.Normal, d.Tooltip.BorderColor);
+
+        Texture2D tooltipBgTex = ThemeData.GetTex(tooltipBg);
+        Texture2D tooltipBorderTex = ThemeData.GetTex(tooltipBorder);
+
+        TooltipStyle.normal.textColor = tooltipText;
+        TooltipStyle.hover.textColor = tooltipText;
+        TooltipStyle.normal.background = tooltipBgTex;
+        TooltipStyle.hover.background = tooltipBgTex;
+        TooltipBorderStyle.normal.background = tooltipBorderTex;
+        ThemeData.TooltipBorderColor = tooltipBorder;
+
         // Update Runtime Colors on ThemeData
         var catModOffBg = ThemeData.ResolveState(theme.CategoryModuleOff?.BackgroundColor, d.CategoryModuleOff.BackgroundColor);
         var catModOnBg = ThemeData.ResolveState(theme.CategoryModuleOn?.BackgroundColor, d.CategoryModuleOn.BackgroundColor);
@@ -485,6 +506,8 @@ public static class ThemeManager
         SectionRemoveButtonStyle = new GUIStyle { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
         SectionAddButtonStyle = new GUIStyle { alignment = TextAnchor.MiddleCenter };
         MultiSelectCountTextStyle = new GUIStyle { alignment = TextAnchor.MiddleCenter, wordWrap = false, clipping = TextClipping.Clip };
+        TooltipStyle = new GUIStyle { wordWrap = true, alignment = TextAnchor.UpperLeft, richText = true };
+        TooltipBorderStyle = new GUIStyle();
     }
 
     public static void Rescale()
@@ -578,6 +601,10 @@ public static class ThemeManager
 
         SectionRemoveButtonStyle.fontSize = S(SettingFontSize);
         SectionAddButtonStyle.fontSize = S(SettingFontSize);
+
+        // Tooltip
+        TooltipStyle.fontSize = S(TooltipFontSize);
+        SetOffset(TooltipStyle.padding, S(TooltipPaddingLR), S(TooltipPaddingLR), S(TooltipPaddingTB), S(TooltipPaddingTB));
     }
 
     private class ThemeService : IWarmUp

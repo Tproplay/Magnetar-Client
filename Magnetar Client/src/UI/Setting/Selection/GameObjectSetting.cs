@@ -209,7 +209,7 @@ public abstract class GameObjectSettingBase : Setting
             Rect labelRect = new(indent, y, labelW, elemH);
 
             // Draw label
-            GUI.Label(labelRect, DisplayName, ThemeManager.SettingLabelStyle);
+            DrawLabel(labelRect, DisplayName);
 
             // Draw summary box
             string displayText = GetDisplayText();

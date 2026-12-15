@@ -161,7 +161,7 @@ public class Vector2Setting : Setting
             float totalControlW = ClientConfig.SettingWidth;
 
             float labelW = width - (indent * 2f) - totalControlW - gap - resetBtnW;
-            GUI.Label(new Rect(indent, y, labelW, elemH), DisplayName, ThemeManager.SettingLabelStyle);
+            DrawLabel(new Rect(indent, y, labelW, elemH), DisplayName);
 
             float itemW = (totalControlW - (gap * 3f) - (subLabelW * 2f)) / 2f;
             float resetStartX = width - indent - resetBtnW;
@@ -358,7 +358,7 @@ public class Vector2IntSetting : Setting
             float totalControlW = ClientConfig.SettingWidth;
 
             float labelW = width - (indent * 2f) - totalControlW - gap - resetBtnW;
-            GUI.Label(new Rect(indent, y, labelW, elemH), DisplayName, ThemeManager.SettingLabelStyle);
+            DrawLabel(new Rect(indent, y, labelW, elemH), DisplayName);
 
             float itemW = (totalControlW - (gap * 3f) - (subLabelW * 2f)) / 2f;
             float resetStartX = width - indent - resetBtnW;
@@ -582,7 +582,7 @@ public class Vector3Setting : Setting
             float totalControlW = ClientConfig.SettingWidth * 1.15f;
 
             float labelW = width - (indent * 2f) - totalControlW - gap - resetBtnW;
-            GUI.Label(new Rect(indent, y, labelW, elemH), DisplayName, ThemeManager.SettingLabelStyle);
+            DrawLabel(new Rect(indent, y, labelW, elemH), DisplayName);
 
             float itemW = (totalControlW - (gap * 5f) - (subLabelW * 3f)) / 3f;
             float resetStartX = width - indent - resetBtnW;
@@ -808,7 +808,7 @@ public class Vector3IntSetting : Setting
             float totalControlW = ClientConfig.SettingWidth * 1.15f;
 
             float labelW = width - (indent * 2f) - totalControlW - gap - resetBtnW;
-            GUI.Label(new Rect(indent, y, labelW, elemH), DisplayName, ThemeManager.SettingLabelStyle);
+            DrawLabel(new Rect(indent, y, labelW, elemH), DisplayName);
 
             float itemW = (totalControlW - (gap * 5f) - (subLabelW * 3f)) / 3f;
             float resetStartX = width - indent - resetBtnW;

@@ -88,7 +88,7 @@ public static partial class DrawSetting
             Rect labelRect = new(ClientConfig.indent, y, labelW, elemH);
             Rect inputRect = new(width - ClientConfig.indent - controlW, y, controlW, elemH);
 
-            GUI.Label(labelRect, translatedName, ThemeManager.SettingLabelStyle);
+            strSet.DrawLabel(labelRect, translatedName);
             strSet.Value = DrawManualTextField(inputRect, strSet.Value, "", strSet.AutocompleteVars, strSet);
         }
         finally

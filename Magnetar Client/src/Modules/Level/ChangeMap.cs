@@ -35,9 +35,13 @@ public class ChangeMap : Module
         {
             MaxSelection = 1,
             CustomNames = TranslateEnum(typeof(SceneType)),
+            Tooltip = "Select the map change to",
         };
 
-        ChangeMapButton = new ButtonSetting("Change Map Now", ChangeMapNow);
+        ChangeMapButton = new ButtonSetting("Change Map Now", ChangeMapNow)
+        {
+            Tooltip = "Changes the map to the selected map in above option"
+        };
 
         AddSettings(MapSetting, ChangeMapButton);
         EndCategory();

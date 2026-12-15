@@ -126,7 +126,7 @@ public class StringSetting : Setting
             Rect inputRect = new(inputStartX, y, controlW, elemH);
             Rect resetRect = new(resetStartX, y, resetBtnW, elemH);
 
-            GUI.Label(labelRect, DisplayName, ThemeManager.SettingLabelStyle);
+            DrawLabel(labelRect, DisplayName);
             Value = DrawSetting.DrawManualTextField(inputRect, Value, "", AutocompleteVars, this);
 
             if (!IsDisabled && DrawResetButton(resetRect))

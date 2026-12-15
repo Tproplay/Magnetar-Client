@@ -56,7 +56,9 @@ public static partial class DrawSetting
         string formatString = isFloat ? ("0." + new string('0', decPlaces)) : "0";
         bool isLogarithmic = isFloat ? ((FloatSetting)setting).IsLogarithmic : ((IntSetting)setting).IsLogarithmic;
         
-        GUI.Label(new Rect(ClientConfig.indent, y, width - ClientConfig.indent * 2 - ClientConfig.SettingWidth, ClientConfig.elementHeight), translatedName, ThemeManager.SettingLabelStyle);
+        Rect labelRect = new(ClientConfig.indent, y, width - ClientConfig.indent * 2 - ClientConfig.SettingWidth, ClientConfig.elementHeight);
+        GUI.Label(labelRect, translatedName, ThemeManager.SettingLabelStyle);
+        (setting as Magnetar_Client.UI.Setting.Setting)?.RegisterTooltipHover(labelRect);
 
         float LogConvert(float v) => Mathf.Sign(v) * Mathf.Log10(Mathf.Abs(v) + 1.0f);
         float ExpConvert(float l) => Mathf.Sign(l) * (Mathf.Pow(10.0f, Mathf.Abs(l)) - 1.0f);

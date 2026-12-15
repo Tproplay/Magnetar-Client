@@ -552,6 +552,7 @@ public class StyleSetting : Setting
             string label = foldArrow + DisplayName;
 
             GUI.Box(headerRect, label, ThemeManager.SectionHeaderStyle);
+            RegisterTooltipHover(headerRect);
 
             if (e.type == EventType.MouseDown && e.button == 0 && headerRect.Contains(e.mousePosition))
             {

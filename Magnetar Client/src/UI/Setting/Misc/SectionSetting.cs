@@ -585,6 +585,7 @@ public class SectionSetting : Setting, IEnumerable<SectionInstance>
             string title = $"{DisplayName}{countSuffix}";
             Rect titleRect = new(indent, y, width - (indent * 2f), elemH);
             GUI.Box(titleRect, title, ThemeManager.SectionGroupHeaderStyle);
+            RegisterTooltipHover(titleRect);
             y += elemH + gap;
 
             int removeIdx = -1;

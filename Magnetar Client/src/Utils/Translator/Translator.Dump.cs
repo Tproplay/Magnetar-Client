@@ -68,6 +68,11 @@ public static partial class Translator
                 onFoundName(setting.Name);
             }
 
+            if (!string.IsNullOrWhiteSpace(setting.Tooltip) && (!onlySavable || setting.SaveTranslation))
+            {
+                onFoundName(setting.Tooltip);
+            }
+
             if (setting is ButtonSetting btn && !string.IsNullOrWhiteSpace(btn.ButtonText) && (!onlySavable || btn.SaveButtonTranslation))
             {
                 onFoundName(btn.ButtonText);

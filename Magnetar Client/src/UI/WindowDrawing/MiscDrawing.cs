@@ -25,7 +25,7 @@ public static class MiscDrawing
     /// <summary>
     /// Draws a scalable separator with indent margins. Optionally draws a labeled, clickable category foldout.
     /// </summary>
-    public static bool Seperator(ref float y, float width, float indent, float spacing, string name = "", bool isCollapsible = false, bool isExpanded = true, Color? customTextColor = null)
+    public static bool Seperator(ref float y, float width, float indent, float spacing, string name = "", bool isCollapsible = false, bool isExpanded = true, Color? customTextColor = null, Setting.Setting tooltipSetting = null)
     {
         y += spacing;
         float lineThickness = Mathf.Max(1f, GUIManager.S(1f));
@@ -76,6 +76,7 @@ public static class MiscDrawing
         }
 
         GUI.Label(textRect, displayName, ThemeManager.SeparatorTextStyle);
+        tooltipSetting?.RegisterTooltipHover(textRect);
 
         if (customTextColor.HasValue)
         {

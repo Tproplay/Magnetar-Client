@@ -166,7 +166,7 @@ public class ColorSetting : Setting
         try
         {
             // 1. Draw Label
-            GUI.Label(labelRect, DisplayName, ThemeManager.SettingLabelStyle);
+            DrawLabel(labelRect, DisplayName);
 
             // 2. Draw Color Swatch Box (left of text field)
             GUI.Box(swatchRect, "", ThemeManager.SettingOff);

@@ -91,6 +91,7 @@ public class BoolSetting : Setting
         float labelW = width - (indent * 2f) - btnW - gap - resetBtnW;
         Rect labelRect = new(indent, y, labelW, ClientConfig.elementHeight);
         GUI.Label(labelRect, DisplayName, ThemeManager.SettingLabelStyle);
+        RegisterTooltipHover(labelRect);
 
         // Right-aligned elements: [Toggle Button] [gap] [Reset Button]
         float resetStartX = width - indent - resetBtnW;

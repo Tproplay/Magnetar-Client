@@ -22,8 +22,8 @@ public static partial class DrawSetting
         bool prevEnabled = GUI.enabled;
         if (boolSet.IsDisabled) GUI.enabled = false;
 
-        GUI.Label(new Rect(ClientConfig.indent, y, labelWidth, ClientConfig.elementHeight),
-            translatedName, ThemeManager.SettingLabelStyle);
+        boolSet.DrawLabel(new Rect(ClientConfig.indent, y, labelWidth, ClientConfig.elementHeight),
+            translatedName);
 
         Rect btnRect = new(width - ClientConfig.indent - ClientConfig.SettingWidth, y,
             ClientConfig.SettingWidth, ClientConfig.elementHeight);
@@ -54,8 +54,8 @@ public static partial class DrawSetting
         string translatedName = bSet.DisplayName;
         float labelWidth = Mathf.Max(width * 0.45f, width - ClientConfig.indent * 2 - ClientConfig.SettingWidth);
 
-        GUI.Label(new Rect(ClientConfig.indent, y, labelWidth, ClientConfig.elementHeight),
-            translatedName, ThemeManager.SettingLabelStyle);
+        bSet.DrawLabel(new Rect(ClientConfig.indent, y, labelWidth, ClientConfig.elementHeight),
+            translatedName);
 
         string bindText = bSet.IsBinding ? "[...]" : bSet.GetBindString();
         Rect bindRect = new(width - ClientConfig.indent - ClientConfig.SettingWidth, y,
@@ -96,7 +96,7 @@ public static partial class DrawSetting
     {
         Event e = Event.current;
         string translatedName = btnSet.DisplayName;
-        GUI.Label(new Rect(ClientConfig.indent, y, width - ClientConfig.indent * 2 - ClientConfig.SettingWidth, ClientConfig.elementHeight), translatedName, ThemeManager.SettingLabelStyle);
+        btnSet.DrawLabel(new Rect(ClientConfig.indent, y, width - ClientConfig.indent * 2 - ClientConfig.SettingWidth, ClientConfig.elementHeight), translatedName);
 
         Rect btnRect = new(width - ClientConfig.indent - ClientConfig.SettingWidth, y, ClientConfig.SettingWidth, ClientConfig.elementHeight);
         bool isHovered = btnRect.Contains(e.mousePosition);
@@ -135,7 +135,7 @@ public static partial class DrawSetting
         );
 
         Rect labelRect = new(ClientConfig.indent, y, labelWidth, calculatedHeight);
-        GUI.Label(labelRect, textToDisplay, ThemeManager.SettingsDescriptionStyle);
+        lblSet.DrawLabel(labelRect, textToDisplay, ThemeManager.SettingsDescriptionStyle);
 
         y += calculatedHeight + ClientConfig.spacing;
     }

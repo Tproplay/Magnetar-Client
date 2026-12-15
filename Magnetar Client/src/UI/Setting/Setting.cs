@@ -29,6 +29,24 @@ public abstract class Setting
         : Translator.Translate(Name);
 
     /// <summary>
+    /// Optional hover tooltip text or localization key displayed when the cursor rests on this setting's label.
+    /// </summary>
+    public string Tooltip { get; set; }
+
+    /// <summary>
+    /// Optional un-translated tooltip override. If set, this text is displayed directly instead of translating <see cref="Tooltip"/>.
+    /// </summary>
+    public string CustomTooltip { get; set; }
+
+    /// <summary>
+    /// Gets the resolved tooltip text for rendering.
+    /// Returns <see cref="CustomTooltip"/> if specified; otherwise translates <see cref="Tooltip"/>.
+    /// </summary>
+    public virtual string DisplayTooltip => !string.IsNullOrEmpty(CustomTooltip)
+        ? CustomTooltip
+        : (string.IsNullOrEmpty(Tooltip) ? string.Empty : Translator.Translate(Tooltip));
+
+    /// <summary>
     /// Optional override for the serialization/persistence key name.
     /// If null or empty, defaults to <see cref="Name"/> (or Name + "_Category" for <see cref="CategorySetting"/>).
     /// </summary>
@@ -88,6 +106,29 @@ public abstract class Setting
     /// <param name="y">Reference to the current vertical layout offset.</param>
     /// <param name="width">The total width available for rendering this row.</param>
     public abstract void Draw(ref float y, float width);
+
+    /// <summary>
+    /// Registers a hover rectangle for displaying this setting's tooltip after the hover delay.
+    /// </summary>
+    protected internal void RegisterTooltipHover(Rect hoverRect)
+    {
+        Event e = Event.current;
+        if (e == null || e.type != EventType.Repaint) return;
+        string tooltip = DisplayTooltip;
+        if (!string.IsNullOrEmpty(tooltip) && hoverRect.Contains(e.mousePosition))
+        {
+            TooltipManager.RegisterHover(this, tooltip);
+        }
+    }
+
+    /// <summary>
+    /// Draws a setting label and registers it for hover tooltip display.
+    /// </summary>
+    protected internal void DrawLabel(Rect labelRect, string text, GUIStyle style = null)
+    {
+        GUI.Label(labelRect, text, style ?? ThemeManager.SettingLabelStyle);
+        RegisterTooltipHover(labelRect);
+    }
 
     /// <summary>
     /// Helper method that renders a standardized reset button and detects left-click events.

@@ -41,7 +41,7 @@ public class StellarUpgrade : Module
 
     public override void OnUpdateActive()
     {
-        if (GetKeyComboDown(UpgradeKey.BindKeys))
+        if (GetKeyComboDown(UpgradeKey))
         {
             var cast = Physics2D.Raycast(Mouse.Instance.MousePosition, new Vector2(0, 0));
 

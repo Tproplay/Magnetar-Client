@@ -34,7 +34,7 @@ public static class HUDRenderer
     public static void Init()
     {
         var types = Assembly.GetExecutingAssembly().GetTypes()
-            .Where(t => t.IsSubclassOf(typeof(HudElement)) && !t.IsAbstract);
+            .Where(t => t.IsSubclassOf(typeof(HudElement)) && !t.IsAbstract && t != typeof(OnScreenButtonElement));
 
         foreach (var type in types)
         {
@@ -55,6 +55,36 @@ public static class HUDRenderer
         HudToggles.AddOption(instance.Name, instance.Name);
         HudToggles.CustomNames[instance.Name] = instance.Name;
         currentWindowId++;
+    }
+
+    public static void RegisterDynamicElement(HudElement instance, string displayName = null, bool selected = false)
+    {
+        if (instance == null) return;
+        instance.WindowId = currentWindowId++;
+        lock (ElementsLock)
+        {
+            Elements.Add(instance);
+        }
+
+        string label = string.IsNullOrEmpty(displayName) ? instance.Name : displayName;
+        HudToggles.AddOption(instance.Name, label);
+        HudToggles.CustomNames[instance.Name] = label;
+        if (selected)
+        {
+            HudToggles.SelectedValues.Add(instance.Name);
+        }
+    }
+
+    public static void UnregisterDynamicElement(HudElement instance)
+    {
+        if (instance == null) return;
+        lock (ElementsLock)
+        {
+            Elements.Remove(instance);
+        }
+        HudToggles?.Options?.Remove(instance.Name);
+        HudToggles?.CustomNames?.Remove(instance.Name);
+        HudToggles?.SelectedValues?.Remove(instance.Name);
     }
 
     public static void RenderOverlay()

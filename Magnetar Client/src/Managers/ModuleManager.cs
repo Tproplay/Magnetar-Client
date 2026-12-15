@@ -287,18 +287,29 @@ public static class ModuleManager
 
         foreach (var mod in Modules)
         {
-            if (mod.BindKeys == null || mod.BindKeys.Count == 0) continue;
+            if (mod == null || mod.KeyBind == null) continue;
 
-            bool allKeysHeld = true;
+            bool hasKeys = mod.BindKeys != null && mod.BindKeys.Count > 0;
+            bool allKeysHeld = hasKeys;
             bool anyKeyJustPressed = false;
             bool anyKeyJustReleased = false;
 
-            foreach (KeyCode key in mod.BindKeys)
+            if (hasKeys)
             {
-                if (!Input.GetKey(key)) allKeysHeld = false;
-                if (Input.GetKeyDown(key)) anyKeyJustPressed = true;
-                if (Input.GetKeyUp(key)) anyKeyJustReleased = true;
+                foreach (KeyCode key in mod.BindKeys)
+                {
+                    if (!Input.GetKey(key)) allKeysHeld = false;
+                    if (Input.GetKeyDown(key)) anyKeyJustPressed = true;
+                    if (Input.GetKeyUp(key)) anyKeyJustReleased = true;
+                }
             }
+
+            if (mod.KeyBind.VirtualHeld) allKeysHeld = true;
+            if (mod.KeyBind.VirtualDown) anyKeyJustPressed = true;
+            if (mod.KeyBind.VirtualUp) anyKeyJustReleased = true;
+
+            if (!hasKeys && !mod.KeyBind.VirtualHeld && !mod.KeyBind.VirtualDown && !mod.KeyBind.VirtualUp)
+                continue;
 
             if (mod.HoldMode)
             {

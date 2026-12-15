@@ -80,7 +80,7 @@ public class SpawnMeteor : Module
         foreach (var instance in MeteorSectionSetting.Sections)
         {
             var bind = (BindSetting)instance.ChildSettings[1];
-            if (GetKeyComboDown(bind.BindKeys))
+            if (GetKeyComboDown(bind))
             {
                 int type = ((SelectSetting)instance.ChildSettings[0]).Value;
                 int count = ((IntSetting)instance.ChildSettings[2]).Value;

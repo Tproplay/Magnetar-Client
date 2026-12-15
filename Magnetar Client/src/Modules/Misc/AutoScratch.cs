@@ -78,7 +78,7 @@ public class AutoScratch : Module
         }
 
         // 3. Manual Scratch Hotkey
-        if (ManualScratchKey?.BindKeys?.Count > 0 && GetKeyComboDown(ManualScratchKey.BindKeys))
+        if (GetKeyComboDown(ManualScratchKey))
         {
             if (CurrentMenu != null)
             {

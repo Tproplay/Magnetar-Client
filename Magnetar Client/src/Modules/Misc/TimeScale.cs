@@ -96,7 +96,7 @@ public class TimeScale : Module
         // Handle keybind shortcuts
         foreach (var section in ButtonsSection.Sections)
         {
-            var key = ((BindSetting)section.Find("Control button")).BindKeys;
+            var key = (BindSetting)section.Find("Control button");
             if (GetKeyComboDown(key))
             {
                 var speed = ((FloatSetting)section.Find("Speed setting")).Value;

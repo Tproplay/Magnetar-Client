@@ -76,6 +76,27 @@ public static class HUDControlsDrawer
 
         y += elemH + GUIManager.S(5f);
 
+        int btnCount = OnScreenButtonManager.Buttons.Count;
+        GUI.Label(new Rect(indent, y, width * 0.45f, elemH),
+            Translate("Buttons") + $" ({btnCount})",
+            ThemeManager.SettingLabelStyle);
+
+        Rect buttonsBtnRect = new(width * 0.5f, y, width * 0.45f, elemH);
+        bool isButtonsHovered = buttonsBtnRect.Contains(e.mousePosition);
+
+        prevBg = GUI.backgroundColor;
+        if (isButtonsHovered) GUI.backgroundColor = new Color(1.25f, 1.25f, 1.25f, 1.0f);
+        GUI.Box(buttonsBtnRect, Translate("Manage"), ThemeManager.SettingOff);
+        GUI.backgroundColor = prevBg;
+
+        if (e.type == EventType.MouseDown && e.button == 0 && isButtonsHovered)
+        {
+            e.Use();
+            HUDButtonsDrawer.Open();
+        }
+
+        y += elemH + GUIManager.S(5f);
+
         GUI.Label(new Rect(indent, y, width * 0.45f, elemH), Translate("Layout"), ThemeManager.SettingLabelStyle);
 
         Rect configBtnRect = new(width * 0.5f, y, width * 0.45f, elemH);

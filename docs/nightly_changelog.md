@@ -2,6 +2,7 @@
 
 ## Changelogs
 
+- Added On-Screen Button Supports
 
 ## Bugfixes
 

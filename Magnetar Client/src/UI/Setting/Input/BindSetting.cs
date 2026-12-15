@@ -274,4 +274,164 @@ public class BindSetting : Setting
             GUI.enabled = prevGUIEnabled;
         }
     }
+
+    #region Virtual Input (On-Screen Buttons)
+
+    private static readonly List<BindSetting> _activeVirtualBinds = new();
+    private bool _inVirtualList;
+    private int _virtualPressCount;
+    private bool _pendingVirtualDown;
+    private bool _pendingVirtualUp;
+    private bool _deferVirtualUp;
+
+    /// <summary>
+    /// True during the Update frame when a virtual on-screen button bound to this setting was pressed.
+    /// </summary>
+    internal bool VirtualDown { get; private set; }
+
+    /// <summary>
+    /// True while a virtual on-screen button bound to this setting is held down.
+    /// </summary>
+    internal bool VirtualHeld { get; private set; }
+
+    /// <summary>
+    /// True during the Update frame when a virtual on-screen button bound to this setting was released.
+    /// </summary>
+    internal bool VirtualUp { get; private set; }
+
+    /// <summary>
+    /// Latches a virtual press event (safe to call from OnGUI; promoted on the next Update frame).
+    /// </summary>
+    public void TriggerVirtualPress()
+    {
+        if (_virtualPressCount == 0)
+        {
+            _pendingVirtualDown = true;
+        }
+        _virtualPressCount++;
+        RegisterActiveVirtualBind();
+    }
+
+    /// <summary>
+    /// Latches a virtual release event (safe to call from OnGUI; promoted on the next Update frame).
+    /// </summary>
+    public void TriggerVirtualRelease()
+    {
+        if (_virtualPressCount <= 0) return;
+        _virtualPressCount--;
+        if (_virtualPressCount == 0)
+        {
+            _pendingVirtualUp = true;
+            RegisterActiveVirtualBind();
+        }
+    }
+
+    /// <summary>
+    /// Immediately clears any held or pending virtual input state for this setting.
+    /// </summary>
+    public void ResetVirtualInput()
+    {
+        if (_virtualPressCount > 0 || VirtualHeld || _pendingVirtualDown)
+        {
+            _virtualPressCount = 0;
+            _pendingVirtualDown = false;
+            _pendingVirtualUp = true;
+            RegisterActiveVirtualBind();
+        }
+    }
+
+    private void RegisterActiveVirtualBind()
+    {
+        if (_inVirtualList) return;
+        _inVirtualList = true;
+        _activeVirtualBinds.Add(this);
+    }
+
+    private bool AdvanceVirtualFrame()
+    {
+        VirtualDown = false;
+        VirtualUp = false;
+
+        if (_deferVirtualUp)
+        {
+            _deferVirtualUp = false;
+            VirtualUp = true;
+            VirtualHeld = _virtualPressCount > 0;
+            return VirtualDown || VirtualHeld || VirtualUp || _pendingVirtualDown || _pendingVirtualUp;
+        }
+
+        if (_pendingVirtualDown)
+        {
+            _pendingVirtualDown = false;
+            VirtualDown = true;
+            VirtualHeld = true;
+
+            if (_pendingVirtualUp)
+            {
+                // Ensure a same-frame press+release still gets 1 full Down+Held frame before Up
+                _pendingVirtualUp = false;
+                _deferVirtualUp = true;
+            }
+        }
+        else if (_pendingVirtualUp)
+        {
+            _pendingVirtualUp = false;
+            VirtualUp = true;
+            VirtualHeld = _virtualPressCount > 0;
+        }
+        else
+        {
+            VirtualHeld = _virtualPressCount > 0;
+        }
+
+        return VirtualDown || VirtualHeld || VirtualUp || _pendingVirtualDown || _pendingVirtualUp || _deferVirtualUp;
+    }
+
+    internal static void AdvanceAllVirtualFrames()
+    {
+        for (int i = _activeVirtualBinds.Count - 1; i >= 0; i--)
+        {
+            var bind = _activeVirtualBinds[i];
+            if (bind == null || !bind.AdvanceVirtualFrame())
+            {
+                if (bind != null) bind._inVirtualList = false;
+                _activeVirtualBinds.RemoveAt(i);
+            }
+        }
+    }
+
+    internal static bool IsListVirtuallyDown(List<KeyCode> keyCodes)
+    {
+        if (keyCodes == null) return false;
+        for (int i = 0; i < _activeVirtualBinds.Count; i++)
+        {
+            var b = _activeVirtualBinds[i];
+            if (b != null && b.VirtualDown && ReferenceEquals(b._bindKeys, keyCodes)) return true;
+        }
+        return false;
+    }
+
+    internal static bool IsListVirtuallyHeld(List<KeyCode> keyCodes)
+    {
+        if (keyCodes == null) return false;
+        for (int i = 0; i < _activeVirtualBinds.Count; i++)
+        {
+            var b = _activeVirtualBinds[i];
+            if (b != null && b.VirtualHeld && ReferenceEquals(b._bindKeys, keyCodes)) return true;
+        }
+        return false;
+    }
+
+    internal static bool IsListVirtuallyUp(List<KeyCode> keyCodes)
+    {
+        if (keyCodes == null) return false;
+        for (int i = 0; i < _activeVirtualBinds.Count; i++)
+        {
+            var b = _activeVirtualBinds[i];
+            if (b != null && b.VirtualUp && ReferenceEquals(b._bindKeys, keyCodes)) return true;
+        }
+        return false;
+    }
+
+    #endregion
 }

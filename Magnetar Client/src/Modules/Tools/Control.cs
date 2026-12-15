@@ -50,7 +50,7 @@ public class Control : Module
     {
         if (GameData.BoardInstanceIsNull) return;
 
-        if (GetKeyComboDown(ControlKey.BindKeys))
+        if (GetKeyComboDown(ControlKey))
         {
             var cast = Physics2D.Raycast(Mouse.Instance.MousePosition, new Vector2(0, 0));
             

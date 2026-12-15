@@ -27,12 +27,14 @@ public static class HUDManager
         public const string Group = "HUD";
         public const string ViewMain = "Controls";
         public const string ViewSelector = "Selector";
+        public const string ViewButtons = "Buttons";
     }
     
     public static bool IsInitialized { get; private set; }
     public static bool Enabled = true;
     public static bool forceShow { get; set; }
     public static bool IsSelectingElements => AnimationHandler.GetViewAlpha(Animation.Group, Animation.ViewSelector) > 0.001f;
+    public static bool IsManagingButtons => AnimationHandler.GetViewAlpha(Animation.Group, Animation.ViewButtons) > 0.001f;
     public static bool showBackground;
     public static bool useRgbFontColor;
 
@@ -45,6 +47,7 @@ public static class HUDManager
 
         AnimationHandler.SetViewImmediate(Animation.Group, Animation.ViewMain, 1.0f);
         AnimationHandler.SetViewImmediate(Animation.Group, Animation.ViewSelector, 0.0f);
+        AnimationHandler.SetViewImmediate(Animation.Group, Animation.ViewButtons, 0.0f);
 
         ServiceRegistry.Register(new HUDManagerService());
 
@@ -123,6 +126,7 @@ public static class HUDManager
         GUIStyle windowBgStyle = ThemeManager.SettingsWndowBgStyle;
 
         HUDSelectorDrawer.Render(windowBgStyle);
+        HUDButtonsDrawer.Render(windowBgStyle);
         HUDControlsDrawer.Render(windowBgStyle);
     }
 
@@ -138,7 +142,7 @@ public static class HUDManager
                 ExitLayoutMode();
                 e.Use();
             }
-            else if (ClientConfig.CurrentTab == TabType.HUD && IsSelectingElements && e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape)
+            else if (ClientConfig.CurrentTab == TabType.HUD && (IsSelectingElements || IsManagingButtons) && e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape)
             {
                 OnClose();
                 e.Use();
@@ -193,6 +197,14 @@ public static class HUDManager
         {
             if (element == null) continue;
 
+            if (element is OnScreenButtonElement btn)
+            {
+                string btnLabel = $"{Translate("Button")}: {btn.DisplayLabel}";
+                HUDRenderer.HudToggles.Options[element.Name] = btnLabel;
+                HUDRenderer.HudToggles.CustomNames[element.Name] = btnLabel;
+                continue;
+            }
+
             string translated = Translate(element.Name);
 
             HUDRenderer.HudToggles.Options[element.Name] = translated;
@@ -245,7 +257,7 @@ public static class HUDManager
         {
             if (ClientConfig.CurrentTab == TabType.HUD)
             {
-                return !HUDManager.forceShow && !HUDManager.IsSelectingElements;
+                return !HUDManager.forceShow && !HUDManager.IsSelectingElements && !HUDManager.IsManagingButtons;
             }
             return true;
         }
@@ -261,7 +273,7 @@ public static class HUDManager
                 return true;
             }
 
-            if (HUDManager.IsSelectingElements)
+            if (HUDManager.IsSelectingElements || HUDManager.IsManagingButtons)
             {
                 HUDManager.OnClose();
                 DrawSetting.ResetInputBind();
@@ -294,7 +306,8 @@ public static class HUDManager
                 Enabled = HUDManager.Enabled,
                 ShowBackground = HUDManager.showBackground,
                 UseRgbFontColor = HUDManager.useRgbFontColor,
-                SelectedElements = HUDRenderer.HudToggles?.SelectedValues?.ToList() ?? new List<string>()
+                SelectedElements = HUDRenderer.HudToggles?.SelectedValues?.ToList() ?? new List<string>(),
+                OnScreenButtons = OnScreenButtonManager.ExportAll()
             };
 
             if (HUDRenderer.Elements != null)
@@ -321,6 +334,17 @@ public static class HUDManager
 
             if (token["UseRgbFontColor"] != null) HUDManager.useRgbFontColor = token["UseRgbFontColor"].Value<bool>();
             else if (token["RgbFontColor"] != null) HUDManager.useRgbFontColor = token["RgbFontColor"].Value<bool>();
+
+            // 1.5 On-Screen Buttons (import before SelectedElements & Positions so they register in HUDRenderer)
+            if (token["OnScreenButtons"] != null)
+            {
+                var buttons = token["OnScreenButtons"].ToObject<List<OnScreenButtonData>>();
+                OnScreenButtonManager.ImportAll(buttons);
+            }
+            else
+            {
+                OnScreenButtonManager.ClearAll();
+            }
 
             // 2. Selected Elements
             JToken selectedToken = token["SelectedElements"] ?? token["SelectedHudElements"];
@@ -372,6 +396,7 @@ public static class HUDManager
             HUDManager.Enabled = true;
             HUDManager.showBackground = false;
             HUDManager.useRgbFontColor = false;
+            OnScreenButtonManager.ClearAll();
         }
     }
 
@@ -382,6 +407,7 @@ public static class HUDManager
         public bool UseRgbFontColor;
         public List<string> SelectedElements = new();
         public Dictionary<string, SaveLoadData.SimpleRect> Positions = new();
+        public List<OnScreenButtonData> OnScreenButtons = new();
     }
 
     #endregion

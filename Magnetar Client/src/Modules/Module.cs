@@ -329,9 +329,31 @@ public abstract class Module
     /// </summary>
     public static Dictionary<int, string> TranslateEnum<T>(bool enumKey = true) => TranslateEnum(typeof(T), enumKey);
 
+    public static bool GetKeyComboDown(BindSetting bind, bool ignoreGUI = false)
+    {
+        if (bind == null) return false;
+        if (!ignoreGUI && ClientConfig.InGUI) return false;
+        return bind.VirtualDown || GetKeyComboDown(bind.BindKeys, ignoreGUI);
+    }
+
+    public static bool GetKeyCombo(BindSetting bind, bool ignoreGUI = false)
+    {
+        if (bind == null) return false;
+        if (!ignoreGUI && ClientConfig.InGUI) return false;
+        return bind.VirtualHeld || GetKeyCombo(bind.BindKeys, ignoreGUI);
+    }
+
+    public static bool GetKeyComboUp(BindSetting bind, bool ignoreGUI = false)
+    {
+        if (bind == null) return false;
+        if (!ignoreGUI && ClientConfig.InGUI) return false;
+        return bind.VirtualUp || GetKeyComboUp(bind.BindKeys, ignoreGUI);
+    }
+
     public static bool GetKeyComboDown(List<KeyCode> keyCodes, bool ignoreGUI = false)
     {
         if (!ignoreGUI && ClientConfig.InGUI) return false;
+        if (BindSetting.IsListVirtuallyDown(keyCodes)) return true;
         if (keyCodes == null || keyCodes.Count == 0) return false;
 
         KeyCode triggerKey = keyCodes[keyCodes.Count - 1];
@@ -350,6 +372,7 @@ public abstract class Module
     public static bool GetKeyCombo(List<KeyCode> keyCodes, bool ignoreGUI = false)
     {
         if (!ignoreGUI && ClientConfig.InGUI) return false;
+        if (BindSetting.IsListVirtuallyHeld(keyCodes)) return true;
         if (keyCodes == null || keyCodes.Count == 0) return false;
 
         for (int i = 0; i < keyCodes.Count; i++)
@@ -365,6 +388,7 @@ public abstract class Module
     public static bool GetKeyComboUp(List<KeyCode> keyCodes, bool ignoreGUI = false)
     {
         if (!ignoreGUI && ClientConfig.InGUI) return false;
+        if (BindSetting.IsListVirtuallyUp(keyCodes)) return true;
         if (keyCodes == null || keyCodes.Count == 0) return false;
 
         KeyCode triggerKey = keyCodes[keyCodes.Count - 1];

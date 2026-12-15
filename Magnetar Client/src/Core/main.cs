@@ -120,6 +120,7 @@ public class Main
 
     internal void OnUpdate()
     {
+        UI.Setting.BindSetting.AdvanceAllVirtualFrames();
         LockUI.BlockKeys = false;
         if (!ClientConfig.InGUI && !UI.Setting.GameObjectPickerManager.IsPicking && Time.frameCount > UI.Setting.GameObjectPickerManager.PickEndFrame && LockUI.BlockCanvas)
         {

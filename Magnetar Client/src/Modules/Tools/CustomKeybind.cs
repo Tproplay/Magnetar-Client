@@ -332,33 +332,33 @@ public class CustomKeybind : Module
             if (!GameData.BoardInstanceIsNull && GameAPP.theGameStatus == GameStatus.InGame)
             {
                 // In Game Tools
-                if (PickUpShovel?.BindKeys?.Count > 0 && GetKeyComboDown(PickUpShovel.BindKeys) && Shovel.Instance != null)
+                if (GetKeyComboDown(PickUpShovel) && Shovel.Instance != null)
                     Shovel.Instance.OnClick(Mouse.Instance);
 
-                if (PickUpGlove?.BindKeys?.Count > 0 && GetKeyComboDown(PickUpGlove.BindKeys) && Glove.Instance != null)
+                if (GetKeyComboDown(PickUpGlove) && Glove.Instance != null)
                     Glove.Instance.OnClick(Mouse.Instance);
 
-                if (PickUpHammer?.BindKeys?.Count > 0 && GetKeyComboDown(PickUpHammer.BindKeys) && Hammer.Instance != null)
+                if (GetKeyComboDown(PickUpHammer) && Hammer.Instance != null)
                     Hammer.Instance.OnClick(Mouse.Instance);
 
-                if (PickUpWheel?.BindKeys?.Count > 0 && GetKeyComboDown(PickUpWheel.BindKeys) && GameData.WheelInstance != null)
+                if (GetKeyComboDown(PickUpWheel) && GameData.WheelInstance != null)
                     GameData.WheelInstance.OnClick(Mouse.Instance);
 
-                if (SlowMode?.BindKeys?.Count > 0 && GetKeyComboDown(SlowMode.BindKeys))
+                if (GetKeyComboDown(SlowMode))
                 {
                     TriggerSlowMode();
                 }
 
-                if (ShowPlantHP?.BindKeys?.Count > 0 && GetKeyComboDown(ShowPlantHP.BindKeys) && GameData.BoardInstance != null)
+                if (GetKeyComboDown(ShowPlantHP) && GameData.BoardInstance != null)
                     GameData.BoardInstance.ShowPlantHealth();
 
-                if (ShowZombieHP?.BindKeys?.Count > 0 && GetKeyComboDown(ShowZombieHP.BindKeys) && GameData.BoardInstance != null)
+                if (GetKeyComboDown(ShowZombieHP) && GameData.BoardInstance != null)
                     GameData.BoardInstance.ShowZombieHealth();
 
-                if (ShowBulletDamage?.BindKeys?.Count > 0 && GetKeyComboDown(ShowBulletDamage.BindKeys) && GameData.BoardInstance != null)
+                if (GetKeyComboDown(ShowBulletDamage) && GameData.BoardInstance != null)
                     GameData.BoardInstance.showBulletDamage = !GameData.BoardInstance.showBulletDamage;
 
-                if (ToggleUI?.BindKeys?.Count > 0 && GetKeyComboDown(ToggleUI.BindKeys))
+                if (GetKeyComboDown(ToggleUI))
                 {
                     ToggleUIVisibility();
                 }
@@ -366,7 +366,7 @@ public class CustomKeybind : Module
                 // Active Seed Slots (1 - 14)
                 for (int i = 0; i < SeedSlot.Count; i++)
                 {
-                    if (GetKeyComboDown(SeedSlot[i].BindKeys))
+                    if (GetKeyComboDown(SeedSlot[i]))
                     {
                         ClickSeedSlot(i);
                     }
@@ -379,30 +379,30 @@ public class CustomKeybind : Module
                 var puBoard = GameData.PuBoardInstance;
                 var puUi = puBoard.inGameUI;
 
-                if (PickUpShovel?.BindKeys?.Count > 0 && GetKeyComboDown(PickUpShovel.BindKeys) && puUi != null && puBoard.boardInput != null)
+                if (GetKeyComboDown(PickUpShovel) && puUi != null && puBoard.boardInput != null)
                 {
                     var shovel = puUi.GetComponentInChildren<Pu.Shovel>(false);
                     if (shovel != null && shovel.CanPick())
                         puBoard.boardInput.ChangeInputType(PuInput.InputType.Shovel, shovel);
                 }
 
-                if (PickUpGlove?.BindKeys?.Count > 0 && GetKeyComboDown(PickUpGlove.BindKeys) && puUi != null && puBoard.boardInput != null)
+                if (GetKeyComboDown(PickUpGlove) && puUi != null && puBoard.boardInput != null)
                 {
                     var glove = puUi.GetComponentInChildren<PuGlove>(false);
                     if (glove != null && glove.CanPick())
                         puBoard.boardInput.ChangeInputType(PuInput.InputType.Glove, glove);
                 }
 
-                if (ShowPlantHP?.BindKeys?.Count > 0 && GetKeyComboDown(ShowPlantHP.BindKeys))
+                if (GetKeyComboDown(ShowPlantHP))
                     puBoard.showPlantHealth = puBoard.showPlantHealth == 0 ? 1 : 0;
 
-                if (ShowZombieHP?.BindKeys?.Count > 0 && GetKeyComboDown(ShowZombieHP.BindKeys))
+                if (GetKeyComboDown(ShowZombieHP))
                     puBoard.showZombieHealth = !puBoard.showZombieHealth;
 
                 // Active Seed Slots (1 - 14)
                 for (int i = 0; i < SeedSlot.Count; i++)
                 {
-                    if (GetKeyComboDown(SeedSlot[i].BindKeys))
+                    if (GetKeyComboDown(SeedSlot[i]))
                     {
                         ClickSeedSlot(i);
                     }
@@ -420,7 +420,7 @@ public class CustomKeybind : Module
 
     private void HandleApplicationShortcuts()
     {
-        if (Fullscreen?.BindKeys?.Count > 0 && GetKeyComboDown(Fullscreen.BindKeys))
+        if (GetKeyComboDown(Fullscreen))
         {
             if (GameAPP.isFullScreen)
             {
@@ -433,12 +433,12 @@ public class CustomKeybind : Module
             GameAPP.isFullScreen = !GameAPP.isFullScreen;
         }
 
-        if (SmallWindow?.BindKeys?.Count > 0 && GetKeyComboDown(SmallWindow.BindKeys))
+        if (GetKeyComboDown(SmallWindow))
         {
             Screen.SetResolution(1280, 720, fullscreen: false);
         }
 
-        if (Ra2Sound?.BindKeys?.Count > 0 && GetKeyComboDown(Ra2Sound.BindKeys))
+        if (GetKeyComboDown(Ra2Sound))
         {
             if (GameAPP.config != null)
             {
@@ -740,22 +740,22 @@ public class CustomKeybind : Module
 
             if (keyCode == KeyCode.W && instance.MoveUp != null)
             {
-                __result = GetKeyCombo(instance.MoveUp.BindKeys);
+                __result = GetKeyCombo(instance.MoveUp);
                 return false;
             }
             if (keyCode == KeyCode.A && instance.MoveLeft != null)
             {
-                __result = GetKeyCombo(instance.MoveLeft.BindKeys);
+                __result = GetKeyCombo(instance.MoveLeft);
                 return false;
             }
             if (keyCode == KeyCode.S && instance.MoveDown != null)
             {
-                __result = GetKeyCombo(instance.MoveDown.BindKeys);
+                __result = GetKeyCombo(instance.MoveDown);
                 return false;
             }
             if (keyCode == KeyCode.D && instance.MoveRight != null)
             {
-                __result = GetKeyCombo(instance.MoveRight.BindKeys);
+                __result = GetKeyCombo(instance.MoveRight);
                 return false;
             }
 
@@ -770,22 +770,22 @@ public class CustomKeybind : Module
 
             if (keyCode == KeyCode.W && instance.MoveUp != null)
             {
-                __result = GetKeyComboDown(instance.MoveUp.BindKeys);
+                __result = GetKeyComboDown(instance.MoveUp);
                 return false;
             }
             if (keyCode == KeyCode.A && instance.MoveLeft != null)
             {
-                __result = GetKeyComboDown(instance.MoveLeft.BindKeys);
+                __result = GetKeyComboDown(instance.MoveLeft);
                 return false;
             }
             if (keyCode == KeyCode.S && instance.MoveDown != null)
             {
-                __result = GetKeyComboDown(instance.MoveDown.BindKeys);
+                __result = GetKeyComboDown(instance.MoveDown);
                 return false;
             }
             if (keyCode == KeyCode.D && instance.MoveRight != null)
             {
-                __result = GetKeyComboDown(instance.MoveRight.BindKeys);
+                __result = GetKeyComboDown(instance.MoveRight);
                 return false;
             }
 
@@ -821,7 +821,7 @@ public class CustomKeybind : Module
                 isResolvingKey = true;
                 try
                 {
-                    __result = GetKeyCombo(instance.AutoAim.BindKeys);
+                    __result = GetKeyCombo(instance.AutoAim);
                     return false;
                 }
                 finally
@@ -875,146 +875,146 @@ public class CustomKeybind : Module
                 // Gods Evolved
                 if (ShootingManagerBlockKeys && (key == KeyCode.LeftAlt || key == KeyCode.LeftShift) && instance.ToggleLucky != null)
                 {
-                    __result = GetKeyComboDown(instance.ToggleLucky.BindKeys);
+                    __result = GetKeyComboDown(instance.ToggleLucky);
                     return false;
                 }
 
                 // Pause & Cancel Menus
                 if (key == KeyCode.Escape && instance.CancelMenu != null)
                 {
-                    __result = GetKeyComboDown(instance.CancelMenu.BindKeys);
+                    __result = GetKeyComboDown(instance.CancelMenu);
                     return false;
                 }
                 if (key == KeyCode.Space && instance.PauseGame != null)
                 {
-                    __result = GetKeyComboDown(instance.PauseGame.BindKeys);
+                    __result = GetKeyComboDown(instance.PauseGame);
                     return false;
                 }
 
                 // Inventory & Plant Preview
                 if (key == KeyCode.B && instance.OpenBag != null)
                 {
-                    __result = GetKeyComboDown(instance.OpenBag.BindKeys);
+                    __result = GetKeyComboDown(instance.OpenBag);
                     return false;
                 }
                 if (key == KeyCode.R && instance.RotatePlant != null)
                 {
-                    __result = GetKeyComboDown(instance.RotatePlant.BindKeys);
+                    __result = GetKeyComboDown(instance.RotatePlant);
                     return false;
                 }
                 if (key == KeyCode.V && instance.ZombieGlove != null)
                 {
-                    __result = GetKeyComboDown(instance.ZombieGlove.BindKeys);
+                    __result = GetKeyComboDown(instance.ZombieGlove);
                     return false;
                 }
                 if (key == KeyCode.E && instance.CoffeeBean != null)
                 {
-                    __result = GetKeyComboDown(instance.CoffeeBean.BindKeys);
+                    __result = GetKeyComboDown(instance.CoffeeBean);
                     return false;
                 }
 
                 // Rhythm Game Tracks
                 if (key == KeyCode.S && instance.Rhythm1 != null)
                 {
-                    __result = GetKeyComboDown(instance.Rhythm1.BindKeys);
+                    __result = GetKeyComboDown(instance.Rhythm1);
                     return false;
                 }
                 if (key == KeyCode.D && instance.Rhythm2 != null)
                 {
-                    __result = GetKeyComboDown(instance.Rhythm2.BindKeys);
+                    __result = GetKeyComboDown(instance.Rhythm2);
                     return false;
                 }
                 if (key == KeyCode.J && instance.Rhythm3 != null)
                 {
-                    __result = GetKeyComboDown(instance.Rhythm3.BindKeys);
+                    __result = GetKeyComboDown(instance.Rhythm3);
                     return false;
                 }
                 if (key == KeyCode.K && instance.Rhythm4 != null)
                 {
-                    __result = GetKeyComboDown(instance.Rhythm4.BindKeys);
+                    __result = GetKeyComboDown(instance.Rhythm4);
                     return false;
                 }
 
                 // Rhythm Game Editor Navigation
                 if (key == KeyCode.RightArrow && instance.RhythmStepBackward != null)
                 {
-                    __result = GetKeyComboDown(instance.RhythmStepBackward.BindKeys);
+                    __result = GetKeyComboDown(instance.RhythmStepBackward);
                     return false;
                 }
                 if ((key == KeyCode.Delete || key == KeyCode.Backspace) && instance.RhythmDeleteNote != null)
                 {
-                    __result = GetKeyComboDown(instance.RhythmDeleteNote.BindKeys);
+                    __result = GetKeyComboDown(instance.RhythmDeleteNote);
                     return false;
                 }
 
                 // Almanac & Data Menus
                 if (key == KeyCode.U && instance.AlmanacLookMix != null)
                 {
-                    __result = GetKeyComboDown(instance.AlmanacLookMix.BindKeys);
+                    __result = GetKeyComboDown(instance.AlmanacLookMix);
                     return false;
                 }
                 if (key == KeyCode.C && instance.CheckPlantAlmanac != null)
                 {
-                    __result = GetKeyComboDown(instance.CheckPlantAlmanac.BindKeys);
+                    __result = GetKeyComboDown(instance.CheckPlantAlmanac);
                     return false;
                 }
                 if (key == KeyCode.H && instance.LookPlantData != null)
                 {
-                    __result = GetKeyComboDown(instance.LookPlantData.BindKeys);
+                    __result = GetKeyComboDown(instance.LookPlantData);
                     return false;
                 }
 
                 // Dialog Choices (1 - 5 + Confirm)
                 if (key == KeyCode.Alpha1 && instance.Choice1 != null)
                 {
-                    __result = GetKeyComboDown(instance.Choice1.BindKeys);
+                    __result = GetKeyComboDown(instance.Choice1);
                     return false;
                 }
                 if (key == KeyCode.Alpha2 && instance.Choice2 != null)
                 {
-                    __result = GetKeyComboDown(instance.Choice2.BindKeys);
+                    __result = GetKeyComboDown(instance.Choice2);
                     return false;
                 }
                 if (key == KeyCode.Alpha3 && instance.Choice3 != null)
                 {
-                    __result = GetKeyComboDown(instance.Choice3.BindKeys);
+                    __result = GetKeyComboDown(instance.Choice3);
                     return false;
                 }
                 if (key == KeyCode.Alpha4 && instance.Choice4 != null)
                 {
-                    __result = GetKeyComboDown(instance.Choice4.BindKeys);
+                    __result = GetKeyComboDown(instance.Choice4);
                     return false;
                 }
                 if (key == KeyCode.Alpha5 && instance.Choice5 != null)
                 {
-                    __result = GetKeyComboDown(instance.Choice5.BindKeys);
+                    __result = GetKeyComboDown(instance.Choice5);
                     return false;
                 }
                 if (key == KeyCode.Space && instance.ChoiceConfirm != null)
                 {
-                    __result = GetKeyComboDown(instance.ChoiceConfirm.BindKeys);
+                    __result = GetKeyComboDown(instance.ChoiceConfirm);
                     return false;
                 }
 
                 // PvP Actions
                 if (key == KeyCode.O && instance.PvPP1Action != null)
                 {
-                    __result = GetKeyComboDown(instance.PvPP1Action.BindKeys);
+                    __result = GetKeyComboDown(instance.PvPP1Action);
                     return false;
                 }
                 if (key == KeyCode.I && instance.PvPP2Action != null)
                 {
-                    __result = GetKeyComboDown(instance.PvPP2Action.BindKeys);
+                    __result = GetKeyComboDown(instance.PvPP2Action);
                     return false;
                 }
                 if (key == KeyCode.Y && instance.PvPSwitchCards2 != null)
                 {
-                    __result = GetKeyComboDown(instance.PvPSwitchCards2.BindKeys);
+                    __result = GetKeyComboDown(instance.PvPSwitchCards2);
                     return false;
                 }
                 if (key == KeyCode.Return && instance.PvPConfirm != null)
                 {
-                    __result = GetKeyComboDown(instance.PvPConfirm.BindKeys);
+                    __result = GetKeyComboDown(instance.PvPConfirm);
                     return false;
                 }
             }
@@ -1038,22 +1038,22 @@ public class CustomKeybind : Module
                 // Rhythm Game Note Release (Tracks 1 - 4)
                 if (key == KeyCode.S && instance.Rhythm1 != null)
                 {
-                    __result = GetKeyComboUp(instance.Rhythm1.BindKeys);
+                    __result = GetKeyComboUp(instance.Rhythm1);
                     return false;
                 }
                 if (key == KeyCode.D && instance.Rhythm2 != null)
                 {
-                    __result = GetKeyComboUp(instance.Rhythm2.BindKeys);
+                    __result = GetKeyComboUp(instance.Rhythm2);
                     return false;
                 }
                 if (key == KeyCode.J && instance.Rhythm3 != null)
                 {
-                    __result = GetKeyComboUp(instance.Rhythm3.BindKeys);
+                    __result = GetKeyComboUp(instance.Rhythm3);
                     return false;
                 }
                 if (key == KeyCode.K && instance.Rhythm4 != null)
                 {
-                    __result = GetKeyComboUp(instance.Rhythm4.BindKeys);
+                    __result = GetKeyComboUp(instance.Rhythm4);
                     return false;
                 }
             }

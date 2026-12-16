@@ -159,6 +159,16 @@ public class TooltipTheme
 }
 
 [Serializable]
+public class ScreenSpaceTheme
+{
+    [JsonProperty("background color", NullValueHandling = NullValueHandling.Ignore)]
+    public ColorState BackgroundColor { get; set; }
+
+    [JsonProperty("border color", NullValueHandling = NullValueHandling.Ignore)]
+    public string BorderColor { get; set; }
+}
+
+[Serializable]
 public class SectionSettingTheme
 {
     [JsonProperty("group header", NullValueHandling = NullValueHandling.Ignore)]
@@ -248,6 +258,9 @@ public class ThemeDefinition
 
     [JsonProperty("Tooltip", NullValueHandling = NullValueHandling.Ignore)]
     public TooltipTheme Tooltip { get; set; }
+
+    [JsonProperty("ScreenSpace", NullValueHandling = NullValueHandling.Ignore)]
+    public ScreenSpaceTheme ScreenSpace { get; set; }
 }
 #endregion
 
@@ -272,6 +285,9 @@ public static class ThemeData
     public static Color SeparatorColor { get; set; }
     public static Color RichTextColor { get; set; }
     public static Color TooltipBorderColor { get; set; }
+    public static Color ScreenSpaceBgNormal { get; set; }
+    public static Color ScreenSpaceBgHover { get; set; }
+    public static Color ScreenSpaceBorderColor { get; set; }
 
     // --- Hardcoded Default Theme ---
     public static readonly ThemeDefinition InternalDefaultTheme = new()
@@ -393,6 +409,11 @@ public static class ThemeData
             Text = "#FFFFFFFF",
             BackgroundColor = "#141414F0",
             BorderColor = "#FF3D3DFF"
+        },
+        ScreenSpace = new ScreenSpaceTheme
+        {
+            BackgroundColor = new ColorState("#FF3D3D38", "#FF3D3D60"),
+            BorderColor = "#FF3D3DF0"
         }
     };
 
@@ -516,6 +537,11 @@ public static class ThemeData
             Text = "#E6EDF3FF",
             BackgroundColor = "#11141BF0",
             BorderColor = "#8B0FFFFF"
+        },
+        ScreenSpace = new ScreenSpaceTheme
+        {
+            BackgroundColor = new ColorState("#8B0FFF38", "#8B0FFF60"),
+            BorderColor = "#8B0FFFF0"
         }
     };
 

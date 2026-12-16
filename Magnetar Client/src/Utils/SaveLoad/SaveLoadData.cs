@@ -153,6 +153,18 @@ public static class SaveLoadData
         if (setting is IntSetting i) return i.Value;
         if (setting is Vector2Setting v2) return new float[] { v2.Value.x, v2.Value.y };
         if (setting is Vector3Setting v3) return new float[] { v3.Value.x, v3.Value.y, v3.Value.z };
+        if (setting is WorldPointSetting wp) return new float[] { wp.Value.x, wp.Value.y };
+        if (setting is WorldLineSetting wl) return new float[] { wl.Value.Start.x, wl.Value.Start.y, wl.Value.End.x, wl.Value.End.y };
+        if (setting is WorldBoxSetting wb) return new float[] { wb.Value.Center.x, wb.Value.Center.y, wb.Value.Size.x, wb.Value.Size.y };
+        if (setting is WorldPointListSetting wpl)
+        {
+            var pts = new List<float[]>(wpl.Value?.Count ?? 0);
+            if (wpl.Value != null)
+            {
+                foreach (var p in wpl.Value) pts.Add(new float[] { p.x, p.y });
+            }
+            return pts;
+        }
         if (setting is StyleSetting style)
         {
             var dict = new Dictionary<string, object>();
@@ -239,6 +251,38 @@ public static class SaveLoadData
                 string jsonStr = JsonConvert.SerializeObject(rawValue);
                 float[] arr = JsonConvert.DeserializeObject<float[]>(jsonStr);
                 if (arr != null && arr.Length >= 3) v3.Value = new Vector3(arr[0], arr[1], arr[2]);
+            }
+            else if (setting is WorldPointSetting wp)
+            {
+                string jsonStr = JsonConvert.SerializeObject(rawValue);
+                float[] arr = JsonConvert.DeserializeObject<float[]>(jsonStr);
+                if (arr != null && arr.Length >= 2) wp.Value = new Vector2(arr[0], arr[1]);
+            }
+            else if (setting is WorldLineSetting wl)
+            {
+                string jsonStr = JsonConvert.SerializeObject(rawValue);
+                float[] arr = JsonConvert.DeserializeObject<float[]>(jsonStr);
+                if (arr != null && arr.Length >= 4) wl.Value = new WorldLine(new Vector2(arr[0], arr[1]), new Vector2(arr[2], arr[3]));
+            }
+            else if (setting is WorldBoxSetting wb)
+            {
+                string jsonStr = JsonConvert.SerializeObject(rawValue);
+                float[] arr = JsonConvert.DeserializeObject<float[]>(jsonStr);
+                if (arr != null && arr.Length >= 4) wb.Value = new WorldBox(new Vector2(arr[0], arr[1]), new Vector2(arr[2], arr[3]));
+            }
+            else if (setting is WorldPointListSetting wpl)
+            {
+                string jsonStr = JsonConvert.SerializeObject(rawValue);
+                var rawPts = JsonConvert.DeserializeObject<List<float[]>>(jsonStr);
+                if (rawPts != null)
+                {
+                    var pts = new List<Vector2>(rawPts.Count);
+                    foreach (var arr in rawPts)
+                    {
+                        if (arr != null && arr.Length >= 2) pts.Add(new Vector2(arr[0], arr[1]));
+                    }
+                    if (pts.Count > 0) wpl.Value = pts;
+                }
             }
             else if (setting is StyleSetting style)
             {

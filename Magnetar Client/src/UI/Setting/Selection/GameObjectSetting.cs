@@ -16,7 +16,7 @@ namespace Magnetar_Client.UI.Setting;
 /// <summary>
 /// Abstract base class defining common state, matching rules, and UI rendering for lawn object selector settings.
 /// </summary>
-public abstract class GameObjectSettingBase : Setting
+public abstract class GameObjectSettingBase : ScreenSpaceSetting
 {
     private static readonly Regex CloneSuffixRegex = new(@"\s*\([Cc]lone\)", RegexOptions.Compiled);
 
@@ -57,10 +57,11 @@ public abstract class GameObjectSettingBase : Setting
     /// </summary>
     public override bool CanReset => HasSelection;
 
-    /// <summary>
-    /// Indicates whether this setting is currently active in the lawn picker.
-    /// </summary>
-    public override bool IsFocused => GameObjectPickerManager.ActiveSetting == this;
+    /// <inheritdoc/>
+    public override bool ShowBannerActions => false;
+
+    /// <inheritdoc/>
+    protected override string ActionButtonText => IsFocused ? Translate("Cancel") : Translate("Pick");
 
     /// <summary>
     /// Formats a GameObject reference as: "Name (x, y)" without the "(clone)" suffix.
@@ -150,109 +151,30 @@ public abstract class GameObjectSettingBase : Setting
     public abstract void ClearSelection();
 
     /// <summary>
-    /// Returns the formatted display text representing the current selection.
-    /// </summary>
-    public abstract string GetDisplayText();
-
-    /// <summary>
     /// Resets the setting back to its cleared state.
     /// </summary>
     public override void Reset() => ClearSelection();
 
-    /// <summary>
-    /// Renders the setting row in the module settings window.
-    /// </summary>
-    /// <param name="y">Reference to the current vertical layout offset.</param>
-    /// <param name="width">The total width available for rendering this row.</param>
-    public override void Draw(ref float y, float width)
+    public override string GetBannerText()
     {
-        Event e = Event.current;
-        bool isCurrentlyPicking = GameObjectPickerManager.ActiveSetting == this;
-
-        bool prevGUIEnabled = GUI.enabled;
-        if (IsDisabled)
+        string typeName = TargetType != null ? TargetType.Name : "GameObject";
+        if (typeName.Equals("Pumpiner", StringComparison.OrdinalIgnoreCase))
         {
-            if (isCurrentlyPicking)
-            {
-                GameObjectPickerManager.CancelPicking();
-                isCurrentlyPicking = false;
-            }
-            GUI.enabled = false;
+            typeName = "Pumpkin Chest";
+        }
+        else if (typeName.Equals("EndPumpiner", StringComparison.OrdinalIgnoreCase))
+        {
+            typeName = "Ender Pumpkin Chest";
         }
 
-        try
-        {
-            float elemH = ClientConfig.elementHeight;
-            float indent = ClientConfig.indent;
-            float gap = SettingValues.Gap;
-            float resetBtnW = SettingValues.ResetButtonW;
-            float pickBtnW = GUIManager.S(64f);
-
-            float totalControlW = Mathf.Min(ClientConfig.SettingWidth * 1.55f, width * 0.60f);
-            float rightEdge = width - indent;
-
-            // 1. Reset button (rightmost)
-            Rect resetRect = new(rightEdge - resetBtnW, y, resetBtnW, elemH);
-            rightEdge -= resetBtnW + gap;
-
-            // 2. Pick / Cancel button
-            Rect pickRect = new(rightEdge - pickBtnW, y, pickBtnW, elemH);
-            rightEdge -= pickBtnW + gap;
-
-            // 3. Summary display box
-            float summaryLeft = width - indent - totalControlW;
-            float summaryW = Mathf.Max(GUIManager.S(80f), rightEdge - summaryLeft);
-            Rect summaryRect = new(rightEdge - summaryW, y, summaryW, elemH);
-
-            // 4. Label (left side)
-            float labelW = Mathf.Max(width * 0.30f, summaryRect.x - indent - gap);
-            Rect labelRect = new(indent, y, labelW, elemH);
-
-            // Draw label
-            DrawLabel(labelRect, DisplayName);
-
-            // Draw summary box
-            string displayText = GetDisplayText();
-            GUI.Box(summaryRect, displayText, ThemeManager.SettingOff);
-
-            // Click summary box to toggle picking
-            if (GUI.enabled && e.type == EventType.MouseDown && e.button == 0 && summaryRect.Contains(e.mousePosition))
-            {
-                Input.ResetInputAxes();
-                if (isCurrentlyPicking) GameObjectPickerManager.CancelPicking();
-                else GameObjectPickerManager.StartPicking(this);
-                e.Use();
-            }
-
-            // Draw Pick / Cancel button
-            string pickBtnText = isCurrentlyPicking ? Translate("Cancel") : Translate("Pick");
-            GUIStyle pickBtnStyle = isCurrentlyPicking ? ThemeManager.SettingOn : ThemeManager.SettingOff;
-
-            GUI.Box(pickRect, pickBtnText, pickBtnStyle);
-            if (GUI.enabled && e.type == EventType.MouseDown && e.button == 0 && pickRect.Contains(e.mousePosition))
-            {
-                Input.ResetInputAxes();
-                if (isCurrentlyPicking) GameObjectPickerManager.CancelPicking();
-                else GameObjectPickerManager.StartPicking(this);
-                e.Use();
-            }
-
-            // Draw Reset button
-            if (CanReset)
-            {
-                if (DrawResetButton(resetRect))
-                {
-                    ClearSelection();
-                }
-            }
-
-            y += elemH + ClientConfig.spacing;
-        }
-        finally
-        {
-            GUI.enabled = prevGUIEnabled;
-        }
+        return $"{Translate("Picking")}: {DisplayName} ({typeName})  |  {Translate("Left-Click: Select")}  |  {Translate("Right-Click / ESC: Cancel")}";
     }
+
+    public override void OnSessionStart() => GameObjectPickerManager.OnPickerSessionStart();
+    public override void OnSessionUpdate() => GameObjectPickerManager.OnPickerSessionUpdate(this);
+    public override void OnSessionDrawOverlay() => GameObjectPickerManager.OnPickerDrawOverlay(this);
+    public override void OnSessionCancel() => GameObjectPickerManager.OnPickerSessionEnd();
+    public override void OnSessionConfirm() => GameObjectPickerManager.OnPickerSessionEnd();
 }
 
 /// <summary>

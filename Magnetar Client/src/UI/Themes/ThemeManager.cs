@@ -45,6 +45,9 @@ public static class ThemeManager
     public static Color SeparatorColor => ThemeData.SeparatorColor;
     public static Color RichTextColor => ThemeData.RichTextColor;
     public static Color TooltipBorderColor => ThemeData.TooltipBorderColor;
+    public static Color ScreenSpaceBgNormal => ThemeData.ScreenSpaceBgNormal;
+    public static Color ScreenSpaceBgHover => ThemeData.ScreenSpaceBgHover;
+    public static Color ScreenSpaceBorderColor => ThemeData.ScreenSpaceBorderColor;
 
     public static Dictionary<string, ThemeDefinition> LoadedThemes => ThemeData.LoadedThemes;
     public static ThemeDefinition InternalDefaultTheme => ThemeData.InternalDefaultTheme;
@@ -416,6 +419,13 @@ public static class ThemeManager
         TooltipStyle.hover.background = tooltipBgTex;
         TooltipBorderStyle.normal.background = tooltipBorderTex;
         ThemeData.TooltipBorderColor = tooltipBorder;
+
+        // 12. ScreenSpace
+        var ssBg = ThemeData.ResolveState(theme.ScreenSpace?.BackgroundColor, d.ScreenSpace.BackgroundColor);
+        Color ssBorder = ThemeData.ParseColor(theme.ScreenSpace?.BorderColor ?? theme.CategoryModuleOn?.BackgroundColor?.Normal, d.ScreenSpace.BorderColor);
+        ThemeData.ScreenSpaceBgNormal = ssBg.normal;
+        ThemeData.ScreenSpaceBgHover = ssBg.hover;
+        ThemeData.ScreenSpaceBorderColor = ssBorder;
 
         // Update Runtime Colors on ThemeData
         var catModOffBg = ThemeData.ResolveState(theme.CategoryModuleOff?.BackgroundColor, d.CategoryModuleOff.BackgroundColor);

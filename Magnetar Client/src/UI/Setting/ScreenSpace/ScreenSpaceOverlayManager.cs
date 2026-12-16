@@ -4,6 +4,7 @@ using Magnetar_Client.Core;
 using Magnetar_Client.UI.Themes;
 using Magnetar_Client.UI.WindowDrawing;
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using static Magnetar_Client.Utils.Translator;
@@ -25,6 +26,27 @@ public static class ScreenSpaceOverlayManager
     private static int _sessionStartFrame;
     private static float _sessionStartTime;
     private static EventSystem _suppressedEventSystem;
+    private static readonly List<WeakReference<ScreenSpaceSetting>> _previewSettings = new();
+
+    public static void RegisterPreviewSetting(ScreenSpaceSetting setting)
+    {
+        if (setting == null) return;
+        lock (_previewSettings)
+        {
+            for (int i = _previewSettings.Count - 1; i >= 0; i--)
+            {
+                if (!_previewSettings[i].TryGetTarget(out var target) || target == null)
+                {
+                    _previewSettings.RemoveAt(i);
+                }
+                else if (ReferenceEquals(target, setting))
+                {
+                    return;
+                }
+            }
+            _previewSettings.Add(new WeakReference<ScreenSpaceSetting>(setting));
+        }
+    }
 
     /// <summary>
     /// Gets the frame index when the last overlay session completed or cancelled, used to suppress click bleed-through.
@@ -200,14 +222,16 @@ public static class ScreenSpaceOverlayManager
 
     private static void DrawOverlay()
     {
-        if (!IsActive || ActiveSetting == null) return;
-
         Matrix4x4 prevMatrix = GUI.matrix;
         Color prevColor = GUI.color;
         GUI.matrix = Matrix4x4.identity;
 
         try
         {
+            DrawActivePreviews();
+
+            if (!IsActive || ActiveSetting == null) return;
+
             ActiveSetting.OnSessionDrawOverlay();
             DrawTopBanner(ActiveSetting);
         }
@@ -222,63 +246,115 @@ public static class ScreenSpaceOverlayManager
         }
     }
 
+    private static void DrawActivePreviews()
+    {
+        List<ScreenSpaceSetting> toDraw = null;
+        lock (_previewSettings)
+        {
+            for (int i = _previewSettings.Count - 1; i >= 0; i--)
+            {
+                if (!_previewSettings[i].TryGetTarget(out var s) || s == null)
+                {
+                    _previewSettings.RemoveAt(i);
+                    continue;
+                }
+
+                if (s.SupportsPreviewToggle && s.ShowPreview && s.IsVisible && !ReferenceEquals(s, ActiveSetting))
+                {
+                    toDraw ??= new List<ScreenSpaceSetting>();
+                    toDraw.Add(s);
+                }
+            }
+        }
+
+        if (toDraw == null) return;
+        for (int i = 0; i < toDraw.Count; i++)
+        {
+            toDraw[i].DrawPreviewOverlay();
+        }
+    }
+
     private static void DrawTopBanner(ScreenSpaceSetting setting)
     {
         Color border = setting.GetOverlayBorderColor();
         if (border.a < 0.1f) border = new Color(0.2f, 0.8f, 0.2f, 1f);
 
-        float bannerW = Mathf.Min(Screen.width - 24f, GUIManager.S(760f));
+        float pad = GUIManager.S(8f);
+        float btnH = GUIManager.S(28f);
         float bannerH = GUIManager.S(38f);
-        float bannerX = (Screen.width - bannerW) * 0.5f;
-        float bannerY = GUIManager.S(20f);
-        Rect bannerRect = new(bannerX, bannerY, bannerW, bannerH);
-        CurrentBannerRect = bannerRect;
-
-        ScreenSpaceDrawing.DrawRectFill(bannerRect, new Color(0.08f, 0.08f, 0.12f, 0.94f));
-        ScreenSpaceDrawing.DrawRectBorder(bannerRect, border, 2f);
 
         if (setting.ShowBannerActions)
         {
-            float btnW = GUIManager.S(76f);
-            float btnH = bannerH - GUIManager.S(10f);
-            float pad = GUIManager.S(8f);
+            float removeW = setting.SupportsRemoveVertex ? GUIManager.S(118f) : 0f;
+            float displayW = setting.SupportsPreviewToggle ? GUIManager.S(112f) : 0f;
+            float doneW = GUIManager.S(76f);
+
+            float bannerW = pad * 2f + doneW
+                + (setting.SupportsPreviewToggle ? displayW + pad : 0f)
+                + (setting.SupportsRemoveVertex ? removeW + pad : 0f);
+            float bannerX = (Screen.width - bannerW) * 0.5f;
+            float bannerY = GUIManager.S(20f);
+            Rect bannerRect = new(bannerX, bannerY, bannerW, bannerH);
+            CurrentBannerRect = bannerRect;
+
+            ScreenSpaceDrawing.DrawRectFill(bannerRect, new Color(0.08f, 0.08f, 0.12f, 0.94f));
+            ScreenSpaceDrawing.DrawRectBorder(bannerRect, border, 2f);
+
             float btnY = bannerY + (bannerH - btnH) * 0.5f;
-
-            Rect cancelRect = new(bannerRect.xMax - pad - btnW, btnY, btnW, btnH);
-            Rect doneRect = new(cancelRect.x - pad - btnW, btnY, btnW, btnH);
-            Rect textRect = new(bannerRect.x + pad, bannerY, Mathf.Max(80f, doneRect.x - bannerRect.x - pad * 2f), bannerH);
-
-            GUI.Label(textRect, setting.GetBannerText(), ScreenSpaceDrawing.BannerLabelStyle);
+            float cursorX = bannerX + pad;
 
             Event e = Event.current;
             Vector2 mp = e != null ? e.mousePosition : Vector2.zero;
 
-            bool hoverDone = doneRect.Contains(mp);
-            ScreenSpaceDrawing.DrawRectFill(doneRect, hoverDone ? ThemeData.ScreenSpaceBgHover : new Color(0.16f, 0.55f, 0.28f, 0.85f));
-            ScreenSpaceDrawing.DrawRectBorder(doneRect, border, 1f);
-            GUI.Label(doneRect, Translate("Done"), ScreenSpaceDrawing.FloatingLabelStyle);
-
-            bool hoverCancel = cancelRect.Contains(mp);
-            ScreenSpaceDrawing.DrawRectFill(cancelRect, hoverCancel ? new Color(0.75f, 0.22f, 0.22f, 0.9f) : new Color(0.35f, 0.15f, 0.15f, 0.85f));
-            ScreenSpaceDrawing.DrawRectBorder(cancelRect, border, 1f);
-            GUI.Label(cancelRect, Translate("Cancel"), ScreenSpaceDrawing.FloatingLabelStyle);
-
-            if (e != null && e.type == EventType.MouseDown && e.button == 0)
+            if (setting.SupportsRemoveVertex)
             {
-                if (hoverDone)
+                Rect removeRect = new(cursorX, btnY, removeW, btnH);
+                cursorX += removeW + pad;
+
+                GUI.Box(removeRect, Translate("Remove Vertex"),
+                    setting.RemoveVertexMode ? ThemeManager.SettingOn : ThemeManager.SettingOff);
+
+                if (e != null && e.type == EventType.MouseDown && e.button == 0 && removeRect.Contains(mp))
                 {
                     e.Use();
-                    ConfirmSession();
+                    setting.RemoveVertexMode = !setting.RemoveVertexMode;
                 }
-                else if (hoverCancel)
+            }
+
+            if (setting.SupportsPreviewToggle)
+            {
+                Rect displayRect = new(cursorX, btnY, displayW, btnH);
+                cursorX += displayW + pad;
+
+                GUI.Box(displayRect, Translate("Display Area"),
+                    setting.ShowPreview ? ThemeManager.SettingOn : ThemeManager.SettingOff);
+
+                if (e != null && e.type == EventType.MouseDown && e.button == 0 && displayRect.Contains(mp))
                 {
                     e.Use();
-                    CancelSession();
+                    setting.ShowPreview = !setting.ShowPreview;
                 }
+            }
+
+            Rect doneRect = new(cursorX, btnY, doneW, btnH);
+            GUI.Box(doneRect, Translate("Done"), ThemeManager.SettingOff);
+
+            if (e != null && e.type == EventType.MouseDown && e.button == 0 && doneRect.Contains(mp))
+            {
+                e.Use();
+                ConfirmSession();
             }
         }
         else
         {
+            float bannerW = Mathf.Min(Screen.width - 24f, GUIManager.S(760f));
+            float bannerX = (Screen.width - bannerW) * 0.5f;
+            float bannerY = GUIManager.S(20f);
+            Rect bannerRect = new(bannerX, bannerY, bannerW, bannerH);
+            CurrentBannerRect = bannerRect;
+
+            ScreenSpaceDrawing.DrawRectFill(bannerRect, new Color(0.08f, 0.08f, 0.12f, 0.94f));
+            ScreenSpaceDrawing.DrawRectBorder(bannerRect, border, 2f);
             GUI.Label(bannerRect, setting.GetBannerText(), ScreenSpaceDrawing.BannerLabelStyle);
         }
     }

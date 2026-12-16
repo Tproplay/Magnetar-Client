@@ -143,18 +143,17 @@ public class WorldLineSetting : WorldShapeSetting<WorldLine>
         Color lineColor = bodyHovered ? Color.Lerp(border, Color.white, 0.3f) : border;
         ScreenSpaceDrawing.DrawLine(sScreen, eScreen, lineColor, bodyHovered ? 3f : 2f);
 
+        if (!isEditing) return;
+
         float handleSize = GUIManager.S(HandleDrawSizePx);
         ScreenSpaceDrawing.DrawHandle(sScreen, handleSize, GetOverlayBgColor(startHovered), border);
         ScreenSpaceDrawing.DrawHandle(eScreen, handleSize, GetOverlayBgColor(endHovered), border);
 
-        if (isEditing)
+        Vector2 midScreen = (sScreen + eScreen) * 0.5f;
+        if (bodyHovered)
         {
-            Vector2 midScreen = (sScreen + eScreen) * 0.5f;
-            if (bodyHovered)
-            {
-                ScreenSpaceDrawing.DrawHandle(midScreen, handleSize * 0.85f, GetOverlayBgColor(true), border);
-            }
-            ScreenSpaceDrawing.DrawPillLabel(midScreen, $"{GetDisplayText()}  ({line.Length:0.##}u)", border);
+            ScreenSpaceDrawing.DrawHandle(midScreen, handleSize * 0.85f, GetOverlayBgColor(true), border);
         }
+        ScreenSpaceDrawing.DrawPillLabel(midScreen, $"{GetDisplayText()}  ({line.Length:0.##}u)", border);
     }
 }

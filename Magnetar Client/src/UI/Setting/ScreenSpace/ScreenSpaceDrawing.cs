@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Magnetar_Client.Core;
 using Magnetar_Client.UI.Themes;
 using UnityEngine;
@@ -20,6 +21,20 @@ public static class ScreenSpaceDrawing
                 _swatchStyle.normal.background = ThemeData.GetTex(Color.white);
             }
             return _swatchStyle;
+        }
+    }
+
+    private static GUIStyle _circleStyle;
+    public static GUIStyle CircleStyle
+    {
+        get
+        {
+            if (_circleStyle == null || _circleStyle.normal.background == null)
+            {
+                _circleStyle = new GUIStyle();
+                _circleStyle.normal.background = ThemeData.GetCircleTex(Color.white);
+            }
+            return _circleStyle;
         }
     }
 
@@ -112,12 +127,86 @@ public static class ScreenSpaceDrawing
         GUI.matrix = prevMatrix;
     }
 
-    public static void DrawHandle(Vector2 screenPos, float size, Color fill, Color border, float borderThickness = 1.5f)
+    public static void DrawHandle(Vector2 screenPos, float size, Color fill, Color border, float borderThickness = 2f)
     {
-        float half = size * 0.5f;
-        Rect r = new(screenPos.x - half, screenPos.y - half, size, size);
-        DrawRectFill(r, fill);
-        DrawRectBorder(r, border, borderThickness);
+        Color prev = GUI.color;
+
+        float outerHalf = size * 0.5f;
+        GUI.color = border;
+        GUI.Box(new Rect(screenPos.x - outerHalf, screenPos.y - outerHalf, size, size), "", CircleStyle);
+
+        float innerSize = Mathf.Max(2f, size - borderThickness * 2f);
+        float innerHalf = innerSize * 0.5f;
+        Color opaqueFill = new(fill.r, fill.g, fill.b, Mathf.Max(fill.a, 0.85f));
+        GUI.color = opaqueFill;
+        GUI.Box(new Rect(screenPos.x - innerHalf, screenPos.y - innerHalf, innerSize, innerSize), "", CircleStyle);
+
+        GUI.color = prev;
+    }
+
+    /// <summary>
+    /// Renders a filled polygon (including concave and self-intersecting polygons) in IMGUI screen space
+    /// using even-odd scanline spans and IL2CPP-safe <c>GUI.Box</c>.
+    /// </summary>
+    public static void DrawPolygonFill(List<Vector2> screenPoints, Color fillColor)
+    {
+        if (screenPoints == null || screenPoints.Count < 3 || fillColor.a <= 0.001f) return;
+        if (Event.current == null || Event.current.type != EventType.Repaint) return;
+
+        float minY = screenPoints[0].y;
+        float maxY = screenPoints[0].y;
+        for (int i = 1; i < screenPoints.Count; i++)
+        {
+            if (screenPoints[i].y < minY) minY = screenPoints[i].y;
+            if (screenPoints[i].y > maxY) maxY = screenPoints[i].y;
+        }
+
+        const float step = 2f;
+        float startY = Mathf.Max(0f, Mathf.Floor(minY));
+        float endY = Mathf.Min(Screen.height, Mathf.Ceil(maxY));
+        if (endY <= startY) return;
+
+        List<float> intersections = new(screenPoints.Count);
+        Color prev = GUI.color;
+        GUI.color = fillColor;
+        try
+        {
+            for (float y = startY; y < endY; y += step)
+            {
+                float sampleY = y + step * 0.5f;
+                intersections.Clear();
+
+                for (int i = 0, j = screenPoints.Count - 1; i < screenPoints.Count; j = i++)
+                {
+                    Vector2 a = screenPoints[j];
+                    Vector2 b = screenPoints[i];
+                    if ((a.y > sampleY) != (b.y > sampleY))
+                    {
+                        float x = a.x + (sampleY - a.y) * (b.x - a.x) / (b.y - a.y);
+                        intersections.Add(x);
+                    }
+                }
+
+                if (intersections.Count < 2) continue;
+                intersections.Sort();
+
+                float rowH = Mathf.Min(step, endY - y);
+                for (int k = 0; k + 1 < intersections.Count; k += 2)
+                {
+                    float x0 = intersections[k];
+                    float x1 = intersections[k + 1];
+                    float spanW = x1 - x0;
+                    if (spanW > 0.25f)
+                    {
+                        GUI.Box(new Rect(x0, y, spanW, rowH), "", SwatchStyle);
+                    }
+                }
+            }
+        }
+        finally
+        {
+            GUI.color = prev;
+        }
     }
 
     public static void DrawPlusHandle(Vector2 screenPos, float size, Color fill, Color border)

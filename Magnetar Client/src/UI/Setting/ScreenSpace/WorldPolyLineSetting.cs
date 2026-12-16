@@ -25,6 +25,8 @@ public abstract class WorldPointListSetting : WorldShapeSetting<List<Vector2>>
     protected abstract bool IsClosed { get; }
     protected abstract int MinPoints { get; }
 
+    public override bool SupportsRemoveVertex => true;
+
     protected WorldPointListSetting(string name, List<Vector2> defaultPoints, Action<List<Vector2>> onValueChanged)
     {
         Name = name;
@@ -147,10 +149,18 @@ public abstract class WorldPointListSetting : WorldShapeSetting<List<Vector2>>
                 return;
             }
 
-            // Left-Click: drag vertex, insert on edge + drag, or drag whole shape
+            // Left-Click: remove vertex if RemoveVertexMode, otherwise drag vertex, insert on edge + drag, or drag whole shape
             if (Input.GetMouseButtonDown(0))
             {
-                if (_hoverVertex >= 0)
+                if (RemoveVertexMode && _hoverVertex >= 0)
+                {
+                    if (pts.Count > MinPoints)
+                    {
+                        pts.RemoveAt(_hoverVertex);
+                        _hoverVertex = -1;
+                    }
+                }
+                else if (_hoverVertex >= 0)
                 {
                     _dragMode = DragMode.Vertex;
                     _dragIndex = _hoverVertex;
@@ -194,13 +204,15 @@ public abstract class WorldPointListSetting : WorldShapeSetting<List<Vector2>>
         }
     }
 
+    protected bool IsBodyActive(bool isEditing) => isEditing && (_hoverBody || _dragMode == DragMode.Body);
+
     protected override void DrawShape(Camera cam, bool isEditing)
     {
         List<Vector2> pts = Value;
         if (pts == null || pts.Count == 0) return;
 
         Color border = GetOverlayBorderColor();
-        bool bodyActive = isEditing && (_hoverBody || _dragMode == DragMode.Body);
+        bool bodyActive = IsBodyActive(isEditing);
 
         // Draw edges
         if (pts.Count >= 2)
@@ -216,42 +228,38 @@ public abstract class WorldPointListSetting : WorldShapeSetting<List<Vector2>>
             }
         }
 
+        if (!isEditing) return;
+
         // Edge-insert '+' hint
-        if (isEditing && _hoverEdge >= 0 && _dragMode == DragMode.None)
+        if (_hoverEdge >= 0 && _dragMode == DragMode.None)
         {
             ScreenSpaceDrawing.DrawPlusHandle(_hoverEdgeClosestScreen, GUIManager.S(12f), GetOverlayBgColor(true), border);
         }
 
         // Centroid move handle
         Vector2 centroidScreen = ScreenSpaceDrawing.WorldToScreenGUI(cam, GetCentroid(pts));
-        if (isEditing)
-        {
-            ScreenSpaceDrawing.DrawHandle(centroidScreen, GUIManager.S(9f), GetOverlayBgColor(bodyActive), border, 1.5f);
-        }
+        ScreenSpaceDrawing.DrawHandle(centroidScreen, GUIManager.S(9f), GetOverlayBgColor(bodyActive), border, 1.5f);
 
         // Vertex handles
         float handleSize = GUIManager.S(HandleDrawSizePx);
         for (int i = 0; i < pts.Count; i++)
         {
             Vector2 vs = ScreenSpaceDrawing.WorldToScreenGUI(cam, pts[i]);
-            bool hovered = isEditing && (_hoverVertex == i || (_dragMode == DragMode.Vertex && _dragIndex == i));
+            bool hovered = _hoverVertex == i || (_dragMode == DragMode.Vertex && _dragIndex == i);
             ScreenSpaceDrawing.DrawHandle(vs, handleSize, GetOverlayBgColor(hovered), border);
         }
 
-        if (isEditing)
+        if (_dragMode == DragMode.Vertex && _dragIndex >= 0 && _dragIndex < pts.Count)
         {
-            if (_dragMode == DragMode.Vertex && _dragIndex >= 0 && _dragIndex < pts.Count)
-            {
-                Vector2 p = pts[_dragIndex];
-                ScreenSpaceDrawing.DrawPillLabel(
-                    ScreenSpaceDrawing.WorldToScreenGUI(cam, p),
-                    $"#{_dragIndex + 1} ({p.x:0.##}, {p.y:0.##})",
-                    border);
-            }
-            else
-            {
-                ScreenSpaceDrawing.DrawPillLabel(centroidScreen, GetDisplayText(), border);
-            }
+            Vector2 p = pts[_dragIndex];
+            ScreenSpaceDrawing.DrawPillLabel(
+                ScreenSpaceDrawing.WorldToScreenGUI(cam, p),
+                $"#{_dragIndex + 1} ({p.x:0.##}, {p.y:0.##})",
+                border);
+        }
+        else
+        {
+            ScreenSpaceDrawing.DrawPillLabel(centroidScreen, GetDisplayText(), border);
         }
     }
 }

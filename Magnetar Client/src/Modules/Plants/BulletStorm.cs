@@ -18,7 +18,6 @@ public class BulletStorm : Module
 
     public static BulletStorm instance;
 
-    private const string KeyEnabled = "Enabled";
     private const string KeyAreaType = "Area Type";
     private const string KeyPoint = "Point";
     private const string KeyLine = "Line";
@@ -46,7 +45,7 @@ public class BulletStorm : Module
     private const int ModeRandom = 0;
     private const int ModeIncremental = 1;
 
-    public SectionSetting SpawnSections;
+    public SectionToggleSetting SpawnSections;
 
     private readonly Dictionary<SectionInstance, float> _timers = new();
     private readonly Dictionary<SectionInstance, float> _lineProgress = new();
@@ -59,7 +58,7 @@ public class BulletStorm : Module
 
         CreateCategory("Custom Spawn Points");
 
-        SpawnSections = new SectionSetting("Spawn Points", CreateSpawnSectionTemplate, 1)
+        SpawnSections = new SectionToggleSetting("Spawn Points", CreateSpawnSectionTemplate, 1, defaultEnabled: true)
         {
             CustomSaveKey = "SpawnPoints",
             TitleFormatter = index => $"Spawn Point #{index + 1}",
@@ -77,8 +76,6 @@ public class BulletStorm : Module
 
     private List<Setting> CreateSpawnSectionTemplate(int index)
     {
-        var enabled = new BoolSetting(KeyEnabled, true);
-
         var areaType = new SelectSetting(KeyAreaType, new[] { "Point", "Line", "PolyLine", "Box", "Polygon" }, AreaPoint)
         {
             OnSelectionChanged = _ => SyncAllSectionVisibility()
@@ -141,7 +138,6 @@ public class BulletStorm : Module
 
         var list = new List<Setting>
         {
-            enabled,
             areaType,
             point,
             line,
@@ -300,8 +296,7 @@ public class BulletStorm : Module
         for (int i = 0; i < SpawnSections.Sections.Count; i++)
         {
             var sec = SpawnSections.Sections[i];
-            if (sec == null) continue;
-            if (!sec.Find<BoolSetting>(KeyEnabled, out var enabled) || !enabled.Value) continue;
+            if (sec == null || !sec.IsEnabled) continue;
 
             float interval = sec.Find<FloatSetting>(KeyInterval, out var intSet) ? Mathf.Max(0.01f, intSet.Value) : 0.25f;
 

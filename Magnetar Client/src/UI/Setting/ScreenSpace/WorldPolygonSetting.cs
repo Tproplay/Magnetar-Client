@@ -55,6 +55,22 @@ public class WorldPolygonSetting : WorldPointListSetting
 
     protected override bool HitTestBody(Vector2 mouseWorld, List<Vector2> pts) => ContainsPoint(mouseWorld, pts);
 
+    protected override void DrawShape(Camera cam, bool isEditing)
+    {
+        List<Vector2> pts = Value;
+        if (pts != null && pts.Count >= 3)
+        {
+            List<Vector2> screenPts = new(pts.Count);
+            for (int i = 0; i < pts.Count; i++)
+            {
+                screenPts.Add(ScreenSpaceDrawing.WorldToScreenGUI(cam, pts[i]));
+            }
+            ScreenSpaceDrawing.DrawPolygonFill(screenPts, GetOverlayBgColor(IsBodyActive(isEditing)));
+        }
+
+        base.DrawShape(cam, isEditing);
+    }
+
     private static bool ContainsPoint(Vector2 point, List<Vector2> pts)
     {
         if (pts == null || pts.Count < 3) return false;

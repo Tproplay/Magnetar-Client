@@ -38,6 +38,31 @@ public abstract class ScreenSpaceSetting : Setting
     public virtual bool ShowBannerActions => true;
 
     /// <summary>
+    /// Whether this setting supports keeping its visuals rendered after exiting edit mode.
+    /// </summary>
+    public virtual bool SupportsPreviewToggle => false;
+
+    /// <summary>
+    /// Whether this setting supports toggling a "Remove Vertex" mode in the top bar.
+    /// </summary>
+    public virtual bool SupportsRemoveVertex => false;
+
+    /// <summary>
+    /// Gets or sets whether clicking a vertex removes it instead of dragging.
+    /// </summary>
+    public virtual bool RemoveVertexMode { get; set; }
+
+    /// <summary>
+    /// Gets or sets whether this setting's visuals remain visible after exiting edit mode.
+    /// </summary>
+    public virtual bool ShowPreview { get; set; }
+
+    /// <summary>
+    /// Renders non-interactive world visuals when <see cref="ShowPreview"/> is enabled outside edit mode.
+    /// </summary>
+    public virtual void DrawPreviewOverlay() { }
+
+    /// <summary>
     /// Text shown on the action button in the settings row.
     /// </summary>
     protected virtual string ActionButtonText => IsFocused

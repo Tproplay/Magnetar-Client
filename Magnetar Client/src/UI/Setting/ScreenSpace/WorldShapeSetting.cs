@@ -11,13 +11,24 @@ namespace Magnetar_Client.UI.Setting;
 /// </summary>
 public abstract class WorldShapeSetting<T> : ScreenSpaceSetting
 {
-    protected const float HandleHitRadiusPx = 10f;
-    protected const float HandleDrawSizePx = 10f;
+    protected const float HandleHitRadiusPx = 12f;
+    protected const float HandleDrawSizePx = 15f;
     protected const float EdgeHitDistancePx = 8f;
 
     private T _value;
     private T _snapshot;
     private bool _hasSnapshot;
+    private bool _suppressUntilMouseUp;
+
+    protected WorldShapeSetting()
+    {
+        ShowPreview = true;
+        ScreenSpaceOverlayManager.RegisterPreviewSetting(this);
+    }
+
+    public override bool SupportsPreviewToggle => true;
+
+    public override void DrawPreviewOverlay() => DrawWorldPreview();
 
     /// <summary>
     /// Gets or sets the current geometry value.
@@ -70,6 +81,8 @@ public abstract class WorldShapeSetting<T> : ScreenSpaceSetting
     {
         _snapshot = CloneValue(_value);
         _hasSnapshot = true;
+        _suppressUntilMouseUp = false;
+        RemoveVertexMode = false;
     }
 
     public override void OnSessionConfirm()
@@ -79,6 +92,7 @@ public abstract class WorldShapeSetting<T> : ScreenSpaceSetting
             NotifyChanged();
         }
         _hasSnapshot = false;
+        RemoveVertexMode = false;
     }
 
     public override void OnSessionCancel()
@@ -88,6 +102,7 @@ public abstract class WorldShapeSetting<T> : ScreenSpaceSetting
             _value = _snapshot;
             _hasSnapshot = false;
         }
+        RemoveVertexMode = false;
     }
 
     public override void OnSessionUpdate()
@@ -102,9 +117,28 @@ public abstract class WorldShapeSetting<T> : ScreenSpaceSetting
         if (cam == null) return;
 
         Vector2 mouseScreen = ScreenSpaceDrawing.GetMouseScreenGUI();
-        if (ScreenSpaceOverlayManager.CurrentBannerRect.Contains(mouseScreen) && !Input.GetMouseButton(0))
+        bool overBanner = ScreenSpaceOverlayManager.CurrentBannerRect.Contains(mouseScreen);
+
+        if (_suppressUntilMouseUp)
         {
+            if (!Input.GetMouseButton(0) && !Input.GetMouseButton(1))
+            {
+                _suppressUntilMouseUp = false;
+            }
             return;
+        }
+
+        if (overBanner)
+        {
+            if (Input.GetMouseButtonDown(0) || Input.GetMouseButtonDown(1))
+            {
+                _suppressUntilMouseUp = true;
+                return;
+            }
+            if (!Input.GetMouseButton(0))
+            {
+                return;
+            }
         }
 
         Vector2 mouseWorld = ScreenSpaceDrawing.ScreenGUIToWorld(cam, mouseScreen);

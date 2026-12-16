@@ -79,10 +79,10 @@ public class WorldPointSetting : WorldShapeSetting<Vector2>
         float crossArm = GUIManager.S(12f);
         ScreenSpaceDrawing.DrawLine(new Vector2(sp.x - crossArm, sp.y), new Vector2(sp.x + crossArm, sp.y), border, 1.5f);
         ScreenSpaceDrawing.DrawLine(new Vector2(sp.x, sp.y - crossArm), new Vector2(sp.x, sp.y + crossArm), border, 1.5f);
-        ScreenSpaceDrawing.DrawHandle(sp, GUIManager.S(HandleDrawSizePx + 2f), bg, border, 2f);
 
         if (isEditing)
         {
+            ScreenSpaceDrawing.DrawHandle(sp, GUIManager.S(HandleDrawSizePx + 2f), bg, border, 2f);
             ScreenSpaceDrawing.DrawPillLabel(sp, GetDisplayText(), border);
         }
     }

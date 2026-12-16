@@ -348,6 +348,14 @@ public class CustomZombieData : Module
         RestoreAllIZECards();
     }
 
+    public override void UpdateSettingVisibility()
+    {
+        bool inPu = Api.ModuleFilterRegistry.IsRuleActive(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
+        SetCategoryVisible("PU Zombie Data", inPu);
+        ZombieSections.IsVisible = !inPu;
+        PuZombieSections.IsVisible = inPu;
+    }
+
     public override void OnSettingOpened()
     {
         CaptureBaselinesIfReady();

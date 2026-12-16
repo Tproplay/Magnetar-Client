@@ -18,6 +18,16 @@ internal static class SettingsWindowDrawer
     private static Modules.Module _lastActiveModule;
     private static readonly Dictionary<Modules.Module, float> _cachedTargetWidths = new();
 
+    internal static void InvalidateTargetWidth(Modules.Module mod)
+    {
+        if (mod != null) _cachedTargetWidths.Remove(mod);
+    }
+
+    internal static void InvalidateTargetWidths()
+    {
+        _cachedTargetWidths.Clear();
+    }
+
     private static ScrollableWindowState GetScrollState(Modules.Module mod)
     {
         if (!_scrollStates.TryGetValue(mod, out var state))
@@ -247,16 +257,29 @@ internal static class SettingsWindowDrawer
         float maxNameWidth = 0f;
         if (mod.Settings != null)
         {
+            bool skipCategory = false;
             foreach (var setting in mod.Settings)
             {
-                if (setting == null || string.IsNullOrEmpty(setting.Name)) continue;
+                if (setting == null) continue;
+                if (setting is CategorySetting catSet)
+                {
+                    skipCategory = !catSet.IsVisible;
+                    if (skipCategory) continue;
+                }
+                else if (setting is EndCategorySetting)
+                {
+                    skipCategory = false;
+                    continue;
+                }
+
+                if (skipCategory || !setting.IsVisible || string.IsNullOrEmpty(setting.Name)) continue;
                 float w = ThemeManager.SettingLabelStyle.CalcSize(new GUIContent(Translate(setting.Name))).x;
                 if (w > maxNameWidth) maxNameWidth = w;
                 if (setting is StyleSetting styleSet)
                 {
                     foreach (var child in styleSet.ChildSettings)
                     {
-                        if (child == null || string.IsNullOrEmpty(child.Name)) continue;
+                        if (child == null || !child.IsVisible || string.IsNullOrEmpty(child.Name)) continue;
                         float cw = ThemeManager.SettingLabelStyle.CalcSize(new GUIContent(Translate(child.Name))).x;
                         if (cw > maxNameWidth) maxNameWidth = cw;
                     }

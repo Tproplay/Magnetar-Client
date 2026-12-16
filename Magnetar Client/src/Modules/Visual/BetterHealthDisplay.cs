@@ -116,6 +116,15 @@ public class BetterHealthDisplay : Module
         EndCategory();
     }
 
+    public override void UpdateSettingVisibility()
+    {
+        bool inPu = Api.ModuleFilterRegistry.IsRuleActive(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
+        SelectedPlants.IsVisible = !inPu;
+        SelectedPuPlants.IsVisible = inPu;
+        SelectedZombies.IsVisible = !inPu;
+        SelectedPuZombies.IsVisible = inPu;
+    }
+
     public override void OnLanguageChanged()
     {
         SelectedPlants.CustomNames = TranslateEnum(typeof(PlantType));

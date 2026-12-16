@@ -424,6 +424,15 @@ public class CustomRecipes : Module
         };
     }
 
+    public override void UpdateSettingVisibility()
+    {
+        bool inPu = Api.ModuleFilterRegistry.IsRuleActive(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
+        SetCategoryVisible("Recipes", !inPu);
+        SetCategoryVisible("PU Recipes", inPu);
+        RecipeSections.IsVisible = !inPu;
+        PuRecipeSections.IsVisible = inPu;
+    }
+
     public override void OnSettingOpened()
     {
         RefreshAllLocalizedNames();

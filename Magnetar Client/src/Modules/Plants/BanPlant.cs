@@ -51,6 +51,13 @@ public class BanPlant : Module
         EndCategory();
     }
 
+    public override void UpdateSettingVisibility()
+    {
+        bool inPu = Api.ModuleFilterRegistry.IsRuleActive(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
+        selectedPlants.IsVisible = !inPu;
+        selectedPuPlants.IsVisible = inPu;
+    }
+
     public override void OnLanguageChanged()
     {
         selectedPlants.CustomNames = TranslateEnum(typeof(PlantType));

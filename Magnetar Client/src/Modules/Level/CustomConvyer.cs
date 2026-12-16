@@ -100,6 +100,13 @@ public class CustomConveyor : Module
         };
     }
 
+    public override void UpdateSettingVisibility()
+    {
+        bool inPu = Api.ModuleFilterRegistry.IsRuleActive(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
+        ConveyorPlantsSetting.IsVisible = !inPu;
+        PuConveyorPlantsSetting.IsVisible = inPu;
+    }
+
     public override void OnLanguageChanged()
     {
         ConveyorPlantsSetting.CustomNames = TranslateEnum(typeof(PlantType));

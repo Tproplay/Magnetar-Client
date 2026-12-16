@@ -266,6 +266,17 @@ public class CustomPlantData : Module
         };
     }
 
+    public override void UpdateSettingVisibility()
+    {
+        bool inPu = Api.ModuleFilterRegistry.IsRuleActive(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
+        SetCategoryVisible("Normal Data", !inPu);
+        SetCategoryVisible("Starbound Data", !inPu);
+        SetCategoryVisible("PU Plant Data", inPu);
+        NormalSections.IsVisible = !inPu;
+        StarboundSections.IsVisible = !inPu;
+        PuSections.IsVisible = inPu;
+    }
+
     public override void OnSettingOpened()
     {
         RefreshSectionMetadata(NormalSections, isStarbound: false);

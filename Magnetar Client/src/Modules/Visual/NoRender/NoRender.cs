@@ -259,6 +259,13 @@ public partial class NoRender : Module
         GameData.Actions.OnPuBoardDestroyed += () => PuBulletRenderPatch.RendererCache.Clear();
     }
 
+    public override void UpdateSettingVisibility()
+    {
+        bool inPu = Api.ModuleFilterRegistry.IsRuleActive(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
+        BulletSetting.IsVisible = !inPu;
+        PuBulletSetting.IsVisible = inPu;
+    }
+
     public override void OnLanguageChanged()
     {
         GameObjectsSetting.CustomNames = TranslateEnum(typeof(BucketType));

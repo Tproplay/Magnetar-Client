@@ -59,6 +59,13 @@ public class SmallerProjectiles : Module
 
     }
 
+    public override void UpdateSettingVisibility()
+    {
+        bool inPu = Api.ModuleFilterRegistry.IsRuleActive(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
+        BulletTypeSetting.IsVisible = !inPu;
+        PuBulletTypeSetting.IsVisible = inPu;
+    }
+
     public override void OnLanguageChanged()
     {
         BulletTypeSetting.CustomNames = TranslateEnum(typeof(BulletType));

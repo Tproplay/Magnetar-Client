@@ -58,6 +58,13 @@ public class ChangeBullet : Module
 
     }
 
+    public override void UpdateSettingVisibility()
+    {
+        bool inPu = Api.ModuleFilterRegistry.IsRuleActive(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
+        selectBulletsSetting.IsVisible = !inPu;
+        selectPuBulletsSetting.IsVisible = inPu;
+    }
+
     public override void OnLanguageChanged()
     {
         selectBulletsSetting.CustomNames = TranslateEnum(typeof(BulletType));

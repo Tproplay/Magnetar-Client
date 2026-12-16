@@ -59,6 +59,13 @@ public class SmallerZombies : Module
         EndCategory();
     }
 
+    public override void UpdateSettingVisibility()
+    {
+        bool inPu = Api.ModuleFilterRegistry.IsRuleActive(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
+        selectedZombies.IsVisible = !inPu;
+        selectedPuZombies.IsVisible = inPu;
+    }
+
     public override void OnLanguageChanged()
     {
         selectedZombies.CustomNames = TranslateEnum(typeof(ZombieType));

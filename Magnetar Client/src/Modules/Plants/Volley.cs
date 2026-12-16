@@ -69,6 +69,13 @@ public class Volley : Module
 
     }
 
+    public override void UpdateSettingVisibility()
+    {
+        bool inPu = Api.ModuleFilterRegistry.IsRuleActive(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
+        selectedBulletsSetting.IsVisible = !inPu;
+        selectedPuBulletsSetting.IsVisible = inPu;
+    }
+
     public override void OnLanguageChanged()
     {
         selectedBulletsSetting.CustomNames = TranslateEnum(typeof(BulletType));

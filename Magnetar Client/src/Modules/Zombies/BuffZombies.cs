@@ -66,6 +66,13 @@ public class BuffZombies : Module
         EndCategory();
     }
 
+    public override void UpdateSettingVisibility()
+    {
+        bool inPu = Api.ModuleFilterRegistry.IsRuleActive(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
+        ZombieSelectedSetting.IsVisible = !inPu;
+        PuZombieSelectedSetting.IsVisible = inPu;
+    }
+
     public override void OnLanguageChanged()
     {
         ZombieSelectedSetting.CustomNames = TranslateEnum(typeof(ZombieType));

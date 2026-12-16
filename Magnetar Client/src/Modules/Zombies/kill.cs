@@ -74,6 +74,14 @@ public class KillZombies : Module
 
     }
 
+    public override void UpdateSettingVisibility()
+    {
+        bool inPu = Api.ModuleFilterRegistry.IsRuleActive(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
+        ZombiesSelectedSetting.IsVisible = !inPu;
+        HypnoZombiesSelectedSetting.IsVisible = !inPu;
+        PuZombiesSelectedSetting.IsVisible = inPu;
+    }
+
     public override void OnLanguageChanged()
     {
         HypnoZombiesSelectedSetting.CustomNames = TranslateEnum(typeof(ZombieType));

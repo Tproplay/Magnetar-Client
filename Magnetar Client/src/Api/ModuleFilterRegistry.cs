@@ -193,7 +193,23 @@ public static class ModuleFilterRegistry
         rule.Active = active;
         FilterVersion++;
         ReconcileSuppressedModules();
+        RefreshAllModuleSettingVisibility();
         CategoryWindowDrawer.InvalidateModuleCache();
+        SettingsWindowDrawer.InvalidateTargetWidths();
+    }
+
+    /// <summary>
+    /// Invokes <see cref="Module.UpdateSettingVisibility"/> on every registered module.
+    /// </summary>
+    public static void RefreshAllModuleSettingVisibility()
+    {
+        var snapshot = ModuleManager.GetModulesSnapshot();
+        for (int i = 0; i < snapshot.Length; i++)
+        {
+            var mod = snapshot[i];
+            if (mod == null) continue;
+            try { mod.UpdateSettingVisibility(); } catch { }
+        }
     }
 
     public static bool IsSuppressed(string moduleName)

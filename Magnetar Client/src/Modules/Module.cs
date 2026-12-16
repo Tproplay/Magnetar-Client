@@ -108,6 +108,8 @@ public abstract class Module
                 _showSettings = value;
                 if (_showSettings)
                 {
+                    try { UpdateSettingVisibility(); } catch (Exception ex) { Magnetar_Logger.DebugLogger.Error($"[{Name}] UpdateSettingVisibility error: {ex}"); }
+                    Core.ModuleManager_.SettingsWindowDrawer.InvalidateTargetWidth(this);
                     OnSettingOpened();
                     Api.Actions.Invoke_OnModuleSettingOpened(this);
                 }
@@ -152,6 +154,27 @@ public abstract class Module
     /// Runs once when the module's setting window is opened.
     /// </summary>
     public virtual void OnSettingOpened() { }
+
+    /// <summary>
+    /// Updates <see cref="Setting.IsVisible"/> for this module's settings (e.g. based on active game mode or filter rules).
+    /// Called automatically when filter rules change and before <see cref="OnSettingOpened"/>.
+    /// </summary>
+    public virtual void UpdateSettingVisibility() { }
+
+    /// <summary>
+    /// Sets <see cref="Setting.IsVisible"/> on any <see cref="CategorySetting"/> with the specified name.
+    /// </summary>
+    protected void SetCategoryVisible(string categoryName, bool visible)
+    {
+        if (Settings == null || string.IsNullOrEmpty(categoryName)) return;
+        for (int i = 0; i < Settings.Count; i++)
+        {
+            if (Settings[i] is CategorySetting cat && string.Equals(cat.Name, categoryName, StringComparison.Ordinal))
+            {
+                cat.IsVisible = visible;
+            }
+        }
+    }
 
     /// <summary>
     /// Runs once when the module's setting window is closed.

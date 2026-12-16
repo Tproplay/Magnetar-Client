@@ -66,6 +66,14 @@ public class CustomCDCards : Module
         EndCategory();
     }
 
+    public override void UpdateSettingVisibility()
+    {
+        bool inPu = Api.ModuleFilterRegistry.IsRuleActive(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
+        selectedSeeds.IsVisible = !inPu;
+        selectedSeeds_dup.IsVisible = !inPu;
+        selectedPuSeeds.IsVisible = inPu;
+    }
+
     // Mod Logics
     private readonly Dictionary<CardUI, float> originalCD = new();
     private readonly Dictionary<PuCard, float> originalPuCD = new();

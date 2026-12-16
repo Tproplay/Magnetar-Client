@@ -87,6 +87,13 @@ public class SmallerPlants : Module
         EndCategory();
     }
 
+    public override void UpdateSettingVisibility()
+    {
+        bool inPu = Api.ModuleFilterRegistry.IsRuleActive(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
+        PlantsSelectedSetting.IsVisible = !inPu;
+        PuPlantsSelectedSetting.IsVisible = inPu;
+    }
+
     public override void OnLanguageChanged()
     {
         PlantsSelectedSetting.CustomNames = TranslateEnum(typeof(PlantType));

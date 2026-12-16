@@ -73,6 +73,13 @@ public class AntiLagSpawns : Module
         EndCategory();
     }
 
+    public override void UpdateSettingVisibility()
+    {
+        bool inPu = Api.ModuleFilterRegistry.IsRuleActive(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
+        UnaffectedZombies.IsVisible = !inPu;
+        PuUnaffectedZombies.IsVisible = inPu;
+    }
+
     private static void ResetPuQueue()
     {
         puStaggerQueue.Clear();

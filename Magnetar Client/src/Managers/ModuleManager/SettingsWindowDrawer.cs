@@ -324,7 +324,7 @@ internal static class SettingsWindowDrawer
         Event e = Event.current;
 
 #if ANDROID
-        bool wasDragging = _isDragging.TryGetValue(mod, out bool isDrag) && isDrag;
+        bool wasDragging = GetScrollState(mod).IsTouchDragging;
         bool isLeftClick = (e.type == EventType.MouseUp || e.rawType == EventType.MouseUp) && e.button == 0 && !wasDragging;
 #else
         bool isLeftClick = e.type == EventType.MouseDown && e.button == 0;

@@ -648,7 +648,7 @@ public class SectionSetting : Setting, IEnumerable<SectionInstance>
                 for (int c = 0; c < section.ChildSettings.Count; c++)
                 {
                     var child = section.ChildSettings[c];
-                    if (child == null) continue;
+                    if (child == null || !child.IsVisible) continue;
                     bool childWasDisabled = child.IsDisabled;
                     if (IsDisabled) child.IsDisabled = true;
                     try

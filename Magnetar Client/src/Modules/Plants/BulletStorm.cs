@@ -21,9 +21,11 @@ public class BulletStorm : Module
     private const string KeyEnabled = "Enabled";
     private const string KeyAreaType = "Area Type";
     private const string KeyPoint = "Point";
-    private const string KeyLineStart = "Line Start";
-    private const string KeyLineEnd = "Line End";
-    private const string KeyLineMode = "Line Mode";
+    private const string KeyLine = "Line";
+    private const string KeyPolyLine = "PolyLine";
+    private const string KeyBox = "Box";
+    private const string KeyPolygon = "Polygon";
+    private const string KeySpawnMode = "Spawn Mode";
     private const string KeyIncStep = "Incremental Step";
     private const string KeyBullets = "Bullets";
     private const string KeyPuBullets = "PU Bullets";
@@ -38,13 +40,17 @@ public class BulletStorm : Module
 
     private const int AreaPoint = 0;
     private const int AreaLine = 1;
-    private const int LineRandom = 0;
-    private const int LineIncremental = 1;
+    private const int AreaPolyLine = 2;
+    private const int AreaBox = 3;
+    private const int AreaPolygon = 4;
+    private const int ModeRandom = 0;
+    private const int ModeIncremental = 1;
 
     public SectionSetting SpawnSections;
 
     private readonly Dictionary<SectionInstance, float> _timers = new();
     private readonly Dictionary<SectionInstance, float> _lineProgress = new();
+    private readonly Dictionary<SectionInstance, Vector2> _areaCursor = new();
 
     public BulletStorm()
     {
@@ -73,16 +79,28 @@ public class BulletStorm : Module
     {
         var enabled = new BoolSetting(KeyEnabled, true);
 
-        var areaType = new SelectSetting(KeyAreaType, new[] { "Point", "Line" }, AreaPoint)
+        var areaType = new SelectSetting(KeyAreaType, new[] { "Point", "Line", "PolyLine", "Box", "Polygon" }, AreaPoint)
         {
             OnSelectionChanged = _ => SyncAllSectionVisibility()
         };
 
-        var point = new Vector2Setting(KeyPoint, new Vector2(-5f, 0f));
-        var lineStart = new Vector2Setting(KeyLineStart, new Vector2(-5f, -3f));
-        var lineEnd = new Vector2Setting(KeyLineEnd, new Vector2(-5f, 2f));
+        var point = new WorldPointSetting(KeyPoint, new Vector2(-5f, 0f));
+        var line = new WorldLineSetting(KeyLine, new Vector2(-5f, -3f), new Vector2(-5f, 2f));
+        var polyLine = new WorldPolyLineSetting(KeyPolyLine, new List<Vector2>
+        {
+            new(-5f, -2f),
+            new(-3f, 0f),
+            new(-5f, 2f)
+        });
+        var box = new WorldBoxSetting(KeyBox, new Vector2(-4f, 0f), new Vector2(2f, 4f));
+        var polygon = new WorldPolygonSetting(KeyPolygon, new List<Vector2>
+        {
+            new(-5f, -2f),
+            new(-3f, 0f),
+            new(-5f, 2f)
+        });
 
-        var lineMode = new SelectSetting(KeyLineMode, new[] { "Random", "Incremental" }, LineRandom)
+        var spawnMode = new SelectSetting(KeySpawnMode, new[] { "Random", "Incremental" }, ModeRandom)
         {
             OnSelectionChanged = _ => SyncAllSectionVisibility()
         };
@@ -126,9 +144,11 @@ public class BulletStorm : Module
             enabled,
             areaType,
             point,
-            lineStart,
-            lineEnd,
-            lineMode,
+            line,
+            polyLine,
+            box,
+            polygon,
+            spawnMode,
             incStep,
             bullets,
             puBullets,
@@ -202,7 +222,7 @@ public class BulletStorm : Module
         if (children == null) return;
 
         int areaType = AreaPoint;
-        int lineMode = LineRandom;
+        int spawnMode = ModeRandom;
         bool autoRow = true;
         bool overrideDamage = false;
 
@@ -211,7 +231,7 @@ public class BulletStorm : Module
             var s = children[i];
             if (s == null) continue;
             if (s.Name == KeyAreaType && s is SelectSetting areaSel) areaType = areaSel.Value;
-            else if (s.Name == KeyLineMode && s is SelectSetting modeSel) lineMode = modeSel.Value;
+            else if (s.Name == KeySpawnMode && s is SelectSetting modeSel) spawnMode = modeSel.Value;
             else if (s.Name == KeyAutoRow && s is BoolSetting autoBool) autoRow = autoBool.Value;
             else if (s.Name == KeyOverrideDamage && s is BoolSetting dmgBool) overrideDamage = dmgBool.Value;
         }
@@ -226,13 +246,23 @@ public class BulletStorm : Module
                 case KeyPoint:
                     s.IsVisible = areaType == AreaPoint;
                     break;
-                case KeyLineStart:
-                case KeyLineEnd:
-                case KeyLineMode:
+                case KeyLine:
                     s.IsVisible = areaType == AreaLine;
                     break;
+                case KeyPolyLine:
+                    s.IsVisible = areaType == AreaPolyLine;
+                    break;
+                case KeyBox:
+                    s.IsVisible = areaType == AreaBox;
+                    break;
+                case KeyPolygon:
+                    s.IsVisible = areaType == AreaPolygon;
+                    break;
+                case KeySpawnMode:
+                    s.IsVisible = areaType != AreaPoint;
+                    break;
                 case KeyIncStep:
-                    s.IsVisible = areaType == AreaLine && lineMode == LineIncremental;
+                    s.IsVisible = areaType != AreaPoint && spawnMode == ModeIncremental;
                     break;
                 case KeyBullets:
                 case KeyMoveWay:
@@ -255,6 +285,7 @@ public class BulletStorm : Module
     {
         _timers.Clear();
         _lineProgress.Clear();
+        _areaCursor.Clear();
     }
 
     public override void OnUpdateActive()
@@ -359,29 +390,144 @@ public class BulletStorm : Module
     private Vector2 NextSpawnPosition(SectionInstance sec)
     {
         int areaType = sec.Find<SelectSetting>(KeyAreaType, out var areaSet) ? areaSet.Value : AreaPoint;
-        if (areaType == AreaPoint)
-        {
-            return sec.Find<Vector2Setting>(KeyPoint, out var pt) ? pt.Value : Vector2.zero;
-        }
-
-        Vector2 start = sec.Find<Vector2Setting>(KeyLineStart, out var startSet) ? startSet.Value : new Vector2(-5f, -3f);
-        Vector2 end = sec.Find<Vector2Setting>(KeyLineEnd, out var endSet) ? endSet.Value : new Vector2(-5f, 2f);
-        int lineMode = sec.Find<SelectSetting>(KeyLineMode, out var modeSet) ? modeSet.Value : LineRandom;
-
-        if (lineMode == LineRandom)
-        {
-            return Vector2.Lerp(start, end, UnityEngine.Random.Range(0f, 1f));
-        }
-
+        int spawnMode = sec.Find<SelectSetting>(KeySpawnMode, out var modeSet) ? modeSet.Value : ModeRandom;
         float step = sec.Find<FloatSetting>(KeyIncStep, out var stepSet) ? Mathf.Max(0.001f, stepSet.Value) : 0.1f;
-        _lineProgress.TryGetValue(sec, out float t);
-        Vector2 pos = Vector2.Lerp(start, end, t);
 
+        switch (areaType)
+        {
+            case AreaPoint:
+                return sec.Find<WorldPointSetting>(KeyPoint, out var pt) ? pt.Value : Vector2.zero;
+
+            case AreaLine:
+            {
+                WorldLine line = sec.Find<WorldLineSetting>(KeyLine, out var lineSet)
+                    ? lineSet.Value
+                    : new WorldLine(new Vector2(-5f, -3f), new Vector2(-5f, 2f));
+
+                if (spawnMode == ModeRandom)
+                    return Vector2.Lerp(line.Start, line.End, UnityEngine.Random.Range(0f, 1f));
+
+                float t = NextNormalizedProgress(sec, step);
+                return Vector2.Lerp(line.Start, line.End, t);
+            }
+
+            case AreaPolyLine:
+            {
+                var pts = sec.Find<WorldPolyLineSetting>(KeyPolyLine, out var polyLineSet) ? polyLineSet.Value : null;
+                if (pts == null || pts.Count == 0) return Vector2.zero;
+                if (pts.Count == 1) return pts[0];
+
+                float t = spawnMode == ModeRandom
+                    ? UnityEngine.Random.Range(0f, 1f)
+                    : NextNormalizedProgress(sec, step);
+                return SamplePolyLine(pts, t);
+            }
+
+            case AreaBox:
+            {
+                WorldBox box = sec.Find<WorldBoxSetting>(KeyBox, out var boxSet)
+                    ? boxSet.Value
+                    : new WorldBox(new Vector2(-4f, 0f), new Vector2(2f, 4f));
+                Vector2 min = box.Min;
+                Vector2 max = box.Max;
+
+                if (spawnMode == ModeRandom)
+                {
+                    return new Vector2(
+                        UnityEngine.Random.Range(min.x, max.x),
+                        UnityEngine.Random.Range(min.y, max.y));
+                }
+
+                return NextRectScanPoint(sec, new Rect(min.x, min.y, box.Size.x, box.Size.y), step);
+            }
+
+            case AreaPolygon:
+            {
+                var poly = sec.Find<WorldPolygonSetting>(KeyPolygon, out var polySet) ? polySet : null;
+                if (poly == null || poly.Value == null || poly.Value.Count < 3) return Vector2.zero;
+
+                Rect bounds = poly.Bounds;
+                if (spawnMode == ModeRandom)
+                {
+                    for (int attempt = 0; attempt < 32; attempt++)
+                    {
+                        var candidate = new Vector2(
+                            UnityEngine.Random.Range(bounds.xMin, bounds.xMax),
+                            UnityEngine.Random.Range(bounds.yMin, bounds.yMax));
+                        if (poly.Contains(candidate)) return candidate;
+                    }
+                    return poly.Centroid;
+                }
+
+                for (int attempt = 0; attempt < 64; attempt++)
+                {
+                    Vector2 candidate = NextRectScanPoint(sec, bounds, step);
+                    if (poly.Contains(candidate)) return candidate;
+                }
+                return poly.Centroid;
+            }
+
+            default:
+                return Vector2.zero;
+        }
+    }
+
+    private float NextNormalizedProgress(SectionInstance sec, float step)
+    {
+        _lineProgress.TryGetValue(sec, out float t);
+        float current = t;
         t += step;
         if (t >= 1f) t -= Mathf.Floor(t);
         _lineProgress[sec] = t;
+        return current;
+    }
 
-        return pos;
+    private Vector2 NextRectScanPoint(SectionInstance sec, Rect bounds, float normalizedStep)
+    {
+        float stepX = Mathf.Max(0.05f, bounds.width * normalizedStep);
+        float stepY = Mathf.Max(0.05f, bounds.height * normalizedStep);
+
+        if (!_areaCursor.TryGetValue(sec, out Vector2 cursor) || !bounds.Contains(cursor))
+        {
+            cursor = new Vector2(bounds.xMin, bounds.yMin);
+        }
+
+        Vector2 current = cursor;
+        cursor.x += stepX;
+        if (cursor.x > bounds.xMax)
+        {
+            cursor.x = bounds.xMin;
+            cursor.y += stepY;
+            if (cursor.y > bounds.yMax)
+            {
+                cursor.y = bounds.yMin;
+            }
+        }
+        _areaCursor[sec] = cursor;
+        return current;
+    }
+
+    private static Vector2 SamplePolyLine(List<Vector2> pts, float t)
+    {
+        float total = 0f;
+        for (int i = 0; i < pts.Count - 1; i++)
+            total += Vector2.Distance(pts[i], pts[i + 1]);
+
+        if (total <= 1e-5f) return pts[0];
+
+        float target = Mathf.Clamp01(t) * total;
+        float accum = 0f;
+        for (int i = 0; i < pts.Count - 1; i++)
+        {
+            float segLen = Vector2.Distance(pts[i], pts[i + 1]);
+            if (accum + segLen >= target && segLen > 1e-5f)
+            {
+                float localT = (target - accum) / segLen;
+                return Vector2.Lerp(pts[i], pts[i + 1], localT);
+            }
+            accum += segLen;
+        }
+        return pts[pts.Count - 1];
     }
 
     private static int[] GetPool(HashSet<int> selected)

@@ -40,7 +40,7 @@ public class ChangeMap : Module
 
         ChangeMapButton = new ButtonSetting("Change Map Now", ChangeMapNow)
         {
-            Tooltip = "Changes the map to the selected map in above option"
+            Tooltip = "Changes the current lawn's map to the selected map in above option"
         };
 
         AddSettings(MapSetting, ChangeMapButton);

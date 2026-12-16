@@ -3,6 +3,7 @@
 ## Changelogs
 
 - Added On-Screen Button Supports
+- Added Tooltips
 
 ## Bugfixes
 

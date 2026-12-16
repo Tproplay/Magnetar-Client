@@ -88,7 +88,8 @@ public class CustomBoardTags : Module
             {
                 {-1, "No Board Instance is active!"}
             },
-            OnSelectionChanged = ApplyTagChange
+            OnSelectionChanged = ApplyTagChange,
+            Tooltip = "Displays the tags of the current Level, click on any tag to activate/deactive it."
         };
 
         AddSettings(BoardTagSetting);
@@ -127,8 +128,4 @@ public class CustomBoardTags : Module
         BoardTagFields[tag].SetValue(boxedTag, enable);
         GameData.BoardInstance.boardTag = (Board.BoardTag)boxedTag;
     }
-
-
-
-
 }

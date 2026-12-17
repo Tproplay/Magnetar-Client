@@ -45,7 +45,7 @@ public class KillZombies : Module
 
         CreateCategory("General");
 
-        KillMode = KillZoneHelper.CreateKillModeSetting(_ => UpdateSettingVisibility());
+        KillMode = ZoneHelper.CreateModeSetting("Kill Mode", "Kill Zones", _ => UpdateSettingVisibility());
 
         ZombiesSelectedSetting = new EntitySelectSetting("Entities", EntitySelectSetting.Zombie)
         {
@@ -72,10 +72,12 @@ public class KillZombies : Module
 
         CreateCategory("Kill Zones");
 
-        KillZones = KillZoneHelper.CreateKillZonesSetting(
+        KillZones = ZoneHelper.CreateZonesSetting(
+            "Kill Zones",
             "KillZones",
+            "Kill Zone",
             CreateKillZoneTemplate,
-            () => KillZoneHelper.SyncAllSectionVisibility(KillZones));
+            () => ZoneHelper.SyncAllSectionVisibility(KillZones));
         AddSettings(KillZones);
 
         EndCategory();
@@ -90,17 +92,17 @@ public class KillZombies : Module
 
     private List<Setting> CreateKillZoneTemplate(int index)
     {
-        var list = KillZoneHelper.CreateSectionTemplate(
+        var list = ZoneHelper.CreateSectionTemplate(
             EntitySelectSetting.Zombie,
             TranslateEnum(typeof(ZombieType)),
             EntitySelectSetting.PuZombie,
             TranslateEnum(typeof(PuZombieType)),
-            () => KillZoneHelper.SyncAllSectionVisibility(KillZones),
+            () => ZoneHelper.SyncAllSectionVisibility(KillZones),
             () => Active);
 
         for (int i = 0; i < list.Count; i++)
         {
-            if (list[i] is EntitySelectSetting es && es.Name == KillZoneHelper.KeyEntities)
+            if (list[i] is EntitySelectSetting es && es.Name == ZoneHelper.KeyEntities)
             {
                 es.Blacklist = Banned.ZombieTypeBanned;
                 break;
@@ -113,17 +115,17 @@ public class KillZombies : Module
     public override void UpdateSettingVisibility()
     {
         bool inPu = Api.ModuleFilterRegistry.IsRuleActive(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
-        bool showGlobal = KillMode.Value != KillZoneHelper.ModeKillZones;
-        bool showZones = KillMode.Value != KillZoneHelper.ModeGlobal;
+        bool showGlobal = KillMode.Value != ZoneHelper.ModeZone;
+        bool showZones = KillMode.Value != ZoneHelper.ModeGlobal;
         ZombiesSelectedSetting.IsVisible = !inPu && showGlobal;
         HypnoZombiesSelectedSetting.IsVisible = !inPu && showGlobal;
         PuZombiesSelectedSetting.IsVisible = inPu && showGlobal;
         SetCategoryVisible("Kill Zones", showZones);
         KillZones.IsVisible = showZones;
-        bool showExtra = KillMode.Value == KillZoneHelper.ModeGlobal;
+        bool showExtra = KillMode.Value == ZoneHelper.ModeGlobal;
         SetCategoryVisible("Extra", showExtra);
         AutoTurnOff.IsVisible = showExtra;
-        KillZoneHelper.SyncAllSectionVisibility(KillZones);
+        ZoneHelper.SyncAllSectionVisibility(KillZones);
     }
 
     public override void OnSettingOpened() => UpdateSettingVisibility();
@@ -137,7 +139,7 @@ public class KillZombies : Module
         HypnoZombiesSelectedSetting.CustomNames = zombieNames;
         ZombiesSelectedSetting.CustomNames = zombieNames;
         PuZombiesSelectedSetting.CustomNames = puZombieNames;
-        KillZoneHelper.UpdateSectionLanguage(KillZones, zombieNames, puZombieNames);
+        ZoneHelper.UpdateSectionLanguage(KillZones, zombieNames, puZombieNames);
     }
 
     public override void OnEnable()
@@ -151,7 +153,7 @@ public class KillZombies : Module
         int mode = KillMode.Value;
 
         // Handle auto turn off only in Global mode
-        if (AutoTurnOff.Value && mode == KillZoneHelper.ModeGlobal)
+        if (AutoTurnOff.Value && mode == ZoneHelper.ModeGlobal)
         {
             _deltaTime += Time.deltaTime;
             if (_deltaTime > 0.3f)
@@ -161,8 +163,8 @@ public class KillZombies : Module
             }
         }
 
-        bool runGlobal = mode == KillZoneHelper.ModeGlobal || mode == KillZoneHelper.ModeBoth;
-        bool runZones = mode == KillZoneHelper.ModeKillZones || mode == KillZoneHelper.ModeBoth;
+        bool runGlobal = mode == ZoneHelper.ModeGlobal || mode == ZoneHelper.ModeBoth;
+        bool runZones = mode == ZoneHelper.ModeZone || mode == ZoneHelper.ModeBoth;
 
         if (!BoardInstanceIsNull)
         {
@@ -204,37 +206,11 @@ public class KillZombies : Module
 
     private bool ShouldKillZombieInZones(Zombie zombie)
     {
-        if (KillZones?.Sections == null || KillZones.Sections.Count == 0) return false;
-        Vector2 pos = zombie.transform.position;
-        int typeId = (int)zombie.theZombieType;
-
-        for (int i = 0; i < KillZones.Sections.Count; i++)
-        {
-            var sec = KillZones.Sections[i];
-            if (!sec.IsEnabled) continue;
-            if (!sec.Find<EntitySelectSetting>(KillZoneHelper.KeyEntities, out var entities) || !entities.IsSelected(typeId))
-                continue;
-            if (KillZoneHelper.IsHit(sec, pos))
-                return true;
-        }
-        return false;
+        return ZoneHelper.FindMatchingZone(KillZones, zombie.transform.position, (int)zombie.theZombieType, false) != null;
     }
 
     private bool ShouldKillPuZombieInZones(PuZombie zombie)
     {
-        if (KillZones?.Sections == null || KillZones.Sections.Count == 0) return false;
-        Vector2 pos = zombie.transform.position;
-        int typeId = (int)zombie.theZombieType;
-
-        for (int i = 0; i < KillZones.Sections.Count; i++)
-        {
-            var sec = KillZones.Sections[i];
-            if (!sec.IsEnabled) continue;
-            if (!sec.Find<EntitySelectSetting>(KillZoneHelper.KeyPuEntities, out var entities) || !entities.IsSelected(typeId))
-                continue;
-            if (KillZoneHelper.IsHit(sec, pos))
-                return true;
-        }
-        return false;
+        return ZoneHelper.FindMatchingZone(KillZones, zombie.transform.position, (int)zombie.theZombieType, true) != null;
     }
 }

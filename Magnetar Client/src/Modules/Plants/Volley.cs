@@ -25,9 +25,11 @@ public class Volley : Module
     // Mod Data
 
     public static Volley instance;
+    public SelectSetting TriggerMode;
     public IntSetting BulletMultiplier;
     public EntitySelectSetting selectedBulletsSetting;
     public EntitySelectSetting selectedPuBulletsSetting;
+    public SectionToggleSetting TriggerZones;
 
     public BoolSetting AlsoAffectZombies;
 
@@ -40,6 +42,7 @@ public class Volley : Module
 
         CreateCategory("General");
 
+        TriggerMode = ZoneHelper.CreateModeSetting("Trigger Mode", "Trigger Zone", _ => UpdateSettingVisibility());
         BulletMultiplier = new IntSetting("Bullet multiplier", 1, 10, 2, 1);
         AlsoAffectZombies = new BoolSetting("Affect Zombie projectiles", false);
 
@@ -57,7 +60,7 @@ public class Volley : Module
 
         selectedPuBulletsSetting.SelectAll(setDefault: true);
 
-        AddSettings(BulletMultiplier, selectedBulletsSetting, selectedPuBulletsSetting);
+        AddSettings(TriggerMode, BulletMultiplier, selectedBulletsSetting, selectedPuBulletsSetting);
 
         EndCategory();
         CreateCategory("Bullet Spawn");
@@ -67,19 +70,92 @@ public class Volley : Module
         AddSettings(VerticalSpread);
         EndCategory();
 
+        CreateCategory("Trigger Zones");
+
+        TriggerZones = ZoneHelper.CreateZonesSetting(
+            "Trigger Zones",
+            "TriggerZones",
+            "Trigger Zone",
+            CreateTriggerZoneTemplate,
+            () => ZoneHelper.SyncAllSectionVisibility(TriggerZones));
+        AddSettings(TriggerZones);
+        EndCategory();
+    }
+
+    private List<Setting> CreateTriggerZoneTemplate(int index)
+    {
+        return ZoneHelper.CreateSectionTemplate(
+            EntitySelectSetting.Bullet,
+            TranslateEnum(typeof(BulletType)),
+            EntitySelectSetting.PuBullet,
+            TranslateEnum(typeof(PuBulletType)),
+            () => ZoneHelper.SyncAllSectionVisibility(TriggerZones),
+            () => Active,
+            includePermanent: false,
+            new IntSetting("Bullet multiplier", 1, 10, 2, 1),
+            new FloatSetting("Vertical Spread (unit)", 0, 1, 0.1f, 3));
     }
 
     public override void UpdateSettingVisibility()
     {
         bool inPu = Api.ModuleFilterRegistry.IsRuleActive(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
-        selectedBulletsSetting.IsVisible = !inPu;
-        selectedPuBulletsSetting.IsVisible = inPu;
+        bool showGlobal = TriggerMode.Value != ZoneHelper.ModeZone;
+        bool showZones = TriggerMode.Value != ZoneHelper.ModeGlobal;
+
+        BulletMultiplier.IsVisible = showGlobal;
+        selectedBulletsSetting.IsVisible = !inPu && showGlobal;
+        selectedPuBulletsSetting.IsVisible = inPu && showGlobal;
+        SetCategoryVisible("Bullet Spawn", showGlobal);
+        VerticalSpread.IsVisible = showGlobal;
+
+        SetCategoryVisible("Trigger Zones", showZones);
+        TriggerZones.IsVisible = showZones;
+        ZoneHelper.SyncAllSectionVisibility(TriggerZones);
     }
+
+    public override void OnSettingOpened() => UpdateSettingVisibility();
+
+    public override void OnSettingsRestored() => UpdateSettingVisibility();
 
     public override void OnLanguageChanged()
     {
-        selectedBulletsSetting.CustomNames = TranslateEnum(typeof(BulletType));
-        selectedPuBulletsSetting.CustomNames = TranslateEnum(typeof(PuBulletType));
+        var bulletNames = TranslateEnum(typeof(BulletType));
+        var puBulletNames = TranslateEnum(typeof(PuBulletType));
+        selectedBulletsSetting.CustomNames = bulletNames;
+        selectedPuBulletsSetting.CustomNames = puBulletNames;
+        ZoneHelper.UpdateSectionLanguage(TriggerZones, bulletNames, puBulletNames);
+    }
+
+    private bool TryGetVolleyParams(Vector2 spawnPos, int bulletTypeId, bool isPu, out int multiplier, out float verticalSpread)
+    {
+        int mode = TriggerMode.Value;
+        if (mode != ZoneHelper.ModeGlobal)
+        {
+            var sec = ZoneHelper.FindMatchingZone(TriggerZones, spawnPos, bulletTypeId, isPu);
+            if (sec != null)
+            {
+                multiplier = sec.Find<IntSetting>("Bullet multiplier")?.Value ?? 1;
+                verticalSpread = sec.Find<FloatSetting>("Vertical Spread (unit)")?.Value ?? 0.1f;
+                return multiplier > 1;
+            }
+        }
+
+        if (mode != ZoneHelper.ModeZone)
+        {
+            bool selected = isPu
+                ? selectedPuBulletsSetting.IsSelected(bulletTypeId)
+                : selectedBulletsSetting.IsSelected(bulletTypeId);
+            if (selected)
+            {
+                multiplier = BulletMultiplier.Value;
+                verticalSpread = VerticalSpread.Value;
+                return multiplier > 1;
+            }
+        }
+
+        multiplier = 1;
+        verticalSpread = 0f;
+        return false;
     }
 
 
@@ -106,12 +182,7 @@ public class Volley : Module
             if (SpawnedByMod) return true;
             if (instance == null || !instance.Active) return true;
             if (fromEnermy && !instance.AlsoAffectZombies.Value) return true;
-            if (!instance.selectedBulletsSetting.IsSelected((int)theBulletType)) return true;
-
-            int n = instance.BulletMultiplier.Value;
-            if (n <= 1) return true;
-
-            float verticalSpread = instance.VerticalSpread.Value;
+            if (!instance.TryGetVolleyParams(new Vector2(x, y), (int)theBulletType, false, out int n, out float verticalSpread)) return true;
 
             SpawnedByMod = true;
             try
@@ -193,12 +264,7 @@ public class Volley : Module
         {
             if (SpawnedByMod) return true;
             if (instance == null || !instance.Active) return true;
-            if (!instance.selectedPuBulletsSetting.IsSelected((int)bulletType)) return true;
-
-            int n = instance.BulletMultiplier.Value;
-            if (n <= 1) return true;
-
-            float verticalSpread = instance.VerticalSpread.Value;
+            if (!instance.TryGetVolleyParams(position, (int)bulletType, true, out int n, out float verticalSpread)) return true;
 
             SpawnedByMod = true;
             try

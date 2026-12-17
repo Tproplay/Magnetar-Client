@@ -25,13 +25,17 @@ public class SmallerPlants : Module
     // Mod Data
     public static SmallerPlants instance;
 
+    public SelectSetting TriggerMode;
     public FloatSetting plantSize;
     public EntitySelectSetting PlantsSelectedSetting;
     public EntitySelectSetting PuPlantsSelectedSetting;
+    public SectionToggleSetting TriggerZones;
 
     public LabelSetting AdvancedLabel;
     public SectionSetting IndividualPlantsSectionSetting;
     private bool _dirty;
+    private readonly ZoneTracker _zoneTracker = new();
+    private readonly ZoneTracker _puZoneTracker = new();
 
     public SmallerPlants()
     {
@@ -39,6 +43,12 @@ public class SmallerPlants : Module
         AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         CreateCategory("General");
+
+        TriggerMode = ZoneHelper.CreateModeSetting("Trigger Mode", "Trigger Zone", _ =>
+        {
+            _dirty = true;
+            UpdateSettingVisibility();
+        });
 
         plantSize = new FloatSetting("Scale multiplier", 0.5f, 2f, 0.75f, 3, 0f)
         {
@@ -60,7 +70,23 @@ public class SmallerPlants : Module
         };
         PuPlantsSelectedSetting.SelectAll(setDefault: true);
 
-        AddSettings(plantSize, PlantsSelectedSetting, PuPlantsSelectedSetting);
+        AddSettings(TriggerMode, plantSize, PlantsSelectedSetting, PuPlantsSelectedSetting);
+
+        EndCategory();
+
+        CreateCategory("Trigger Zones");
+
+        TriggerZones = ZoneHelper.CreateZonesSetting(
+            "Trigger Zones",
+            "TriggerZones",
+            "Trigger Zone",
+            CreateTriggerZoneTemplate,
+            () =>
+            {
+                _dirty = true;
+                ZoneHelper.SyncAllSectionVisibility(TriggerZones);
+            });
+        AddSettings(TriggerZones);
 
         EndCategory();
 
@@ -87,22 +113,67 @@ public class SmallerPlants : Module
         EndCategory();
     }
 
+    private List<Setting> CreateTriggerZoneTemplate(int index)
+    {
+        var scale = new FloatSetting("Scale multiplier", 0.5f, 2f, 0.75f, 3, 0f) { OnValueChanged = _ => _dirty = true };
+
+        var list = ZoneHelper.CreateSectionTemplate(
+            EntitySelectSetting.Plant,
+            TranslateEnum(typeof(PlantType)),
+            EntitySelectSetting.PuPlant,
+            TranslateEnum(typeof(PuPlantType)),
+            () =>
+            {
+                _dirty = true;
+                ZoneHelper.SyncAllSectionVisibility(TriggerZones);
+            },
+            () => Active,
+            includePermanent: true,
+            scale);
+
+        for (int i = 0; i < list.Count; i++)
+        {
+            if (list[i] is EntitySelectSetting es && es.Name == ZoneHelper.KeyEntities)
+            {
+                es.Blacklist = Banned.PlantTypeBanned;
+                break;
+            }
+        }
+        return list;
+    }
+
     public override void UpdateSettingVisibility()
     {
         bool inPu = Api.ModuleFilterRegistry.IsRuleActive(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
-        PlantsSelectedSetting.IsVisible = !inPu;
-        PuPlantsSelectedSetting.IsVisible = inPu;
+        bool showGlobal = TriggerMode.Value != ZoneHelper.ModeZone;
+        bool showZones = TriggerMode.Value != ZoneHelper.ModeGlobal;
+
+        plantSize.IsVisible = showGlobal;
+        PlantsSelectedSetting.IsVisible = !inPu && showGlobal;
+        PuPlantsSelectedSetting.IsVisible = inPu && showGlobal;
+        SetCategoryVisible("Advanced", showGlobal);
+
+        SetCategoryVisible("Trigger Zones", showZones);
+        TriggerZones.IsVisible = showZones;
+        ZoneHelper.SyncAllSectionVisibility(TriggerZones);
     }
+
+    public override void OnSettingOpened() => UpdateSettingVisibility();
+
+    public override void OnSettingsRestored() => UpdateSettingVisibility();
 
     public override void OnLanguageChanged()
     {
-        PlantsSelectedSetting.CustomNames = TranslateEnum(typeof(PlantType));
-        PuPlantsSelectedSetting.CustomNames = TranslateEnum(typeof(PuPlantType));
+        var plantNames = TranslateEnum(typeof(PlantType));
+        var puPlantNames = TranslateEnum(typeof(PuPlantType));
+        PlantsSelectedSetting.CustomNames = plantNames;
+        PuPlantsSelectedSetting.CustomNames = puPlantNames;
+        ZoneHelper.UpdateSectionLanguage(TriggerZones, plantNames, puPlantNames);
         foreach (var section in IndividualPlantsSectionSetting.Sections)
         {
             if (section.Find<MultiSelectSetting>("Entities", out var setting))
             {
-                setting.CustomNames = TranslateEnum(typeof(PlantType));
+                setting.CustomNames = plantNames;
             }
         }
     }
@@ -135,11 +206,46 @@ public class SmallerPlants : Module
     public override void OnEnable()
     {
         _dirty = false;
+        _zoneTracker.Clear();
+        _puZoneTracker.Clear();
         UpdateModifiers();
     }
 
     public override void OnUpdateActive()
     {
+        if (TriggerMode.Value != ZoneHelper.ModeGlobal)
+        {
+            if (!GameData.BoardInstanceIsNull)
+            {
+                var plants = GameData.PlantList;
+                for (int i = 0; i < plants.Count; i++)
+                {
+                    Plant p = plants[i];
+                    if (p == null) continue;
+                    var matched = ZoneHelper.FindMatchingZone(TriggerZones, p.transform.position, (int)p.thePlantType, false);
+                    if (_zoneTracker.Update(p.Pointer, matched, out _))
+                    {
+                        EntityStatManager.Evaluate(p);
+                    }
+                }
+            }
+
+            if (!GameData.PuBoardInstanceIsNull)
+            {
+                var puPlants = GameData.PuPlantList;
+                for (int i = 0; i < puPlants.Count; i++)
+                {
+                    PuPlant p = puPlants[i];
+                    if (p == null || p.IsDead) continue;
+                    var matched = ZoneHelper.FindMatchingZone(TriggerZones, p.transform.position, (int)p.thePlantType, true);
+                    if (_puZoneTracker.Update(p.Pointer, matched, out _))
+                    {
+                        EntityStatManager.Evaluate(p);
+                    }
+                }
+            }
+        }
+
         if (!_dirty) return;
         _dirty = false;
         UpdateModifiers();
@@ -148,6 +254,8 @@ public class SmallerPlants : Module
     public override void OnDisable()
     {
         _dirty = false;
+        _zoneTracker.Clear();
+        _puZoneTracker.Clear();
         EntityStatManager.RemoveModifier(Name, PlantStats.Scale);
         EntityStatManager.RemoveModifier(Name, PuPlantStats.Scale);
     }
@@ -156,9 +264,30 @@ public class SmallerPlants : Module
     {
         if (!Active) return;
 
-        EntityStatManager.SetModifier(Name, PlantStats.Scale, ModifierOp.Multiply,
-            p => TryGetPlantMultipliers((int)p.thePlantType, out float m) ? m : 1f);
-        EntityStatManager.SetModifier(Name, PuPlantStats.Scale, ModifierOp.Multiply,
-            p => PuPlantsSelectedSetting.IsSelected((int)p.thePlantType) ? plantSize.Value : 1f);
+        EntityStatManager.SetModifier(Name, PlantStats.Scale, ModifierOp.Multiply, p =>
+        {
+            int mode = TriggerMode.Value;
+            if (mode != ZoneHelper.ModeGlobal)
+            {
+                var sec = _zoneTracker.GetEffective(p.Pointer);
+                if (sec != null) return sec.Find<FloatSetting>("Scale multiplier")?.Value ?? 1f;
+            }
+            if (mode != ZoneHelper.ModeZone && TryGetPlantMultipliers((int)p.thePlantType, out float m))
+                return m;
+            return 1f;
+        });
+
+        EntityStatManager.SetModifier(Name, PuPlantStats.Scale, ModifierOp.Multiply, p =>
+        {
+            int mode = TriggerMode.Value;
+            if (mode != ZoneHelper.ModeGlobal)
+            {
+                var sec = _puZoneTracker.GetEffective(p.Pointer);
+                if (sec != null) return sec.Find<FloatSetting>("Scale multiplier")?.Value ?? 1f;
+            }
+            if (mode != ZoneHelper.ModeZone && PuPlantsSelectedSetting.IsSelected((int)p.thePlantType))
+                return plantSize.Value;
+            return 1f;
+        });
     }
 }

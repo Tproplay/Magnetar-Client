@@ -8,6 +8,7 @@
 - New Module: Bullet Storm, Kill Bullets
 - Added Kill Zone setting in Kill All Plants/Zombies/Bullets
 - Added Color Picker
+- Added Trigger Zones in some modules
 
 ## Bugfixes
 

@@ -28,6 +28,20 @@ public static class ScreenSpaceOverlayManager
     private static EventSystem _suppressedEventSystem;
     private static readonly List<WeakReference<ScreenSpaceSetting>> _previewSettings = new();
 
+    private static bool _colorPickerOpen;
+    private static readonly ColorPickerWidget _colorPicker = new();
+
+    /// <summary>
+    /// Gets the screen-space bounds of the floating color picker popup when open.
+    /// </summary>
+    public static Rect CurrentPickerRect { get; private set; }
+
+    /// <summary>
+    /// Returns whether <paramref name="mouseScreen"/> is over the top banner or open color picker popup.
+    /// </summary>
+    public static bool IsPointerOverOverlayUI(Vector2 mouseScreen) =>
+        CurrentBannerRect.Contains(mouseScreen) || (_colorPickerOpen && CurrentPickerRect.Contains(mouseScreen));
+
     public static void RegisterPreviewSetting(ScreenSpaceSetting setting)
     {
         if (setting == null) return;
@@ -131,6 +145,9 @@ public static class ScreenSpaceOverlayManager
         _wasShowGui = ClientConfig.showgui;
         _sessionStartFrame = Time.frameCount;
         _sessionStartTime = Time.unscaledTime;
+        _colorPickerOpen = false;
+        CurrentPickerRect = Rect.zero;
+        SyncPickerHsvFromSetting(setting);
 
         DrawSetting.ResetInputBind();
         ClientConfig.showgui = false;
@@ -159,6 +176,8 @@ public static class ScreenSpaceOverlayManager
     {
         var setting = ActiveSetting;
         ActiveSetting = null;
+        _colorPickerOpen = false;
+        CurrentPickerRect = Rect.zero;
         SessionEndFrame = Time.frameCount;
         ClientConfig.showgui = true;
         Input.ResetInputAxes();
@@ -170,6 +189,8 @@ public static class ScreenSpaceOverlayManager
     {
         var setting = ActiveSetting;
         ActiveSetting = null;
+        _colorPickerOpen = false;
+        CurrentPickerRect = Rect.zero;
         SessionEndFrame = Time.frameCount;
         ClientConfig.showgui = _wasShowGui;
         Input.ResetInputAxes();
@@ -288,11 +309,13 @@ public static class ScreenSpaceOverlayManager
 
         if (setting.ShowBannerActions)
         {
+            float colorW = setting.SupportsColorPicker ? GUIManager.S(32f) : 0f;
             float removeW = setting.SupportsRemoveVertex ? GUIManager.S(118f) : 0f;
             float displayW = setting.SupportsPreviewToggle ? GUIManager.S(112f) : 0f;
             float doneW = GUIManager.S(76f);
 
             float bannerW = pad * 2f + doneW
+                + (setting.SupportsColorPicker ? colorW + pad : 0f)
                 + (setting.SupportsPreviewToggle ? displayW + pad : 0f)
                 + (setting.SupportsRemoveVertex ? removeW + pad : 0f);
             float bannerX = (Screen.width - bannerW) * 0.5f;
@@ -308,6 +331,23 @@ public static class ScreenSpaceOverlayManager
 
             Event e = Event.current;
             Vector2 mp = e != null ? e.mousePosition : Vector2.zero;
+
+            Rect colorRect = Rect.zero;
+            if (setting.SupportsColorPicker)
+            {
+                colorRect = new Rect(cursorX, btnY, colorW, btnH);
+                cursorX += colorW + pad;
+
+                ScreenSpaceDrawing.DrawRectFill(colorRect, setting.GetOverlayBorderColor());
+                ScreenSpaceDrawing.DrawRectBorder(colorRect, _colorPickerOpen ? Color.white : new Color(0.15f, 0.15f, 0.2f, 1f), 1.5f);
+
+                if (e != null && e.type == EventType.MouseDown && e.button == 0 && colorRect.Contains(mp))
+                {
+                    e.Use();
+                    _colorPickerOpen = !_colorPickerOpen;
+                    if (_colorPickerOpen) SyncPickerHsvFromSetting(setting);
+                }
+            }
 
             if (setting.SupportsRemoveVertex)
             {
@@ -347,9 +387,19 @@ public static class ScreenSpaceOverlayManager
                 e.Use();
                 ConfirmSession();
             }
+
+            if (setting.SupportsColorPicker && _colorPickerOpen)
+            {
+                DrawColorPickerPopup(setting, bannerRect, colorRect);
+            }
+            else
+            {
+                CurrentPickerRect = Rect.zero;
+            }
         }
         else
         {
+            CurrentPickerRect = Rect.zero;
             float bannerW = Mathf.Min(Screen.width - 24f, GUIManager.S(760f));
             float bannerX = (Screen.width - bannerW) * 0.5f;
             float bannerY = GUIManager.S(20f);
@@ -360,6 +410,38 @@ public static class ScreenSpaceOverlayManager
             ScreenSpaceDrawing.DrawRectBorder(bannerRect, border, 2f);
             GUI.Label(bannerRect, setting.GetBannerText(), ScreenSpaceDrawing.BannerLabelStyle);
         }
+    }
+
+    private static void SyncPickerHsvFromSetting(ScreenSpaceSetting setting)
+    {
+        if (setting != null)
+        {
+            _colorPicker.SyncFromColor(setting.GetOverlayBorderColor());
+        }
+    }
+
+    private static void DrawColorPickerPopup(ScreenSpaceSetting setting, Rect bannerRect, Rect anchorRect)
+    {
+        Vector2 size = ColorPickerWidget.CalculateSize(showAlpha: false, showReset: true);
+        float popupX = Mathf.Clamp(anchorRect.x, 8f, Mathf.Max(8f, Screen.width - size.x - 8f));
+        float popupY = bannerRect.yMax + GUIManager.S(6f);
+        Rect popupRect = new(popupX, popupY, size.x, size.y);
+        CurrentPickerRect = popupRect;
+
+        _colorPicker.Draw(
+            popupRect,
+            setting.GetOverlayBorderColor(),
+            setting.GetOverlayBorderColor(),
+            c => setting.SetCustomColor(c),
+            () =>
+            {
+                setting.SetCustomColor(null);
+                SyncPickerHsvFromSetting(setting);
+            },
+            showAlpha: false,
+            showReset: true,
+            resetLabel: "Reset",
+            localCoords: false);
     }
 
     #region Harmony Patches

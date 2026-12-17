@@ -6,7 +6,8 @@
 - Added Tooltips
 - Options that are only for Parallel Universe are hidden in normal mode
 - New Module: Bullet Storm, Kill Bullets
-- Added Kill Zone setting in Kill All Plants/Zombies/Bullets 
+- Added Kill Zone setting in Kill All Plants/Zombies/Bullets
+- Added Color Picker
 
 ## Bugfixes
 

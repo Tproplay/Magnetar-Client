@@ -188,12 +188,19 @@ public static class SaveLoadData
         return null;
     }
 
-    private static Dictionary<string, object> SerializeWorldShape(ScreenSpaceSetting setting, object valuePayload) =>
-        new()
+    private static Dictionary<string, object> SerializeWorldShape(ScreenSpaceSetting setting, object valuePayload)
+    {
+        var dict = new Dictionary<string, object>
         {
             ["ShowPreview"] = setting.ShowPreview,
             ["Value"] = valuePayload
         };
+        if (setting.CustomBorderColor.HasValue)
+        {
+            dict["Color"] = ColorSetting.ColorToHex(setting.CustomBorderColor.Value, true);
+        }
+        return dict;
+    }
 
     private static string UnwrapWorldShape(ScreenSpaceSetting setting, object rawValue)
     {
@@ -206,6 +213,11 @@ public static class SaveLoadData
                 if (dict.TryGetValue("ShowPreview", out object showVal))
                 {
                     setting.ShowPreview = Convert.ToBoolean(showVal);
+                }
+                if (dict.TryGetValue("Color", out object colorVal) && colorVal != null &&
+                    ColorSetting.TryParseColor(colorVal.ToString(), out Color parsedColor))
+                {
+                    setting.SetCustomColor(parsedColor);
                 }
                 if (dict.TryGetValue("Value", out object valObj))
                 {

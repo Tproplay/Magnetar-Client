@@ -168,8 +168,8 @@ public class ColorSetting : Setting
             // 1. Draw Label
             DrawLabel(labelRect, DisplayName);
 
-            // 2. Draw Color Swatch Box (left of text field)
-            GUI.Box(swatchRect, "", ThemeManager.SettingOff);
+            // 2. Draw Color Swatch Box (left of text field; click opens ColorPickerPopupManager)
+            GUI.Box(swatchRect, "", ColorPickerPopupManager.IsOwner(this) ? ThemeManager.SettingOn : ThemeManager.SettingOff);
             Rect innerSwatch = new(swatchRect.x + 2f, swatchRect.y + 2f, swatchRect.width - 4f, swatchRect.height - 4f);
             Color prevGuiColor = GUI.color;
             Color prevBgColor = GUI.backgroundColor;
@@ -183,6 +183,28 @@ public class ColorSetting : Setting
             {
                 GUI.color = prevGuiColor;
                 GUI.backgroundColor = prevBgColor;
+            }
+
+            Event e = Event.current;
+            if (!IsDisabled && e != null && e.type == EventType.MouseDown && e.button == 0 && swatchRect.Contains(e.mousePosition))
+            {
+                Input.ResetInputAxes();
+                Vector2 topLeftScreen = GUIUtility.GUIToScreenPoint(new Vector2(swatchRect.x, swatchRect.y));
+                Vector2 bottomRightScreen = GUIUtility.GUIToScreenPoint(new Vector2(swatchRect.xMax, swatchRect.yMax));
+                Rect anchorScreenRect = new(
+                    topLeftScreen.x,
+                    topLeftScreen.y,
+                    Mathf.Max(1f, bottomRightScreen.x - topLeftScreen.x),
+                    Mathf.Max(1f, bottomRightScreen.y - topLeftScreen.y));
+
+                ColorPickerPopupManager.Toggle(
+                    this,
+                    anchorScreenRect,
+                    () => Value,
+                    c => Value = c,
+                    Reset,
+                    SupportAlpha);
+                e.Use();
             }
 
             // 3. Draw Hex Text Field

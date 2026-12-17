@@ -19,6 +19,9 @@ public abstract class WorldShapeSetting<T> : ScreenSpaceSetting
     private T _snapshot;
     private bool _hasSnapshot;
     private bool _suppressUntilMouseUp;
+    private Color? _snapshotBgNormal;
+    private Color? _snapshotBgHover;
+    private Color? _snapshotBorderColor;
 
     protected WorldShapeSetting()
     {
@@ -27,6 +30,8 @@ public abstract class WorldShapeSetting<T> : ScreenSpaceSetting
     }
 
     public override bool SupportsPreviewToggle => true;
+
+    public override bool SupportsColorPicker => true;
 
     public override void DrawPreviewOverlay() => DrawWorldPreview();
 
@@ -80,6 +85,9 @@ public abstract class WorldShapeSetting<T> : ScreenSpaceSetting
     public override void OnSessionStart()
     {
         _snapshot = CloneValue(_value);
+        _snapshotBgNormal = CustomBgNormal;
+        _snapshotBgHover = CustomBgHover;
+        _snapshotBorderColor = CustomBorderColor;
         _hasSnapshot = true;
         _suppressUntilMouseUp = false;
         RemoveVertexMode = false;
@@ -100,6 +108,9 @@ public abstract class WorldShapeSetting<T> : ScreenSpaceSetting
         if (_hasSnapshot)
         {
             _value = _snapshot;
+            CustomBgNormal = _snapshotBgNormal;
+            CustomBgHover = _snapshotBgHover;
+            CustomBorderColor = _snapshotBorderColor;
             _hasSnapshot = false;
         }
         RemoveVertexMode = false;
@@ -117,7 +128,7 @@ public abstract class WorldShapeSetting<T> : ScreenSpaceSetting
         if (cam == null) return;
 
         Vector2 mouseScreen = ScreenSpaceDrawing.GetMouseScreenGUI();
-        bool overBanner = ScreenSpaceOverlayManager.CurrentBannerRect.Contains(mouseScreen);
+        bool overBanner = ScreenSpaceOverlayManager.IsPointerOverOverlayUI(mouseScreen);
 
         if (_suppressUntilMouseUp)
         {

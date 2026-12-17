@@ -49,6 +49,11 @@ public abstract class ScreenSpaceSetting : Setting
     public virtual bool SupportsRemoveVertex => false;
 
     /// <summary>
+    /// Whether this setting supports picking a custom overlay color in the top bar.
+    /// </summary>
+    public virtual bool SupportsColorPicker => false;
+
+    /// <summary>
     /// Gets or sets whether clicking a vertex removes it instead of dragging.
     /// </summary>
     public virtual bool RemoveVertexMode { get; set; }
@@ -96,6 +101,25 @@ public abstract class ScreenSpaceSetting : Setting
     /// Resolves the overlay border/line color using per-setting overrides or <see cref="ThemeManager"/>.
     /// </summary>
     public Color GetOverlayBorderColor() => CustomBorderColor ?? ThemeManager.ScreenSpaceBorderColor;
+
+    /// <summary>
+    /// Applies a single base color to border, normal fill, and hover fill, or clears overrides when <see langword="null"/>.
+    /// </summary>
+    public void SetCustomColor(Color? color)
+    {
+        if (!color.HasValue)
+        {
+            CustomBorderColor = null;
+            CustomBgNormal = null;
+            CustomBgHover = null;
+            return;
+        }
+
+        Color c = color.Value;
+        CustomBorderColor = new Color(c.r, c.g, c.b, Mathf.Max(c.a, 0.9f));
+        CustomBgNormal = new Color(c.r, c.g, c.b, 0.24f);
+        CustomBgHover = new Color(c.r, c.g, c.b, 0.40f);
+    }
 
     /// <summary>
     /// Starts the interactive screen-space session for this setting.

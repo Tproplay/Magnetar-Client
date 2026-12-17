@@ -268,6 +268,7 @@ public class Main
             }
 
             Actions.Invoke_OnLateGUI();
+            UI.ColorPickerPopupManager.Render();
             UI.TooltipManager.Render();
         }
         catch (Exception ex)

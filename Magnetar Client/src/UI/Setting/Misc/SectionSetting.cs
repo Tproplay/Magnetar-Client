@@ -55,6 +55,10 @@ public class SectionInstance
     {
         Title = title;
         ChildSettings = settings ?? new List<Setting>();
+        for (int i = 0; i < ChildSettings.Count; i++)
+        {
+            if (ChildSettings[i] is ScreenSpaceSetting ss) ss.OwnerSection = this;
+        }
     }
 
     /// <summary>
@@ -119,7 +123,11 @@ public class SectionInstance
     /// <param name="setting">The setting to add.</param>
     public void Add(Setting setting)
     {
-        if (setting != null) ChildSettings.Add(setting);
+        if (setting != null)
+        {
+            if (setting is ScreenSpaceSetting ss) ss.OwnerSection = this;
+            ChildSettings.Add(setting);
+        }
     }
 }
 

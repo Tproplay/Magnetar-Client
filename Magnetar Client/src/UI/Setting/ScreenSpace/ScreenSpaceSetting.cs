@@ -1,3 +1,4 @@
+using System;
 using Magnetar_Client.Core;
 using Magnetar_Client.UI.Themes;
 using Magnetar_Client.UI.WindowDrawing;
@@ -56,6 +57,16 @@ public abstract class ScreenSpaceSetting : Setting
     /// Gets or sets whether this setting's visuals remain visible after exiting edit mode.
     /// </summary>
     public virtual bool ShowPreview { get; set; }
+
+    /// <summary>
+    /// Optional owning <see cref="SectionInstance"/> when this setting lives inside a <see cref="SectionSetting"/>.
+    /// </summary>
+    internal SectionInstance OwnerSection { get; set; }
+
+    /// <summary>
+    /// Optional predicate that must return <see langword="true"/> for passive previews to render.
+    /// </summary>
+    internal Func<bool> PreviewCondition { get; set; }
 
     /// <summary>
     /// Renders non-interactive world visuals when <see cref="ShowPreview"/> is enabled outside edit mode.

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
 #endif
@@ -10,13 +11,18 @@ namespace Magnetar_Client.Modules;
 
 public class KillBullets : Module
 {
+    private const int TeamAll = 0;
+    private const int TeamPlant = 1;
+    private const int TeamZombie = 2;
+    private const string KeyTeamFilter = "Team Filter";
+
     // Mod Info
     public override string Name { get; set; } = "Kill All Bullets";
-    public override string Description { get; set; } = "Kills the selected bullet(s) while the module is active.";
+    public override string Description { get; set; } = "Kills the selected bullet(s) globally or inside custom Kill Zones while the module is active.";
     public override string SearchHints { get; set; } = "killallbullets killbullets bulletkiller removebullets " +
         "deletebullets bulletremoval bulletslayer destroybullets exterminatebullets bulletexterminator bulletclear " +
         "clearbullets wipebullets bulletwipe bulletdeath deathbullets killprojectiles destroyprojectiles " +
-        "clearprojectiles removeprojectiles";
+        "clearprojectiles removeprojectiles killzone zombiebullet";
 
     public override ModuleCategory Category { get; set; } = ModuleCategory.Tools;
 
@@ -24,12 +30,17 @@ public class KillBullets : Module
 
     public static KillBullets instance;
 
+    public SelectSetting KillMode;
+    public SelectSetting GlobalTeamFilter;
     public EntitySelectSetting BulletsSelectedSetting;
     public EntitySelectSetting PuBulletsSelectedSetting;
+    public SectionToggleSetting KillZones;
 
+    public bool TurnOffAfterUse = true;
     public BoolSetting AutoTurnOff;
     public override bool Active { get; set; }
     private float _deltaTime;
+    private readonly Dictionary<int, Vector2> _prevPositions = new();
 
     public KillBullets()
     {
@@ -37,6 +48,9 @@ public class KillBullets : Module
         AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         CreateCategory("General");
+
+        KillMode = KillZoneHelper.CreateKillModeSetting(_ => UpdateSettingVisibility());
+        GlobalTeamFilter = new SelectSetting(KeyTeamFilter, new[] { "All", "Plant", "Zombie" }, TeamAll);
 
         BulletsSelectedSetting = new EntitySelectSetting("Entities", EntitySelectSetting.Bullet)
         {
@@ -50,39 +64,84 @@ public class KillBullets : Module
         };
         PuBulletsSelectedSetting.SelectAll(setDefault: true);
 
-        AddSettings(BulletsSelectedSetting, PuBulletsSelectedSetting);
+        AddSettings(KillMode, GlobalTeamFilter, BulletsSelectedSetting, PuBulletsSelectedSetting);
+        EndCategory();
+
+        CreateCategory("Kill Zones");
+
+        KillZones = KillZoneHelper.CreateKillZonesSetting(
+            "KillZones",
+            CreateKillZoneTemplate,
+            () => KillZoneHelper.SyncAllSectionVisibility(KillZones));
+        AddSettings(KillZones);
+
         EndCategory();
 
         CreateCategory("Extra");
 
-        AutoTurnOff = new BoolSetting("Auto Turn Off", true);
+        AutoTurnOff = new BoolSetting("Auto Turn Off", TurnOffAfterUse);
         AddSettings(AutoTurnOff);
         EndCategory();
+    }
+
+    private List<Setting> CreateKillZoneTemplate(int index)
+    {
+        var teamFilter = new SelectSetting(KeyTeamFilter, new[] { "All", "Plant", "Zombie" }, TeamAll);
+        return KillZoneHelper.CreateSectionTemplate(
+            EntitySelectSetting.Bullet,
+            TranslateEnum(typeof(BulletType)),
+            EntitySelectSetting.PuBullet,
+            TranslateEnum(typeof(PuBulletType)),
+            () => KillZoneHelper.SyncAllSectionVisibility(KillZones),
+            () => Active,
+            teamFilter);
     }
 
     public override void UpdateSettingVisibility()
     {
         bool inPu = Api.ModuleFilterRegistry.IsRuleActive(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
-        BulletsSelectedSetting.IsVisible = !inPu;
-        PuBulletsSelectedSetting.IsVisible = inPu;
+        bool showGlobal = KillMode.Value != KillZoneHelper.ModeKillZones;
+        bool showZones = KillMode.Value != KillZoneHelper.ModeGlobal;
+        GlobalTeamFilter.IsVisible = showGlobal;
+        BulletsSelectedSetting.IsVisible = !inPu && showGlobal;
+        PuBulletsSelectedSetting.IsVisible = inPu && showGlobal;
+        SetCategoryVisible("Kill Zones", showZones);
+        KillZones.IsVisible = showZones;
+        AutoTurnOff.IsVisible = KillMode.Value == KillZoneHelper.ModeGlobal;
+        KillZoneHelper.SyncAllSectionVisibility(KillZones);
     }
+
+    public override void OnSettingOpened() => UpdateSettingVisibility();
+
+    public override void OnSettingsRestored() => UpdateSettingVisibility();
 
     public override void OnLanguageChanged()
     {
-        BulletsSelectedSetting.CustomNames = TranslateEnum(typeof(BulletType));
-        PuBulletsSelectedSetting.CustomNames = TranslateEnum(typeof(PuBulletType));
+        var bulletNames = TranslateEnum(typeof(BulletType));
+        var puBulletNames = TranslateEnum(typeof(PuBulletType));
+        BulletsSelectedSetting.CustomNames = bulletNames;
+        PuBulletsSelectedSetting.CustomNames = puBulletNames;
+        KillZoneHelper.UpdateSectionLanguage(KillZones, bulletNames, puBulletNames);
     }
 
     public override void OnEnable()
     {
         _deltaTime = 0f;
+        _prevPositions.Clear();
+    }
+
+    public override void OnDisable()
+    {
+        _prevPositions.Clear();
     }
 
     // Mod Logic
     public override void OnUpdateActive()
     {
-        // Handle auto turn off
-        if (AutoTurnOff.Value)
+        int mode = KillMode.Value;
+
+        // Handle auto turn off only in Global mode
+        if (AutoTurnOff.Value && mode == KillZoneHelper.ModeGlobal)
         {
             _deltaTime += Time.deltaTime;
             if (_deltaTime > 0.3f)
@@ -92,15 +151,47 @@ public class KillBullets : Module
             }
         }
 
+        if (BoardInstanceIsNull && PuBoardInstanceIsNull)
+        {
+            if (_prevPositions.Count > 0) _prevPositions.Clear();
+            return;
+        }
+
+        bool runGlobal = mode == KillZoneHelper.ModeGlobal || mode == KillZoneHelper.ModeBoth;
+        bool runZones = mode == KillZoneHelper.ModeKillZones || mode == KillZoneHelper.ModeBoth;
+
         if (!BoardInstanceIsNull && BoardInstance != null && BoardInstance.boardEntity != null && BoardInstance.boardEntity.bulletArray != null)
         {
             var bullets = BoardInstance.boardEntity.bulletArray;
             for (int i = bullets.Count - 1; i >= 0; i--)
             {
                 Bullet bullet = bullets[i];
-                if (bullet != null && BulletsSelectedSetting.IsSelected((int)bullet.theBulletType))
+                if (bullet == null) continue;
+
+                int typeId = (int)bullet.theBulletType;
+                bool isZombieBullet = bullet.shootByZombie;
+                bool kill = runGlobal
+                    && MatchesTeamFilter(GlobalTeamFilter.Value, isZombieBullet)
+                    && BulletsSelectedSetting.IsSelected(typeId);
+
+                int instanceId = 0;
+                Vector2 pos = default;
+                if (!kill && runZones)
                 {
+                    instanceId = bullet.GetInstanceID();
+                    pos = bullet.transform.position;
+                    Vector2? prev = _prevPositions.TryGetValue(instanceId, out var p) ? p : null;
+                    kill = ShouldKillBulletInZones(typeId, isZombieBullet, pos, prev, isPu: false);
+                }
+
+                if (kill)
+                {
+                    if (runZones) _prevPositions.Remove(bullet.GetInstanceID());
                     bullet.Die();
+                }
+                else if (runZones)
+                {
+                    _prevPositions[instanceId] = pos;
                 }
             }
         }
@@ -111,11 +202,69 @@ public class KillBullets : Module
             for (int i = puBullets.Count - 1; i >= 0; i--)
             {
                 PuBullet bullet = puBullets[i]?.TryCast<PuBullet>();
-                if (bullet != null && !bullet.IsDead && PuBulletsSelectedSetting.IsSelected((int)bullet.bulletType))
+                if (bullet == null || bullet.IsDead) continue;
+
+                int typeId = (int)bullet.bulletType;
+                bool isZombieBullet = bullet.team == Pu.Team.AI;
+                bool kill = runGlobal
+                    && MatchesTeamFilter(GlobalTeamFilter.Value, isZombieBullet)
+                    && PuBulletsSelectedSetting.IsSelected(typeId);
+
+                int instanceId = 0;
+                Vector2 pos = default;
+                if (!kill && runZones)
                 {
+                    instanceId = bullet.GetInstanceID();
+                    pos = bullet.transform.position;
+                    Vector2? prev = _prevPositions.TryGetValue(instanceId, out var p) ? p : null;
+                    kill = ShouldKillBulletInZones(typeId, isZombieBullet, pos, prev, isPu: true);
+                }
+
+                if (kill)
+                {
+                    if (runZones) _prevPositions.Remove(bullet.GetInstanceID());
                     bullet.Die();
+                }
+                else if (runZones)
+                {
+                    _prevPositions[instanceId] = pos;
                 }
             }
         }
+    }
+
+    private static bool MatchesTeamFilter(int filterValue, bool isZombieBullet)
+    {
+        return filterValue switch
+        {
+            TeamPlant => !isZombieBullet,
+            TeamZombie => isZombieBullet,
+            _ => true
+        };
+    }
+
+    private bool ShouldKillBulletInZones(int typeId, bool isZombieBullet, Vector2 pos, Vector2? prevPos, bool isPu)
+    {
+        if (KillZones?.Sections == null || KillZones.Sections.Count == 0) return false;
+        string entityKey = isPu ? KillZoneHelper.KeyPuEntities : KillZoneHelper.KeyEntities;
+
+        for (int i = 0; i < KillZones.Sections.Count; i++)
+        {
+            var sec = KillZones.Sections[i];
+            if (!sec.IsEnabled) continue;
+
+            if (sec.Find<SelectSetting>(KeyTeamFilter, out var teamFilter) &&
+                !MatchesTeamFilter(teamFilter.Value, isZombieBullet))
+            {
+                continue;
+            }
+
+            if (!sec.Find<EntitySelectSetting>(entityKey, out var entities) || !entities.IsSelected(typeId))
+                continue;
+
+            if (KillZoneHelper.IsHit(sec, pos, prevPos))
+                return true;
+        }
+        return false;
     }
 }

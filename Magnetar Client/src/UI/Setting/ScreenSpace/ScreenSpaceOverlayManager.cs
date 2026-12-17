@@ -259,7 +259,10 @@ public static class ScreenSpaceOverlayManager
                     continue;
                 }
 
-                if (s.SupportsPreviewToggle && s.ShowPreview && s.IsVisible && !ReferenceEquals(s, ActiveSetting))
+                if (s.SupportsPreviewToggle && s.ShowPreview && s.IsVisible
+                    && (s.OwnerSection == null || s.OwnerSection.IsEnabled)
+                    && (s.PreviewCondition == null || s.PreviewCondition())
+                    && !ReferenceEquals(s, ActiveSetting))
                 {
                     toDraw ??= new List<ScreenSpaceSetting>();
                     toDraw.Add(s);

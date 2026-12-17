@@ -91,26 +91,29 @@ public static class ScreenSpaceDrawing
     public static void DrawRectFill(Rect r, Color c)
     {
         if (r.width <= 0f || r.height <= 0f) return;
+        if (Event.current == null || Event.current.type != EventType.Repaint) return;
         Color prev = GUI.color;
         GUI.color = c;
-        GUI.Box(r, "", SwatchStyle);
+        SwatchStyle.Draw(r, false, false, false, false);
         GUI.color = prev;
     }
 
     public static void DrawRectBorder(Rect r, Color c, float thickness = 2f)
     {
         if (r.width <= 0f || r.height <= 0f || thickness <= 0f) return;
+        if (Event.current == null || Event.current.type != EventType.Repaint) return;
         Color prev = GUI.color;
         GUI.color = c;
-        GUI.Box(new Rect(r.x, r.y, r.width, thickness), "", SwatchStyle);
-        GUI.Box(new Rect(r.x, r.y + r.height - thickness, r.width, thickness), "", SwatchStyle);
-        GUI.Box(new Rect(r.x, r.y + thickness, thickness, Mathf.Max(0f, r.height - thickness * 2f)), "", SwatchStyle);
-        GUI.Box(new Rect(r.x + r.width - thickness, r.y + thickness, thickness, Mathf.Max(0f, r.height - thickness * 2f)), "", SwatchStyle);
+        SwatchStyle.Draw(new Rect(r.x, r.y, r.width, thickness), false, false, false, false);
+        SwatchStyle.Draw(new Rect(r.x, r.y + r.height - thickness, r.width, thickness), false, false, false, false);
+        SwatchStyle.Draw(new Rect(r.x, r.y + thickness, thickness, Mathf.Max(0f, r.height - thickness * 2f)), false, false, false, false);
+        SwatchStyle.Draw(new Rect(r.x + r.width - thickness, r.y + thickness, thickness, Mathf.Max(0f, r.height - thickness * 2f)), false, false, false, false);
         GUI.color = prev;
     }
 
     public static void DrawLine(Vector2 a, Vector2 b, Color color, float thickness = 2f)
     {
+        if (Event.current == null || Event.current.type != EventType.Repaint) return;
         Vector2 delta = b - a;
         float length = delta.magnitude;
         if (length < 0.001f) return;
@@ -121,7 +124,7 @@ public static class ScreenSpaceDrawing
 
         GUIUtility.RotateAroundPivot(angle, a);
         GUI.color = color;
-        GUI.Box(new Rect(a.x, a.y - thickness * 0.5f, length, thickness), "", SwatchStyle);
+        SwatchStyle.Draw(new Rect(a.x, a.y - thickness * 0.5f, length, thickness), false, false, false, false);
 
         GUI.color = prevColor;
         GUI.matrix = prevMatrix;
@@ -129,17 +132,18 @@ public static class ScreenSpaceDrawing
 
     public static void DrawHandle(Vector2 screenPos, float size, Color fill, Color border, float borderThickness = 2f)
     {
+        if (Event.current == null || Event.current.type != EventType.Repaint) return;
         Color prev = GUI.color;
 
         float outerHalf = size * 0.5f;
         GUI.color = border;
-        GUI.Box(new Rect(screenPos.x - outerHalf, screenPos.y - outerHalf, size, size), "", CircleStyle);
+        CircleStyle.Draw(new Rect(screenPos.x - outerHalf, screenPos.y - outerHalf, size, size), false, false, false, false);
 
         float innerSize = Mathf.Max(2f, size - borderThickness * 2f);
         float innerHalf = innerSize * 0.5f;
         Color opaqueFill = new(fill.r, fill.g, fill.b, Mathf.Max(fill.a, 0.85f));
         GUI.color = opaqueFill;
-        GUI.Box(new Rect(screenPos.x - innerHalf, screenPos.y - innerHalf, innerSize, innerSize), "", CircleStyle);
+        CircleStyle.Draw(new Rect(screenPos.x - innerHalf, screenPos.y - innerHalf, innerSize, innerSize), false, false, false, false);
 
         GUI.color = prev;
     }
@@ -198,7 +202,7 @@ public static class ScreenSpaceDrawing
                     float spanW = x1 - x0;
                     if (spanW > 0.25f)
                     {
-                        GUI.Box(new Rect(x0, y, spanW, rowH), "", SwatchStyle);
+                        SwatchStyle.Draw(new Rect(x0, y, spanW, rowH), false, false, false, false);
                     }
                 }
             }

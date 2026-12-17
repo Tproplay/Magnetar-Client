@@ -269,6 +269,8 @@ public static class ScreenSpaceOverlayManager
 
     private static void DrawActivePreviews()
     {
+        if (Event.current == null || Event.current.type != EventType.Repaint) return;
+
         List<ScreenSpaceSetting> toDraw = null;
         lock (_previewSettings)
         {

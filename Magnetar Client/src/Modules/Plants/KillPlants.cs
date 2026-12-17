@@ -113,7 +113,9 @@ public class KillPlants : Module
         PuPlantsSelectedSetting.IsVisible = inPu && showGlobal;
         SetCategoryVisible("Kill Zones", showZones);
         KillZones.IsVisible = showZones;
-        AutoTurnOff.IsVisible = KillMode.Value == KillZoneHelper.ModeGlobal;
+        bool showExtra = KillMode.Value == KillZoneHelper.ModeGlobal;
+        SetCategoryVisible("Extra", showExtra);
+        AutoTurnOff.IsVisible = showExtra;
         KillZoneHelper.SyncAllSectionVisibility(KillZones);
     }
 

@@ -30,7 +30,6 @@ public class KillZombies : Module
     public EntitySelectSetting HypnoZombiesSelectedSetting;
     public EntitySelectSetting PuZombiesSelectedSetting;
 
-    public bool TurnOffAfterUse = true;
     public BoolSetting AutoTurnOff;
     public override bool Active { get; set; }
     public static float deltaTime;
@@ -67,7 +66,7 @@ public class KillZombies : Module
 
         CreateCategory("Extra");
 
-        AutoTurnOff = new BoolSetting("Auto Turn Off", TurnOffAfterUse);
+        AutoTurnOff = new BoolSetting("Auto Turn Off", true);
 
         AddSettings(AutoTurnOff);
         EndCategory();

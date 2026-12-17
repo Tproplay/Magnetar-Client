@@ -5,7 +5,7 @@
 - Added On-Screen Button Supports
 - Added Tooltips
 - Options that are only for Parallel Universe are hidden in normal mode
-- New Module: Bullet Storm
+- New Module: Bullet Storm, Kill Bullets
 
 ## Bugfixes
 

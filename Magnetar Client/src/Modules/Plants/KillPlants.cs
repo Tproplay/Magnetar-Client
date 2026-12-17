@@ -28,7 +28,6 @@ public class KillPlants : Module
     public EntitySelectSetting PlantsSelectedSetting;
     public EntitySelectSetting PuPlantsSelectedSetting;
 
-    public bool TurnOffAfterUse = true;
     public BoolSetting AutoTurnOff;
     public override bool Active { get; set; }
     public static float deltaTime;
@@ -60,7 +59,7 @@ public class KillPlants : Module
         EndCategory();
         CreateCategory("Extra");
 
-        AutoTurnOff = new BoolSetting("Auto Turn Off", TurnOffAfterUse);
+        AutoTurnOff = new BoolSetting("Auto Turn Off", true);
         AddSettings(AutoTurnOff);
 
         EndCategory();

@@ -114,16 +114,16 @@ public class CustomKeybind : Module
         // In Game Tools
         CreateCategory("In Game");
 
-        PickUpShovel = new BindSetting("Pick up Shovel", new List<KeyCode> { KeyCode.Alpha1 });
-        PickUpGlove = new BindSetting("Pick up Glove", new List<KeyCode> { KeyCode.Alpha2 });
-        PickUpHammer = new BindSetting("Pick up Hammer", new List<KeyCode> { KeyCode.Alpha4 });
-        PickUpWheel = new BindSetting("Pick up Wheel Barrow", new List<KeyCode> { KeyCode.Alpha5 });
-        ZombieGlove = new BindSetting("Zombie Glove", new List<KeyCode> { KeyCode.V });
-        CoffeeBean = new BindSetting("Coffee Bean", new List<KeyCode> { KeyCode.E });
-        RotatePlant = new BindSetting("Rotate Plant (TD)", new List<KeyCode> { KeyCode.R });
-        OpenBag = new BindSetting("Open Bag / Inventory", new List<KeyCode> { KeyCode.B });
-        PauseGame = new BindSetting("Pause / Resume Game", new List<KeyCode> { KeyCode.Space });
-        CancelMenu = new BindSetting("Cancel / Back / Menu", new List<KeyCode> { KeyCode.Escape });
+        PickUpShovel = new BindSetting("Pick up Shovel", new List<KeyCode> { KeyCode.Alpha1 }) { Tooltip = "Keybind to pick up or put down the shovel" };
+        PickUpGlove = new BindSetting("Pick up Glove", new List<KeyCode> { KeyCode.Alpha2 }) { Tooltip = "Keybind to pick up or put down the glove" };
+        PickUpHammer = new BindSetting("Pick up Hammer", new List<KeyCode> { KeyCode.Alpha4 }) { Tooltip = "Keybind to pick up or put down the hammer" };
+        PickUpWheel = new BindSetting("Pick up Wheel Barrow", new List<KeyCode> { KeyCode.Alpha5 }) { Tooltip = "Keybind to pick up or put down the wheel barrow" };
+        ZombieGlove = new BindSetting("Zombie Glove", new List<KeyCode> { KeyCode.V }) { Tooltip = "Keybind to use the zombie glove" };
+        CoffeeBean = new BindSetting("Coffee Bean", new List<KeyCode> { KeyCode.E }) { Tooltip = "Keybind to use the gold coffee bean" };
+        RotatePlant = new BindSetting("Rotate Plant (TD)", new List<KeyCode> { KeyCode.R }) { Tooltip = "Keybind to rotate plants in Tower Defense mode" };
+        OpenBag = new BindSetting("Open Bag / Inventory", new List<KeyCode> { KeyCode.B }) { Tooltip = "Keybind to open the bag or inventory" };
+        PauseGame = new BindSetting("Pause / Resume Game", new List<KeyCode> { KeyCode.Space }) { Tooltip = "Keybind to pause or resume the game" };
+        CancelMenu = new BindSetting("Cancel / Back / Menu", new List<KeyCode> { KeyCode.Escape }) { Tooltip = "Keybind to cancel an action or close the current menu" };
 
         AddSettings(PickUpShovel, PickUpGlove, PickUpHammer, PickUpWheel, ZombieGlove, CoffeeBean, RotatePlant, OpenBag, PauseGame, CancelMenu);
         EndCategory();
@@ -131,12 +131,12 @@ public class CustomKeybind : Module
         // Game Features & Sound
         CreateCategory("Game Features", false);
 
-        ShowBulletDamage = new BindSetting("Show Bullet Damage", new List<KeyCode> { KeyCode.T });
-        Ra2Sound = new BindSetting("Toggle RA2 Sound", new List<KeyCode> { KeyCode.P });
-        SlowMode = new BindSetting("Toggle Slow Mode", new List<KeyCode> { KeyCode.Alpha3 });
-        ShowPlantHP = new BindSetting("Show Plant HP", new List<KeyCode> { KeyCode.Q });
-        ShowZombieHP = new BindSetting("Show Zombie HP", new List<KeyCode> { KeyCode.W });
-        ToggleUI = new BindSetting("Toggle UI", new List<KeyCode> { KeyCode.F1 });
+        ShowBulletDamage = new BindSetting("Show Bullet Damage", new List<KeyCode> { KeyCode.T }) { Tooltip = "Keybind to toggle displaying bullet damage values" };
+        Ra2Sound = new BindSetting("Toggle RA2 Sound", new List<KeyCode> { KeyCode.P }) { Tooltip = "Keybind to toggle Red Alert 2 sound effects" };
+        SlowMode = new BindSetting("Toggle Slow Mode", new List<KeyCode> { KeyCode.Alpha3 }) { Tooltip = "Keybind to toggle slow motion mode" };
+        ShowPlantHP = new BindSetting("Show Plant HP", new List<KeyCode> { KeyCode.Q }) { Tooltip = "Keybind to toggle displaying plant health" };
+        ShowZombieHP = new BindSetting("Show Zombie HP", new List<KeyCode> { KeyCode.W }) { Tooltip = "Keybind to toggle displaying zombie health" };
+        ToggleUI = new BindSetting("Toggle UI", new List<KeyCode> { KeyCode.F1 }) { Tooltip = "Keybind to hide or show the in-game UI" };
 
         AddSettings(ShowBulletDamage, Ra2Sound, SlowMode, ShowPlantHP, ShowZombieHP, ToggleUI);
         EndCategory();
@@ -144,10 +144,10 @@ public class CustomKeybind : Module
         // Movement & Controls
         CreateCategory("Movement & Controls");
 
-        MoveUp = new BindSetting("Move Up", new List<KeyCode> { KeyCode.W });
-        MoveLeft = new BindSetting("Move Left", new List<KeyCode> { KeyCode.A });
-        MoveDown = new BindSetting("Move Down", new List<KeyCode> { KeyCode.S });
-        MoveRight = new BindSetting("Move Right", new List<KeyCode> { KeyCode.D });
+        MoveUp = new BindSetting("Move Up", new List<KeyCode> { KeyCode.W }) { Tooltip = "Keybind to move controlled plants upward" };
+        MoveLeft = new BindSetting("Move Left", new List<KeyCode> { KeyCode.A }) { Tooltip = "Keybind to move controlled plants to the left" };
+        MoveDown = new BindSetting("Move Down", new List<KeyCode> { KeyCode.S }) { Tooltip = "Keybind to move controlled plants downward" };
+        MoveRight = new BindSetting("Move Right", new List<KeyCode> { KeyCode.D }) { Tooltip = "Keybind to move controlled plants to the right" };
 
         AddSettings(MoveUp, MoveLeft, MoveDown, MoveRight);
         EndCategory();
@@ -159,7 +159,7 @@ public class CustomKeybind : Module
         SeedSlot = new List<BindSetting>(14);
         for (int i = 1; i <= 14; i++)
         {
-            SeedSlot.Add(new BindSetting($"Seed Slot {i}") { SaveTranslation = false });
+            SeedSlot.Add(new BindSetting($"Seed Slot {i}") { SaveTranslation = false, Tooltip = $"Keybind to select seed slot {i}" });
         }
         SeedSlot.ForEach(set => AddSettings(set));
         EndCategory();
@@ -169,12 +169,12 @@ public class CustomKeybind : Module
 
         LabelSetting MultipleChoiceLabel = new("These keybinds are used for quickly picking buff choices.");
 
-        Choice1 = new BindSetting("Choice Option 1", new List<KeyCode> { KeyCode.Alpha1 });
-        Choice2 = new BindSetting("Choice Option 2", new List<KeyCode> { KeyCode.Alpha2 });
-        Choice3 = new BindSetting("Choice Option 3", new List<KeyCode> { KeyCode.Alpha3 });
-        Choice4 = new BindSetting("Choice Option 4", new List<KeyCode> { KeyCode.Alpha4 });
-        Choice5 = new BindSetting("Choice Option 5", new List<KeyCode> { KeyCode.Alpha5 });
-        ChoiceConfirm = new BindSetting("Choice Confirm", new List<KeyCode> { KeyCode.Space });
+        Choice1 = new BindSetting("Choice Option 1", new List<KeyCode> { KeyCode.Alpha1 }) { Tooltip = "Keybind to select buff choice option 1" };
+        Choice2 = new BindSetting("Choice Option 2", new List<KeyCode> { KeyCode.Alpha2 }) { Tooltip = "Keybind to select buff choice option 2" };
+        Choice3 = new BindSetting("Choice Option 3", new List<KeyCode> { KeyCode.Alpha3 }) { Tooltip = "Keybind to select buff choice option 3" };
+        Choice4 = new BindSetting("Choice Option 4", new List<KeyCode> { KeyCode.Alpha4 }) { Tooltip = "Keybind to select buff choice option 4" };
+        Choice5 = new BindSetting("Choice Option 5", new List<KeyCode> { KeyCode.Alpha5 }) { Tooltip = "Keybind to select buff choice option 5" };
+        ChoiceConfirm = new BindSetting("Choice Confirm", new List<KeyCode> { KeyCode.Space }) { Tooltip = "Keybind to confirm the selected buff choice" };
 
         AddSettings(MultipleChoiceLabel, Choice1, Choice2, Choice3, Choice4, Choice5, ChoiceConfirm);
         EndCategory();
@@ -182,13 +182,13 @@ public class CustomKeybind : Module
         // Rhythm Game
         CreateCategory("Rhythm Game");
 
-        Rhythm1 = new BindSetting("Rhythm Track 1", new List<KeyCode> { KeyCode.S });
-        Rhythm2 = new BindSetting("Rhythm Track 2", new List<KeyCode> { KeyCode.D });
-        Rhythm3 = new BindSetting("Rhythm Track 3", new List<KeyCode> { KeyCode.J });
-        Rhythm4 = new BindSetting("Rhythm Track 4", new List<KeyCode> { KeyCode.K });
-        RhythmStepForward = new BindSetting("Editor Step Forward", new List<KeyCode> { KeyCode.Space });
-        RhythmStepBackward = new BindSetting("Editor Step Backward", new List<KeyCode> { KeyCode.RightArrow });
-        RhythmDeleteNote = new BindSetting("Editor Delete Note", new List<KeyCode> { KeyCode.Delete });
+        Rhythm1 = new BindSetting("Rhythm Track 1", new List<KeyCode> { KeyCode.S }) { Tooltip = "Keybind for rhythm game track 1" };
+        Rhythm2 = new BindSetting("Rhythm Track 2", new List<KeyCode> { KeyCode.D }) { Tooltip = "Keybind for rhythm game track 2" };
+        Rhythm3 = new BindSetting("Rhythm Track 3", new List<KeyCode> { KeyCode.J }) { Tooltip = "Keybind for rhythm game track 3" };
+        Rhythm4 = new BindSetting("Rhythm Track 4", new List<KeyCode> { KeyCode.K }) { Tooltip = "Keybind for rhythm game track 4" };
+        RhythmStepForward = new BindSetting("Editor Step Forward", new List<KeyCode> { KeyCode.Space }) { Tooltip = "Keybind to step forward in the rhythm game editor" };
+        RhythmStepBackward = new BindSetting("Editor Step Backward", new List<KeyCode> { KeyCode.RightArrow }) { Tooltip = "Keybind to step backward in the rhythm game editor" };
+        RhythmDeleteNote = new BindSetting("Editor Delete Note", new List<KeyCode> { KeyCode.Delete }) { Tooltip = "Keybind to delete a note in the rhythm game editor" };
 
         AddSettings(Rhythm1, Rhythm2, Rhythm3, Rhythm4, RhythmStepForward, RhythmStepBackward, RhythmDeleteNote);
         EndCategory();
@@ -196,8 +196,8 @@ public class CustomKeybind : Module
         // Gods Evolved
         CreateCategory("Gods Evolved");
 
-        AutoAim = new BindSetting("Auto Aim", new List<KeyCode> { KeyCode.Tab });
-        ToggleLucky = new BindSetting("Toggle Lucky Display", new List<KeyCode> { KeyCode.LeftAlt });
+        AutoAim = new BindSetting("Auto Aim", new List<KeyCode> { KeyCode.Tab }) { Tooltip = "Keybind to hold for auto-aim in Gods Evolved mode" };
+        ToggleLucky = new BindSetting("Toggle Lucky Display", new List<KeyCode> { KeyCode.LeftAlt }) { Tooltip = "Keybind to toggle the lucky display in Gods Evolved mode" };
 
         AddSettings(AutoAim, ToggleLucky);
         EndCategory();
@@ -205,13 +205,13 @@ public class CustomKeybind : Module
         // PvP
         CreateCategory("PvP", false);
 
-        PvPSpeedUp = new BindSetting("PvP Speed Up", new List<KeyCode> { KeyCode.RightArrow });
-        PvPSpeedDown = new BindSetting("PvP Speed Down", new List<KeyCode> { KeyCode.LeftArrow });
-        PvPP1Action = new BindSetting("PvP P1 Action", new List<KeyCode> { KeyCode.O });
-        PvPP2Action = new BindSetting("PvP P2 Action", new List<KeyCode> { KeyCode.I });
-        PvPSwitchCards1 = new BindSetting("PvP Switch Cards 1", new List<KeyCode> { KeyCode.U });
-        PvPSwitchCards2 = new BindSetting("PvP Switch Cards 2", new List<KeyCode> { KeyCode.Y });
-        PvPConfirm = new BindSetting("PvP Confirm", new List<KeyCode> { KeyCode.Return });
+        PvPSpeedUp = new BindSetting("PvP Speed Up", new List<KeyCode> { KeyCode.RightArrow }) { Tooltip = "Keybind to increase game speed in PvP mode" };
+        PvPSpeedDown = new BindSetting("PvP Speed Down", new List<KeyCode> { KeyCode.LeftArrow }) { Tooltip = "Keybind to decrease game speed in PvP mode" };
+        PvPP1Action = new BindSetting("PvP P1 Action", new List<KeyCode> { KeyCode.O }) { Tooltip = "Keybind for Player 1 action in PvP mode" };
+        PvPP2Action = new BindSetting("PvP P2 Action", new List<KeyCode> { KeyCode.I }) { Tooltip = "Keybind for Player 2 action in PvP mode" };
+        PvPSwitchCards1 = new BindSetting("PvP Switch Cards 1", new List<KeyCode> { KeyCode.U }) { Tooltip = "Keybind to switch cards for Player 1 in PvP mode" };
+        PvPSwitchCards2 = new BindSetting("PvP Switch Cards 2", new List<KeyCode> { KeyCode.Y }) { Tooltip = "Keybind to switch cards for Player 2 in PvP mode" };
+        PvPConfirm = new BindSetting("PvP Confirm", new List<KeyCode> { KeyCode.Return }) { Tooltip = "Keybind to confirm selection in PvP mode" };
 
         AddSettings(PvPSpeedUp, PvPSpeedDown, PvPP1Action, PvPP2Action, PvPSwitchCards1, PvPSwitchCards2, PvPConfirm);
         EndCategory();
@@ -219,9 +219,9 @@ public class CustomKeybind : Module
         // Almanac & Data
         CreateCategory("Almanac & Data", false);
 
-        AlmanacLookMix = new BindSetting("Look Mix (In Almanac)", new List<KeyCode> { KeyCode.U });
-        CheckPlantAlmanac = new BindSetting("Check Plant Almanac", new List<KeyCode> { KeyCode.C });
-        LookPlantData = new BindSetting("Look Plant Data", new List<KeyCode> { KeyCode.H });
+        AlmanacLookMix = new BindSetting("Look Mix (In Almanac)", new List<KeyCode> { KeyCode.U }) { Tooltip = "Keybind to view fusion recipes in the Almanac" };
+        CheckPlantAlmanac = new BindSetting("Check Plant Almanac", new List<KeyCode> { KeyCode.C }) { Tooltip = "Keybind to open the plant Almanac" };
+        LookPlantData = new BindSetting("Look Plant Data", new List<KeyCode> { KeyCode.H }) { Tooltip = "Keybind to inspect detailed plant data" };
 
         AddSettings(AlmanacLookMix, CheckPlantAlmanac, LookPlantData);
         EndCategory();
@@ -230,14 +230,14 @@ public class CustomKeybind : Module
         // Application
         CreateCategory("Application");
 
-        Fullscreen = new BindSetting("Fullscreen", new List<KeyCode> { KeyCode.F });
-        SmallWindow = new BindSetting("Small Window", new List<KeyCode> { KeyCode.G });
+        Fullscreen = new BindSetting("Fullscreen", new List<KeyCode> { KeyCode.F }) { Tooltip = "Keybind to toggle fullscreen mode" };
+        SmallWindow = new BindSetting("Small Window", new List<KeyCode> { KeyCode.G }) { Tooltip = "Keybind to resize the window to 1280x720" };
 
         AddSettings(Fullscreen, SmallWindow);
         EndCategory();
 
 #if MELONLOADER || BEPINEX
-        DebugMode = new BoolSetting("Debug Mode", false);
+        DebugMode = new BoolSetting("Debug Mode", false) { Tooltip = "Logs keybind synchronization errors to the console" };
         AddSettings(DebugMode);
 #endif
     }

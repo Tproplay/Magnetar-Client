@@ -52,10 +52,14 @@ public class ColumnShovel : Module
                 { 2 , "Rook" },
                 { 3 , "3x3" },
                 { 4 , "Full Lawn" },
-            }
+            },
+            Tooltip = "Selects the pattern used to shovel multiple plants at once"
         };
 
-        OnlySame = new BoolSetting("Only Similar Plants", true);
+        OnlySame = new BoolSetting("Only Similar Plants", true)
+        {
+            Tooltip = "Only shovels plants of the same type as the targeted plant"
+        };
 
         AddSettings(Mode,OnlySame);
 

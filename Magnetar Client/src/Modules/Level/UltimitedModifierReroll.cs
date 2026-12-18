@@ -35,29 +35,25 @@ public class UnlimitedModifierReroll : Module
     private int originalRerollCount = -1;
     public BoolSetting preserveOriginal;
 
-#if MELONLOADER || BEPINEX
-    public BoolSetting DebugMode;
-#endif
-
     public UnlimitedModifierReroll()
     {
         instance = this;
 
         CreateCategory("General");
 
-        rerollCount = new IntSetting("Reroll Count", 0, 50, 50, 0);
-        preserveOriginal = new BoolSetting("Preserve Original Count", true);
+        rerollCount = new IntSetting("Reroll Count", 0, 50, 50, 0)
+        {
+            Tooltip = "Number of modifier rerolls to maintain"
+        };
+        preserveOriginal = new BoolSetting("Preserve Original Count", true)
+        {
+            Tooltip = "If true, restores the original reroll count when disabling"
+        };
 
         Settings.Add(rerollCount);
         Settings.Add(preserveOriginal);
 
         EndCategory();
-
-#if MELONLOADER || BEPINEX
-        DebugMode = new BoolSetting("Debug Mode", false);
-        AddSettings(DebugMode);
-#endif
-
     }
 
     // Mod Logic
@@ -69,18 +65,10 @@ public class UnlimitedModifierReroll : Module
             if (originalRerollCount == -1)
             {
                 originalRerollCount = multipleChoiceMenu.refreshCount;
-#if MELONLOADER || BEPINEX
-                if (DebugMode.Value)
-                    DebugLogger.Msg("[Unlimited Modifier] OriginalRerollCount (MultipleChoiceMenu) set to " + originalRerollCount);
-#endif
             }
 
             if (multipleChoiceMenu.refreshCount != rerollCount.Value)
             {
-#if MELONLOADER || BEPINEX
-                if (DebugMode.Value)
-                    DebugLogger.Msg($"[Unlimited Modifier] Forcing MultipleChoiceMenu count from {multipleChoiceMenu.refreshCount} to {rerollCount.Value}");
-#endif
                 multipleChoiceMenu.refreshCount = rerollCount.Value;
             }
         }
@@ -90,18 +78,10 @@ public class UnlimitedModifierReroll : Module
             if (originalRerollCount == -1)
             {
                 originalRerollCount = travelRefresh.refreshTimes;
-#if MELONLOADER || BEPINEX
-                if (DebugMode.Value)
-                    DebugLogger.Msg("[Unlimited Modifier] OriginalRerollCount (TravelRefresh) set to " + originalRerollCount);
-#endif
             }
 
             if (travelRefresh.refreshTimes != rerollCount.Value)
             {
-#if MELONLOADER || BEPINEX
-                if (DebugMode.Value)
-                    DebugLogger.Msg($"[Unlimited Modifier] Forcing TravelRefresh count from {travelRefresh.refreshTimes} to {rerollCount.Value}");
-#endif
                 travelRefresh.SetRefrashTimes(rerollCount.Value);
                 travelRefresh.UpdateText();
             }
@@ -112,18 +92,10 @@ public class UnlimitedModifierReroll : Module
             if (originalRerollCount == -1)
             {
                 originalRerollCount = travelStore.refreshCount;
-#if MELONLOADER || BEPINEX
-                if (DebugMode.Value)
-                    DebugLogger.Msg("[Unlimited Modifier] OriginalRerollCount (TravelStore) set to " + originalRerollCount);
-#endif
             }
 
             if (travelStore.refreshCount > 0)
             {
-#if MELONLOADER || BEPINEX
-                if (DebugMode.Value)
-                    DebugLogger.Msg($"[Unlimited Modifier] Forcing TravelStore count from {travelStore.refreshCount} to 0 to prevent cost scaling.");
-#endif
                 travelStore.refreshCount = 0;
             }
         }
@@ -133,18 +105,10 @@ public class UnlimitedModifierReroll : Module
             if (originalRerollCount == -1 && shootingManager.refreshCount>0)
             {
                 originalRerollCount = shootingManager.refreshCount;
-#if MELONLOADER || BEPINEX
-                if (DebugMode.Value)
-                    DebugLogger.Msg("[Unlimited Modifier] OriginalRerollCount (ShootingManager) set to " + originalRerollCount);
-#endif
             }
 
             if (originalRerollCount != -1 && shootingManager.refreshCount != rerollCount.Value)
             {
-#if MELONLOADER || BEPINEX
-                if (DebugMode.Value)
-                    DebugLogger.Msg($"[Unlimited Modifier] Forcing ShootingManager count from {shootingManager.refreshCount} to {rerollCount.Value}");
-#endif
                 shootingManager.refreshCount = rerollCount.Value;
             }
         }
@@ -152,14 +116,8 @@ public class UnlimitedModifierReroll : Module
 
     public override void OnDisable()
     {
-#if MELONLOADER || BEPINEX
-        if (DebugMode.Value) DebugLogger.Msg("[Unlimited Modifier] Mod disabled.");
-#endif
         if (preserveOriginal.Value && originalRerollCount != -1)
         {
-#if MELONLOADER || BEPINEX
-            if (DebugMode.Value) DebugLogger.Msg($"[Unlimited Modifier] Restoring original reroll count: {originalRerollCount}");
-#endif
             if (multipleChoiceMenu != null)
                 multipleChoiceMenu.refreshCount = originalRerollCount;
             if (travelRefresh != null)
@@ -182,19 +140,12 @@ public class UnlimitedModifierReroll : Module
         {
             if (__instance == null) return;
             multipleChoiceMenu = __instance;
-#if MELONLOADER || BEPINEX
-            if (instance == null || !instance.DebugMode.Value) return;
-            DebugLogger.Msg("[Unlimited Modifier] Found and registered MultipleChoiceMenu instance");
-#endif
         }
 
         [HarmonyPatch(nameof(MultipleChoiceMenu.OnSelect))]
         [HarmonyPostfix]
         public static void OnSelectPostfix()
         {
-#if MELONLOADER || BEPINEX
-            if (instance != null && instance.DebugMode.Value) DebugLogger.Msg("[Unlimited Modifier] MultipleChoiceMenu selection made. Clearing instance.");
-#endif
             multipleChoiceMenu = null;
         }
 
@@ -202,9 +153,6 @@ public class UnlimitedModifierReroll : Module
         [HarmonyPostfix]
         public static void CancelPostfix()
         {
-#if MELONLOADER || BEPINEX
-            if (instance != null && instance.DebugMode.Value) DebugLogger.Msg("[Unlimited Modifier] MultipleChoiceMenu cancelled. Clearing instance.");
-#endif
             multipleChoiceMenu = null;
         }
 
@@ -213,10 +161,6 @@ public class UnlimitedModifierReroll : Module
         public static void SetRefreshablePrefix(ref int refreshCount)
         {
             if (instance == null || !instance.Active) return;
-
-#if MELONLOADER || BEPINEX
-            if (instance.DebugMode.Value) DebugLogger.Msg($"[Unlimited Modifier] Intercepting SetRefreshable. Changing {refreshCount} to {instance.rerollCount.Value}");
-#endif
             refreshCount = instance.rerollCount.Value;
         }
     }
@@ -228,9 +172,6 @@ public class UnlimitedModifierReroll : Module
         [HarmonyPostfix]
         public static void RefreshPostfix(TravelRefresh __instance)
         {
-#if MELONLOADER || BEPINEX
-            if (instance != null && instance.DebugMode.Value) DebugLogger.Msg("[Unlimited Modifier] Found and registered TravelRefresh instance.");
-#endif
             travelRefresh = __instance;
         }
 
@@ -240,9 +181,6 @@ public class UnlimitedModifierReroll : Module
         {
             if (instance != null && instance.Active)
             {
-#if MELONLOADER || BEPINEX
-                if (instance.DebugMode.Value) DebugLogger.Msg("[Unlimited Modifier] Blocked game from manually modifying TravelRefresh times.");
-#endif
                 return false;
             }
             return true;
@@ -256,9 +194,6 @@ public class UnlimitedModifierReroll : Module
         [HarmonyPostfix]
         public static void AwakePostfix(TravelStore __instance)
         {
-#if MELONLOADER || BEPINEX
-            if (instance != null && instance.DebugMode.Value) DebugLogger.Msg("[Unlimited Modifier] Found and registered TravelStore instance (Awake).");
-#endif
             travelStore = __instance;
         }
 
@@ -266,9 +201,6 @@ public class UnlimitedModifierReroll : Module
         [HarmonyPostfix]
         public static void StartPostfix(TravelStore __instance)
         {
-#if MELONLOADER || BEPINEX
-            if (instance != null && instance.DebugMode.Value && travelStore == null) DebugLogger.Msg("[Unlimited Modifier] Found and registered TravelStore instance (Start).");
-#endif
             travelStore = __instance;
         }
 
@@ -276,9 +208,6 @@ public class UnlimitedModifierReroll : Module
         [HarmonyPostfix]
         public static void ExitPostfix()
         {
-#if MELONLOADER || BEPINEX
-            if (instance != null && instance.DebugMode.Value) DebugLogger.Msg("[Unlimited Modifier] TravelStore exited. Clearing instance.");
-#endif
             travelStore = null;
         }
     }
@@ -290,9 +219,6 @@ public class UnlimitedModifierReroll : Module
         [HarmonyPostfix]
         public static void AwakePostfix(ShootingManager __instance)
         {
-#if MELONLOADER || BEPINEX
-            if (instance != null && instance.DebugMode.Value) DebugLogger.Msg("[Unlimited Modifier] Found and registered ShootingManager instance (Awake).");
-#endif
             shootingManager = __instance;
         }
 
@@ -300,9 +226,6 @@ public class UnlimitedModifierReroll : Module
         [HarmonyPostfix]
         public static void StartPostfix(ShootingManager __instance)
         {
-#if MELONLOADER || BEPINEX
-            if (instance != null && instance.DebugMode.Value && travelStore == null) DebugLogger.Msg("[Unlimited Modifier] Found and registered ShootingManager instance (Start).");
-#endif
             shootingManager = __instance;
         }
     }

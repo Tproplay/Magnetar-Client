@@ -58,6 +58,7 @@ public partial class DebugMode : Module
 
         selected = new MultiSelectSetting("elements")
         {
+            Tooltip = "Select which debug events and data dumps to log to the console",
             Options = new Dictionary<int, string>
             {
                 { (int)Options.TheGameStatus, "GameStatus" },
@@ -75,11 +76,13 @@ public partial class DebugMode : Module
                 { (int)Options.AllNodes, "All Nodes info (single use)" },
             }
         };
-        Settings.Add(selected);
 
-        speed = new FloatSetting("Time between Logs", 0.1f, 10, 1, 2);
-        Settings.Add(speed);
+        speed = new FloatSetting("Time between Logs", 0.1f, 10, 1, 2)
+        {
+            Tooltip = "Interval in seconds between periodic debug log outputs"
+        };
 
+        AddSettings(selected,speed);
         EndCategory();
     }
 

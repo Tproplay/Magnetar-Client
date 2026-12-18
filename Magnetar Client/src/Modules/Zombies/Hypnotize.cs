@@ -44,12 +44,13 @@ public class HypnotizeZombies : Module
         CreateCategory("General");
 
         TriggerMode = ZoneHelper.CreateModeSetting("Trigger Mode", "Trigger Zone", _ => UpdateSettingVisibility());
+        TriggerMode.Tooltip = "Choose whether zombies are hypnotized globally, inside zones, or both";
 
         ZombiesSelectedSetting = new EntitySelectSetting("Entities", EntitySelectSetting.Zombie)
         {
             CustomNames = TranslateEnum(typeof(ZombieType)),
             Blacklist = Banned.ZombieTypeBanned,
-
+            Tooltip = "Zombies to hypnotize in global mode",
         };
         ZombiesSelectedSetting.SelectAll(setDefault: true);
 
@@ -64,12 +65,16 @@ public class HypnotizeZombies : Module
             "Trigger Zone",
             CreateTriggerZoneTemplate,
             () => ZoneHelper.SyncAllSectionVisibility(TriggerZones));
+        TriggerZones.Tooltip = "Custom zones that hypnotize matching zombies when they enter";
         AddSettings(TriggerZones);
         EndCategory();
 
         CreateCategory("Extra");
 
-        AutoTurnOff = new BoolSetting("Auto Turn Off", TurnOffAfterUse);
+        AutoTurnOff = new BoolSetting("Auto Turn Off", TurnOffAfterUse)
+        {
+            Tooltip = "Automatically turns off the module after 0.3s in global mode"
+        };
         AddSettings(AutoTurnOff);
         EndCategory();
     }

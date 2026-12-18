@@ -50,17 +50,23 @@ public class KillBullets : Module
         CreateCategory("General");
 
         KillMode = ZoneHelper.CreateModeSetting("Kill Mode", "Kill Zones", _ => UpdateSettingVisibility());
-        GlobalTeamFilter = new SelectSetting(KeyTeamFilter, new[] { "All", "Plant", "Zombie" }, TeamAll);
+        KillMode.Tooltip = "Selects whether bullets are killed globally, in Kill Zones, or both";
+        GlobalTeamFilter = new SelectSetting(KeyTeamFilter, new[] { "All", "Plant", "Zombie" }, TeamAll)
+        {
+            Tooltip = "Filters which team's bullets are killed in Global mode"
+        };
 
         BulletsSelectedSetting = new EntitySelectSetting("Entities", EntitySelectSetting.Bullet)
         {
-            CustomNames = TranslateEnum(typeof(BulletType))
+            CustomNames = TranslateEnum(typeof(BulletType)),
+            Tooltip = "Selects which standard bullet types are killed in Global mode"
         };
         BulletsSelectedSetting.SelectAll(setDefault: true);
 
         PuBulletsSelectedSetting = new EntitySelectSetting("PU Entities", EntitySelectSetting.PuBullet)
         {
-            CustomNames = TranslateEnum(typeof(PuBulletType))
+            CustomNames = TranslateEnum(typeof(PuBulletType)),
+            Tooltip = "Selects which Parallel Universe bullet types are killed in Global mode"
         };
         PuBulletsSelectedSetting.SelectAll(setDefault: true);
 
@@ -75,20 +81,27 @@ public class KillBullets : Module
             "Kill Zone",
             CreateKillZoneTemplate,
             () => ZoneHelper.SyncAllSectionVisibility(KillZones));
+        KillZones.Tooltip = "Configures custom world-space zones that destroy matching bullets";
         AddSettings(KillZones);
 
         EndCategory();
 
         CreateCategory("Extra");
 
-        AutoTurnOff = new BoolSetting("Auto Turn Off", TurnOffAfterUse);
+        AutoTurnOff = new BoolSetting("Auto Turn Off", TurnOffAfterUse)
+        {
+            Tooltip = "Automatically turns off the module after 0.3s in Global mode"
+        };
         AddSettings(AutoTurnOff);
         EndCategory();
     }
 
     private List<Setting> CreateKillZoneTemplate(int index)
     {
-        var teamFilter = new SelectSetting(KeyTeamFilter, new[] { "All", "Plant", "Zombie" }, TeamAll);
+        var teamFilter = new SelectSetting(KeyTeamFilter, new[] { "All", "Plant", "Zombie" }, TeamAll)
+        {
+            Tooltip = "Filters which team's bullets are killed inside this zone"
+        };
         return ZoneHelper.CreateSectionTemplate(
             EntitySelectSetting.Bullet,
             TranslateEnum(typeof(BulletType)),

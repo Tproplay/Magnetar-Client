@@ -34,7 +34,8 @@ internal static class KillZoneHelper
     {
         return new SelectSetting("Kill Mode", new[] { "Global", "Kill Zones", "Both" }, ModeGlobal)
         {
-            OnSelectionChanged = onChanged
+            OnSelectionChanged = onChanged,
+            Tooltip = "Selects whether kills apply globally, inside kill zones, or both"
         };
     }
 
@@ -47,7 +48,8 @@ internal static class KillZoneHelper
         {
             CustomSaveKey = customSaveKey,
             TitleFormatter = index => $"Kill Zone #{index + 1}",
-            OnSectionsChanged = onSectionsChanged
+            OnSectionsChanged = onSectionsChanged,
+            Tooltip = "Configures individual kill zone areas and their target entities"
         };
     }
 
@@ -62,34 +64,52 @@ internal static class KillZoneHelper
     {
         var shape = new SelectSetting(KeyShape, new[] { "Box", "Polygon", "Line", "PolyLine" }, ShapeBox)
         {
-            OnSelectionChanged = _ => onVisibilityChanged?.Invoke()
+            OnSelectionChanged = _ => onVisibilityChanged?.Invoke(),
+            Tooltip = "Selects the 2D world-space shape used for this kill zone"
         };
 
-        var box = new WorldBoxSetting(KeyBox, new Vector2(0f, 0f), new Vector2(2f, 3f));
+        var box = new WorldBoxSetting(KeyBox, new Vector2(0f, 0f), new Vector2(2f, 3f))
+        {
+            Tooltip = "Defines the rectangular bounds of this kill zone in world space"
+        };
         var polygon = new WorldPolygonSetting(KeyPolygon, new List<Vector2>
         {
             new(-1.5f, -1.5f),
             new(0f, 1.5f),
             new(1.5f, -1.5f)
-        });
-        var line = new WorldLineSetting(KeyLine, new Vector2(0f, -2.5f), new Vector2(0f, 2.5f));
+        })
+        {
+            Tooltip = "Defines the polygon vertices of this kill zone in world space"
+        };
+        var line = new WorldLineSetting(KeyLine, new Vector2(0f, -2.5f), new Vector2(0f, 2.5f))
+        {
+            Tooltip = "Defines the line segment of this kill zone in world space"
+        };
         var polyLine = new WorldPolyLineSetting(KeyPolyLine, new List<Vector2>
         {
             new(0f, -2.5f),
             new(0.5f, 0f),
             new(0f, 2.5f)
-        });
-        var lineThickness = new FloatSetting(KeyLineThickness, 0.05f, 3f, 0.35f, 2);
+        })
+        {
+            Tooltip = "Defines the multi-segment polyline of this kill zone in world space"
+        };
+        var lineThickness = new FloatSetting(KeyLineThickness, 0.05f, 3f, 0.35f, 2)
+        {
+            Tooltip = "Hit radius around the line or polyline in world units"
+        };
 
         var entities = new EntitySelectSetting(KeyEntities, entityType)
         {
-            CustomNames = entityNames
+            CustomNames = entityNames,
+            Tooltip = "Selects which standard entities are killed by this zone"
         };
         entities.SelectAll(setDefault: true);
 
         var puEntities = new EntitySelectSetting(KeyPuEntities, puEntityType)
         {
-            CustomNames = puEntityNames
+            CustomNames = puEntityNames,
+            Tooltip = "Selects which Parallel Universe entities are killed by this zone"
         };
         puEntities.SelectAll(setDefault: true);
 

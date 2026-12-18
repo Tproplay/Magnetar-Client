@@ -1,5 +1,4 @@
 using HarmonyLib;
-
 using Magnetar_Client.UI.Setting;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,21 +6,21 @@ using UnityEngine;
 
 using static Magnetar_Client.Utils.Magnetar_Logger;
 
-
-
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
 using Il2CppRhythmGame;
 #elif BEPINEX || RELEASE_BEPINEX
 using RhythmGame;
 #endif
-namespace Magnetar_Client.Modules;
 
+namespace Magnetar_Client.Modules;
+#if false
 public class BetterOsu : Module
 {
     // Mod Info
     public override string Name { get; set; } = "Better Osu";
-    public override string Description { get; set; } = "Makes Explode-O-su Better.\nIncreases Stats of Bullets as the current combo Increases.";
+    public override string Description { get; set; } = "Makes Explode-O-su Better.\n" +
+        "Increases Stats of Bullets as the current combo Increases.";
     public override string SearchHints { get; set; } = "betterosu osuplus osupro osuextended improvedosu bestosu " +
         "osufix osutweak osulite osupremuim betterosuo betterossu betterosuu bedterosu betertosu bestterosu superosu " +
         "eliteosu osuremastered perfectosu osunext osucustom osuoptimized osurefined osuadvanced osutools osugameplay " +
@@ -42,48 +41,51 @@ public class BetterOsu : Module
 
     public EntitySelectSetting selectBulletsSetting;
 
-#if MELONLOADER || BEPINEX
-    BoolSetting DebugMode;
-#endif
-
 
     public BetterOsu()
     {
         instance = this;
 
-        BulletsDamageIncreaseSetting = new IntSetting("Increase Damage", 1, 200, 50);
+        CreateCategory("General");
+
+        BulletsDamageIncreaseSetting = new IntSetting("Increase Bullet Damage", 1, 200, 50)
+        {
+            Tooltip = "Extra damage added to bullets per combo point",
+        };
         
-        HelperPetSetting = new BoolSetting("Spawn Helper Pet", false);
+        HelperPetSetting = new BoolSetting("Spawn Helper Pet", false)
+        {
+            Tooltip = "If On, Spawns a Pet"
+        };
 
         PetTypeSetting = new MultiSelectSetting("Pet Type", typeof(PetType))
         {
             MaxSelection = 1,
-            CustomNames = TranslateEnum(typeof(PetType))
+            CustomNames = TranslateEnum(typeof(PetType)),
+            Tooltip = "Selects which mini pet type to spawn"
         };
 
         PetTypeSetting.Select((int)PetType.PetSnowBoss);
 
-        RandomBulletSetting = new BoolSetting("Random Bullets", false);
+        RandomBulletSetting = new BoolSetting("Random Bullets", false)
+        {
+            Tooltip = "Replaces fired bullets with random allowed bullet types"
+        };
 
         selectBulletsSetting = new EntitySelectSetting("Allowed bullets", EntitySelectSetting.Bullet)
         {
-            CustomNames = TranslateEnum(typeof(BulletType))
+            CustomNames = TranslateEnum(typeof(BulletType)),
+            Tooltip = "Selects which bullet types can be chosen when Random Bullets is enabled"
         };
 
         selectBulletsSetting.SelectAll(setDefault: true);
 
-#if MELONLOADER || BEPINEX
-        DebugMode = new BoolSetting("DebugMode", false);
-#endif
-        CreateCategory("General");
-        Settings.Add(BulletsDamageIncreaseSetting);
-        Settings.Add(HelperPetSetting);
-        Settings.Add(PetTypeSetting);
-        Settings.Add(RandomBulletSetting);
-        Settings.Add( selectBulletsSetting );
-#if MELONLOADER || BEPINEX
-        Settings.Add(DebugMode);
-#endif
+        AddSettings(
+            BulletsDamageIncreaseSetting,
+            HelperPetSetting,
+            PetTypeSetting,
+            RandomBulletSetting,
+            selectBulletsSetting);
         EndCategory();
 
     }
@@ -115,20 +117,12 @@ public class BetterOsu : Module
             if (originalDamage.Count == 0 && currentCombo == 0 && SpawnedPets == 0) return;
 
             ResetData();
-#if MELONLOADER || BEPINEX
-            if (DebugMode.Value)
-                DebugLogger.Msg("[Better Osu] Reset");
-#endif
             return;
         }
 
         if (rhythmGameManager.CurrentTime == 0)
         {
             ResetData();
-#if MELONLOADER || BEPINEX
-            if (DebugMode.Value)
-                DebugLogger.Msg("[Better Osu] Reset");
-#endif
             return;
 
         }
@@ -155,10 +149,6 @@ public class BetterOsu : Module
                 UnityEngine.Object.Destroy(pet);
                 pet.gameObject.SetActive(false);
                 SpawnedPets--;
-#if MELONLOADER || BEPINEX
-                if (DebugMode.Value)
-                    DebugLogger.Msg("[Better Osu] Removed Pet");
-#endif
             }
         }
 
@@ -177,18 +167,9 @@ public class BetterOsu : Module
             UnityEngine.Object.Destroy(pet);
             pet.gameObject.SetActive(false);
             SpawnedPets--;
-#if MELONLOADER || BEPINEX
-            if (DebugMode.Value)
-                DebugLogger.Msg("[Better Osu] Removed Pet");
-#endif
         }
 
         ResetData();
-#if MELONLOADER || BEPINEX
-        if (DebugMode.Value)
-        DebugLogger.Msg("[Better Osu] Reset");
-#endif
-        
     }
 
     static Dictionary<Bullet, int> originalDamage = new();
@@ -242,10 +223,6 @@ public class BetterOsu : Module
             if (instance == null || GameData.BoardInstanceIsNull || !instance.Active ||
                 RhythmGameManager.Instance == null || !instance.RandomBulletSetting.Value|| 
                 fromEnermy) return;
-#if MELONLOADER || BEPINEX
-            if (instance.DebugMode.Value)
-                DebugLogger.Msg($"Original Bullet Type: {theBulletType}");
-#endif
 
             // Ensure only change the cherry bullet
             if (theBulletType != BulletType.Bullet_superCherry) return;
@@ -260,10 +237,7 @@ public class BetterOsu : Module
                 newType = (BulletType)instance.selectBulletsSetting.SelectedValues.ElementAt(
                     UnityEngine.Random.RandomRangeInt(0, instance.selectBulletsSetting.SelectedValues.Count));
             }
-#if MELONLOADER || BEPINEX
-            if (instance.DebugMode.Value)
-                DebugLogger.Msg($"[Better Osu] Spawned Bullet: {newType.ToString()} ({(int)newType})");
-#endif
+
             if (instance.selectBulletsSetting.IsSelected((int)newType))
                 theBulletType = newType;
         }
@@ -278,10 +252,6 @@ public class BetterOsu : Module
         {
             if (instance == null) return;
             instance.ResetData();
-#if MELONLOADER || BEPINEX
-            if (instance.DebugMode.Value)
-                DebugLogger.Msg("[Better Osu] Reset");
-#endif
         }
 
         [HarmonyPatch(nameof(Board.OnDestroy))]
@@ -290,13 +260,9 @@ public class BetterOsu : Module
         {
             if (instance == null) return;
             instance.ResetData();
-
-#if MELONLOADER || BEPINEX
-            if (instance.DebugMode.Value)
-                DebugLogger.Msg("[Better Osu] Reset");
-#endif
         }
     }
     
 
 }
+#endif

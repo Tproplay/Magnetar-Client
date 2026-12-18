@@ -183,13 +183,14 @@ public class CustomZombieData : Module
         {
             MaxSelection = 1,
             CloseOnSingleSelect = true,
-            CustomNames = TranslateEnum(typeof(PuZombieType))
+            CustomNames = TranslateEnum(typeof(PuZombieType)),
+            Tooltip = "Parallel Universe zombie type to customize"
         };
 
-        var maxHp = new FloatSetting(KeyMaxHealth, 1f, 1000000f, 270f, 1) { CustomSaveKey = "PuMaxHealth", SaveTranslation = false };
-        var armor1 = new FloatSetting(KeyFirstArmor, 0f, 1000000f, 0f, 1) { CustomSaveKey = "PuArmor1", SaveTranslation = false };
-        var armor2 = new FloatSetting(KeySecondArmor, 0f, 1000000f, 0f, 1) { CustomSaveKey = "PuArmor2", SaveTranslation = false };
-        var speed = new FloatSetting(KeySpeedMultiplier, 0.05f, 10f, 1f, 3) { CustomSaveKey = "PuSpeed", SaveTranslation = false };
+        var maxHp = new FloatSetting(KeyMaxHealth, 1f, 1000000f, 270f, 1) { CustomSaveKey = "PuMaxHealth", SaveTranslation = false, Tooltip = "Base maximum health for the selected zombie" };
+        var armor1 = new FloatSetting(KeyFirstArmor, 0f, 1000000f, 0f, 1) { CustomSaveKey = "PuArmor1", SaveTranslation = false, Tooltip = "Base maximum health of the zombie's first armor" };
+        var armor2 = new FloatSetting(KeySecondArmor, 0f, 1000000f, 0f, 1) { CustomSaveKey = "PuArmor2", SaveTranslation = false, Tooltip = "Base maximum health of the zombie's second armor" };
+        var speed = new FloatSetting(KeySpeedMultiplier, 0.05f, 10f, 1f, 3) { CustomSaveKey = "PuSpeed", SaveTranslation = false, Tooltip = "Movement speed multiplier for the selected zombie" };
 
         zombieSelect.OnSelectionChanged = (_, _) =>
         {
@@ -305,11 +306,13 @@ public class CustomZombieData : Module
         OverrideLevelDataSetting = new BoolSetting(KeyOverrideLevelData, false)
         {
             OnValueChanged = _ => OnOverrideConfigChanged(),
+            Tooltip = "Override zombie stats even when the level defines custom zombie data",
         };
 
         ZombieSections = new SectionSetting(KeyZombieData, _ => CreateZombieSectionTemplate(), 0)
         {
             TranslateTitles = false,
+            Tooltip = "Per-zombie stat and card overrides",
         };
 
         AddSettings(OverrideLevelDataSetting, ZombieSections);
@@ -321,6 +324,7 @@ public class CustomZombieData : Module
         {
             CustomSaveKey = "PuZombieData",
             TranslateTitles = false,
+            Tooltip = "Per-zombie stat overrides for Parallel Universe mode",
             OnSectionsChanged = () =>
             {
                 RebuildPuOverrides();
@@ -400,57 +404,68 @@ public class CustomZombieData : Module
             CustomNames = TranslateEnum(typeof(ZombieType)),
             SaveTranslation = false,
             CustomName = Translate(KeyZombie),
+            Tooltip = "Zombie type to customize",
         };
 
         var attackDamage = new IntSetting(KeyAttackDamage, 0, 5000, 20, 0, int.MaxValue)
         {
             SaveTranslation = false,
             CustomName = Translate(KeyAttackDamage),
+            Tooltip = "Bite damage dealt per attack by this zombie",
         };
         var maxHealth = new IntSetting(KeyMaxHealth, 1, 100000, 270, 1, int.MaxValue)
         {
             SaveTranslation = false,
             CustomName = Translate(KeyMaxHealth),
+            Tooltip = "Base maximum health for this zombie",
         };
         var firstArmorMax = new IntSetting(KeyFirstArmor, 0, 100000, 0, 0, int.MaxValue)
         {
             SaveTranslation = false,
             CustomName = Translate(KeyFirstArmor),
+            Tooltip = "Base maximum health of the zombie's first armor",
         };
         var secondArmorMax = new IntSetting(KeySecondArmor, 0, 100000, 0, 0, int.MaxValue)
         {
             SaveTranslation = false,
             CustomName = Translate(KeySecondArmor),
+            Tooltip = "Base maximum health of the zombie's second armor",
         };
         var armor = new FloatSetting(KeyArmor, 0f, 1f, 0f, 2, 0f, 10f, false, false)
         {
             SaveTranslation = false,
             CustomName = Translate(KeyArmor),
+            Tooltip = "Damage reduction factor applied to incoming hits",
         };
         var cost = new IntSetting(KeyCost, 0, 2000, 50, 0, int.MaxValue)
         {
             SaveTranslation = false,
             CustomName = Translate(KeyCost),
+            Tooltip = "Sun or brain cost on I, Zombie cards",
         };
         var cooldown = new FloatSetting(KeyCooldown, 0f, 120f, 7.5f, 1, 0f, float.MaxValue)
         {
             SaveTranslation = false,
             CustomName = Translate(KeyCooldown),
+            Tooltip = "Card recharge cooldown in seconds",
         };
         var summonLevel = new IntSetting(KeySummonLevel, 0, 10, 1, 0, 1000, false, false)
         {
             SaveTranslation = false,
             CustomName = Translate(KeySummonLevel),
+            Tooltip = "Minimum wave or level tier required to summon this zombie",
         };
         var summonWeight = new IntSetting(KeySummonWeight, 0, 10000, 1000, 0, int.MaxValue)
         {
             SaveTranslation = false,
             CustomName = Translate(KeySummonWeight),
+            Tooltip = "Relative spawn weight used during wave selection",
         };
         var speedMultiplier = new FloatSetting(KeySpeedMultiplier, 0.1f, 10f, 1f, 2, 0.01f, 100f)
         {
             SaveTranslation = false,
             CustomName = Translate(KeySpeedMultiplier),
+            Tooltip = "Live movement speed multiplier for this zombie",
         };
 
         zombieSelect.OnSelectionChanged = (zombieId, isSelected) =>

@@ -28,7 +28,10 @@ public class FPSLimit : Module
 
         CreateCategory("General");
 
-        FpsSetting = new IntSetting("Max FPS", 1, 400, 60, 1);
+        FpsSetting = new IntSetting("Max FPS", 1, 400, 60, 1)
+        {
+            Tooltip = "Sets the maximum frame rate, or uncaps it when set to 400"
+        };
         AddSettings(FpsSetting);
 
         EndCategory();

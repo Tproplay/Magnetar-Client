@@ -33,10 +33,12 @@ public class SoundMuffler : Module
 
         blacklistedTypes = new MultiSelectSetting("Blacklisted", typeof(SoundType))
         {
+            Tooltip = "Selects which game sound effects are muted",
             CustomNames = TranslateEnum(typeof(SoundType))
         };
         puBlacklistedTypes = new MultiSelectSetting("PU Blacklisted", typeof(PuSoundType))
         {
+            Tooltip = "Selects which Parallel Universe sound effects are muted",
             CustomNames = TranslateEnum(typeof(PuSoundType))
         };
         AddSettings(blacklistedTypes, puBlacklistedTypes);

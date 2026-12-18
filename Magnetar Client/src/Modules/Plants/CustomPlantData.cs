@@ -106,10 +106,11 @@ public class CustomPlantData : Module
 
         OverrideLevelData = new BoolSetting("Override Custom Level's Data", false)
         {
-            OnValueChanged = _ => OnOverridesChanged()
+            OnValueChanged = _ => OnOverridesChanged(),
+            Tooltip = "Override plant stats even in custom levels that define their own plant data"
         };
-        AddSettings(OverrideLevelData);
 
+        AddSettings(OverrideLevelData);
         EndCategory();
 
         CreateCategory("Normal Data");
@@ -122,10 +123,11 @@ public class CustomPlantData : Module
             {
                 RefreshSectionTitles(NormalSections);
                 OnOverridesChanged();
-            }
+            },
+            Tooltip = "Configure custom stat overrides for standard mode plants"
         };
-        AddSettings(NormalSections);
 
+        AddSettings(NormalSections);
         EndCategory();
 
         CreateCategory("Starbound Data");
@@ -138,10 +140,11 @@ public class CustomPlantData : Module
             {
                 RefreshSectionTitles(StarboundSections);
                 OnOverridesChanged();
-            }
+            },
+            Tooltip = "Configure custom stat overrides for Starbound mode plants"
         };
-        AddSettings(StarboundSections);
 
+        AddSettings(StarboundSections);
         EndCategory();
 
         CreateCategory("PU Plant Data");
@@ -155,10 +158,11 @@ public class CustomPlantData : Module
                 RefreshSectionTitles(PuSections);
                 RebuildPuOverrides();
                 if (Active) SyncPuPlantStatManagerModifiers();
-            }
+            },
+            Tooltip = "Configure custom stat overrides for Parallel Universe plants"
         };
-        AddSettings(PuSections);
 
+        AddSettings(PuSections);
         EndCategory();
         GameData.Actions.OnPlantSpawned += OnPlantSpawned;
         GameData.Actions.OnBoardDestroyed += ClearTrackedEntities;
@@ -177,35 +181,42 @@ public class CustomPlantData : Module
             MaxSelection = 1,
             CloseOnSingleSelect = true,
             Blacklist = Banned.PlantTypeBanned,
-            CustomNames = TranslateEnum(typeof(PlantType))
+            CustomNames = TranslateEnum(typeof(PlantType)),
+            Tooltip = "Select the plant whose base stats you want to override"
         };
 
         var damage = new IntSetting(KeyDamage, 0, 5000, 0, 0, int.MaxValue)
         {
             OnValueChanged = _ => OnOverridesChanged(),
             IsLogarithmic = false,
+            Tooltip = "Override the plant's base attack damage"
         };
         var attackInterval = new FloatSetting(KeyAttackInterval, 0f, 30f, 0f, 3, 0f, float.MaxValue)
         {
-            OnValueChanged = _ => OnOverridesChanged()
+            OnValueChanged = _ => OnOverridesChanged(),
+            Tooltip = "Override the plant's base attack interval in seconds"
         };
         var produceInterval = new FloatSetting(KeyProduceInterval, 0f, 60f, 0f, 3, 0f, float.MaxValue)
         {
-            OnValueChanged = _ => OnOverridesChanged()
+            OnValueChanged = _ => OnOverridesChanged(),
+            Tooltip = "Override the plant's base production interval in seconds"
         };
         var maxHealth = new IntSetting(KeyMaxHealth, 0, 50000, 300, 0, int.MaxValue)
         {
             OnValueChanged = _ => OnOverridesChanged(),
             IsLogarithmic = false,
+            Tooltip = "Override the plant's maximum health"
         };
         var cooldown = new FloatSetting(KeyCooldown, 0f, 120f, 7.5f, 3, 0f, float.MaxValue)
         {
-            OnValueChanged = _ => OnOverridesChanged()
+            OnValueChanged = _ => OnOverridesChanged(),
+            Tooltip = "Override the seed card recharge cooldown in seconds"
         };
         var cost = new IntSetting(KeyCost, 0, 1000, 100, 0, int.MaxValue)
         {
             OnValueChanged = _ => OnOverridesChanged(),
             IsLogarithmic = false,
+            Tooltip = "Override the sun cost of the plant's seed card"
         };
 
         plantSelect.OnSelectionChanged = (plantId, isSelected) =>
@@ -614,15 +625,16 @@ public class CustomPlantData : Module
         {
             MaxSelection = 1,
             CloseOnSingleSelect = true,
-            CustomNames = TranslateEnum(typeof(PuPlantType))
+            CustomNames = TranslateEnum(typeof(PuPlantType)),
+            Tooltip = "Select the Parallel Universe plant whose base stats you want to override"
         };
 
-        var maxHp = new IntSetting(KeyMaxHealth, 1, 100000, 300) { CustomSaveKey = "MaxHealth", SaveTranslation = false };
-        var atkDmg = new IntSetting(KeyDamage, 0, 100000, 20) { CustomSaveKey = "AttackDamage", SaveTranslation = false };
-        var atkInt = new FloatSetting(KeyAttackInterval, 0f, 60f, 1.5f, 3) { CustomSaveKey = "AttackInterval", SaveTranslation = false };
-        var prodInt = new FloatSetting(KeyProduceInterval, 0f, 120f, 24f, 3) { CustomSaveKey = "ProduceInterval", SaveTranslation = false };
-        var cost = new IntSetting(KeyCost, 0, 10000, 100) { CustomSaveKey = "Cost", SaveTranslation = false };
-        var cd = new FloatSetting(KeyCooldown, 0f, 120f, 7.5f, 2) { CustomSaveKey = "Cooldown", SaveTranslation = false };
+        var maxHp = new IntSetting(KeyMaxHealth, 1, 100000, 300) { CustomSaveKey = "MaxHealth", SaveTranslation = false, Tooltip = "Override the plant's maximum health" };
+        var atkDmg = new IntSetting(KeyDamage, 0, 100000, 20) { CustomSaveKey = "AttackDamage", SaveTranslation = false, Tooltip = "Override the plant's base attack damage" };
+        var atkInt = new FloatSetting(KeyAttackInterval, 0f, 60f, 1.5f, 3) { CustomSaveKey = "AttackInterval", SaveTranslation = false, Tooltip = "Override the plant's base attack interval in seconds" };
+        var prodInt = new FloatSetting(KeyProduceInterval, 0f, 120f, 24f, 3) { CustomSaveKey = "ProduceInterval", SaveTranslation = false, Tooltip = "Override the plant's base production interval in seconds" };
+        var cost = new IntSetting(KeyCost, 0, 10000, 100) { CustomSaveKey = "Cost", SaveTranslation = false, Tooltip = "Override the sun cost of the plant's seed card" };
+        var cd = new FloatSetting(KeyCooldown, 0f, 120f, 7.5f, 2) { CustomSaveKey = "Cooldown", SaveTranslation = false, Tooltip = "Override the seed card recharge cooldown in seconds" };
 
         plantSelect.OnSelectionChanged = (_, _) =>
         {

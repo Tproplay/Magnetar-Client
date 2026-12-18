@@ -48,24 +48,42 @@ public class WaveHack : Module
 
         CreateCategory("Cooldown");
 
-        Active_WaveCooldownSetting = new BoolSetting("Custom Wave Cooldown", false);
-        WaveCooldownSetting = new FloatSetting("Wave Cooldown", 0, 60, 30, 3, 0);
-        FreezeWaveSetting = new BoolSetting("Freeze Wave Timer", false);
+        Active_WaveCooldownSetting = new BoolSetting("Custom Wave Cooldown", false)
+        {
+            Tooltip = "Cap the time until the next wave to the configured cooldown"
+        };
+        WaveCooldownSetting = new FloatSetting("Wave Cooldown", 0, 60, 30, 3, 0)
+        {
+            Tooltip = "Maximum wait time in seconds before the next wave spawns"
+        };
+        FreezeWaveSetting = new BoolSetting("Freeze Wave Timer", false)
+        {
+            Tooltip = "Freeze the wave countdown timer so new waves do not advance"
+        };
 
         AddSettings(Active_WaveCooldownSetting, WaveCooldownSetting,FreezeWaveSetting);
         EndCategory();
 
         CreateCategory("Spawn Rate");
 
-        ZombiesCountMultiplier = new IntSetting("Zombies count multiplier", 1, 10, 1, 0);
-        SpawnDelay = new FloatSetting("Spawn Delay", 0, 3, 0.5f, 3);
+        ZombiesCountMultiplier = new IntSetting("Zombies count multiplier", 1, 10, 1, 0)
+        {
+            Tooltip = "Number of times each wave's zombie spawn is repeated"
+        };
+        SpawnDelay = new FloatSetting("Spawn Delay", 0, 3, 0.5f, 3)
+        {
+            Tooltip = "Delay in seconds between repeated wave spawns"
+        };
 
         AddSettings(ZombiesCountMultiplier,SpawnDelay);
         EndCategory();
 
         CreateCategory("Extra");
 
-        TotalClearance = new("Total Clearance Mode", false);
+        TotalClearance = new("Total Clearance Mode", false)
+        {
+            Tooltip = "Keep wave spawn health threshold at zero to trigger waves immediately"
+        };
 
         AddSettings(TotalClearance);
         EndCategory();

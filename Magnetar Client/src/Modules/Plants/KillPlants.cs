@@ -44,18 +44,21 @@ public class KillPlants : Module
         CreateCategory("General");
 
         KillMode = ZoneHelper.CreateModeSetting("Kill Mode", "Kill Zones", _ => UpdateSettingVisibility());
+        KillMode.Tooltip = "Choose whether plants are killed globally, only inside Kill Zones, or both";
 
         PlantsSelectedSetting = new EntitySelectSetting("Entities", EntitySelectSetting.Plant)
         {
             Blacklist = Banned.PlantTypeBanned,
-            CustomNames = TranslateEnum(typeof(PlantType))
+            CustomNames = TranslateEnum(typeof(PlantType)),
+            Tooltip = "Select which plants to kill"
         };
 
         PlantsSelectedSetting.SelectAll(setDefault: true);
 
         PuPlantsSelectedSetting = new EntitySelectSetting("PU Entities", EntitySelectSetting.PuPlant)
         {
-            CustomNames = TranslateEnum(typeof(PuPlantType))
+            CustomNames = TranslateEnum(typeof(PuPlantType)),
+            Tooltip = "Select which Parallel Universe plants to kill"
         };
 
         PuPlantsSelectedSetting.SelectAll(setDefault: true);
@@ -72,13 +75,17 @@ public class KillPlants : Module
             "Kill Zone",
             CreateKillZoneTemplate,
             () => ZoneHelper.SyncAllSectionVisibility(KillZones));
+        KillZones.Tooltip = "Manage spatial zones that kill selected plants inside them";
         AddSettings(KillZones);
 
         EndCategory();
 
         CreateCategory("Extra");
 
-        AutoTurnOff = new BoolSetting("Auto Turn Off", TurnOffAfterUse);
+        AutoTurnOff = new BoolSetting("Auto Turn Off", TurnOffAfterUse)
+        {
+            Tooltip = "Automatically turns off the module after 0.3s"
+        };
         AddSettings(AutoTurnOff);
 
         EndCategory();

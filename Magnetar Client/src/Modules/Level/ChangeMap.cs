@@ -1,7 +1,6 @@
-﻿
-using System.Linq;
-
+﻿using System.Linq;
 using Magnetar_Client.UI.Setting;
+using Magnetar_Client.Utils;
 
 
 #if MELONLOADER || RELEASE_MELON
@@ -38,7 +37,7 @@ public class ChangeMap : Module
             Tooltip = "Select the map change to",
         };
 
-        ChangeMapButton = new ButtonSetting("Change Map Now", ChangeMapNow)
+        ChangeMapButton = new ButtonSetting("Change Map Now", ChangeMapButtonCallBack)
         {
             Tooltip = "Changes the current lawn's map to the selected map in above option"
         };
@@ -52,18 +51,34 @@ public class ChangeMap : Module
         MapSetting.CustomNames = TranslateEnum(typeof(SceneType));
     }
 
-    public void ChangeMapNow()
+    public override void OnEnable()
+    {
+        ChangeMapButton.IsDisabled = true;
+    }
+
+    public override void OnDisable()
+    {
+        ChangeMapButton.IsDisabled = false;
+    }
+
+    public void ChangeMapButtonCallBack()
     {
         if (!Active) return;
-        if (GameData.BoardInstanceIsNull) return;
+        if (GameData.BoardInstanceIsNull)
+        {
+            Magnetar_Logger.DebugLogger.Warning("[Change Map] Cannot change the Map! No Board Instance Found");
+            return;
+        }
 
-        if (MapSetting.SelectedValues.Count != 1) return;
+        if (MapSetting.SelectedValues.Count != 1)
+        {
+            Magnetar_Logger.DebugLogger.Warning("[Change Map] Cannot change the Map! Select a Map First");
+            return;
+        }
 
         int map = MapSetting.SelectedValues.First();
-        GameData.
-                BoardInstance.StartCoroutine(
-GameData.BoardInstance.SmoothlyChangeMap((SceneType)map)
-            );
+        GameData.BoardInstance.StartCoroutine(
+            GameData.BoardInstance.SmoothlyChangeMap((SceneType)map));
 
     }
 }

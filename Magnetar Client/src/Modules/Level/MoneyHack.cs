@@ -37,17 +37,32 @@ public class MoneyHack : Module
 
         CreateCategory("Unlimited Money");
 
-        UnlimitedMoney = new BoolSetting("Unlimited Money", true);
-        moneySetting = new IntSetting("Money Amount", 0, 99999, 99999);
-        preserveOriginalSetting = new BoolSetting("Preserve Original", true);
+        UnlimitedMoney = new BoolSetting("Unlimited Money", true)
+        {
+            Tooltip = "Overrides the Money Value each frame with the Amount specified below"
+        };
+        moneySetting = new IntSetting("Unlimited Money Amount", 0, 99999, 99999)
+        {
+            Tooltip = "Target money amount to lock when Unlimited Money is enabled"
+        };
+        preserveOriginalSetting = new BoolSetting("Preserve Original", true)
+        {
+            Tooltip = "If true, sets the money amount back to what it was before enabling the module"
+        };
 
         AddSettings(UnlimitedMoney, moneySetting, preserveOriginalSetting);
         EndCategory();
 
         CreateCategory("Money Multiplier");
 
-        MoneyMultiplier = new BoolSetting("Money Multiplier", false);
-        moneyMultiplierSetting = new FloatSetting("Multiplier", 0, 10, 2, 3);
+        MoneyMultiplier = new BoolSetting("Money Multiplier", false)
+        {
+            Tooltip = "Multiplies the money gained while this option is enabled"
+        };
+        moneyMultiplierSetting = new FloatSetting("Multiplier", 0, 10, 2, 3)
+        {
+            Tooltip = "Multiplier applied to the money gained when Money Multiplier is enabled"
+        };
 
         AddSettings(MoneyMultiplier, moneyMultiplierSetting);
         EndCategory();

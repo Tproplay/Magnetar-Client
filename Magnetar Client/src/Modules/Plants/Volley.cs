@@ -43,12 +43,20 @@ public class Volley : Module
         CreateCategory("General");
 
         TriggerMode = ZoneHelper.CreateModeSetting("Trigger Mode", "Trigger Zone", _ => UpdateSettingVisibility());
-        BulletMultiplier = new IntSetting("Bullet multiplier", 1, 10, 2, 1);
-        AlsoAffectZombies = new BoolSetting("Affect Zombie projectiles", false);
+        TriggerMode.Tooltip = "Choose whether volley firing applies globally, only inside trigger zones, or both";
+        BulletMultiplier = new IntSetting("Bullet multiplier", 1, 10, 2, 1)
+        {
+            Tooltip = "Number of projectiles fired per shot"
+        };
+        AlsoAffectZombies = new BoolSetting("Affect Zombie projectiles", false)
+        {
+            Tooltip = "Also multiply projectiles fired by zombies"
+        };
 
         selectedBulletsSetting = new EntitySelectSetting("Projectiles", EntitySelectSetting.Bullet)
         {
             CustomNames = TranslateEnum(typeof(BulletType)),
+            Tooltip = "Select which bullet types fire in a volley"
         };
 
         selectedBulletsSetting.SelectAll(setDefault: true);
@@ -56,6 +64,7 @@ public class Volley : Module
         selectedPuBulletsSetting = new EntitySelectSetting("PU Projectiles", EntitySelectSetting.PuBullet)
         {
             CustomNames = TranslateEnum(typeof(PuBulletType)),
+            Tooltip = "Select which Parallel Universe bullet types fire in a volley"
         };
 
         selectedPuBulletsSetting.SelectAll(setDefault: true);
@@ -65,7 +74,10 @@ public class Volley : Module
         EndCategory();
         CreateCategory("Bullet Spawn");
 
-        VerticalSpread = new FloatSetting("Vertical Spread (unit)", 0, 1, 0.1f, 3);
+        VerticalSpread = new FloatSetting("Vertical Spread (unit)", 0, 1, 0.1f, 3)
+        {
+            Tooltip = "Vertical spacing in world units between projectiles in a volley"
+        };
 
         AddSettings(VerticalSpread);
         EndCategory();
@@ -78,6 +90,7 @@ public class Volley : Module
             "Trigger Zone",
             CreateTriggerZoneTemplate,
             () => ZoneHelper.SyncAllSectionVisibility(TriggerZones));
+        TriggerZones.Tooltip = "Manage spatial trigger zones with per-zone volley multiplier and spread";
         AddSettings(TriggerZones);
         EndCategory();
     }
@@ -92,8 +105,8 @@ public class Volley : Module
             () => ZoneHelper.SyncAllSectionVisibility(TriggerZones),
             () => Active,
             includePermanent: false,
-            new IntSetting("Bullet multiplier", 1, 10, 2, 1),
-            new FloatSetting("Vertical Spread (unit)", 0, 1, 0.1f, 3));
+            new IntSetting("Bullet multiplier", 1, 10, 2, 1) { Tooltip = "Number of projectiles fired per shot inside this zone" },
+            new FloatSetting("Vertical Spread (unit)", 0, 1, 0.1f, 3) { Tooltip = "Vertical spacing in world units between volley projectiles in this zone" });
     }
 
     public override void UpdateSettingVisibility()

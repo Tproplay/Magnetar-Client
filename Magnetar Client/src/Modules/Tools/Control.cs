@@ -37,8 +37,14 @@ public class Control : Module
 
         CreateCategory("General");
 
-        ControlKey = new BindSetting("Control Key", new List<KeyCode> { KeyCode.U});
-        SinglePlantMode = new BoolSetting("Single Plant mode", false);
+        ControlKey = new BindSetting("Control Key", new List<KeyCode> { KeyCode.U})
+        {
+            Tooltip = "Keybind to take or release control of the plant under the mouse cursor"
+        };
+        SinglePlantMode = new BoolSetting("Single Plant mode", false)
+        {
+            Tooltip = "Automatically selects the first available plant to control when none is selected"
+        };
 
         AddSettings(ControlKey, SinglePlantMode);
         EndCategory();

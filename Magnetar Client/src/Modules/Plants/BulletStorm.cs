@@ -1,6 +1,5 @@
 using Magnetar_Client.Api;
 using Magnetar_Client.UI.Setting;
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 #if MELONLOADER || RELEASE_MELON
@@ -12,8 +11,11 @@ namespace Magnetar_Client.Modules;
 public class BulletStorm : Module
 {
     public override string Name { get; set; } = "Bullet Storm";
-    public override string Description { get; set; } = "Spawns configurable streams of bullets from custom points or lines.";
-    public override string SearchHints { get; set; } = "bulletstorm bullet storm projectile spawner spawn bullets stream line point";
+    public override string Description { get; set; } = "Spawns configurable streams of bullets from custom spawn points.";
+    public override string SearchHints { get; set; } = "bulletstorm bulletspawner projectileemitter bulletstreams" +
+        " customspawnpoints bulletspray bulletbarrage danmaku bulletpattern projectilemanager bullethell" +
+        " spawnbullets bulletshower bulletgenerator customprojectiles bulletemitter rapidfire projectilespawner" +
+        " bulletconfig";
     public override ModuleCategory Category { get; set; } = ModuleCategory.Plant;
 
     public static BulletStorm instance;
@@ -62,7 +64,8 @@ public class BulletStorm : Module
         {
             CustomSaveKey = "SpawnPoints",
             TitleFormatter = index => $"Spawn Point #{index + 1}",
-            OnSectionsChanged = SyncAllSectionVisibility
+            OnSectionsChanged = SyncAllSectionVisibility,
+            Tooltip = "Manage custom spawn point sections for spawning bullet streams"
         };
         AddSettings(SpawnSections);
 
@@ -78,63 +81,105 @@ public class BulletStorm : Module
     {
         var areaType = new SelectSetting(KeyAreaType, new[] { "Point", "Line", "PolyLine", "Box", "Polygon" }, AreaPoint)
         {
-            OnSelectionChanged = _ => SyncAllSectionVisibility()
+            OnSelectionChanged = _ => SyncAllSectionVisibility(),
+            Tooltip = "Select the geometric shape used as the bullet spawn area"
         };
 
-        var point = new WorldPointSetting(KeyPoint, new Vector2(-5f, 0f));
-        var line = new WorldLineSetting(KeyLine, new Vector2(-5f, -3f), new Vector2(-5f, 2f));
+        var point = new WorldPointSetting(KeyPoint, new Vector2(-5f, 0f))
+        {
+            Tooltip = "World position where bullets are spawned"
+        };
+        var line = new WorldLineSetting(KeyLine, new Vector2(-5f, -3f), new Vector2(-5f, 2f))
+        {
+            Tooltip = "Line segment along which bullets are spawned"
+        };
         var polyLine = new WorldPolyLineSetting(KeyPolyLine, new List<Vector2>
         {
             new(-5f, -2f),
             new(-3f, 0f),
             new(-5f, 2f)
-        });
-        var box = new WorldBoxSetting(KeyBox, new Vector2(-4f, 0f), new Vector2(2f, 4f));
+        })
+        {
+            Tooltip = "Connected line segments along which bullets are spawned"
+        };
+        var box = new WorldBoxSetting(KeyBox, new Vector2(-4f, 0f), new Vector2(2f, 4f))
+        {
+            Tooltip = "Rectangular area within which bullets are spawned"
+        };
         var polygon = new WorldPolygonSetting(KeyPolygon, new List<Vector2>
         {
             new(-5f, -2f),
             new(-3f, 0f),
             new(-5f, 2f)
-        });
+        })
+        {
+            Tooltip = "Polygonal area within which bullets are spawned"
+        };
 
         var spawnMode = new SelectSetting(KeySpawnMode, new[] { "Random", "Incremental" }, ModeRandom)
         {
-            OnSelectionChanged = _ => SyncAllSectionVisibility()
+            OnSelectionChanged = _ => SyncAllSectionVisibility(),
+            Tooltip = "Choose whether spawn positions are picked randomly or sequentially across the area"
         };
 
-        var incStep = new FloatSetting(KeyIncStep, 0.01f, 1f, 0.1f, 3);
+        var incStep = new FloatSetting(KeyIncStep, 0.01f, 1f, 0.1f, 3)
+        {
+            Tooltip = "Normalized step size for incremental spawning across the area"
+        };
 
         var bullets = new EntitySelectSetting(KeyBullets, EntitySelectSetting.Bullet)
         {
             CustomNames = TranslateEnum(typeof(BulletType)),
-            SelectedValues = new HashSet<int> { 0 }
+            SelectedValues = new HashSet<int> { 0 },
+            Tooltip = "Select which bullet types to spawn"
         };
         bullets.SetCurrentAsDefault();
 
         var puBullets = new EntitySelectSetting(KeyPuBullets, EntitySelectSetting.PuBullet)
         {
             CustomNames = TranslateEnum(typeof(PuBulletType)),
-            SelectedValues = new HashSet<int> { 0 }
+            SelectedValues = new HashSet<int> { 0 },
+            Tooltip = "Select which Parallel Universe bullet types to spawn"
         };
         puBullets.SetCurrentAsDefault();
 
-        var interval = new FloatSetting(KeyInterval, 0.01f, 60f, 0.25f, 3);
-        var burstCount = new IntSetting(KeyBurstCount, 1, 50, 1);
-        var moveWay = new SelectSetting(KeyMoveWay, typeof(BulletMoveWay), (int)BulletMoveWay.MoveRight);
+        var interval = new FloatSetting(KeyInterval, 0.01f, 60f, 0.25f, 3)
+        {
+            Tooltip = "Time interval in seconds between each bullet spawn"
+        };
+        var burstCount = new IntSetting(KeyBurstCount, 1, 50, 1)
+        {
+            Tooltip = "Number of bullets spawned per interval"
+        };
+        var moveWay = new SelectSetting(KeyMoveWay, typeof(BulletMoveWay), (int)BulletMoveWay.MoveRight)
+        {
+            Tooltip = "Movement pattern assigned to spawned bullets"
+        };
 
         var autoRow = new BoolSetting(KeyAutoRow, true)
         {
-            OnValueChanged = _ => SyncAllSectionVisibility()
+            OnValueChanged = _ => SyncAllSectionVisibility(),
+            Tooltip = "Automatically determine the target row from the spawn Y position"
         };
-        var row = new IntSetting(KeyRow, 0, 5, 0);
+        var row = new IntSetting(KeyRow, 0, 5, 0)
+        {
+            Tooltip = "Manual row index assigned to spawned bullets"
+        };
 
-        var fromEnemy = new BoolSetting(KeyFromEnemy, false);
+        var fromEnemy = new BoolSetting(KeyFromEnemy, false)
+        {
+            Tooltip = "Spawn bullets as enemy projectiles that target plants"
+        };
 
         var overrideDamage = new BoolSetting(KeyOverrideDamage, false)
         {
-            OnValueChanged = _ => SyncAllSectionVisibility()
+            OnValueChanged = _ => SyncAllSectionVisibility(),
+            Tooltip = "Override the default damage of spawned bullets"
         };
-        var damage = new IntSetting(KeyDamage, 0, 100000, 20);
+        var damage = new IntSetting(KeyDamage, 0, 100000, 20)
+        {
+            Tooltip = "Custom damage dealt by each spawned bullet"
+        };
 
         var list = new List<Setting>
         {

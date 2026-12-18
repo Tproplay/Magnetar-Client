@@ -18,7 +18,7 @@ public class AutoScratch : Module
         "quickscratch scratchsolver scratchclearer ticketreveal scratchbot autouncover scratchhelper scratchmod scratchassist" +
         " instantscratch scratchcells scratchautomation ticketbot scratchcheat";
     public override ModuleCategory Category { get; set; } = ModuleCategory.Misc;
-
+    
     // Singleton Instance
     public static AutoScratch instance;
 
@@ -36,9 +36,18 @@ public class AutoScratch : Module
 
         CreateCategory("General");
 
-        AutoRevealOnOpen = new BoolSetting("Auto Reveal on Open", true);
-        AutoClaim = new BoolSetting("Auto Claim Prize", false);
-        ManualScratchKey = new BindSetting("Manual Scratch Key", new List<KeyCode> { KeyCode.None });
+        AutoRevealOnOpen = new BoolSetting("Auto Reveal on Open", true)
+        {
+            Tooltip = "Automatically scratches all unlocked cells when opening a ticket"
+        };
+        AutoClaim = new BoolSetting("Auto Claim Prize", false)
+        {
+            Tooltip = "Automatically closes the ticket menu to claim the prize after scratching"
+        };
+        ManualScratchKey = new BindSetting("Manual Scratch Key", new List<KeyCode> { KeyCode.None })
+        {
+            Tooltip = "Keybind to manually scratch all unlocked cells on the open ticket"
+        };
 
         AddSettings(AutoRevealOnOpen, AutoClaim, ManualScratchKey);
         EndCategory();

@@ -31,7 +31,10 @@ public class StellarUpgrade : Module
 
         CreateCategory("General");
 
-        UpgradeKey = new BindSetting("Upgrade Key", new List<KeyCode> { KeyCode.U });
+        UpgradeKey = new BindSetting("Upgrade Key", new List<KeyCode> { KeyCode.U })
+        {
+            Tooltip = "Keybind to upgrade the hovered plant to its StarBound version"
+        };
 
         AddSettings(UpgradeKey);
         EndCategory();

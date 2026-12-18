@@ -19,10 +19,12 @@ namespace Magnetar_Client.Modules
     {
         // Mod Info
         public override string Name { get; set; } = "Chest Preset";
-        public override string Description { get; set; } = "Allows you to spawn a Pumpkin Chest with a preset of plants inside, or drop seed cards containing custom inventories.";
-        public override string SearchHints { get; set; } = "chestpreset plantchest pumpkinchest presetchest chestspawner chestconfig chestgenerator" +
-            " presetspawner chestmanager presetloader chestlooter plantpreset chestcustomizer rewardchest presetitems chestbuilder" +
-            " chestinventory chestspawn chestrewards chestcontent presetmanager";
+        public override string Description { get; set; } = "Allows you to spawn a Pumpkin Chest with a preset of plants" +
+            " inside, or drop seed cards containing custom inventories.";
+        public override string SearchHints { get; set; } = "chestpreset plantchest pumpkinchest presetchest " +
+            "chestspawner chestconfig chestgenerator presetspawner chestmanager presetloader chestlooter plantpreset" +
+            " chestcustomizer rewardchest presetitems chestbuilder chestinventory chestspawn chestrewards chestcontent" +
+            " presetmanager";
         public override ModuleCategory Category { get; set; } = ModuleCategory.Plant;
 
         // Mod Data
@@ -93,9 +95,15 @@ namespace Magnetar_Client.Modules
                 "Selected Pumpkin Chest",
                 "Global Ender Chest",
                 "All Placed Pumpkin Chests"
-            }, 0);
+            }, 0)
+            {
+                Tooltip = "Choose which Pumpkin Chest or Ender Chest to target"
+            };
 
-            TargetPumpiner = new GameObjectSetting<Pumpiner>("Target Pumpkin Chest", allowDerivatives: true);
+            TargetPumpiner = new GameObjectSetting<Pumpiner>("Target Pumpkin Chest", allowDerivatives: true)
+            {
+                Tooltip = "Pick a specific placed Pumpkin Chest on the lawn to target"
+            };
 
             AddSettings(TargetMode, TargetPumpiner);
             EndCategory();
@@ -103,23 +111,52 @@ namespace Magnetar_Client.Modules
             // 2. Preset Management Category
             CreateCategory("Save");
 
-            NewPresetName = new StringSetting("Preset Name", "MyPreset");
-            SaveButton = new ButtonSetting("Save Current Chest", OnSaveClicked, "Save");
+            NewPresetName = new StringSetting("Preset Name", "MyPreset")
+            {
+                Tooltip = "Name for the preset file when saving a chest"
+            };
+            SaveButton = new ButtonSetting("Save Current Chest", OnSaveClicked, "Save")
+            {
+                Tooltip = "Save the target chest's current contents as a preset file"
+            };
 
             AddSettings(NewPresetName, SaveButton);
             EndCategory();
             CreateCategory("Load");
 
-            PresetSelect = new SelectSetting<string>("Selected Preset", "");
+            PresetSelect = new SelectSetting<string>("Selected Preset", "")
+            {
+                Tooltip = "Select a saved chest preset to load or manage"
+            };
+
             LoadMode = new SelectSetting("Load Mode", new string[]
             {
                 "Replace",
                 "Merge / Add"
-            }, 0);
-            DeleteButton = new ButtonSetting("Delete Selected Preset", OnDeleteClicked, "Delete");
-            RefreshButton = new ButtonSetting("Refresh Presets", OnRefreshClicked, "Refresh");
-            OpenFolderButton = new ButtonSetting("Open Presets Folder", OnOpenFolderClicked, "Open");
-            LoadButton = new ButtonSetting("Spawn Preset Card", OnLoadClicked, "Drop Card");
+            }, 0)
+            {
+                Tooltip = "Choose whether loading a preset replaces or merges with existing chest items"
+            };
+
+            DeleteButton = new ButtonSetting("Delete Selected Preset", OnDeleteClicked, "Delete")
+            {
+                Tooltip = "Delete the currently selected preset file"
+            };
+
+            RefreshButton = new ButtonSetting("Refresh Presets", OnRefreshClicked, "Refresh")
+            {
+                Tooltip = "Reload the list of available preset files from disk"
+            };
+
+            OpenFolderButton = new ButtonSetting("Open Presets Folder", OnOpenFolderClicked, "Open")
+            {
+                Tooltip = "Open the chest presets folder in File Explorer"
+            };
+
+            LoadButton = new ButtonSetting("Spawn Preset Card", OnLoadClicked, "Drop Card")
+            {
+                Tooltip = "Drop a Pumpkin Chest seed card pre-loaded with the selected preset"
+            };
 
             AddSettings(PresetSelect, LoadButton, DeleteButton, RefreshButton, OpenFolderButton);
             EndCategory();

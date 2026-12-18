@@ -40,15 +40,24 @@ public class CustomCDGlove : Module
         AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
         CreateCategory("General");
 
-        CustomCDSetting = new FloatSetting("Custom Glove Cooldown", 0, 60, 0, 3);
+        CustomCDSetting = new FloatSetting("Custom Glove Cooldown", 0, 60, 0, 3)
+        {
+            Tooltip = "Sets the glove's cooldown duration in seconds"
+        };
         AddSettings(CustomCDSetting);
 
         EndCategory();
 
         CreateCategory("Extra");
 
-        preserveOriginal = new BoolSetting("Preserve Original", true);
-        resetCDonEnable = new BoolSetting("Reset CD on Enable", false);
+        preserveOriginal = new BoolSetting("Preserve Original", true)
+        {
+            Tooltip = "Restores the glove's original cooldown when the module is disabled"
+        };
+        resetCDonEnable = new BoolSetting("Reset CD on Enable", false)
+        {
+            Tooltip = "Immediately resets the glove's current cooldown when enabling the module"
+        };
 
         AddSettings(preserveOriginal, resetCDonEnable);
         EndCategory();

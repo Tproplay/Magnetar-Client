@@ -49,24 +49,28 @@ public class SmallerPlants : Module
             _dirty = true;
             UpdateSettingVisibility();
         });
+        TriggerMode.Tooltip = "Choose whether plant scaling applies globally, only inside trigger zones, or both";
 
         plantSize = new FloatSetting("Scale multiplier", 0.5f, 2f, 0.75f, 3, 0f)
         {
-            OnValueChanged = _ => _dirty = true
+            OnValueChanged = _ => _dirty = true,
+            Tooltip = "Scale multiplier applied to selected plants"
         };
 
         PlantsSelectedSetting = new EntitySelectSetting("Entities", EntitySelectSetting.Plant)
         {
             Blacklist = Banned.PlantTypeBanned,
             CustomNames = TranslateEnum(typeof(PlantType)),
-            OnSelectionChanged = (_, _) => _dirty = true
+            OnSelectionChanged = (_, _) => _dirty = true,
+            Tooltip = "Select which plants are resized globally"
         };
         PlantsSelectedSetting.SelectAll(setDefault: true);
 
         PuPlantsSelectedSetting = new EntitySelectSetting("PU Entities", EntitySelectSetting.PuPlant)
         {
             CustomNames = TranslateEnum(typeof(PuPlantType)),
-            OnSelectionChanged = (_, _) => _dirty = true
+            OnSelectionChanged = (_, _) => _dirty = true,
+            Tooltip = "Select which Parallel Universe plants are resized globally"
         };
         PuPlantsSelectedSetting.SelectAll(setDefault: true);
 
@@ -86,6 +90,7 @@ public class SmallerPlants : Module
                 _dirty = true;
                 ZoneHelper.SyncAllSectionVisibility(TriggerZones);
             });
+        TriggerZones.Tooltip = "Manage spatial trigger zones with per-zone plant scale multipliers";
         AddSettings(TriggerZones);
 
         EndCategory();
@@ -101,12 +106,14 @@ public class SmallerPlants : Module
                 {
                     Blacklist = Banned.PlantTypeBanned,
                     CustomNames = TranslateEnum(typeof(PlantType)),
-                    OnSelectionChanged = (_, _) => _dirty = true
+                    OnSelectionChanged = (_, _) => _dirty = true,
+                    Tooltip = "Select plants that use this custom scale override instead of the global value"
                 },
-                new FloatSetting("Scale multiplier", 0.5f, 2f, 1f, 3, 0f) { OnValueChanged = _ => _dirty = true },
+                new FloatSetting("Scale multiplier", 0.5f, 2f, 1f, 3, 0f) { OnValueChanged = _ => _dirty = true, Tooltip = "Override scale multiplier for the selected plants" },
             }, 0)
         {
-            OnSectionsChanged = () => _dirty = true
+            OnSectionsChanged = () => _dirty = true,
+            Tooltip = "Define per-plant scale overrides that take priority over global settings"
         };
 
         AddSettings(AdvancedLabel, IndividualPlantsSectionSetting);
@@ -115,7 +122,7 @@ public class SmallerPlants : Module
 
     private List<Setting> CreateTriggerZoneTemplate(int index)
     {
-        var scale = new FloatSetting("Scale multiplier", 0.5f, 2f, 0.75f, 3, 0f) { OnValueChanged = _ => _dirty = true };
+        var scale = new FloatSetting("Scale multiplier", 0.5f, 2f, 0.75f, 3, 0f) { OnValueChanged = _ => _dirty = true, Tooltip = "Scale multiplier applied to plants inside this zone" };
 
         var list = ZoneHelper.CreateSectionTemplate(
             EntitySelectSetting.Plant,

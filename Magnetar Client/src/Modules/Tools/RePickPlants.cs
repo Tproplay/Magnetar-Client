@@ -44,7 +44,10 @@ public class RePickPlants : Module
 
         CreateCategory("General");
 
-        ForceShowRepickButtton = new BoolSetting("Force Show Repick button", true);
+        ForceShowRepickButtton = new BoolSetting("Force Show Repick button", true)
+        {
+            Tooltip = "Forces the mid-game repick plants button to stay visible"
+        };
         ForceShowRepickButtton.OnValueChanged = (val) =>
         {
             if (!val) RemoveRepickButton();
@@ -55,7 +58,10 @@ public class RePickPlants : Module
 
         CreateCategory("Card Groups");
 
-        AllowAllCards = new BoolSetting("Allow all plant cards", false);
+        AllowAllCards = new BoolSetting("Allow all plant cards", false)
+        {
+            Tooltip = "Adds an All Cards tab to the seed selection menu"
+        };
         AllowAllCards.OnValueChanged = (val) =>
         {
             if (!Active || SeedLibrary.Instance == null) return;
@@ -77,7 +83,10 @@ public class RePickPlants : Module
             }
         };
 
-        AllowUltimateCards = new BoolSetting("Allow Odyssey plant cards", false);
+        AllowUltimateCards = new BoolSetting("Allow Odyssey plant cards", false)
+        {
+            Tooltip = "Adds an Odyssey Cards tab and unlocks Odyssey plants"
+        };
         AllowUltimateCards.OnValueChanged = (val) =>
         {
             if (!Active || SeedLibrary.Instance == null) return;
@@ -104,7 +113,10 @@ public class RePickPlants : Module
         EndCategory();
 
 #if MELONLOADER || BEPINEX
-        DebugMode = new BoolSetting("Debug Mode", false);
+        DebugMode = new BoolSetting("Debug Mode", false)
+        {
+            Tooltip = "Logs repick button and state debug messages to the console"
+        };
         AddSettings(DebugMode);
 #endif
     }

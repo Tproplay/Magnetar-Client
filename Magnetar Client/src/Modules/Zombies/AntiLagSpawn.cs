@@ -41,7 +41,10 @@ public class AntiLagSpawns : Module
 
         CreateCategory("General");
 
-        FrameDelaySetting = new IntSetting("Frames Between Spawns", 1, 10, 1);
+        FrameDelaySetting = new IntSetting("Frames Between Spawns", 1, 10, 1)
+        {
+            Tooltip = "Number of frames to wait before activating each queued zombie"
+        };
         AddSettings(FrameDelaySetting);
 
         UnaffectedZombies = new EntitySelectSetting("Unaffected Entities", EntitySelectSetting.Zombie)
@@ -54,6 +57,7 @@ public class AntiLagSpawns : Module
                 (int)ZombieType.ObsidianImpZombie,
             },
             Blacklist = Banned.ZombieTypeBanned,
+            Tooltip = "Zombies that spawn immediately without being queued",
         };
 
         UnaffectedZombies.SetCurrentAsDefault();
@@ -61,6 +65,7 @@ public class AntiLagSpawns : Module
         PuUnaffectedZombies = new EntitySelectSetting("PU Unaffected Entities", EntitySelectSetting.PuZombie)
         {
             CustomNames = TranslateEnum(typeof(PuZombieType)),
+            Tooltip = "Parallel Universe zombies that spawn immediately without being queued",
         };
         PuUnaffectedZombies.SetCurrentAsDefault();
 

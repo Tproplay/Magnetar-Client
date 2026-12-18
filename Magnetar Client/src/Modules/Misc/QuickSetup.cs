@@ -80,10 +80,17 @@ public class QuickSetup : Module
 
         CreateCategory("Save");
 
-        NameOfSave = new StringSetting("Name", "");
-        SaveCurrentSetup = new ButtonSetting("Save Current Setup", SaveCurrentSetupCallBack, "Save");
+        NameOfSave = new StringSetting("Name", "")
+        {
+            Tooltip = "Name to assign when saving or copying the current lawn setup"
+        };
+        SaveCurrentSetup = new ButtonSetting("Save Current Setup", SaveCurrentSetupCallBack, "Save")
+        {
+            Tooltip = "Saves all plants currently on the lawn under the entered name"
+        };
         CopyCurrentCode = new ButtonSetting("Copy Current Setup Code", CopySetupCodeToClipBoard, "Copy To Clipboard")
         {
+            Tooltip = "Copies the encoded setup of the current lawn to your clipboard",
             SaveButtonTranslation = false
         };
 
@@ -97,14 +104,28 @@ public class QuickSetup : Module
 
         CreateCategory("Load");
 
-        ClearBeforeLoad = new BoolSetting("Clear Lawn Before Load", true);
-        SelectedLoadSetup = new MultiSelectSetting("Setup") { MaxSelection = 1 };
-        LoadSetup = new ButtonSetting("Load Selected Setup", LoadSelectedSetupCallBack, "Load");
+        ClearBeforeLoad = new BoolSetting("Clear Lawn Before Load", true)
+        {
+            Tooltip = "If On, removes all existing plants from the lawn before loading a setup"
+        };
+        SelectedLoadSetup = new MultiSelectSetting("Setup")
+        {
+            Tooltip = "Select a saved setup to load or delete",
+            MaxSelection = 1
+        };
+        LoadSetup = new ButtonSetting("Load Selected Setup", LoadSelectedSetupCallBack, "Load")
+        {
+            Tooltip = "Places all plants from the selected saved setup onto the lawn"
+        };
         LoadFromClipBoard = new ButtonSetting("Load Setup From Clipboard", LoadSetupFromClipBoard, "Load From Clipboard")
         {
+            Tooltip = "Decodes and places a setup from your clipboard onto the lawn",
             SaveButtonTranslation = false
         };
-        DeleteSelectedSetup = new ButtonSetting("Delete Selected Setup", DeleteSelectedSetupCallBack, "<color=red>Delete</color>");
+        DeleteSelectedSetup = new ButtonSetting("Delete Selected Setup", DeleteSelectedSetupCallBack, "<color=red>Delete</color>")
+        {
+            Tooltip = "Permanently deletes the currently selected saved setup"
+        };
 
         AddSettings(
             ClearBeforeLoad,

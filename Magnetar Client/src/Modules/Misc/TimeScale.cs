@@ -12,7 +12,8 @@ public class TimeScale : Module
 {
     // Mod Info
     public override string Name { get; set; } = "Time Scale";
-    public override string Description { get; set; } = "Changes the Time scale.";
+    public override string Description { get; set; } = "Changes the Time scale of Unity Engine," +
+        "allowing you to slow down or speed up the game.";
     public override string SearchHints { get; set; } = "timescale slowmo slowmotion slow-mo speedmultiplier " +
         "gamespeed timespeed slowmoion slowmoshun slowmow slomo slomotion slomow timesclae timescael timescal" +
         " timesclae speedfactor timescaleup timescaleslow timescalebot speedcontrol fastforward speedchange" +
@@ -42,6 +43,7 @@ public class TimeScale : Module
 
         TimeScaleSetting = new FloatSetting("Time Scale (Engine)", 0f, 10f, 1f, 3, 0)
         {
+            Tooltip = "Displays and adjusts the current Unity engine time scale",
             OnValueChanged = x =>
             {
                 if (instance.Active && !IsGamePaused())
@@ -60,19 +62,38 @@ public class TimeScale : Module
         ButtonsSection = new("Preferences",
             (index) => new List<Setting>
             {
-                new FloatSetting("Speed setting", 0f, 10f, 1f, 3, 0),
-                new BindSetting("Control button"),
+                new FloatSetting("Speed setting", 0f, 10f, 1f, 3, 0)
+                {
+                    Tooltip = "Target game speed applied when pressing this preset's keybind"
+                },
+                new BindSetting("Control button")
+                {
+                    Tooltip = "Keybind to toggle this custom speed preset"
+                },
             },
             0
-            );
+            )
+        {
+            Tooltip = "Configure custom speed presets and their toggle keybinds"
+        };
         
         AddSettings(ButtonsSection);
         EndCategory();
+
         CreateCategory("Extra");
 
-        ResetOnDoubleActive = new BoolSetting("Reset on double click", true);
-        DisableOnGamePaused = new BoolSetting("Disable on game paused", true);
-        ReEnableAfterPause = new BoolSetting("Re-enable after pause", true);
+        ResetOnDoubleActive = new BoolSetting("Reset on double click", true)
+        {
+            Tooltip = "Resets game speed to 1x when pressing the active speed preset's keybind again"
+        };
+        DisableOnGamePaused = new BoolSetting("Disable on game paused", true)
+        {
+            Tooltip = "Prevents keybinds from changing time scale while the game is paused"
+        };
+        ReEnableAfterPause = new BoolSetting("Re-enable after pause", true)
+        {
+            Tooltip = "Restores the target game speed after unpausing the game"
+        };
 
         AddSettings(ResetOnDoubleActive, DisableOnGamePaused, ReEnableAfterPause);
         EndCategory();

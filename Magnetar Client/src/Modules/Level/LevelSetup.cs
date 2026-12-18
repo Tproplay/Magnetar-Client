@@ -1,4 +1,5 @@
 using Magnetar_Client.UI.Setting;
+
 #if MELONLOADER || RELEASE_MELON
 using Il2CppTMPro;
 #elif BEPINEX || RELEASE_BEPINEX
@@ -24,15 +25,15 @@ public class LevelSetup : Module
     public static LevelSetup instance;
 
     // General
-    public BoolSetting OverrideOnEnter = new("Override On Enter", false);
-    public StringSetting LevelName = new("Custom Level Name", "");
+    public BoolSetting OverrideOnEnter;
+    public StringSetting LevelName;
 
     private string _lastSyncedLevelName = "";
     private bool _userModified = false;
 
     // Extra
     public ButtonSetting SetGraves;
-    public ButtonSetting SetFreezedPlants;
+    public ButtonSetting SetFrozenPlants;
     public ButtonSetting SpawnGraveZombies;
 
     public LevelSetup()
@@ -41,13 +42,15 @@ public class LevelSetup : Module
 
         CreateCategory("General");
 
-        LevelName.OnValueChanged += (newVal) =>
+        LevelName = new("Custom Level Name", "")
         {
-            _userModified = !string.Equals(newVal, _lastSyncedLevelName);
-            if (Active)
-            {
-                ApplyCustomLevelName(newVal);
-            }
+            OnValueChanged = LevelNameChangedCallback,
+            Tooltip = "Set a custom name for the level"
+        };
+        
+        OverrideOnEnter = new("Override On Enter", false)
+        {
+            Tooltip = "Immediately change the Level's name with the custom name"
         };
 
         GameData.Actions.OnInGameUIInstantiated += (inGameUI) =>
@@ -80,11 +83,20 @@ public class LevelSetup : Module
 
         CreateCategory("Extra");
 
-        SetGraves = new ButtonSetting("Set Graves", SetGravesNow);
-        SetFreezedPlants = new ButtonSetting("Set Freezed Plants", SetFreezedPlantsNow);
-        SpawnGraveZombies = new ButtonSetting("Spawn Grave Zombies", SpawnGraveZombiesNow);
+        SetGraves = new ButtonSetting("Set Graves", SetGravesNow)
+        {
+            Tooltip = "Spawn Graves in the level"
+        };
+        SetFrozenPlants = new ButtonSetting("Set Frozen Plants", SetFrozenPlantsNow)
+        {
+            Tooltip = "Spawn Frozen plants in the level"
+        };
+        SpawnGraveZombies = new ButtonSetting("Spawn Grave Zombies", SpawnGraveZombiesNow)
+        {
+            Tooltip = "Spawn Zombies from Graves"
+        };
 
-        AddSettings(SetGraves, SetFreezedPlants, SpawnGraveZombies);
+        AddSettings(SetGraves, SetFrozenPlants, SpawnGraveZombies);
         EndCategory();
 
         OnDisable();
@@ -94,6 +106,15 @@ public class LevelSetup : Module
     {
         _lastSyncedLevelName = name;
         LevelName.SetDirect(name);
+    }
+
+    public void LevelNameChangedCallback(string newVal)
+    {
+        _userModified = !string.Equals(newVal, _lastSyncedLevelName);
+        if (Active)
+        {
+            ApplyCustomLevelName(newVal);
+        }
     }
 
     public override void OnSettingOpened()
@@ -130,7 +151,7 @@ public class LevelSetup : Module
         }
     }
 
-    public void ApplyCustomLevelName(string name)
+    public static void ApplyCustomLevelName(string name)
     {
         if (string.IsNullOrEmpty(name)) return;
 
@@ -217,7 +238,7 @@ public class LevelSetup : Module
         }
     }
 
-    public void SetFreezedPlantsNow()
+    public void SetFrozenPlantsNow()
     {
         if (!Active) return;
         if (GameData.BoardInstanceIsNull) return;
@@ -229,7 +250,7 @@ public class LevelSetup : Module
         OverrideOnEnter.IsDisabled = true;
         LevelName.IsDisabled = true;
         SetGraves.IsDisabled = true;
-        SetFreezedPlants.IsDisabled = true;
+        SetFrozenPlants.IsDisabled = true;
         SpawnGraveZombies.IsDisabled = true;
     }
 
@@ -238,7 +259,7 @@ public class LevelSetup : Module
         OverrideOnEnter.IsDisabled = false;
         LevelName.IsDisabled = false;
         SetGraves.IsDisabled = false;
-        SetFreezedPlants.IsDisabled = false;
+        SetFrozenPlants.IsDisabled = false;
         SpawnGraveZombies.IsDisabled = false;
 
         if (!GameData.BoardInstanceIsNull)

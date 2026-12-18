@@ -38,15 +38,24 @@ public class CustomCDHammer : Module
 
         CreateCategory("General");
 
-        CustomCD = new FloatSetting("Custom Hammer Cooldown", 0, 60, 0, 3);
+        CustomCD = new FloatSetting("Custom Hammer Cooldown", 0, 60, 0, 3)
+        {
+            Tooltip = "Sets the hammer's cooldown duration in seconds"
+        };
         AddSettings(CustomCD);
 
         EndCategory();
 
         CreateCategory("Extra");
 
-        preserveOriginal = new BoolSetting("Preserve Original", true);
-        resetCDonEnable = new BoolSetting("Reset CD on Enable", false);
+        preserveOriginal = new BoolSetting("Preserve Original", true)
+        {
+            Tooltip = "Restores the hammer's original cooldown when the module is disabled"
+        };
+        resetCDonEnable = new BoolSetting("Reset CD on Enable", false)
+        {
+            Tooltip = "Immediately resets the hammer's current cooldown when enabling the module"
+        };
 
         AddSettings(preserveOriginal, resetCDonEnable);
         EndCategory();

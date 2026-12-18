@@ -23,30 +23,37 @@ public class CurrencyHack : Module
 
     public static CurrencyHack instance;
 
-    public IntSetting theGodsCoins = new("The Gods Coins", 0, 99999, 0) 
-    { 
-        IsDisabled = true, 
-        InstantUpdate = true,
-        OnValueChanged = (val) =>
-        {
-            GameAPP.config.shootingData.godCoins = val;
-        }
-    };
-    public IntSetting treasureMoney = new("Harvest Mode Money", 0, 999999, 0)
-    {
-        IsDisabled = true,
-        InstantUpdate = true,
-        OnValueChanged = (val) =>
-        {
-            TreasureData.treasureMoney = val;
-        }
-    };
+    public IntSetting theGodsCoins;
+    public IntSetting treasureMoney;
 
     public CurrencyHack()
     {
         instance = this;
 
         CreateCategory("General");
+
+        theGodsCoins = new("The Gods Coins", 0, 99999, 0)
+        {
+            Tooltip = "Sets your current Gods Coins amount in The Gods Almanac",
+            IsDisabled = true,
+            InstantUpdate = true,
+            OnValueChanged = (val) =>
+            {
+                GameAPP.config.shootingData.godCoins = val;
+            }
+        };
+
+        treasureMoney = new("Harvest Mode Money", 0, 999999, 0)
+        {
+            Tooltip = "Sets your current money amount in Harvest mode",
+            IsDisabled = true,
+            InstantUpdate = true,
+            OnValueChanged = (val) =>
+            {
+                TreasureData.treasureMoney = val;
+            }
+        };
+
         AddSettings(theGodsCoins, treasureMoney);
         EndCategory();
     }

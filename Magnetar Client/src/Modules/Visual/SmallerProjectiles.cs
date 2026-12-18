@@ -38,6 +38,7 @@ public class SmallerProjectiles : Module
 
         BulletTypeSetting = new EntitySelectSetting("Bullet Types", EntitySelectSetting.Bullet)
         {
+            Tooltip = "Selects which projectiles are resized",
             CustomNames = TranslateEnum(typeof(BulletType)),
         };
 
@@ -45,6 +46,7 @@ public class SmallerProjectiles : Module
 
         PuBulletTypeSetting = new EntitySelectSetting("PU Bullet Types", EntitySelectSetting.PuBullet)
         {
+            Tooltip = "Selects which Parallel Universe projectiles are resized",
             CustomNames = TranslateEnum(typeof(PuBulletType)),
         };
 
@@ -52,7 +54,10 @@ public class SmallerProjectiles : Module
 
         AddSettings(BulletTypeSetting, PuBulletTypeSetting);
 
-        ScaleSetting = new FloatSetting("Scale Multiplier", 0.1f, 2f, 0.5f, 3, 0);
+        ScaleSetting = new FloatSetting("Scale Multiplier", 0.1f, 2f, 0.5f, 3, 0)
+        {
+            Tooltip = "Sets the size multiplier applied to selected projectiles"
+        };
         AddSettings(ScaleSetting);
 
         EndCategory();

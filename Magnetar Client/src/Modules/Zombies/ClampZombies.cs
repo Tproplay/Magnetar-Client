@@ -35,10 +35,22 @@ public class ClampZombies : Module
 
         CreateCategory("General");
 
-        MaxZombiesSetting = new IntSetting("Max Zombies", 1, 100, 20);
-        HpAdditionPercentageSetting = new FloatSetting("Health Transfer %", 0f, 100f, 100f, 1);
-        SpeedReductionSetting = new FloatSetting("Speed Multiplier", 0.1f, 1f, 0.9f, 2);
-        VisualScaleSetting = new FloatSetting("Visual Scale Increase", 0f, 0.5f, 0.05f, 2);
+        MaxZombiesSetting = new IntSetting("Max Zombies", 1, 100, 20)
+        {
+            Tooltip = "Maximum number of zombies allowed before adjacent ones start merging"
+        };
+        HpAdditionPercentageSetting = new FloatSetting("Health Transfer %", 0f, 100f, 100f, 1)
+        {
+            Tooltip = "Percentage of the merged zombie's health and armor added to the survivor"
+        };
+        SpeedReductionSetting = new FloatSetting("Speed Multiplier", 0.1f, 1f, 0.9f, 2)
+        {
+            Tooltip = "Speed multiplier applied to the surviving zombie after each merge"
+        };
+        VisualScaleSetting = new FloatSetting("Visual Scale Increase", 0f, 0.5f, 0.05f, 2)
+        {
+            Tooltip = "Size increase added to the surviving zombie after each merge"
+        };
 
         AddSettings(MaxZombiesSetting, HpAdditionPercentageSetting, SpeedReductionSetting, VisualScaleSetting);
         EndCategory();

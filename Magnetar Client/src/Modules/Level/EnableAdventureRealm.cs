@@ -1,15 +1,7 @@
-using System.Collections.Generic;
-using Magnetar_Client.UI.Setting;
-using Magnetar_Client.UI;
-using Magnetar_Client.Api;
-using System.IO;
 using HarmonyLib;
-using UnityEngine;
-using UnityEngine.Events;
 
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
-
 #endif
 
 namespace Magnetar_Client.Modules;

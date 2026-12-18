@@ -39,18 +39,21 @@ public class KeepShooting : Module
         CreateCategory("General");
 
         TriggerMode = ZoneHelper.CreateModeSetting("Trigger Mode", "Trigger Zone", _ => UpdateSettingVisibility());
+        TriggerMode.Tooltip = "Choose whether continuous shooting applies globally, only inside trigger zones, or both";
 
         PlantsSelectedSetting = new EntitySelectSetting("Entities", EntitySelectSetting.Plant)
         {
             Blacklist = Banned.PlantTypeBanned,
-            CustomNames = TranslateEnum(typeof(PlantType))
+            CustomNames = TranslateEnum(typeof(PlantType)),
+            Tooltip = "Select which plants shoot continuously"
         };
 
         PlantsSelectedSetting.SelectAll(setDefault: true);
 
         PuPlantsSelectedSetting = new EntitySelectSetting("PU Entities", EntitySelectSetting.PuPlant)
         {
-            CustomNames = TranslateEnum(typeof(PuPlantType))
+            CustomNames = TranslateEnum(typeof(PuPlantType)),
+            Tooltip = "Select which Parallel Universe plants shoot continuously"
         };
 
         PuPlantsSelectedSetting.SelectAll(setDefault: true);
@@ -67,6 +70,7 @@ public class KeepShooting : Module
             "Trigger Zone",
             CreateTriggerZoneTemplate,
             () => ZoneHelper.SyncAllSectionVisibility(TriggerZones));
+        TriggerZones.Tooltip = "Manage spatial trigger zones where selected plants shoot continuously";
         AddSettings(TriggerZones);
 
         EndCategory();

@@ -30,8 +30,14 @@ public class CleanWeather : Module
 
         CreateCategory("General");
 
-        ClearFog = new BoolSetting("Clear Fog", true);
-        ClearSnowFall = new BoolSetting("Clear SnowFall", true);
+        ClearFog = new BoolSetting("Clear Fog", true)
+        {
+            Tooltip = "Hides fog renderers on the lawn"
+        };
+        ClearSnowFall = new BoolSetting("Clear SnowFall", true)
+        {
+            Tooltip = "Disables falling snow particle effects"
+        };
 
         AddSettings(ClearFog,ClearSnowFall);
 

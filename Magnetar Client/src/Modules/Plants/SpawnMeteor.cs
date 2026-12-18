@@ -50,13 +50,17 @@ public class SpawnMeteor : Module
                         { 1, "Active Meteorite" },
                         { 2, "Ultimate Meteorite" },
                         { 3, "Ultimate Meteorite (skin)" },
-                    }
+                    },
+                    Tooltip = "Select which type of meteorite to spawn"
                 },
-                new BindSetting("Keybind"),
-                new IntSetting("Count of Meteors", 1, 10, 1, 0),
-                new FloatSetting("Delay between each meteor", 0, 3, 0, 3, 0)
+                new BindSetting("Keybind") { Tooltip = "Key combination to spawn the configured meteors" },
+                new IntSetting("Count of Meteors", 1, 10, 1, 0) { Tooltip = "Number of meteors to spawn per key press" },
+                new FloatSetting("Delay between each meteor", 0, 3, 0, 3, 0) { Tooltip = "Delay in seconds between consecutive meteor spawns" }
             }
-            );
+            )
+        {
+            Tooltip = "Configure meteor types, keybinds, counts, and spawn delays"
+        };
 
         AddSettings(MeteorSectionSetting);
         EndCategory();

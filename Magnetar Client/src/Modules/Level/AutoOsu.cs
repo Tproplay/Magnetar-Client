@@ -107,8 +107,10 @@ public class AutoOsu : Module
         }
     }
 
+    // Patch the RhythmGameManager to not clear combo score even if some notes were missed
+
     [HarmonyPatch(typeof(RhythmGameManager))]
-    public static class RhythmGameManagerOverride
+    public static class RhythmGameManagerPatch
     {
         [HarmonyPatch(nameof(RhythmGameManager.Shoot))]
         [HarmonyPrefix]
@@ -188,7 +190,7 @@ public class AutoOsu : Module
     }
 
     [HarmonyPatch(typeof(NoteJudgeSystem))]
-    public static class NoteJudgeSystemOverride
+    public static class NoteJudgeSystemPatch
     {
         [HarmonyPatch(nameof(NoteJudgeSystem.Judge))]
         [HarmonyPrefix]
@@ -223,7 +225,7 @@ public class AutoOsu : Module
     }
 
     [HarmonyPatch(typeof(ComboManager))]
-    public static class ComboManagerOverride
+    public static class ComboManagerPatch
     {
         [HarmonyPatch(nameof(ComboManager.ResetCombo))]
         [HarmonyPrefix]

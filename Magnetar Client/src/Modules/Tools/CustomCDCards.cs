@@ -40,7 +40,8 @@ public class CustomCDCards : Module
         selectedSeeds = new EntitySelectSetting("Cards", EntitySelectSetting.Plant)
         {
             Blacklist = Banned.PlantTypeBanned,
-            CustomNames = TranslateEnum(typeof(PlantType))
+            CustomNames = TranslateEnum(typeof(PlantType)),
+            Tooltip = "Selects which standard plant cards have their cooldown modified"
         };
 
         selectedSeeds.SelectAll();
@@ -49,18 +50,23 @@ public class CustomCDCards : Module
         {
             Blacklist = Banned.PlantTypeBanned,
             CustomNames = TranslateEnum(typeof(PlantType)),
+            Tooltip = "Selects which duplicate/extra plant cards have their cooldown modified"
         };
 
         selectedSeeds_dup.SelectAll();
 
         selectedPuSeeds = new EntitySelectSetting("PU Cards", EntitySelectSetting.PuPlant)
         {
-            CustomNames = TranslateEnum(typeof(PuPlantType))
+            CustomNames = TranslateEnum(typeof(PuPlantType)),
+            Tooltip = "Selects which Parallel Universe plant cards have their cooldown modified"
         };
 
         selectedPuSeeds.SelectAll();
 
-        CustomCDSetting = new FloatSetting("Custom CD Multiplier", 0.001f, 10, 1_000_000, 3, 0.001f);
+        CustomCDSetting = new FloatSetting("Custom CD Multiplier", 0.001f, 10, 1_000_000, 3, 0.001f)
+        {
+            Tooltip = "Divides selected card cooldowns by this multiplier"
+        };
 
         AddSettings(selectedSeeds, selectedSeeds_dup, selectedPuSeeds, CustomCDSetting);
         EndCategory();

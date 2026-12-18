@@ -50,25 +50,29 @@ public class FasterZombies : Module
             _dirty = true;
             UpdateSettingVisibility();
         });
+        TriggerMode.Tooltip = "Choose whether zombies are sped up globally, inside zones, or both";
 
         ZombieSelectedSetting = new EntitySelectSetting("Entities", EntitySelectSetting.Zombie)
         {
             CustomNames = TranslateEnum(typeof(ZombieType)),
             Blacklist = Banned.ZombieTypeBanned,
-            OnSelectionChanged = (_, _) => _dirty = true
+            OnSelectionChanged = (_, _) => _dirty = true,
+            Tooltip = "Zombies whose speed is modified in global mode"
         };
         ZombieSelectedSetting.SelectAll(setDefault: true);
 
         PuZombieSelectedSetting = new EntitySelectSetting("PU Entities", EntitySelectSetting.PuZombie)
         {
             CustomNames = TranslateEnum(typeof(PuZombieType)),
-            OnSelectionChanged = (_, _) => _dirty = true
+            OnSelectionChanged = (_, _) => _dirty = true,
+            Tooltip = "Parallel Universe zombies whose speed is modified in global mode"
         };
         PuZombieSelectedSetting.SelectAll(setDefault: true);
 
         theSpeedSetting = new FloatSetting("Speed", 0.1f, 10f, 2f, 3)
         {
-            OnValueChanged = _ => _dirty = true
+            OnValueChanged = _ => _dirty = true,
+            Tooltip = "Movement speed multiplier applied to selected zombies in global mode"
         };
 
         AddSettings(TriggerMode, ZombieSelectedSetting, PuZombieSelectedSetting, theSpeedSetting);
@@ -86,13 +90,18 @@ public class FasterZombies : Module
                 _dirty = true;
                 ZoneHelper.SyncAllSectionVisibility(TriggerZones);
             });
+        TriggerZones.Tooltip = "Custom zones that modify matching zombies' speed when they enter";
         AddSettings(TriggerZones);
         EndCategory();
     }
 
     private List<Setting> CreateTriggerZoneTemplate(int index)
     {
-        var speed = new FloatSetting("Speed", 0.1f, 10f, 2f, 3) { OnValueChanged = _ => _dirty = true };
+        var speed = new FloatSetting("Speed", 0.1f, 10f, 2f, 3)
+        {
+            OnValueChanged = _ => _dirty = true,
+            Tooltip = "Movement speed multiplier applied to matching zombies in this zone"
+        };
 
         var list = ZoneHelper.CreateSectionTemplate(
             EntitySelectSetting.Zombie,

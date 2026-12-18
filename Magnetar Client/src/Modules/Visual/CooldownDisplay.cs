@@ -97,25 +97,43 @@ public class CooldownDisplay : Module
         AllowInMode(Api.ModuleFilterRegistry.VanillaRuleId, Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
         CreateCategory("General");
-        ShowCards = new BoolSetting("Show on Cards", true);
-        ShowHammer = new BoolSetting("Show on Hammer", true);
-        ShowGlove = new BoolSetting("Show on Glove", true);
-        ShowWheel = new BoolSetting("Show on Wheel Barrow", true);
-        ShowOnIZCards = new BoolSetting("Show on I-Zombie Cards", true);
+        ShowCards = new BoolSetting("Show on Cards", true)
+        {
+            Tooltip = "Displays remaining cooldown timers on seed cards"
+        };
+        ShowHammer = new BoolSetting("Show on Hammer", true)
+        {
+            Tooltip = "Displays remaining cooldown timer on the hammer tool"
+        };
+        ShowGlove = new BoolSetting("Show on Glove", true)
+        {
+            Tooltip = "Displays remaining cooldown timer on the glove tool"
+        };
+        ShowWheel = new BoolSetting("Show on Wheel Barrow", true)
+        {
+            Tooltip = "Displays remaining cooldown timer on the wheelbarrow tool"
+        };
+        ShowOnIZCards = new BoolSetting("Show on I-Zombie Cards", true)
+        {
+            Tooltip = "Displays remaining cooldown timers on I-Zombie cards"
+        };
         AddSettings(ShowCards, ShowHammer, ShowGlove, ShowWheel, ShowOnIZCards);
         EndCategory();
 
         CreateCategory("Format");
         FormatString = new StringSetting("Display Format", "{Remaining}s", AutoCompleteArgs)
         {
+            Tooltip = "Sets the text template used to format cooldown timers",
             OnValueChanged = _ => InvalidateAllDisplayCache()
         };
         SpeedAdjusted = new BoolSetting("Speed-Adjusted Time", true)
         {
+            Tooltip = "Adjusts displayed cooldown time based on active recharge speed buffs",
             OnValueChanged = _ => InvalidateAllDisplayCache()
         };
         DecimalPlaces = new IntSetting("Decimal Places", 0, 3, 1, 0, 3, true, false)
         {
+            Tooltip = "Sets the number of decimal places shown in cooldown timers",
             OnValueChanged = _ => InvalidateAllDisplayCache()
         };
         AddSettings(FormatString, SpeedAdjusted, DecimalPlaces);
@@ -140,6 +158,7 @@ public class CooldownDisplay : Module
                 OutlineWidthPrecision = 2
             })
         {
+            Tooltip = "Customizes the text color, font size, and outline of card cooldowns",
             OnStyleChanged = _ => MarkStyleDirty()
         };
 
@@ -161,6 +180,7 @@ public class CooldownDisplay : Module
                 OutlineWidthPrecision = 2
             })
         {
+            Tooltip = "Customizes the text color, font size, and outline of tool cooldowns",
             OnStyleChanged = _ => MarkStyleDirty()
         };
 

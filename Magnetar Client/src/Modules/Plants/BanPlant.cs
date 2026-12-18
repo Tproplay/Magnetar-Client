@@ -38,13 +38,15 @@ public class BanPlant : Module
         {
             CustomNames = TranslateEnum(typeof(PlantType)),
             Blacklist = Banned.PlantTypeBanned,
-            OnSelectionChanged = UpdateSelection
+            OnSelectionChanged = UpdateSelection,
+            Tooltip = "Select plants to ban during the seed selection phase"
         };
 
         selectedPuPlants = new EntitySelectSetting("PU Entities", EntitySelectSetting.PuPlant)
         {
             CustomNames = TranslateEnum(typeof(PuPlantType)),
-            OnSelectionChanged = UpdatePuSelection
+            OnSelectionChanged = UpdatePuSelection,
+            Tooltip = "Select Parallel Universe plants to ban during the seed selection phase"
         };
 
         AddSettings(selectedPlants, selectedPuPlants);

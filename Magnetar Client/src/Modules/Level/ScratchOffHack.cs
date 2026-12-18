@@ -43,22 +43,41 @@ public class ScratchOffCustomizer : Module
 
         CreateCategory("Gacha Manipulation");
 
-        GuaranteedJackpot = new BoolSetting("Guaranteed Jackpot", true);
-        NoZombieCells = new BoolSetting("No Zombie Cells", true);
-        FreeRefreshes = new BoolSetting("Free Row Refreshes", true);
-        ForceMaxTier = new BoolSetting("Force Max Tier (Epic)", false);
-        RewardMultiplier = new IntSetting("Card Reward Multiplier", 1, 10, 1);
+        GuaranteedJackpot = new BoolSetting("Guaranteed Jackpot", true)
+        {
+            Tooltip = "Forces at least 4 matching cells in the first row for a guaranteed jackpot"
+        };
+        NoZombieCells = new BoolSetting("No Zombie Cells", true)
+        {
+            Tooltip = "Prevents zombie hazards from appearing in scratch-off cells"
+        };
+        FreeRefreshes = new BoolSetting("Free Row Refreshes", true)
+        {
+            Tooltip = "Makes row refreshes free and resets the refresh cost"
+        };
+        ForceMaxTier = new BoolSetting("Force Max Tier (Epic)", false)
+        {
+            Tooltip = "Forces all scratch-off tickets to the maximum Epic tier"
+        };
+        RewardMultiplier = new IntSetting("Card Reward Multiplier", 1, 10, 1)
+        {
+            Tooltip = "Multiplies the number of plant cards awarded from scratch-off tickets"
+        };
 
         AddSettings(GuaranteedJackpot, NoZombieCells, FreeRefreshes, ForceMaxTier, RewardMultiplier);
         EndCategory();
 
         CreateCategory("Custom Plants", false);
 
-        ForceCustomPlant = new BoolSetting("Force Custom Plant", false);
+        ForceCustomPlant = new BoolSetting("Force Custom Plant", false)
+        {
+            Tooltip = "Replaces scratch-off cell plants with random plants from Allowed Plants"
+        };
         CustomPlantSetting = new EntitySelectSetting("Allowed Plants", EntitySelectSetting.Plant)
         {
             CustomNames = TranslateEnum(typeof(PlantType)),
             Blacklist = Banned.PlantTypeBanned,
+            Tooltip = "Selects which plants can appear when Force Custom Plant is enabled"
         };
 
         AddSettings(ForceCustomPlant, CustomPlantSetting);

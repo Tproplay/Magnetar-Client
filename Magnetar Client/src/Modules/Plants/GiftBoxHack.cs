@@ -37,11 +37,15 @@ public class GiftBoxHack : Module
 
         CreateCategory("Giftbox");
 
-        ModifyNormalGiftbox = new BoolSetting("Modify Normal Giftbox",false);
+        ModifyNormalGiftbox = new BoolSetting("Modify Normal Giftbox",false)
+        {
+            Tooltip = "Replace the random plant spawned by normal GiftBoxes with your selected pool"
+        };
         NormalGiftboxAllowedPlants = new EntitySelectSetting("Allowed Plants", EntitySelectSetting.Plant)
         {
             CustomNames = TranslateEnum(typeof(PlantType)),
             Blacklist = Banned.PlantTypeBanned,
+            Tooltip = "Select which plants can spawn from normal GiftBoxes"
         };
 
         AddSettings(ModifyNormalGiftbox, NormalGiftboxAllowedPlants);
@@ -49,11 +53,15 @@ public class GiftBoxHack : Module
 
         CreateCategory("Snow Giftbox");
 
-        ModifySnowGiftbox = new BoolSetting("Modify Snow Giftbox", false);
+        ModifySnowGiftbox = new BoolSetting("Modify Snow Giftbox", false)
+        {
+            Tooltip = "Replace the random plant spawned by Snow GiftBoxes with your selected pool"
+        };
         SnowGiftboxAllowedPlants = new EntitySelectSetting("Allowed Plants", EntitySelectSetting.Plant)
         {
             CustomNames = TranslateEnum(typeof(PlantType)),
             Blacklist = Banned.PlantTypeBanned,
+            Tooltip = "Select which plants can spawn from Snow GiftBoxes"
         };
 
         AddSettings(ModifySnowGiftbox, SnowGiftboxAllowedPlants);

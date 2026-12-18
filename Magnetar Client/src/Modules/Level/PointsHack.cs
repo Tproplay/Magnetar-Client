@@ -37,17 +37,32 @@ public class PointsHack : Module
 
         CreateCategory("Unlimited Points");
 
-        UnlimitedPoints = new BoolSetting("Unlimited Points", true);
-        PointsSetting = new FloatSetting("Points Amount", 0, 99999, 99999, 2);
-        PreserveOriginalSetting = new BoolSetting("Preserve Original", true);
+        UnlimitedPoints = new BoolSetting("Unlimited Points", true)
+        {
+            Tooltip = "Overrides the Points Value each frame with the Amount specified below"
+        };
+        PointsSetting = new FloatSetting("Points Amount", 0, 99999, 99999, 2)
+        {
+            Tooltip = "Target points amount to lock when Unlimited Points is enabled"
+        };
+        PreserveOriginalSetting = new BoolSetting("Preserve Original", true)
+        {
+            Tooltip = "If true, restores the points amount to what it was before enabling"
+        };
 
         AddSettings(UnlimitedPoints, PointsSetting, PreserveOriginalSetting);
         EndCategory();
 
         CreateCategory("Points Multiplier");
 
-        PointsMultiplier = new BoolSetting("Points Multiplier", false);
-        PointsMultiplierSetting = new FloatSetting("Multiplier", 0, 10, 2, 3);
+        PointsMultiplier = new BoolSetting("Points Multiplier", false)
+        {
+            Tooltip = "Multiplies points gained while this option is enabled"
+        };
+        PointsMultiplierSetting = new FloatSetting("Multiplier", 0, 10, 2, 3)
+        {
+            Tooltip = "Multiplier applied to points gained when Points Multiplier is enabled"
+        };
 
         AddSettings(PointsMultiplier, PointsMultiplierSetting);
         EndCategory();

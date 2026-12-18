@@ -50,12 +50,14 @@ public class BuffZombies : Module
             _dirty = true;
             UpdateSettingVisibility();
         });
+        TriggerMode.Tooltip = "Choose whether zombies are buffed globally, inside zones, or both";
 
         ZombieSelectedSetting = new EntitySelectSetting("Entities", EntitySelectSetting.Zombie)
         {
             CustomNames = TranslateEnum(typeof(ZombieType)),
             Blacklist = Banned.ZombieTypeBanned,
-            OnSelectionChanged = (_, _) => _dirty = true
+            OnSelectionChanged = (_, _) => _dirty = true,
+            Tooltip = "Zombies that receive the health buff in global mode"
         };
 
         ZombieSelectedSetting.SelectAll(setDefault: true);
@@ -63,14 +65,16 @@ public class BuffZombies : Module
         PuZombieSelectedSetting = new EntitySelectSetting("PU Entities", EntitySelectSetting.PuZombie)
         {
             CustomNames = TranslateEnum(typeof(PuZombieType)),
-            OnSelectionChanged = (_, _) => _dirty = true
+            OnSelectionChanged = (_, _) => _dirty = true,
+            Tooltip = "Parallel Universe zombies that receive the health buff in global mode"
         };
 
         PuZombieSelectedSetting.SelectAll(setDefault: true);
 
         HpMultiplierSettig = new FloatSetting("Hp Multiply", 0.1f, 100, 2, 3)
         {
-            OnValueChanged = _ => _dirty = true
+            OnValueChanged = _ => _dirty = true,
+            Tooltip = "Multiplier applied to selected zombies' health and armor in global mode"
         };
 
         AddSettings(TriggerMode, ZombieSelectedSetting, PuZombieSelectedSetting, HpMultiplierSettig);
@@ -88,13 +92,18 @@ public class BuffZombies : Module
                 _dirty = true;
                 ZoneHelper.SyncAllSectionVisibility(TriggerZones);
             });
+        TriggerZones.Tooltip = "Custom zones that buff matching zombies when they enter";
         AddSettings(TriggerZones);
         EndCategory();
     }
 
     private List<Setting> CreateTriggerZoneTemplate(int index)
     {
-        var hpMult = new FloatSetting("Hp Multiply", 0.1f, 100, 2, 3) { OnValueChanged = _ => _dirty = true };
+        var hpMult = new FloatSetting("Hp Multiply", 0.1f, 100, 2, 3)
+        {
+            OnValueChanged = _ => _dirty = true,
+            Tooltip = "Multiplier applied to matching zombies' health and armor in this zone"
+        };
 
         var list = ZoneHelper.CreateSectionTemplate(
             EntitySelectSetting.Zombie,

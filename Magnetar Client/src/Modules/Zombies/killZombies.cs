@@ -46,11 +46,13 @@ public class KillZombies : Module
         CreateCategory("General");
 
         KillMode = ZoneHelper.CreateModeSetting("Kill Mode", "Kill Zones", _ => UpdateSettingVisibility());
+        KillMode.Tooltip = "Choose whether zombies are killed globally, inside zones, or both";
 
         ZombiesSelectedSetting = new EntitySelectSetting("Entities", EntitySelectSetting.Zombie)
         {
             CustomNames = TranslateEnum(typeof(ZombieType)),
             Blacklist = Banned.ZombieTypeBanned,
+            Tooltip = "Zombies to kill in global mode",
         };
         ZombiesSelectedSetting.SelectAll(setDefault: true);
 
@@ -58,12 +60,14 @@ public class KillZombies : Module
         {
             CustomNames = TranslateEnum(typeof(ZombieType)),
             Blacklist = Banned.ZombieTypeBanned,
+            Tooltip = "Hypnotized zombies to kill in global mode",
         };
         HypnoZombiesSelectedSetting.SelectAll(setDefault: true);
 
         PuZombiesSelectedSetting = new EntitySelectSetting("PU Entities", EntitySelectSetting.PuZombie)
         {
             CustomNames = TranslateEnum(typeof(PuZombieType)),
+            Tooltip = "Parallel Universe zombies to kill in global mode",
         };
         PuZombiesSelectedSetting.SelectAll(setDefault: true);
 
@@ -78,13 +82,17 @@ public class KillZombies : Module
             "Kill Zone",
             CreateKillZoneTemplate,
             () => ZoneHelper.SyncAllSectionVisibility(KillZones));
+        KillZones.Tooltip = "Custom zones that kill matching zombies when they enter";
         AddSettings(KillZones);
 
         EndCategory();
 
         CreateCategory("Extra");
 
-        AutoTurnOff = new BoolSetting("Auto Turn Off", TurnOffAfterUse);
+        AutoTurnOff = new BoolSetting("Auto Turn Off", TurnOffAfterUse)
+        {
+            Tooltip = "Automatically turns off the module after 0.3s in global mode"
+        };
 
         AddSettings(AutoTurnOff);
         EndCategory();

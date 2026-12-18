@@ -39,16 +39,17 @@ public class NoCap : Module
 
         SunLimit = new IntSetting("Sun Cap", 0, 1_000_000, int.MaxValue)
         {
-            OnValueChanged = SetSunLimit
+            OnValueChanged = SetSunLimit,
+            Tooltip = "Changes the Maximum Sun Limit",
         };
-        AddSettings(SunLimit);
 
         MoneyLimit = new IntSetting("Money Cap", 0, 1_000_000, int.MaxValue)
         {
-            OnValueChanged = SetMoneyLimit
+            OnValueChanged = SetMoneyLimit,
+            Tooltip = "Changes the Maximum Money Limit",
         };
-        AddSettings(MoneyLimit);
 
+        AddSettings(SunLimit, MoneyLimit);
         EndCategory();
 
         GameData.Actions.OnBoardInstantiated += (board) =>

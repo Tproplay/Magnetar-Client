@@ -92,9 +92,12 @@ public class DiscordRPC : Module
 
         CreateCategory("General");
 
-        SwitchSpeed = new FloatSetting("Switch Speed (s)", 2f, 30f, 5f, 3, 0);
-        AddSettings(SwitchSpeed);
+        SwitchSpeed = new FloatSetting("Switch Speed (s)", 2f, 30f, 5f, 3, 0)
+        {
+            Tooltip = "How often the Discord Rich Presence text rotates"
+        };
 
+        AddSettings(SwitchSpeed);
         EndCategory();
 
         CreateCategory("In Game", true);
@@ -106,10 +109,14 @@ public class DiscordRPC : Module
                 "Playing: {Level.Name}",
             },
             15, In_Game_AutoCompleteArgs
-            );
+            )
+        {
+            Tooltip = "Lines of text to cycle through on the first Discord status line while in-game"
+        };
 
         InGame_Randomizer_mode1 = new SelectSetting("Iteration Mode", 0)
         {
+            Tooltip = "Whether Line 1 entries cycle sequentially or in random order",
             CustomSaveKey = "Iteration Mode 1",
             FallbackSaveKeys = new List<string> { "Iteration Mode" },
             Options = new Dictionary<int, string>
@@ -119,7 +126,6 @@ public class DiscordRPC : Module
             }
         };
 
-        AddSettings(InGameLine1, InGame_Randomizer_mode1);
 
         InGameLine2 = new ListStringSetting("Line 2",
             new List<string>
@@ -129,10 +135,14 @@ public class DiscordRPC : Module
                 "Plants: {Level.Number_Of_Plants} | Zombies: {Level.Number_Of_Zombies}",
             },
             15, In_Game_AutoCompleteArgs
-            );
+            )
+        {
+            Tooltip = "Lines of text to cycle through on the second Discord status line while in-game"
+        };
 
         InGame_Randomizer_mode2 = new SelectSetting("Iteration Mode", 0)
         {
+            Tooltip = "Whether Line 2 entries cycle sequentially or in random order",
             CustomSaveKey = "Iteration Mode 2",
             FallbackSaveKeys = new List<string> { "Iteration Mode" },
             Options = new Dictionary<int, string>
@@ -142,7 +152,8 @@ public class DiscordRPC : Module
             }
         };
 
-        AddSettings(InGameLine2, InGame_Randomizer_mode2);
+        AddSettings(InGameLine1, InGame_Randomizer_mode1, 
+            InGameLine2, InGame_Randomizer_mode2);
 
         EndCategory();
 

@@ -36,9 +36,12 @@ public class NoCraters : Module
 
         CreateCategory("Extra");
 
-        AutoTurnOff = new BoolSetting("Auto Turn Off", false);
-        Settings.Add(AutoTurnOff);
+        AutoTurnOff = new BoolSetting("Auto Turn Off", false)
+        {
+            Tooltip = "Automatically turns off the module after 0.3s"
+        };
 
+        AddSettings(AutoTurnOff);
         EndCategory();
     }
 
@@ -136,18 +139,25 @@ public class NoGridItem : Module
 
         selectedGridItems = new MultiSelectSetting("Grid Items", typeof(GridItemType))
         {
-            CustomNames = TranslateEnum(typeof(GridItemType))
+            CustomNames = TranslateEnum(typeof(GridItemType)),
+            Tooltip = "Selects which grid item types to remove and block from spawning"
         };
         AddSettings(selectedGridItems);
 
         EndCategory();
         CreateCategory("Extra");
 
-        AutoTurnOff = new BoolSetting("Auto Turn Off", TurnOffAfterUse);
+        AutoTurnOff = new BoolSetting("Auto Turn Off", TurnOffAfterUse)
+        {
+            Tooltip = "Automatically turns off the module after 0.3s"
+        };
         AddSettings(AutoTurnOff);
 
 #if MELONLOADER || BEPINEX
-        DebugMode = new BoolSetting("Debug Mode", false);
+        DebugMode = new BoolSetting("Debug Mode", false)
+        {
+            Tooltip = "Logs grid item removal details to the console"
+        };
         AddSettings(DebugMode);
 #endif
         EndCategory();

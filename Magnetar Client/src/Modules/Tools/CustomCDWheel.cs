@@ -36,15 +36,24 @@ public class CustomCDWheel : Module
 
         CreateCategory("General");
 
-        CustomCD = new FloatSetting("Custom Wheel Barrow Cooldown", 0, 60, 0, 3);
+        CustomCD = new FloatSetting("Custom Wheel Barrow Cooldown", 0, 60, 0, 3)
+        {
+            Tooltip = "Sets the wheel barrow's cooldown duration in seconds"
+        };
 
         AddSettings(CustomCD);
         EndCategory();
 
         CreateCategory("Extra");
 
-        preserveOriginal = new BoolSetting("Preserve Original", true);
-        resetCDonEnable = new BoolSetting("Reset CD on Enable", false);
+        preserveOriginal = new BoolSetting("Preserve Original", true)
+        {
+            Tooltip = "Restores the wheel barrow's original cooldown when the module is disabled"
+        };
+        resetCDonEnable = new BoolSetting("Reset CD on Enable", false)
+        {
+            Tooltip = "Immediately resets the wheel barrow's current cooldown when enabling the module"
+        };
 
         AddSettings(preserveOriginal, resetCDonEnable);
         EndCategory();

@@ -54,33 +54,39 @@ public class FasterPlants : Module
             _dirty = true;
             UpdateSettingVisibility();
         });
+        TriggerMode.Tooltip = "Choose whether speed multipliers apply globally, only inside trigger zones, or both";
 
         PlantsSelectedSetting = new EntitySelectSetting("Entities", EntitySelectSetting.Plant)
         {
             Blacklist = Banned.PlantTypeBanned,
             CustomNames = TranslateEnum(typeof(PlantType)),
-            OnSelectionChanged = (_, _) => _dirty = true
+            OnSelectionChanged = (_, _) => _dirty = true,
+            Tooltip = "Select which plants receive the global speed multipliers"
         };
         PlantsSelectedSetting.SelectAll(setDefault: true);
 
         PuPlantsSelectedSetting = new EntitySelectSetting("PU Entities", EntitySelectSetting.PuPlant)
         {
             CustomNames = TranslateEnum(typeof(PuPlantType)),
-            OnSelectionChanged = (_, _) => _dirty = true
+            OnSelectionChanged = (_, _) => _dirty = true,
+            Tooltip = "Select which Parallel Universe plants receive the global speed multipliers"
         };
         PuPlantsSelectedSetting.SelectAll(setDefault: true);
 
         AttackIntervalMultiplierSetting = new FloatSetting("Attack Interval", 0.01f, 50f, 50f, 3)
         {
-            OnValueChanged = _ => _dirty = true
+            OnValueChanged = _ => _dirty = true,
+            Tooltip = "Multiplier applied to plant attack speed"
         };
         AnimationSpeedMultiplierSetting = new FloatSetting("Animation Speed", 0.01f, 50f, 2f, 3)
         {
-            OnValueChanged = _ => _dirty = true
+            OnValueChanged = _ => _dirty = true,
+            Tooltip = "Multiplier applied to plant animation playback speed"
         };
         ProduceSpeedMultiplierSetting = new FloatSetting("Produce Speed", 0.01f, 50f, 50f, 3)
         {
-            OnValueChanged = _ => _dirty = true
+            OnValueChanged = _ => _dirty = true,
+            Tooltip = "Multiplier applied to plant sun or resource production speed"
         };
 
         AddSettings(TriggerMode, PlantsSelectedSetting, PuPlantsSelectedSetting, AttackIntervalMultiplierSetting,
@@ -100,6 +106,7 @@ public class FasterPlants : Module
                 _dirty = true;
                 ZoneHelper.SyncAllSectionVisibility(TriggerZones);
             });
+        TriggerZones.Tooltip = "Manage spatial trigger zones with per-zone speed multipliers";
         AddSettings(TriggerZones);
         EndCategory();
 
@@ -114,14 +121,16 @@ public class FasterPlants : Module
                 {
                     Blacklist = Banned.PlantTypeBanned,
                     CustomNames = TranslateEnum(typeof(PlantType)),
-                    OnSelectionChanged = (_, _) => _dirty = true
+                    OnSelectionChanged = (_, _) => _dirty = true,
+                    Tooltip = "Select plants that use these custom speed overrides instead of global values"
                 },
-                new FloatSetting("Attack Interval", 0.01f, 50f, 1f, 3) { OnValueChanged = _ => _dirty = true },
-                new FloatSetting("Animation Speed", 0.01f, 50f, 1f, 3) { OnValueChanged = _ => _dirty = true },
-                new FloatSetting("Produce Speed", 0.01f, 50f, 1f, 3) { OnValueChanged = _ => _dirty = true },
+                new FloatSetting("Attack Interval", 0.01f, 50f, 1f, 3) { OnValueChanged = _ => _dirty = true, Tooltip = "Override attack speed multiplier for the selected plants" },
+                new FloatSetting("Animation Speed", 0.01f, 50f, 1f, 3) { OnValueChanged = _ => _dirty = true, Tooltip = "Override animation speed multiplier for the selected plants" },
+                new FloatSetting("Produce Speed", 0.01f, 50f, 1f, 3) { OnValueChanged = _ => _dirty = true, Tooltip = "Override production speed multiplier for the selected plants" },
             }, 0)
         {
-            OnSectionsChanged = () => _dirty = true
+            OnSectionsChanged = () => _dirty = true,
+            Tooltip = "Define per-plant speed multiplier overrides that take priority over global settings"
         };
 
         AddSettings(AdvancedLabel, IndividualPlantsSectionSetting);
@@ -130,9 +139,9 @@ public class FasterPlants : Module
 
     private List<Setting> CreateTriggerZoneTemplate(int index)
     {
-        var atk = new FloatSetting("Attack Interval", 0.01f, 50f, 50f, 3) { OnValueChanged = _ => _dirty = true };
-        var anim = new FloatSetting("Animation Speed", 0.01f, 50f, 2f, 3) { OnValueChanged = _ => _dirty = true };
-        var prod = new FloatSetting("Produce Speed", 0.01f, 50f, 50f, 3) { OnValueChanged = _ => _dirty = true };
+        var atk = new FloatSetting("Attack Interval", 0.01f, 50f, 50f, 3) { OnValueChanged = _ => _dirty = true, Tooltip = "Attack speed multiplier applied to plants inside this zone" };
+        var anim = new FloatSetting("Animation Speed", 0.01f, 50f, 2f, 3) { OnValueChanged = _ => _dirty = true, Tooltip = "Animation speed multiplier applied to plants inside this zone" };
+        var prod = new FloatSetting("Produce Speed", 0.01f, 50f, 50f, 3) { OnValueChanged = _ => _dirty = true, Tooltip = "Production speed multiplier applied to plants inside this zone" };
 
         var list = ZoneHelper.CreateSectionTemplate(
             EntitySelectSetting.Plant,

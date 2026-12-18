@@ -50,30 +50,55 @@ public class SunHack : Module
 
         CreateCategory("Unlimited Sun");
 
-        UnlimitedSun = new BoolSetting("Unlimited Sun", true);
-        sunSetting = new IntSetting("Sun Amount", 0, 50000, 50000);
-        preserveOriginalSetting = new BoolSetting("Preserve Original", true);
+        UnlimitedSun = new BoolSetting("Unlimited Sun", true)
+        {
+            Tooltip = "Overrides the sun value each frame with the amount specified below"
+        };
+        sunSetting = new IntSetting("Sun Amount", 0, 50000, 50000)
+        {
+            Tooltip = "Target sun amount to lock when Unlimited Sun is enabled"
+        };
+        preserveOriginalSetting = new BoolSetting("Preserve Original", true)
+        {
+            Tooltip = "If true, restores the sun amount to what it was before enabling"
+        };
 
         AddSettings(UnlimitedSun, sunSetting, preserveOriginalSetting);
         EndCategory();
 
         CreateCategory("Sun Multiplier");
 
-        SunMultipier = new BoolSetting("Sun Multiplier", false);
-        sunMultiplierSetting = new FloatSetting("Multiplier", 0, 10, 2, 3);
+        SunMultipier = new BoolSetting("Sun Multiplier", false)
+        {
+            Tooltip = "Multiplies sun gained while this option is enabled"
+        };
+        sunMultiplierSetting = new FloatSetting("Multiplier", 0, 10, 2, 3)
+        {
+            Tooltip = "Multiplier applied to sun gained when Sun Multiplier is enabled"
+        };
 
         AddSettings(SunMultipier, sunMultiplierSetting);
         EndCategory();
 
         CreateCategory("Extra");
 
-        Active_AutoSunCD = new BoolSetting("Custom Automatic sun drop cd", false);
-        AutoSunCD = new FloatSetting("Automatic sun drop cd", 0, 20, 7.5f, 3, 0);
+        Active_AutoSunCD = new BoolSetting("Custom Automatic sun drop cd", false)
+        {
+            Tooltip = "Overrides the automatic falling sun cooldown with the value below"
+        };
+        AutoSunCD = new FloatSetting("Automatic sun drop cd", 0, 20, 7.5f, 3, 0)
+        {
+            Tooltip = "Maximum cooldown in seconds between automatic falling sun drops"
+        };
         AllowSunDropAnywhere = new BoolSetting("Allow Sun drop anywhere", false)
         {
             OnValueChanged = disableAutoSun,
+            Tooltip = "Forces falling sun to drop even in levels where auto sun is normally disabled"
         };
-        DisableAutoSun = new BoolSetting("Force disable auto sun", false);
+        DisableAutoSun = new BoolSetting("Force disable auto sun", false)
+        {
+            Tooltip = "Force disables automatic falling sun"
+        };
 
         AddSettings(Active_AutoSunCD, AutoSunCD, AllowSunDropAnywhere);
         EndCategory();

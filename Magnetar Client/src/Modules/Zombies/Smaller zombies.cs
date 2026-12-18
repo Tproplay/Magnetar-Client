@@ -42,24 +42,28 @@ public class SmallerZombies : Module
             _dirty = true;
             UpdateSettingVisibility();
         });
+        TriggerMode.Tooltip = "Choose whether zombie size is changed globally, inside zones, or both";
 
         sizeMultiplier = new FloatSetting("Scale multiplier", 0.5f, 2f, 0.75f, 3, 0f)
         {
-            OnValueChanged = _ => _dirty = true
+            OnValueChanged = _ => _dirty = true,
+            Tooltip = "Scale multiplier applied to selected zombies in global mode"
         };
 
         selectedZombies = new EntitySelectSetting("Entities", EntitySelectSetting.Zombie)
         {
             CustomNames = TranslateEnum(typeof(ZombieType)),
             Blacklist = Banned.ZombieTypeBanned,
-            OnSelectionChanged = (_, _) => _dirty = true
+            OnSelectionChanged = (_, _) => _dirty = true,
+            Tooltip = "Zombies whose size is modified in global mode"
         };
         selectedZombies.SelectAll(setDefault: true);
 
         selectedPuZombies = new EntitySelectSetting("PU Entities", EntitySelectSetting.PuZombie)
         {
             CustomNames = TranslateEnum(typeof(PuZombieType)),
-            OnSelectionChanged = (_, _) => _dirty = true
+            OnSelectionChanged = (_, _) => _dirty = true,
+            Tooltip = "Parallel Universe zombies whose size is modified in global mode"
         };
         selectedPuZombies.SelectAll(setDefault: true);
 
@@ -78,13 +82,18 @@ public class SmallerZombies : Module
                 _dirty = true;
                 ZoneHelper.SyncAllSectionVisibility(TriggerZones);
             });
+        TriggerZones.Tooltip = "Custom zones that resize matching zombies when they enter";
         AddSettings(TriggerZones);
         EndCategory();
     }
 
     private List<Setting> CreateTriggerZoneTemplate(int index)
     {
-        var scale = new FloatSetting("Scale multiplier", 0.5f, 2f, 0.75f, 3, 0f) { OnValueChanged = _ => _dirty = true };
+        var scale = new FloatSetting("Scale multiplier", 0.5f, 2f, 0.75f, 3, 0f)
+        {
+            OnValueChanged = _ => _dirty = true,
+            Tooltip = "Scale multiplier applied to matching zombies in this zone"
+        };
 
         var list = ZoneHelper.CreateSectionTemplate(
             EntitySelectSetting.Zombie,

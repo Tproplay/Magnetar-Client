@@ -45,6 +45,7 @@ public class AutoCollect : Module
 
         selectedItems = new MultiSelectSetting("Items")
         {
+            Tooltip = "Select which items to automatically collect when they appear",
             Options = new Dictionary<int, string>
             {
                 { 0, "Gift Box" },

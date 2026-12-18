@@ -84,6 +84,7 @@ public partial class NoRender : Module
 
         ParticlesSetting = new MultiSelectSetting("Particles")
         {
+            Tooltip = "Selects which particle systems are hidden and cleared",
             Options = menuNames,
             OnSelectionChanged = (effectId, selected) =>
             {
@@ -105,12 +106,14 @@ public partial class NoRender : Module
 
         ParticleTypeSetting = new MultiSelectSetting("Particle Types", typeof(ParticleType))
         {
+            Tooltip = "Selects which particle types are prevented from spawning visibly",
             CustomNames = TranslateEnum(typeof(ParticleType)),
             Width = 90,
         };
 
         GameObjectsSetting = new MultiSelectSetting("Game Objects", typeof(BucketType))
         {
+            Tooltip = "Selects which dropped bucket or item types are hidden",
             CustomNames = TranslateEnum(typeof(BucketType)),
             OnSelectionChanged = (bucketTypeId, selected) =>
             {
@@ -127,6 +130,7 @@ public partial class NoRender : Module
 
         BulletSetting = new EntitySelectSetting("Bullets", EntitySelectSetting.Bullet)
         {
+            Tooltip = "Selects which projectiles are hidden from view",
             CustomNames = TranslateEnum(typeof(BulletType)),
             OnSelectionChanged = (bulletTypeId, selected) =>
             {
@@ -143,6 +147,7 @@ public partial class NoRender : Module
 
         EffectSetting = new MultiSelectSetting("Effects")
         {
+            Tooltip = "Selects which special visual effects are hidden",
             Options = new Dictionary<int, string>
             {
                 { 1, "Ice shroom effect" },
@@ -189,6 +194,7 @@ public partial class NoRender : Module
 
         OtherSetting = new MultiSelectSetting("Others")
         {
+            Tooltip = "Selects whether falling sun, coins, or fertilizer are hidden",
             Options = new Dictionary<int, string>
             {
                 { 0, "Falling Sun" },
@@ -231,6 +237,7 @@ public partial class NoRender : Module
 
         PuBulletSetting = new EntitySelectSetting("PU Bullets", EntitySelectSetting.PuBullet)
         {
+            Tooltip = "Selects which Parallel Universe projectiles are hidden from view",
             CustomNames = TranslateEnum(typeof(PuBulletType)),
             OnSelectionChanged = (bulletTypeId, selected) =>
             {
@@ -250,7 +257,10 @@ public partial class NoRender : Module
 
         CreateCategory("Extra");
 
-        ScreenShakeSetting = new BoolSetting("Disable Screen Shake effect", false);
+        ScreenShakeSetting = new BoolSetting("Disable Screen Shake effect", false)
+        {
+            Tooltip = "Disables camera screen shake effects"
+        };
 
         AddSettings(ScreenShakeSetting);
         EndCategory();

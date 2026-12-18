@@ -33,9 +33,18 @@ namespace Magnetar_Client.Modules
 
             CreateCategory("General");
 
-            BypassSlotLimit = new BoolSetting("Bypass 54 Slot Limit", true);
-            BypassStackLimit = new BoolSetting("Bypass 64 Stack Limit", true);
-            CustomMaxStack = new IntSetting("Max Stack Size", 999, 64, 99999);
+            BypassSlotLimit = new BoolSetting("Bypass 54 Slot Limit", true)
+            {
+                Tooltip = "Remove the 54-slot capacity limit on Pumpkin Chests and Ender Chests"
+            };
+            BypassStackLimit = new BoolSetting("Bypass 64 Stack Limit", true)
+            {
+                Tooltip = "Allow storing more than 64 plants per slot in chests"
+            };
+            CustomMaxStack = new IntSetting("Max Stack Size", 999, 64, 99999)
+            {
+                Tooltip = "Maximum number of plants allowed in a single chest stack"
+            };
 
             AddSettings(BypassSlotLimit, BypassStackLimit, CustomMaxStack);
             EndCategory();

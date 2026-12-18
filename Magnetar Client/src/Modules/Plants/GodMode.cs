@@ -44,25 +44,37 @@ public class GodMode : Module
         CreateCategory("General");
 
         TriggerMode = ZoneHelper.CreateModeSetting("Trigger Mode", "Trigger Zone", _ => UpdateSettingVisibility());
+        TriggerMode.Tooltip = "Choose whether invincibility applies globally, only inside trigger zones, or both";
 
         PlantsSelectedSetting = new EntitySelectSetting("Entities", EntitySelectSetting.Plant)
         {
             Blacklist = Banned.PlantTypeBanned,
-            CustomNames = TranslateEnum(typeof(PlantType))
+            CustomNames = TranslateEnum(typeof(PlantType)),
+            Tooltip = "Select which plants receive global invincibility"
         };
 
         PlantsSelectedSetting.SelectAll(setDefault: true);
 
         PuPlantsSelectedSetting = new EntitySelectSetting("PU Entities", EntitySelectSetting.PuPlant)
         {
-            CustomNames = TranslateEnum(typeof(PuPlantType))
+            CustomNames = TranslateEnum(typeof(PuPlantType)),
+            Tooltip = "Select which Parallel Universe plants receive global invincibility"
         };
 
         PuPlantsSelectedSetting.SelectAll(setDefault: true);
 
-        ImmuneToDamage = new BoolSetting("Immune To Damage", true);
-        ImmuneToVehicle = new BoolSetting("Immune To Vehicle", true);
-        ImmuneToShovel = new BoolSetting("Immune To Shovel", true);
+        ImmuneToDamage = new BoolSetting("Immune To Damage", true)
+        {
+            Tooltip = "Prevent selected plants from taking zombie and projectile damage"
+        };
+        ImmuneToVehicle = new BoolSetting("Immune To Vehicle", true)
+        {
+            Tooltip = "Prevent selected plants from being crushed by vehicles"
+        };
+        ImmuneToShovel = new BoolSetting("Immune To Shovel", true)
+        {
+            Tooltip = "Prevent selected plants from being dug up by non-player shovel actions"
+        };
 
         AddSettings(TriggerMode, PlantsSelectedSetting, PuPlantsSelectedSetting, ImmuneToDamage, ImmuneToVehicle, ImmuneToShovel);
 
@@ -76,6 +88,7 @@ public class GodMode : Module
             "Trigger Zone",
             CreateTriggerZoneTemplate,
             () => ZoneHelper.SyncAllSectionVisibility(TriggerZones));
+        TriggerZones.Tooltip = "Manage spatial trigger zones with per-zone plant immunities";
         AddSettings(TriggerZones);
 
         EndCategory();
@@ -91,9 +104,9 @@ public class GodMode : Module
             () => ZoneHelper.SyncAllSectionVisibility(TriggerZones),
             () => Active,
             includePermanent: true,
-            new BoolSetting("Immune To Damage", true),
-            new BoolSetting("Immune To Vehicle", true),
-            new BoolSetting("Immune To Shovel", true));
+            new BoolSetting("Immune To Damage", true) { Tooltip = "Prevent plants inside this zone from taking damage" },
+            new BoolSetting("Immune To Vehicle", true) { Tooltip = "Prevent plants inside this zone from being crushed by vehicles" },
+            new BoolSetting("Immune To Shovel", true) { Tooltip = "Prevent plants inside this zone from being dug up by non-player shovel actions" });
 
         for (int i = 0; i < list.Count; i++)
         {

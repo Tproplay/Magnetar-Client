@@ -59,10 +59,22 @@ public class AutoPlant : Module
         });
 
         CreateCategory("General");
-        RenderGhost = new BoolSetting("Render Ghost Plant", true);
-        GhostOpacity = new FloatSetting("Ghost Opacity", 0.1f, 1.0f, 0.6f, 2);
-        MultiPlant = new BoolSetting("Multi Plant", false);
-        UseExtraPlant = new BoolSetting("Use Extra Plant", true);
+        RenderGhost = new BoolSetting("Render Ghost Plant", true)
+        {
+            Tooltip = "Shows a transparent preview of queued ghost plants on the lawn"
+        };
+        GhostOpacity = new FloatSetting("Ghost Opacity", 0.1f, 1.0f, 0.6f, 2)
+        {
+            Tooltip = "Controls the transparency of rendered ghost plant previews"
+        };
+        MultiPlant = new BoolSetting("Multi Plant", false)
+        {
+            Tooltip = "Keeps the seed card selected after placing a ghost plant"
+        };
+        UseExtraPlant = new BoolSetting("Use Extra Plant", true)
+        {
+            Tooltip = "Allows duplicate/extra seed cards to be used when auto-planting ghosts"
+        };
         PlantingOrderSetting = new SelectSetting("Planting Order", 0)
         {
             Options = new Dictionary<int, string>
@@ -70,7 +82,8 @@ public class AutoPlant : Module
             { 0, "First" },
             { 1, "Last" },
             { 2, "Random" },
-        }
+        },
+            Tooltip = "Determines the order in which queued ghost plants are placed"
         };
 
         AddSettings(RenderGhost, GhostOpacity, MultiPlant, UseExtraPlant, PlantingOrderSetting);

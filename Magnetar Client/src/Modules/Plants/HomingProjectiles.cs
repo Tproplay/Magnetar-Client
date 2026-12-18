@@ -33,6 +33,7 @@ public class HomingProjectiles : Module
         selectedBulletsSetting = new EntitySelectSetting("Projectiles", EntitySelectSetting.Bullet)
         {
             CustomNames = TranslateEnum(typeof(BulletType)),
+            Tooltip = "Select which plant projectiles become homing"
         };
 
         selectedBulletsSetting.SelectAll(setDefault: true);

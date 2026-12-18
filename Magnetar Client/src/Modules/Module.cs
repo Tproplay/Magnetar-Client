@@ -352,6 +352,22 @@ public abstract class Module
     /// </summary>
     public static Dictionary<int, string> TranslateEnum<T>(bool enumKey = true) => TranslateEnum(typeof(T), enumKey);
 
+    /// <summary>
+    /// Translates public instance fields of a struct using the central Translator.
+    /// </summary>
+    public static Dictionary<string, string> TranslateStruct(Type structType)
+    {
+        if (structType == null || !structType.IsValueType || structType.IsEnum)
+            return new Dictionary<string, string>(StringComparer.Ordinal);
+
+        return Translator.TranslateStruct(structType);
+    }
+
+    /// <summary>
+    /// Translates public instance fields of a struct to { FieldName : TranslatedName }.
+    /// </summary>
+    public static Dictionary<string, string> TranslateStruct<T>() => TranslateStruct(typeof(T));
+
     public static bool GetKeyComboDown(BindSetting bind, bool ignoreGUI = false)
     {
         if (bind == null) return false;

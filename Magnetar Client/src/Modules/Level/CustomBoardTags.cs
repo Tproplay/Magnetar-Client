@@ -1,8 +1,9 @@
-
 using HarmonyLib;
 using Magnetar_Client.UI.Setting;
+using System;
+using System.Collections.Generic;
 using System.Reflection;
-
+using Magnetar_Client.Utils;
 
 #if MELONLOADER || RELEASE_MELON
 using Il2Cpp;
@@ -52,7 +53,7 @@ public class CustomBoardTags : Module
             {
                 BoardTagSetting.SelectedValues.Clear();
                 BoardTagSetting.Options.Clear();
-                BoardTagSetting.AddOption(-1, "No Board Instance is active!");
+                BoardTagSetting.AddOption(-1, Translate(No_Board_Text));
             }
             else
             {
@@ -72,13 +73,22 @@ public class CustomBoardTags : Module
                     }
                     i++;
                 }
+
+                RefreshTagCustomNames();
             }
         }
     }
 
+    const string No_Board_Text = "No Board Instance is active!";
+
     public CustomBoardTags() 
     { 
         instance = this;
+
+        RegisterTranslations(Translator.CreateDictionary(new string[]
+        {
+            No_Board_Text,
+        }));
 
         CreateCategory("General");
 
@@ -86,7 +96,11 @@ public class CustomBoardTags : Module
         {
             Options = new System.Collections.Generic.Dictionary<int, string>
             {
-                {-1, "No Board Instance is active!"}
+                {-1, No_Board_Text}
+            },
+            CustomNames = new System.Collections.Generic.Dictionary<int, string>
+            {
+                {-1, No_Board_Text}
             },
             OnSelectionChanged = ApplyTagChange,
             Tooltip = "Displays the tags of the current Level, click on any tag to activate/deactive it."
@@ -94,6 +108,8 @@ public class CustomBoardTags : Module
 
         AddSettings(BoardTagSetting);
         EndCategory();
+
+        RefreshTagCustomNames();
 
         GameData.Actions.OnBoardInstantiated += (board) =>
         {
@@ -112,6 +128,24 @@ public class CustomBoardTags : Module
             OriginalTags = null;
             BoardTagSetting.IsDisabled = true;
         };
+    }
+
+    public override void OnLanguageChanged()
+    {
+        BoardTagSetting.CustomNames[-1] = Translate(No_Board_Text);
+        RefreshTagCustomNames();
+    }
+
+    private void RefreshTagCustomNames()
+    {
+        Dictionary<string, string> fieldNames = TranslateStruct<Board.BoardTag>();
+        for (int i = 0; i < BoardTagFields.Length; i++)
+        {
+            string fieldName = BoardTagFields[i].Name;
+            BoardTagSetting.CustomNames[i] = fieldNames.TryGetValue(fieldName, out var customName) && !string.IsNullOrEmpty(customName)
+                ? customName
+                : fieldName;
+        }
     }
 
 

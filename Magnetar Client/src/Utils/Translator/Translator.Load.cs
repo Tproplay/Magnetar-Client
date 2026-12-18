@@ -5,6 +5,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using static Magnetar_Client.Utils.Magnetar_Logger;
@@ -546,6 +547,77 @@ public static partial class Translator
         return parsedNames;
     }
 
+    internal static Dictionary<string, string> LoadStructTranslations(Type structType)
+    {
+        string structBaseName = GetEnumFileBaseName(structType);
+        string englishStructsDir = Path.Combine(TranslationRootDir, "English", "Structs");
+        if (!Directory.Exists(englishStructsDir)) Directory.CreateDirectory(englishStructsDir);
+
+        string englishStructFile = Path.Combine(englishStructsDir, $"{structBaseName}.json");
+
+        Dictionary<string, string> englishStructDict = new(StringComparer.Ordinal);
+        if (File.Exists(englishStructFile))
+        {
+            try
+            {
+                var loaded = JsonConvert.DeserializeObject<Dictionary<string, string>>(SafeReadAllText(englishStructFile));
+                if (loaded != null)
+                    englishStructDict = new Dictionary<string, string>(loaded, StringComparer.Ordinal);
+            }
+            catch { }
+        }
+
+        bool dirtyEnglish = false;
+        FieldInfo[] fields = structType.GetFields(BindingFlags.Public | BindingFlags.Instance);
+        foreach (FieldInfo field in fields)
+        {
+            if (!englishStructDict.ContainsKey(field.Name))
+            {
+                englishStructDict[field.Name] = field.Name;
+                dirtyEnglish = true;
+            }
+        }
+
+        if (dirtyEnglish || !File.Exists(englishStructFile))
+        {
+            var sortedEnglish = englishStructDict
+                .OrderBy(x => x.Key, StringComparer.Ordinal)
+                .ToDictionary(x => x.Key, x => x.Value, StringComparer.Ordinal);
+            SafeWriteAllText(englishStructFile, JsonConvert.SerializeObject(sortedEnglish, Formatting.Indented));
+        }
+
+        string activeLang = CurrentLanguage;
+        string activeStructsDir = Path.Combine(TranslationRootDir, activeLang, "Structs");
+        if (!Directory.Exists(activeStructsDir)) Directory.CreateDirectory(activeStructsDir);
+
+        string activeStructFile = Path.Combine(activeStructsDir, $"{structBaseName}.json");
+
+        if (!string.Equals(activeLang, "English", StringComparison.OrdinalIgnoreCase))
+        {
+            SyncStructJson(englishStructFile, activeStructFile);
+        }
+
+        Dictionary<string, string> parsedNames = new(StringComparer.Ordinal);
+        if (File.Exists(activeStructFile))
+        {
+            try
+            {
+                var rawData = JsonConvert.DeserializeObject<Dictionary<string, string>>(SafeReadAllText(activeStructFile));
+                if (rawData != null)
+                {
+                    foreach (var kvp in rawData)
+                        parsedNames[kvp.Key] = Regex.Replace(kvp.Value ?? "", "<.*?>", string.Empty);
+                }
+            }
+            catch (Exception ex)
+            {
+                TranslatorLogger.Error($"Failed parsing struct file {structBaseName}.json: {ex.Message}");
+            }
+        }
+
+        return parsedNames;
+    }
+
     private static void SyncWithEnglishTemplate(string targetLanguage)
     {
         if (string.Equals(targetLanguage, "English", StringComparison.OrdinalIgnoreCase)) return;
@@ -589,6 +661,20 @@ public static partial class Translator
                 {
                     string fileName = Path.GetFileName(engEnumFile);
                     SyncEnumJson(engEnumFile, Path.Combine(targetEnumsDir, fileName));
+                }
+            }
+
+            string englishStructsDir = Path.Combine(englishDir, "Structs");
+            string targetStructsDir = Path.Combine(targetDir, "Structs");
+
+            if (Directory.Exists(englishStructsDir))
+            {
+                if (!Directory.Exists(targetStructsDir)) Directory.CreateDirectory(targetStructsDir);
+
+                foreach (string engStructFile in Directory.GetFiles(englishStructsDir, "*.json"))
+                {
+                    string fileName = Path.GetFileName(engStructFile);
+                    SyncStructJson(engStructFile, Path.Combine(targetStructsDir, fileName));
                 }
             }
         }
@@ -817,6 +903,43 @@ public static partial class Translator
         if (dirty || !File.Exists(targetPath))
         {
             var sorted = targetEnum.OrderBy(x => x.Key).ToDictionary(x => x.Key, x => x.Value);
+            SafeWriteAllText(targetPath, JsonConvert.SerializeObject(sorted, Formatting.Indented));
+        }
+    }
+
+    private static void SyncStructJson(string engPath, string targetPath)
+    {
+        if (!File.Exists(engPath)) return;
+
+        var engStruct = JsonConvert.DeserializeObject<Dictionary<string, string>>(SafeReadAllText(engPath)) ?? new(StringComparer.Ordinal);
+        var targetStruct = new Dictionary<string, string>(StringComparer.Ordinal);
+
+        if (File.Exists(targetPath))
+        {
+            try
+            {
+                var loaded = JsonConvert.DeserializeObject<Dictionary<string, string>>(SafeReadAllText(targetPath));
+                if (loaded != null)
+                    targetStruct = new Dictionary<string, string>(loaded, StringComparer.Ordinal);
+            }
+            catch { }
+        }
+
+        bool dirty = false;
+        foreach (var kvp in engStruct)
+        {
+            if (!targetStruct.TryGetValue(kvp.Key, out var existing) || string.IsNullOrEmpty(existing))
+            {
+                targetStruct[kvp.Key] = kvp.Value;
+                dirty = true;
+            }
+        }
+
+        if (dirty || !File.Exists(targetPath))
+        {
+            var sorted = targetStruct
+                .OrderBy(x => x.Key, StringComparer.Ordinal)
+                .ToDictionary(x => x.Key, x => x.Value, StringComparer.Ordinal);
             SafeWriteAllText(targetPath, JsonConvert.SerializeObject(sorted, Formatting.Indented));
         }
     }

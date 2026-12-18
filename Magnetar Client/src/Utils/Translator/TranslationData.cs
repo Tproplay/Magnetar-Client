@@ -62,6 +62,7 @@ public static class TranslationData
     public static Dictionary<string, string> ExactTranslations { get; } = new(StringComparer.Ordinal);
     public static Dictionary<Regex, string> RegexTranslations { get; } = new();
     public static Dictionary<Type, Dictionary<int, string>> NameCache { get; } = new();
+    public static Dictionary<Type, Dictionary<string, string>> StructNameCache { get; } = new();
 
     public static HashSet<string> RegexMatchedInputs { get; } = new(StringComparer.Ordinal);
     public static HashSet<string> KnownEnglishStrings { get; } = new(StringComparer.Ordinal);
@@ -80,6 +81,7 @@ public static class TranslationData
         ExactTranslations.Clear();
         RegexTranslations.Clear();
         NameCache.Clear();
+        StructNameCache.Clear();
         DumpedUntranslated.Clear();
         ModulesLinked = false;
         HudLinked = false;

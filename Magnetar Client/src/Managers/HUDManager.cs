@@ -98,18 +98,39 @@ public static class HUDManager
         Event e = Event.current;
         if (e == null) return;
 
-        if (e.type == EventType.Repaint && ThemeManager.DimBackgroundStyle != null)
+        if (e.type == EventType.Repaint)
         {
-            Matrix4x4 prevMatrix = GUI.matrix;
-            Color prevColor = GUI.color;
+            var dimMod = Modules.DimBackground.instance;
+            int mode = dimMod?.ModeSetting?.Value ?? Modules.DimBackground.ModeDim;
+            GUIStyle blurStyle = dimMod?.BlurStyle;
+            bool drawBlur = mode != Modules.DimBackground.ModeDim && blurStyle != null;
+            bool drawDim = (mode != Modules.DimBackground.ModeBlur || !drawBlur) && ThemeManager.DimBackgroundStyle != null;
 
-            GUI.matrix = Matrix4x4.identity;
-            GUI.color = new Color(1f, 1f, 1f, currentAlpha);
+            if (drawBlur || drawDim)
+            {
+                Matrix4x4 prevMatrix = GUI.matrix;
+                Color prevColor = GUI.color;
 
-            GUI.Box(new Rect(0, 0, Screen.width, Screen.height), "", ThemeManager.DimBackgroundStyle);
+                GUI.matrix = Matrix4x4.identity;
 
-            GUI.color = prevColor;
-            GUI.matrix = prevMatrix;
+                if (drawBlur)
+                {
+                    GUI.color = new Color(1f, 1f, 1f, currentAlpha);
+                    GUI.Box(new Rect(0, 0, Screen.width, Screen.height), "", blurStyle);
+                }
+
+                if (drawDim)
+                {
+                    float dimAlpha = (mode == Modules.DimBackground.ModeBoth && drawBlur)
+                        ? currentAlpha * (dimMod?.DimOpacitySetting?.Value ?? 0.45f)
+                        : currentAlpha;
+                    GUI.color = new Color(1f, 1f, 1f, dimAlpha);
+                    GUI.Box(new Rect(0, 0, Screen.width, Screen.height), "", ThemeManager.DimBackgroundStyle);
+                }
+
+                GUI.color = prevColor;
+                GUI.matrix = prevMatrix;
+            }
         }
 
         if (e.type == EventType.MouseDown && DrawSetting.ActiveSliderId == -1 && DrawSetting.ActiveDropdownId == -1)

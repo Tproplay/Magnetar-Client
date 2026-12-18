@@ -429,30 +429,35 @@ public static partial class Translator
                     if (!string.IsNullOrEmpty(node.Description)) TranslationData.ExactTranslations[mod.Description] = node.Description;
                     if (!string.IsNullOrEmpty(node.SearchHints) && !string.IsNullOrEmpty(mod.SearchHints)) TranslationData.ExactTranslations[mod.SearchHints] = node.SearchHints;
 
-                    if (mod.Settings != null && node.Settings != null)
+                    if (mod.Settings != null)
                     {
-                        ExtractSettingNames(mod.Settings, name =>
-                        {
-                            if (node.Settings.TryGetValue(name, out var setTrans))
-                                TranslationData.ExactTranslations[name] = setTrans;
-                        });
+                        LinkSettingTranslationNodes(mod.Settings, node.Settings);
                     }
 
-                    if (mod.CustomWindows != null && node.Settings != null)
+                    if (mod.CustomWindows != null)
                     {
                         foreach (var window in mod.CustomWindows)
                         {
                             if (window == null) continue;
-                            if (window.TranslateTitle && !string.IsNullOrWhiteSpace(window.Title) && node.Settings.TryGetValue(window.Title, out var titleTrans))
-                                TranslationData.ExactTranslations[window.Title] = titleTrans;
+
+                            CustomWindowTranslationNode cwNode = null;
+                            if (!string.IsNullOrWhiteSpace(window.Title) && node.CustomWindows != null)
+                            {
+                                node.CustomWindows.TryGetValue(window.Title, out cwNode);
+                            }
+
+                            window.TranslationNode = cwNode;
+
+                            if (cwNode == null && window.TranslateTitle && !string.IsNullOrWhiteSpace(window.Title)
+                                && node.Settings != null && node.Settings.TryGetValue(window.Title, out var legacyTitleNode)
+                                && !string.IsNullOrEmpty(legacyTitleNode?.Name))
+                            {
+                                window.TranslationNode = new CustomWindowTranslationNode { Name = legacyTitleNode.Name };
+                            }
 
                             if (window.Settings != null && window.Settings.Count > 0)
                             {
-                                ExtractSettingNames(window.Settings, name =>
-                                {
-                                    if (node.Settings.TryGetValue(name, out var setTrans))
-                                        TranslationData.ExactTranslations[name] = setTrans;
-                                });
+                                LinkSettingTranslationNodes(window.Settings, cwNode?.Settings, node.Settings);
                             }
                         }
                     }
@@ -721,6 +726,339 @@ public static partial class Translator
         }
     }
 
+    internal static void LinkSettingTranslationNodes(
+        IEnumerable<UI.Setting.Setting> settings,
+        Dictionary<string, SettingTranslationNode> sourceDict,
+        Dictionary<string, SettingTranslationNode> legacyFallbackDict = null)
+    {
+        if (settings == null) return;
+
+        foreach (var setting in settings)
+        {
+            if (setting == null) continue;
+
+            SettingTranslationNode boundNode = null;
+            if (!string.IsNullOrWhiteSpace(setting.Name))
+            {
+                if (sourceDict == null || !sourceDict.TryGetValue(setting.Name, out boundNode))
+                {
+                    legacyFallbackDict?.TryGetValue(setting.Name, out boundNode);
+                }
+            }
+
+            setting.TranslationNode = boundNode;
+
+            if (setting is UI.Setting.SectionSetting sec && sec.Sections != null)
+            {
+                var childSource = boundNode?.Children;
+                foreach (var section in sec.Sections)
+                {
+                    if (section?.ChildSettings != null)
+                        LinkSettingTranslationNodes(section.ChildSettings, childSource, legacyFallbackDict ?? sourceDict);
+                }
+            }
+
+            if (setting is UI.Setting.StyleSetting style && style.ChildSettings != null)
+            {
+                LinkSettingTranslationNodes(style.ChildSettings, boundNode?.Children, legacyFallbackDict ?? sourceDict);
+            }
+        }
+    }
+
+    private static SettingTranslationNode CloneSettingTranslationNode(SettingTranslationNode src)
+    {
+        if (src == null) return null;
+        return new SettingTranslationNode
+        {
+            Name = src.Name,
+            Tooltip = src.Tooltip,
+            ButtonText = src.ButtonText,
+            NoneText = src.NoneText,
+            Options = src.Options != null ? new Dictionary<string, string>(src.Options, StringComparer.Ordinal) : null,
+            Children = CloneSettingTranslationDict(src.Children)
+        };
+    }
+
+    private static Dictionary<string, SettingTranslationNode> CloneSettingTranslationDict(Dictionary<string, SettingTranslationNode> src)
+    {
+        if (src == null) return null;
+        var copy = new Dictionary<string, SettingTranslationNode>(StringComparer.Ordinal);
+        foreach (var kvp in src)
+        {
+            copy[kvp.Key] = CloneSettingTranslationNode(kvp.Value);
+        }
+        return copy;
+    }
+
+    private static Dictionary<string, CustomWindowTranslationNode> CloneCustomWindowsDict(Dictionary<string, CustomWindowTranslationNode> src)
+    {
+        if (src == null) return null;
+        var copy = new Dictionary<string, CustomWindowTranslationNode>(StringComparer.Ordinal);
+        foreach (var kvp in src)
+        {
+            if (kvp.Value == null) continue;
+            copy[kvp.Key] = new CustomWindowTranslationNode
+            {
+                Name = kvp.Value.Name,
+                Settings = CloneSettingTranslationDict(kvp.Value.Settings)
+            };
+        }
+        return copy;
+    }
+
+    private static bool SyncSettingTranslationDict(
+        Dictionary<string, SettingTranslationNode> engDict,
+        Dictionary<string, SettingTranslationNode> targetDict)
+    {
+        if (engDict == null || targetDict == null) return false;
+        bool dirty = false;
+
+        foreach (var kvp in engDict)
+        {
+            var eng = kvp.Value;
+            if (eng == null) continue;
+
+            if (!targetDict.TryGetValue(kvp.Key, out var target) || target == null)
+            {
+                targetDict[kvp.Key] = CloneSettingTranslationNode(eng);
+                dirty = true;
+                continue;
+            }
+
+            if (string.IsNullOrEmpty(target.Name) && !string.IsNullOrEmpty(eng.Name))
+            {
+                target.Name = eng.Name;
+                dirty = true;
+            }
+            if (string.IsNullOrEmpty(target.Tooltip) && !string.IsNullOrEmpty(eng.Tooltip))
+            {
+                target.Tooltip = eng.Tooltip;
+                dirty = true;
+            }
+            if (string.IsNullOrEmpty(target.ButtonText) && !string.IsNullOrEmpty(eng.ButtonText))
+            {
+                target.ButtonText = eng.ButtonText;
+                dirty = true;
+            }
+            if (string.IsNullOrEmpty(target.NoneText) && !string.IsNullOrEmpty(eng.NoneText))
+            {
+                target.NoneText = eng.NoneText;
+                dirty = true;
+            }
+
+            if (eng.Options != null && eng.Options.Count > 0)
+            {
+                if (target.Options == null) { target.Options = new(StringComparer.Ordinal); dirty = true; }
+                foreach (var opt in eng.Options)
+                {
+                    if (!target.Options.ContainsKey(opt.Key) || string.IsNullOrEmpty(target.Options[opt.Key]))
+                    {
+                        target.Options[opt.Key] = opt.Value;
+                        dirty = true;
+                    }
+                }
+            }
+
+            if (eng.Children != null && eng.Children.Count > 0)
+            {
+                if (target.Children == null) { target.Children = new(StringComparer.Ordinal); dirty = true; }
+                if (SyncSettingTranslationDict(eng.Children, target.Children))
+                    dirty = true;
+            }
+        }
+
+        return dirty;
+    }
+
+    private static bool MigrateLegacyTargetDict(
+        Dictionary<string, SettingTranslationNode> engDict,
+        Dictionary<string, SettingTranslationNode> targetDict,
+        Dictionary<string, SettingTranslationNode> targetRootSettings,
+        Dictionary<string, SettingTranslationNode> engRootSettings,
+        bool isTopLevel)
+    {
+        if (engDict == null || targetDict == null || targetRootSettings == null) return false;
+        bool dirty = false;
+
+        foreach (var kvp in engDict)
+        {
+            var eng = kvp.Value;
+            if (eng == null || !targetDict.TryGetValue(kvp.Key, out var target) || target == null) continue;
+
+            if (!isTopLevel && TryConsumeLegacyTargetFlatEntry(targetRootSettings, engRootSettings, kvp.Key, out var legacyName))
+            {
+                if (!string.IsNullOrEmpty(legacyName) && (string.IsNullOrEmpty(target.Name) || target.Name == eng.Name))
+                    target.Name = legacyName;
+                dirty = true;
+            }
+
+            if (!string.IsNullOrEmpty(eng.Tooltip)
+                && TryConsumeLegacyTargetFlatEntry(targetRootSettings, engRootSettings, eng.Tooltip, out var legacyTooltip))
+            {
+                if (!string.IsNullOrEmpty(legacyTooltip) && (string.IsNullOrEmpty(target.Tooltip) || target.Tooltip == eng.Tooltip))
+                    target.Tooltip = legacyTooltip;
+                dirty = true;
+            }
+
+            if (!string.IsNullOrEmpty(eng.ButtonText)
+                && TryConsumeLegacyTargetFlatEntry(targetRootSettings, engRootSettings, eng.ButtonText, out var legacyBtn))
+            {
+                if (!string.IsNullOrEmpty(legacyBtn) && (string.IsNullOrEmpty(target.ButtonText) || target.ButtonText == eng.ButtonText))
+                    target.ButtonText = legacyBtn;
+                dirty = true;
+            }
+
+            if (eng.Children != null && eng.Children.Count > 0 && target.Children != null)
+            {
+                if (MigrateLegacyTargetDict(eng.Children, target.Children, targetRootSettings, engRootSettings, false))
+                    dirty = true;
+            }
+        }
+
+        return dirty;
+    }
+
+    private static bool TryConsumeLegacyTargetFlatEntry(
+        Dictionary<string, SettingTranslationNode> targetRootSettings,
+        Dictionary<string, SettingTranslationNode> engRootSettings,
+        string key,
+        out string translatedValue)
+    {
+        translatedValue = null;
+        if (targetRootSettings == null || string.IsNullOrWhiteSpace(key)) return false;
+        if (engRootSettings != null && engRootSettings.ContainsKey(key)) return false;
+
+        if (!targetRootSettings.TryGetValue(key, out var legacyNode) || legacyNode == null) return false;
+
+        bool isFlat = string.IsNullOrEmpty(legacyNode.Tooltip)
+            && string.IsNullOrEmpty(legacyNode.ButtonText)
+            && string.IsNullOrEmpty(legacyNode.NoneText)
+            && (legacyNode.Options == null || legacyNode.Options.Count == 0)
+            && (legacyNode.Children == null || legacyNode.Children.Count == 0);
+
+        if (!isFlat) return false;
+
+        translatedValue = legacyNode.Name;
+        targetRootSettings.Remove(key);
+        return true;
+    }
+
+    internal static bool SyncModuleNode(ModuleTranslationNode engNode, ModuleTranslationNode targetNode)
+    {
+        bool dirty = false;
+
+        if (string.IsNullOrEmpty(targetNode.Name)) { targetNode.Name = engNode.Name; dirty = true; }
+        if (string.IsNullOrEmpty(targetNode.Description)) { targetNode.Description = engNode.Description; dirty = true; }
+        if (string.IsNullOrEmpty(targetNode.SearchHints) && !string.IsNullOrEmpty(engNode.SearchHints)) { targetNode.SearchHints = engNode.SearchHints; dirty = true; }
+
+        if (targetNode.Settings == null) { targetNode.Settings = new(StringComparer.Ordinal); dirty = true; }
+        if (engNode.Settings != null && SyncSettingTranslationDict(engNode.Settings, targetNode.Settings))
+        {
+            dirty = true;
+        }
+
+        if (engNode.CustomWindows != null && engNode.CustomWindows.Count > 0)
+        {
+            if (targetNode.CustomWindows == null) { targetNode.CustomWindows = new(StringComparer.Ordinal); dirty = true; }
+            foreach (var cw in engNode.CustomWindows)
+            {
+                if (cw.Value == null) continue;
+                if (!targetNode.CustomWindows.TryGetValue(cw.Key, out var targetCw) || targetCw == null)
+                {
+                    targetNode.CustomWindows[cw.Key] = new CustomWindowTranslationNode
+                    {
+                        Name = cw.Value.Name,
+                        Settings = CloneSettingTranslationDict(cw.Value.Settings)
+                    };
+                    dirty = true;
+                    continue;
+                }
+
+                if (string.IsNullOrEmpty(targetCw.Name) && !string.IsNullOrEmpty(cw.Value.Name))
+                {
+                    targetCw.Name = cw.Value.Name;
+                    dirty = true;
+                }
+
+                if (cw.Value.Settings != null && cw.Value.Settings.Count > 0)
+                {
+                    if (targetCw.Settings == null) { targetCw.Settings = new(StringComparer.Ordinal); dirty = true; }
+                    if (SyncSettingTranslationDict(cw.Value.Settings, targetCw.Settings))
+                        dirty = true;
+                }
+            }
+        }
+
+        if (engNode.Settings != null && MigrateLegacyTargetDict(engNode.Settings, targetNode.Settings, targetNode.Settings, engNode.Settings, true))
+        {
+            dirty = true;
+        }
+
+        if (engNode.CustomWindows != null && targetNode.CustomWindows != null)
+        {
+            foreach (var cw in engNode.CustomWindows)
+            {
+                if (cw.Value == null || !targetNode.CustomWindows.TryGetValue(cw.Key, out var targetCw) || targetCw == null)
+                    continue;
+
+                if (TryConsumeLegacyTargetFlatEntry(targetNode.Settings, engNode.Settings, cw.Key, out var legacyCwTitle))
+                {
+                    if (!string.IsNullOrEmpty(legacyCwTitle) && (string.IsNullOrEmpty(targetCw.Name) || targetCw.Name == cw.Value.Name))
+                        targetCw.Name = legacyCwTitle;
+                    dirty = true;
+                }
+
+                if (cw.Value.Settings != null && targetCw.Settings != null
+                    && MigrateLegacyTargetDict(cw.Value.Settings, targetCw.Settings, targetNode.Settings, engNode.Settings, false))
+                {
+                    dirty = true;
+                }
+            }
+        }
+
+        if (engNode.Translations != null && engNode.Translations.Count > 0)
+        {
+            if (targetNode.Translations == null) { targetNode.Translations = new(StringComparer.Ordinal); dirty = true; }
+            foreach (var t in engNode.Translations)
+            {
+                if (!targetNode.Translations.ContainsKey(t.Key) || string.IsNullOrEmpty(targetNode.Translations[t.Key]))
+                {
+                    targetNode.Translations[t.Key] = t.Value;
+                    dirty = true;
+                }
+            }
+        }
+
+        if (engNode.RegexTranslations != null && engNode.RegexTranslations.Count > 0)
+        {
+            if (targetNode.RegexTranslations == null) { targetNode.RegexTranslations = new(); dirty = true; }
+            foreach (var r in engNode.RegexTranslations)
+            {
+                if (!targetNode.RegexTranslations.ContainsKey(r.Key) || string.IsNullOrEmpty(targetNode.RegexTranslations[r.Key]))
+                {
+                    targetNode.RegexTranslations[r.Key] = r.Value;
+                    dirty = true;
+                }
+            }
+        }
+
+        return dirty;
+    }
+
+    internal static ModuleTranslationNode CreateSyncedModuleNode(ModuleTranslationNode engNode)
+    {
+        return new ModuleTranslationNode
+        {
+            Name = engNode.Name,
+            Description = engNode.Description,
+            SearchHints = engNode.SearchHints,
+            Settings = CloneSettingTranslationDict(engNode.Settings) ?? new(StringComparer.Ordinal),
+            CustomWindows = CloneCustomWindowsDict(engNode.CustomWindows),
+            Translations = engNode.Translations != null ? new Dictionary<string, string>(engNode.Translations, StringComparer.Ordinal) : null,
+            RegexTranslations = engNode.RegexTranslations != null ? new Dictionary<string, string>(engNode.RegexTranslations) : null
+        };
+    }
+
     /// <summary>
     /// Synchronizes module translation JSON files from the English directory to the target language directory,
     /// adding missing keys, settings, custom translations, and regex translations.
@@ -749,61 +1087,12 @@ public static partial class Translator
             bool dirty = false;
             if (targetNode == null)
             {
-                targetNode = new ModuleTranslationNode
-                {
-                    Name = engNode.Name,
-                    Description = engNode.Description,
-                    SearchHints = engNode.SearchHints,
-                    Settings = engNode.Settings != null ? new Dictionary<string, string>(engNode.Settings) : new(),
-                    Translations = engNode.Translations != null ? new Dictionary<string, string>(engNode.Translations) : null,
-                    RegexTranslations = engNode.RegexTranslations != null ? new Dictionary<string, string>(engNode.RegexTranslations) : null
-                };
+                targetNode = CreateSyncedModuleNode(engNode);
                 dirty = true;
             }
             else
             {
-                if (string.IsNullOrEmpty(targetNode.Name)) { targetNode.Name = engNode.Name; dirty = true; }
-                if (string.IsNullOrEmpty(targetNode.Description)) { targetNode.Description = engNode.Description; dirty = true; }
-                if (string.IsNullOrEmpty(targetNode.SearchHints) && !string.IsNullOrEmpty(engNode.SearchHints)) { targetNode.SearchHints = engNode.SearchHints; dirty = true; }
-
-                if (targetNode.Settings == null) { targetNode.Settings = new(); dirty = true; }
-                if (engNode.Settings != null)
-                {
-                    foreach (var s in engNode.Settings)
-                    {
-                        if (!targetNode.Settings.ContainsKey(s.Key) || string.IsNullOrEmpty(targetNode.Settings[s.Key]))
-                        {
-                            targetNode.Settings[s.Key] = s.Value;
-                            dirty = true;
-                        }
-                    }
-                }
-
-                if (engNode.Translations != null && engNode.Translations.Count > 0)
-                {
-                    if (targetNode.Translations == null) { targetNode.Translations = new(StringComparer.Ordinal); dirty = true; }
-                    foreach (var t in engNode.Translations)
-                    {
-                        if (!targetNode.Translations.ContainsKey(t.Key) || string.IsNullOrEmpty(targetNode.Translations[t.Key]))
-                        {
-                            targetNode.Translations[t.Key] = t.Value;
-                            dirty = true;
-                        }
-                    }
-                }
-
-                if (engNode.RegexTranslations != null && engNode.RegexTranslations.Count > 0)
-                {
-                    if (targetNode.RegexTranslations == null) { targetNode.RegexTranslations = new(); dirty = true; }
-                    foreach (var r in engNode.RegexTranslations)
-                    {
-                        if (!targetNode.RegexTranslations.ContainsKey(r.Key) || string.IsNullOrEmpty(targetNode.RegexTranslations[r.Key]))
-                        {
-                            targetNode.RegexTranslations[r.Key] = r.Value;
-                            dirty = true;
-                        }
-                    }
-                }
+                dirty = SyncModuleNode(engNode, targetNode);
             }
 
             if (dirty || !File.Exists(targetFile))

@@ -101,10 +101,19 @@ public class SingleSelectSetting<T> : BaseMultiSelectSetting
     public override int SelectedCount => _hasSelection ? 1 : 0;
     public override int OptionsCount => Options?.Count ?? 0;
 
+    internal override IEnumerable<string> GetTranslatableOptionNames() =>
+        (!typeof(T).IsEnum && Options != null) ? Options.Values : null;
+
+    internal override string GetTranslatableNoneText() => NoneText;
+
+    private string LocalizedNoneText => !string.IsNullOrEmpty(TranslationNode?.NoneText)
+        ? TranslationNode.NoneText
+        : Translate(NoneText);
+
     /// <summary>
     /// Gets the display name of the currently selected option, or the localized <see cref="NoneText"/> if none is selected.
     /// </summary>
-    public string CurrentValueDisplayName => _hasSelection ? GetDisplayName(_value) : Translate(NoneText);
+    public string CurrentValueDisplayName => _hasSelection ? GetDisplayName(_value) : LocalizedNoneText;
 
     public SingleSelectSetting(string name)
     {
@@ -215,10 +224,10 @@ public class SingleSelectSetting<T> : BaseMultiSelectSetting
 
         if (Options != null && Options.TryGetValue(id, out string baseName))
         {
-            return baseName;
+            return typeof(T).IsEnum ? baseName : ResolveOptionTranslation(baseName);
         }
 
-        return fallbackName ?? id?.ToString() ?? Translate(NoneText);
+        return fallbackName ?? id?.ToString() ?? LocalizedNoneText;
     }
 
     public override string GetPrimarySelectedDisplayName() => _hasSelection ? GetDisplayName(_value) : string.Empty;

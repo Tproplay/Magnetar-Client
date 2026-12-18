@@ -95,7 +95,10 @@ public class ButtonGroupSetting : Setting
                 Rect btnRect = new(x, y, btnW, elemH);
                 bool isSelected = i == _selectedIndex;
                 GUIStyle style = isSelected ? ThemeManager.CategoryModuleOnStyle : ThemeManager.CategoryModuleOffStyle;
-                string label = Translator.Translate(Options[i]);
+                string rawOpt = Options[i];
+                string label = (TranslationNode?.Options != null && TranslationNode.Options.TryGetValue(rawOpt, out var optTrans) && !string.IsNullOrEmpty(optTrans))
+                    ? optTrans
+                    : Translator.Translate(rawOpt);
 
                 GUI.Box(btnRect, label, style);
                 RegisterTooltipHover(btnRect);

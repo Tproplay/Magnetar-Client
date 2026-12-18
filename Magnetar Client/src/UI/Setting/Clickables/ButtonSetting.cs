@@ -35,7 +35,7 @@ public class ButtonSetting : Setting
     /// </summary>
     public virtual string DisplayButtonText => !string.IsNullOrEmpty(CustomButtonText)
         ? CustomButtonText
-        : Translator.Translate(ButtonText);
+        : (!string.IsNullOrEmpty(TranslationNode?.ButtonText) ? TranslationNode.ButtonText : Translator.Translate(ButtonText));
 
     /// <summary>
     /// The action invoked when the button is clicked.

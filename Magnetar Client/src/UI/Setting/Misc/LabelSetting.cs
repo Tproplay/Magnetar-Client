@@ -92,7 +92,13 @@ public class LabelSetting : Setting
         string rawText = DisplayText;
         if (string.IsNullOrEmpty(rawText)) return;
 
-        string textToDisplay = !string.IsNullOrEmpty(CustomName) ? CustomName : (AutoTranslate ? Translate(rawText) : rawText);
+        string textToDisplay = !string.IsNullOrEmpty(CustomName)
+            ? CustomName
+            : (AutoTranslate
+                ? (string.IsNullOrEmpty(_displayText) && !string.IsNullOrEmpty(TranslationNode?.Name)
+                    ? TranslationNode.Name
+                    : Translate(rawText))
+                : rawText);
 
         float labelWidth = width - (ClientConfig.indent * 2f);
         float calculatedHeight = ThemeManager.SettingsDescriptionStyle.CalcHeight(

@@ -34,6 +34,11 @@ public class EntitySelectSetting : MultiSelectSetting
     /// </summary>
     public Func<int, Texture2D> TextureProvider { get; set; }
 
+    internal override IEnumerable<string> GetTranslatableOptionNames() =>
+        (EntityType == null || EntityType == Magnetar_Client.UI.Setting.EntityType.Custom)
+            ? base.GetTranslatableOptionNames()
+            : null;
+
     public EntitySelectSetting(string name, EntityType entityType) : base(name)
     {
         EntityType = entityType;

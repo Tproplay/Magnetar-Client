@@ -60,6 +60,11 @@ public abstract class BaseSelectSetting : Setting
     public abstract void ImportSaveData(object raw);
 
     /// <summary>
+    /// Returns translatable option display strings for non-enum select settings, or null if enum-backed.
+    /// </summary>
+    internal virtual IEnumerable<string> GetTranslatableOptionNames() => null;
+
+    /// <summary>
     /// Returns the sequence of renderable key-display pairs for the dropdown options list.
     /// </summary>
     public abstract IEnumerable<(object Key, string DisplayName)> GetRenderableOptions();
@@ -342,13 +347,19 @@ public class SelectSetting<T> : BaseSelectSetting
 
     public override int OptionsCount => Options?.Count ?? 0;
 
+    internal override IEnumerable<string> GetTranslatableOptionNames() =>
+        (!typeof(T).IsEnum && Options != null) ? Options.Values : null;
+
     public override string CurrentValueDisplayName
     {
         get
         {
             if (Options != null && Value != null && Options.ContainsKey(Value))
             {
-                return (CustomNames != null && CustomNames.ContainsKey(Value)) ? CustomNames[Value] : Options[Value];
+                if (CustomNames != null && CustomNames.ContainsKey(Value))
+                    return CustomNames[Value];
+                string baseName = Options[Value];
+                return typeof(T).IsEnum ? baseName : ResolveOptionTranslation(baseName);
             }
             return Value?.ToString() ?? "Unknown";
         }
@@ -413,7 +424,9 @@ public class SelectSetting<T> : BaseSelectSetting
         if (Options == null) yield break;
         foreach (var kvp in Options)
         {
-            string disp = (CustomNames != null && CustomNames.ContainsKey(kvp.Key)) ? CustomNames[kvp.Key] : kvp.Value;
+            string disp = (CustomNames != null && CustomNames.ContainsKey(kvp.Key))
+                ? CustomNames[kvp.Key]
+                : (typeof(T).IsEnum ? kvp.Value : ResolveOptionTranslation(kvp.Value));
             yield return (kvp.Key, disp);
         }
     }

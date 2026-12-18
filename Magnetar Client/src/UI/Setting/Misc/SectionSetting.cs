@@ -444,6 +444,7 @@ public class SectionSetting : Setting, IEnumerable<SectionInstance>
                         IsEnabled = snapshot.IsEnabled,
                         Tag = snapshot.Tag
                     };
+                    BindSectionTranslations(instance);
                     Sections.Add(instance);
                 }
             }
@@ -460,6 +461,7 @@ public class SectionSetting : Setting, IEnumerable<SectionInstance>
                         IsExpanded = DefaultExpanded
                     };
                     ConfigureNewSection(instance);
+                    BindSectionTranslations(instance);
                     Sections.Add(instance);
                 }
             }
@@ -486,6 +488,7 @@ public class SectionSetting : Setting, IEnumerable<SectionInstance>
             IsExpanded = DefaultExpanded
         };
         ConfigureNewSection(instance);
+        BindSectionTranslations(instance);
 
         Sections.Add(instance);
         OnSectionAdded?.Invoke(instance);
@@ -503,6 +506,7 @@ public class SectionSetting : Setting, IEnumerable<SectionInstance>
         if (IsDisabled || section == null) return false;
         if (MaxSections != -1 && Sections.Count >= MaxSections) return false;
 
+        BindSectionTranslations(section);
         Sections.Add(section);
         RefreshTitles();
         OnSectionAdded?.Invoke(section);
@@ -583,6 +587,14 @@ public class SectionSetting : Setting, IEnumerable<SectionInstance>
     /// <summary>
     /// Hook for subclasses to initialize newly created <see cref="SectionInstance"/> objects.
     /// </summary>
+    private void BindSectionTranslations(SectionInstance section)
+    {
+        if (section?.ChildSettings != null && TranslationNode?.Children != null)
+        {
+            Translator.LinkSettingTranslationNodes(section.ChildSettings, TranslationNode.Children);
+        }
+    }
+
     protected virtual void ConfigureNewSection(SectionInstance section) { }
 
     /// <summary>

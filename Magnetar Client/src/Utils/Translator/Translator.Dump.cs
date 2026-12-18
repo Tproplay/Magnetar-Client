@@ -78,6 +78,45 @@ public static partial class Translator
                 onFoundName(btn.ButtonText);
             }
 
+            if (setting is ButtonGroupSetting btnGroup && btnGroup.Options != null && (!onlySavable || setting.SaveTranslation))
+            {
+                foreach (var opt in btnGroup.Options)
+                {
+                    if (!string.IsNullOrWhiteSpace(opt))
+                        onFoundName(opt);
+                }
+            }
+
+            if (setting is BaseSelectSetting sel && (!onlySavable || setting.SaveTranslation))
+            {
+                var optNames = sel.GetTranslatableOptionNames();
+                if (optNames != null)
+                {
+                    foreach (var opt in optNames)
+                    {
+                        if (!string.IsNullOrWhiteSpace(opt))
+                            onFoundName(opt);
+                    }
+                }
+            }
+
+            if (setting is BaseMultiSelectSetting msel && (!onlySavable || setting.SaveTranslation))
+            {
+                var noneText = msel.GetTranslatableNoneText();
+                if (!string.IsNullOrWhiteSpace(noneText))
+                    onFoundName(noneText);
+
+                var optNames = msel.GetTranslatableOptionNames();
+                if (optNames != null)
+                {
+                    foreach (var opt in optNames)
+                    {
+                        if (!string.IsNullOrWhiteSpace(opt))
+                            onFoundName(opt);
+                    }
+                }
+            }
+
             if (setting is SectionSetting sec)
             {
                 if (sec.Sections != null && sec.Sections.Count > 0)
@@ -106,6 +145,316 @@ public static partial class Translator
                     ExtractSettingNames(style.ChildSettings, onFoundName, onlySavable);
                 }
             }
+        }
+    }
+
+    internal static void PopulateSettingTranslationNodes(
+        IEnumerable<Setting> settings,
+        Dictionary<string, SettingTranslationNode> targetDict,
+        bool onlySavable = true)
+    {
+        if (settings == null || targetDict == null) return;
+
+        foreach (var setting in settings)
+        {
+            if (setting == null || string.IsNullOrWhiteSpace(setting.Name)) continue;
+            if (onlySavable && !setting.SaveTranslation) continue;
+
+            if (!targetDict.TryGetValue(setting.Name, out var node) || node == null)
+            {
+                node = new SettingTranslationNode { Name = setting.Name };
+                targetDict[setting.Name] = node;
+            }
+            else if (string.IsNullOrEmpty(node.Name))
+            {
+                node.Name = setting.Name;
+            }
+
+            if (!string.IsNullOrWhiteSpace(setting.Tooltip) && string.IsNullOrEmpty(node.Tooltip))
+            {
+                node.Tooltip = setting.Tooltip;
+            }
+
+            if (setting is ButtonSetting btn && !string.IsNullOrWhiteSpace(btn.ButtonText) && (!onlySavable || btn.SaveButtonTranslation))
+            {
+                if (string.IsNullOrEmpty(node.ButtonText))
+                    node.ButtonText = btn.ButtonText;
+            }
+
+            if (setting is ButtonGroupSetting btnGroup && btnGroup.Options != null && btnGroup.Options.Count > 0)
+            {
+                node.Options ??= new(StringComparer.Ordinal);
+                foreach (var opt in btnGroup.Options)
+                {
+                    if (!string.IsNullOrWhiteSpace(opt) && !node.Options.ContainsKey(opt))
+                        node.Options[opt] = opt;
+                }
+            }
+
+            if (setting is BaseSelectSetting sel)
+            {
+                var optNames = sel.GetTranslatableOptionNames();
+                if (optNames != null)
+                {
+                    foreach (var opt in optNames)
+                    {
+                        if (string.IsNullOrWhiteSpace(opt)) continue;
+                        node.Options ??= new(StringComparer.Ordinal);
+                        if (!node.Options.ContainsKey(opt))
+                            node.Options[opt] = opt;
+                    }
+                }
+            }
+
+            if (setting is BaseMultiSelectSetting msel)
+            {
+                var noneText = msel.GetTranslatableNoneText();
+                if (!string.IsNullOrWhiteSpace(noneText) && string.IsNullOrEmpty(node.NoneText))
+                {
+                    node.NoneText = noneText;
+                }
+
+                var optNames = msel.GetTranslatableOptionNames();
+                if (optNames != null)
+                {
+                    foreach (var opt in optNames)
+                    {
+                        if (string.IsNullOrWhiteSpace(opt)) continue;
+                        node.Options ??= new(StringComparer.Ordinal);
+                        if (!node.Options.ContainsKey(opt))
+                            node.Options[opt] = opt;
+                    }
+                }
+            }
+
+            if (setting is SectionSetting sec)
+            {
+                if (sec.Sections != null && sec.Sections.Count > 0)
+                {
+                    foreach (var section in sec.Sections)
+                    {
+                        if (section.ChildSettings != null && section.ChildSettings.Count > 0)
+                        {
+                            node.Children ??= new(StringComparer.Ordinal);
+                            PopulateSettingTranslationNodes(section.ChildSettings, node.Children, onlySavable);
+                        }
+                    }
+                }
+                else if (sec.TemplateFactory != null)
+                {
+                    try
+                    {
+                        var sampleChildren = sec.TemplateFactory(0);
+                        if (sampleChildren != null && sampleChildren.Count > 0)
+                        {
+                            node.Children ??= new(StringComparer.Ordinal);
+                            PopulateSettingTranslationNodes(sampleChildren, node.Children, onlySavable);
+                        }
+                    }
+                    catch { }
+                }
+            }
+
+            if (setting is StyleSetting style && style.ChildSettings != null && style.ChildSettings.Count > 0)
+            {
+                node.Children ??= new(StringComparer.Ordinal);
+                PopulateSettingTranslationNodes(style.ChildSettings, node.Children, onlySavable);
+            }
+        }
+    }
+
+    private static bool TryConsumeLegacyFlatEntry(
+        Dictionary<string, SettingTranslationNode> rootSettings,
+        HashSet<string> protectedKeys,
+        string key,
+        out string translatedValue)
+    {
+        translatedValue = null;
+        if (rootSettings == null || string.IsNullOrWhiteSpace(key) || (protectedKeys != null && protectedKeys.Contains(key)))
+            return false;
+
+        if (!rootSettings.TryGetValue(key, out var legacyNode) || legacyNode == null)
+            return false;
+
+        bool isFlat = string.IsNullOrEmpty(legacyNode.Tooltip)
+            && string.IsNullOrEmpty(legacyNode.ButtonText)
+            && string.IsNullOrEmpty(legacyNode.NoneText)
+            && (legacyNode.Options == null || legacyNode.Options.Count == 0)
+            && (legacyNode.Children == null || legacyNode.Children.Count == 0);
+
+        if (!isFlat) return false;
+
+        translatedValue = legacyNode.Name;
+        rootSettings.Remove(key);
+        return true;
+    }
+
+    private static void MigrateLegacySettingsRecursive(
+        IEnumerable<Setting> settings,
+        Dictionary<string, SettingTranslationNode> targetDict,
+        Dictionary<string, SettingTranslationNode> rootSettings,
+        HashSet<string> protectedKeys,
+        bool isTopLevel)
+    {
+        if (settings == null || targetDict == null || rootSettings == null) return;
+
+        foreach (var setting in settings)
+        {
+            if (setting == null || string.IsNullOrWhiteSpace(setting.Name) || !setting.SaveTranslation) continue;
+            if (!targetDict.TryGetValue(setting.Name, out var sNode) || sNode == null) continue;
+
+            if (!isTopLevel && TryConsumeLegacyFlatEntry(rootSettings, protectedKeys, setting.Name, out var legacyName))
+            {
+                if (!string.IsNullOrEmpty(legacyName) && (string.IsNullOrEmpty(sNode.Name) || sNode.Name == setting.Name))
+                    sNode.Name = legacyName;
+            }
+
+            if (!string.IsNullOrWhiteSpace(setting.Tooltip)
+                && TryConsumeLegacyFlatEntry(rootSettings, protectedKeys, setting.Tooltip, out var legacyTooltip))
+            {
+                if (!string.IsNullOrEmpty(legacyTooltip) && (string.IsNullOrEmpty(sNode.Tooltip) || sNode.Tooltip == setting.Tooltip))
+                    sNode.Tooltip = legacyTooltip;
+            }
+
+            if (setting is ButtonSetting btn && btn.SaveButtonTranslation && !string.IsNullOrWhiteSpace(btn.ButtonText)
+                && TryConsumeLegacyFlatEntry(rootSettings, protectedKeys, btn.ButtonText, out var legacyBtn))
+            {
+                if (!string.IsNullOrEmpty(legacyBtn) && (string.IsNullOrEmpty(sNode.ButtonText) || sNode.ButtonText == btn.ButtonText))
+                    sNode.ButtonText = legacyBtn;
+            }
+
+            if (sNode.Children != null && sNode.Children.Count > 0)
+            {
+                if (setting is SectionSetting sec)
+                {
+                    if (sec.Sections != null && sec.Sections.Count > 0)
+                    {
+                        foreach (var section in sec.Sections)
+                        {
+                            if (section?.ChildSettings != null)
+                                MigrateLegacySettingsRecursive(section.ChildSettings, sNode.Children, rootSettings, protectedKeys, false);
+                        }
+                    }
+                    else if (sec.TemplateFactory != null)
+                    {
+                        try
+                        {
+                            var sample = sec.TemplateFactory(0);
+                            if (sample != null)
+                                MigrateLegacySettingsRecursive(sample, sNode.Children, rootSettings, protectedKeys, false);
+                        }
+                        catch { }
+                    }
+                }
+
+                if (setting is StyleSetting style && style.ChildSettings != null)
+                {
+                    MigrateLegacySettingsRecursive(style.ChildSettings, sNode.Children, rootSettings, protectedKeys, false);
+                }
+            }
+        }
+    }
+
+    internal static void MigrateLegacyFlatSettings(Modules.Module mod, ModuleTranslationNode node)
+    {
+        if (mod == null || node?.Settings == null || node.Settings.Count == 0) return;
+
+        var protectedKeys = new HashSet<string>(StringComparer.Ordinal);
+        if (mod.Settings != null)
+        {
+            foreach (var s in mod.Settings)
+            {
+                if (s != null && s.SaveTranslation && !string.IsNullOrWhiteSpace(s.Name))
+                    protectedKeys.Add(s.Name);
+            }
+        }
+
+        if (mod.Settings != null)
+        {
+            MigrateLegacySettingsRecursive(mod.Settings, node.Settings, node.Settings, protectedKeys, true);
+        }
+
+        if (mod.CustomWindows != null && node.CustomWindows != null)
+        {
+            foreach (var window in mod.CustomWindows)
+            {
+                if (window == null || string.IsNullOrWhiteSpace(window.Title)) continue;
+                if (!node.CustomWindows.TryGetValue(window.Title, out var cwNode) || cwNode == null) continue;
+
+                if (window.TranslateTitle && TryConsumeLegacyFlatEntry(node.Settings, protectedKeys, window.Title, out var legacyTitle))
+                {
+                    if (!string.IsNullOrEmpty(legacyTitle) && (string.IsNullOrEmpty(cwNode.Name) || cwNode.Name == window.Title))
+                        cwNode.Name = legacyTitle;
+                }
+
+                if (window.Settings != null && cwNode.Settings != null)
+                {
+                    MigrateLegacySettingsRecursive(window.Settings, cwNode.Settings, node.Settings, protectedKeys, false);
+                }
+            }
+        }
+    }
+
+    internal static void PopulateCustomWindowTranslationNodes(
+        IEnumerable<UI.CustomWindow> windows,
+        Dictionary<string, CustomWindowTranslationNode> targetDict)
+    {
+        if (windows == null || targetDict == null) return;
+
+        foreach (var window in windows)
+        {
+            if (window == null || string.IsNullOrWhiteSpace(window.Title)) continue;
+            bool hasSettings = window.Settings != null && window.Settings.Count > 0;
+            if (!window.TranslateTitle && !hasSettings) continue;
+
+            if (!targetDict.TryGetValue(window.Title, out var cwNode) || cwNode == null)
+            {
+                cwNode = new CustomWindowTranslationNode();
+                targetDict[window.Title] = cwNode;
+            }
+
+            if (window.TranslateTitle && string.IsNullOrEmpty(cwNode.Name))
+            {
+                cwNode.Name = window.Title;
+            }
+
+            if (hasSettings)
+            {
+                cwNode.Settings ??= new(StringComparer.Ordinal);
+                PopulateSettingTranslationNodes(window.Settings, cwNode.Settings);
+            }
+        }
+    }
+
+    private static void AddSettingNodesToBlacklist(Dictionary<string, SettingTranslationNode> dict)
+    {
+        if (dict == null) return;
+        foreach (var kvp in dict)
+        {
+            if (!string.IsNullOrEmpty(kvp.Key))
+                TranslationData.CachedBlacklist.Add(kvp.Key);
+
+            var node = kvp.Value;
+            if (node == null) continue;
+
+            if (!string.IsNullOrEmpty(node.Tooltip))
+                TranslationData.CachedBlacklist.Add(node.Tooltip);
+            if (!string.IsNullOrEmpty(node.ButtonText))
+                TranslationData.CachedBlacklist.Add(node.ButtonText);
+            if (!string.IsNullOrEmpty(node.NoneText))
+                TranslationData.CachedBlacklist.Add(node.NoneText);
+
+            if (node.Options != null)
+            {
+                foreach (var optKey in node.Options.Keys)
+                {
+                    if (!string.IsNullOrEmpty(optKey))
+                        TranslationData.CachedBlacklist.Add(optKey);
+                }
+            }
+
+            if (node.Children != null)
+                AddSettingNodesToBlacklist(node.Children);
         }
     }
 
@@ -147,9 +496,17 @@ public static partial class Translator
                         if (!string.IsNullOrEmpty(node.SearchHints)) TranslationData.CachedBlacklist.Add(node.SearchHints);
 
                         if (node.Settings != null)
+                            AddSettingNodesToBlacklist(node.Settings);
+
+                        if (node.CustomWindows != null)
                         {
-                            foreach (var s in node.Settings.Keys)
-                                TranslationData.CachedBlacklist.Add(s);
+                            foreach (var cw in node.CustomWindows)
+                            {
+                                if (!string.IsNullOrEmpty(cw.Key))
+                                    TranslationData.CachedBlacklist.Add(cw.Key);
+                                if (cw.Value?.Settings != null)
+                                    AddSettingNodesToBlacklist(cw.Value.Settings);
+                            }
                         }
                     }
                 }
@@ -294,31 +651,16 @@ public static partial class Translator
                 node.Settings ??= new(StringComparer.Ordinal);
                 if (mod.Settings != null)
                 {
-                    ExtractSettingNames(mod.Settings, name =>
-                    {
-                        if (!node.Settings.ContainsKey(name))
-                            node.Settings[name] = name;
-                    });
+                    PopulateSettingTranslationNodes(mod.Settings, node.Settings);
                 }
 
-                if (mod.CustomWindows != null)
+                if (mod.CustomWindows != null && mod.CustomWindows.Count > 0)
                 {
-                    foreach (var window in mod.CustomWindows)
-                    {
-                        if (window == null) continue;
-                        if (window.TranslateTitle && !string.IsNullOrWhiteSpace(window.Title) && !node.Settings.ContainsKey(window.Title))
-                            node.Settings[window.Title] = window.Title;
-
-                        if (window.Settings != null && window.Settings.Count > 0)
-                        {
-                            ExtractSettingNames(window.Settings, name =>
-                            {
-                                if (!node.Settings.ContainsKey(name))
-                                    node.Settings[name] = name;
-                            });
-                        }
-                    }
+                    node.CustomWindows ??= new(StringComparer.Ordinal);
+                    PopulateCustomWindowTranslationNodes(mod.CustomWindows, node.CustomWindows);
                 }
+
+                MigrateLegacyFlatSettings(mod, node);
 
                 if (mod.SavedTranslationData != null && mod.SavedTranslationData.Count > 0)
                 {

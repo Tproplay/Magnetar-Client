@@ -86,6 +86,9 @@ public abstract class BaseMultiSelectSetting : Setting
     /// </summary>
     public abstract bool IsBlacklisted(object key, string internalName);
 
+    internal virtual IEnumerable<string> GetTranslatableOptionNames() => null;
+    internal virtual string GetTranslatableNoneText() => null;
+
     /// <summary>
     /// Yields all renderable options as tuples of (key, display label, internal name) filtering out blacklisted entries.
     /// </summary>
@@ -353,6 +356,9 @@ public class MultiSelectSetting<T> : BaseMultiSelectSetting
     {
     }
 
+    internal override IEnumerable<string> GetTranslatableOptionNames() =>
+        (!typeof(T).IsEnum && Options != null) ? Options.Values : null;
+
     public string GetDisplayName(T id, string fallbackName = null)
     {
         if (CustomNames != null && CustomNames.TryGetValue(id, out string customName))
@@ -362,7 +368,7 @@ public class MultiSelectSetting<T> : BaseMultiSelectSetting
 
         if (Options.TryGetValue(id, out string baseName))
         {
-            return baseName;
+            return typeof(T).IsEnum ? baseName : ResolveOptionTranslation(baseName);
         }
 
         return fallbackName ?? id?.ToString() ?? "";

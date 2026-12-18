@@ -21,12 +21,17 @@ public abstract class Setting
     public string CustomName { get; set; }
 
     /// <summary>
+    /// Optional structured translation node bound to this setting when module translations are linked.
+    /// </summary>
+    internal SettingTranslationNode TranslationNode { get; set; }
+
+    /// <summary>
     /// Gets the resolved display text for rendering this setting's label.
-    /// Returns <see cref="CustomName"/> if specified; otherwise translates <see cref="Name"/>.
+    /// Returns <see cref="CustomName"/> if specified; otherwise uses the bound translation node or <see cref="Translator.Translate"/>.
     /// </summary>
     public virtual string DisplayName => !string.IsNullOrEmpty(CustomName)
         ? CustomName
-        : Translator.Translate(Name);
+        : (!string.IsNullOrEmpty(TranslationNode?.Name) ? TranslationNode.Name : Translator.Translate(Name));
 
     /// <summary>
     /// Optional hover tooltip text or localization key displayed when the cursor rests on this setting's label.
@@ -40,11 +45,22 @@ public abstract class Setting
 
     /// <summary>
     /// Gets the resolved tooltip text for rendering.
-    /// Returns <see cref="CustomTooltip"/> if specified; otherwise translates <see cref="Tooltip"/>.
+    /// Returns <see cref="CustomTooltip"/> if specified; otherwise uses the bound translation node or <see cref="Translator.Translate"/>.
     /// </summary>
     public virtual string DisplayTooltip => !string.IsNullOrEmpty(CustomTooltip)
         ? CustomTooltip
-        : (string.IsNullOrEmpty(Tooltip) ? string.Empty : Translator.Translate(Tooltip));
+        : (string.IsNullOrEmpty(Tooltip) ? string.Empty : (!string.IsNullOrEmpty(TranslationNode?.Tooltip) ? TranslationNode.Tooltip : Translator.Translate(Tooltip)));
+
+    /// <summary>
+    /// Resolves a localized option label from <see cref="TranslationNode"/> if available.
+    /// </summary>
+    protected string ResolveOptionTranslation(string rawOption)
+    {
+        if (string.IsNullOrEmpty(rawOption)) return rawOption;
+        if (TranslationNode?.Options != null && TranslationNode.Options.TryGetValue(rawOption, out var translated) && !string.IsNullOrEmpty(translated))
+            return translated;
+        return rawOption;
+    }
 
     /// <summary>
     /// Optional override for the serialization/persistence key name.

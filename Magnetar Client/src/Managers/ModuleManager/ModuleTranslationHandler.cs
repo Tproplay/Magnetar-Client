@@ -112,14 +112,16 @@ public static class ModuleTranslationHandler
             node.Settings ??= new(StringComparer.Ordinal);
             if (mod.Settings != null)
             {
-                Translator.ExtractSettingNames(mod.Settings, name =>
-                {
-                    if (!node.Settings.ContainsKey(name))
-                    {
-                        node.Settings[name] = name;
-                    }
-                });
+                Translator.PopulateSettingTranslationNodes(mod.Settings, node.Settings);
             }
+
+            if (mod.CustomWindows != null && mod.CustomWindows.Count > 0)
+            {
+                node.CustomWindows ??= new(StringComparer.Ordinal);
+                Translator.PopulateCustomWindowTranslationNodes(mod.CustomWindows, node.CustomWindows);
+            }
+
+            Translator.MigrateLegacyFlatSettings(mod, node);
 
             if (mod.SavedTranslationData != null && mod.SavedTranslationData.Count > 0)
             {
@@ -184,61 +186,12 @@ public static class ModuleTranslationHandler
                 bool dirty = false;
                 if (targetNode == null)
                 {
-                    targetNode = new ModuleTranslationNode
-                    {
-                        Name = engNode.Name,
-                        Description = engNode.Description,
-                        SearchHints = engNode.SearchHints,
-                        Settings = engNode.Settings != null ? new Dictionary<string, string>(engNode.Settings) : new(),
-                        Translations = engNode.Translations != null ? new Dictionary<string, string>(engNode.Translations) : null,
-                        RegexTranslations = engNode.RegexTranslations != null ? new Dictionary<string, string>(engNode.RegexTranslations) : null
-                    };
+                    targetNode = Translator.CreateSyncedModuleNode(engNode);
                     dirty = true;
                 }
                 else
                 {
-                    if (string.IsNullOrEmpty(targetNode.Name)) { targetNode.Name = engNode.Name; dirty = true; }
-                    if (string.IsNullOrEmpty(targetNode.Description)) { targetNode.Description = engNode.Description; dirty = true; }
-                    if (string.IsNullOrEmpty(targetNode.SearchHints) && !string.IsNullOrEmpty(engNode.SearchHints)) { targetNode.SearchHints = engNode.SearchHints; dirty = true; }
-
-                    if (targetNode.Settings == null) { targetNode.Settings = new(); dirty = true; }
-                    if (engNode.Settings != null)
-                    {
-                        foreach (var s in engNode.Settings)
-                        {
-                            if (!targetNode.Settings.ContainsKey(s.Key) || string.IsNullOrEmpty(targetNode.Settings[s.Key]))
-                            {
-                                targetNode.Settings[s.Key] = s.Value;
-                                dirty = true;
-                            }
-                        }
-                    }
-
-                    if (engNode.Translations != null && engNode.Translations.Count > 0)
-                    {
-                        if (targetNode.Translations == null) { targetNode.Translations = new(StringComparer.Ordinal); dirty = true; }
-                        foreach (var t in engNode.Translations)
-                        {
-                            if (!targetNode.Translations.ContainsKey(t.Key) || string.IsNullOrEmpty(targetNode.Translations[t.Key]))
-                            {
-                                targetNode.Translations[t.Key] = t.Value;
-                                dirty = true;
-                            }
-                        }
-                    }
-
-                    if (engNode.RegexTranslations != null && engNode.RegexTranslations.Count > 0)
-                    {
-                        if (targetNode.RegexTranslations == null) { targetNode.RegexTranslations = new(); dirty = true; }
-                        foreach (var r in engNode.RegexTranslations)
-                        {
-                            if (!targetNode.RegexTranslations.ContainsKey(r.Key) || string.IsNullOrEmpty(targetNode.RegexTranslations[r.Key]))
-                            {
-                                targetNode.RegexTranslations[r.Key] = r.Value;
-                                dirty = true;
-                            }
-                        }
-                    }
+                    dirty = Translator.SyncModuleNode(engNode, targetNode);
                 }
 
                 if (dirty || !File.Exists(targetFile))

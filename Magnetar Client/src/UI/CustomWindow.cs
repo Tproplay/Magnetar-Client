@@ -35,12 +35,16 @@ public class CustomWindow
     /// </summary>
     public bool TranslateTitle { get; set; } = true;
 
+    internal CustomWindowTranslationNode TranslationNode { get; set; }
+
     /// <summary>
     /// Gets the resolved title displayed in the header.
     /// </summary>
     public string DisplayTitle => !string.IsNullOrEmpty(CustomTitle)
         ? CustomTitle
-        : (TranslateTitle ? Translator.Translate(Title ?? string.Empty) : (Title ?? string.Empty));
+        : (TranslateTitle
+            ? (!string.IsNullOrEmpty(TranslationNode?.Name) ? TranslationNode.Name : Translator.Translate(Title ?? string.Empty))
+            : (Title ?? string.Empty));
 
     /// <summary>
     /// Optional owning module. Automatically assigned when registered via <see cref="Module.AddCustomWindow"/>.

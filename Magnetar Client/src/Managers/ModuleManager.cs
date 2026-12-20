@@ -69,10 +69,6 @@ public static class ModuleManager
 
     public static float PopupSpeed = 13f;
 
-    // Search Window
-    public static float SearchAnimationSpeed = 15f;
-    public static float SearchWidthMultiplier = 1.5f;
-
     // Settings Window
     public static float MaxSettingsWindowHeightPct = 0.8f;
     public static float SettingsScrollLerpSpeed = 15f;
@@ -121,7 +117,6 @@ public static class ModuleManager
 
         CategoryWindowDrawer.InitializeLayout();
         MultiSelectWindowDrawer.InitializeLayout();
-        SearchWindowDrawer.Initialize();
 
         ServiceRegistry.Register(new ModuleManagerService());
         ServiceRegistry.Register(new ParallelUniverseWatcher());
@@ -241,7 +236,6 @@ public static class ModuleManager
 
         if (AnimationHandler.GetViewAlpha(Group, WindowType.Modules.ToString()) > 0.001f)
         {
-            SearchWindowDrawer.Render(currentEvent);
             CategoryWindowDrawer.Render();
         }
 

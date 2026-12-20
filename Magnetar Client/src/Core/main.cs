@@ -22,7 +22,8 @@ public class Main
     /// Harmony in which all of the client's patches are registered
     /// </summary>
     public static HarmonyLib.Harmony HarmonyInstance { get; private set; }
-    private bool HasWarmedUp;
+    private static bool _hasAppliedHarmonyPatches;
+    private static bool _hasWarmedUp;
 
     internal static void Initialize()
     {
@@ -43,15 +44,21 @@ public class Main
         // Load the IAddons first so that they can register their actions and sevices
         AddonManager.InitAddons();
 
-        // Apply the harmony patches
-        ApplyHarmonyPatches();
-        Actions.Invoke_OnInitializeHarmony();
-
         // Initialize core systems and modules
         Instance.InitializeCore();
     }
 
-    static void ApplyHarmonyPatches()
+    public static void ApplyHarmonyPatches()
+    {
+        if (!_hasAppliedHarmonyPatches)
+        {
+            InternalApplyHarmonyPatches();
+            _hasAppliedHarmonyPatches = true;
+        }
+
+    }
+
+    static void InternalApplyHarmonyPatches()
     {
         HarmonyInstance = new HarmonyLib.Harmony(MagnetarInfo.HarmonyId);
 
@@ -71,6 +78,8 @@ public class Main
                 DebugLogger.Error($"-> Failure #{i + 1} on '{failure.ClassName}':\nException: {failure.Exception.GetType().Name} - {failure.Exception.Message}\nStack: {failure.Exception.StackTrace}");
             }
         }
+
+        Actions.Invoke_OnInitializeHarmony();
     }
 
     void InitializeCore()
@@ -86,6 +95,7 @@ public class Main
 
         // 1. Initialize Built-in Managers
         ModuleManager.Init();
+        ConsoleManager.Initialize();
         HUDManager.Init();
         GUIManager.Init();
         NEFManager.Init();
@@ -241,10 +251,10 @@ public class Main
             );
 
             // On first frame we call the WarmUp method
-            if (!HasWarmedUp)
+            if (!_hasWarmedUp)
             {
                 WarmUp();
-                HasWarmedUp = true;
+                _hasWarmedUp = true;
             }
 
             UI.Themes.ThemeManager.Rescale();
@@ -266,6 +276,8 @@ public class Main
 
                 GUI.color = prevGuiColor;
             }
+
+            ConsoleManager.Render(Event.current);
 
             Actions.Invoke_OnLateGUI();
             UI.ColorPickerPopupManager.Render();

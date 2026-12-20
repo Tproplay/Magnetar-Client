@@ -116,14 +116,21 @@ public static class HarmonyManager
 
     private static bool IsHarmonyPatchClass(Type type)
     {
-        if (!type.IsClass) return false;
+        if (!type.IsClass || type.IsGenericTypeDefinition || type.IsAbstract && !type.IsSealed)
+            return false;
+
+        // Skip compiler-generated types (closures, async/iterator state machines)
+        if (type.Name.StartsWith("<", StringComparison.Ordinal))
+            return false;
 
         try
         {
             if (type.IsDefined(typeof(HarmonyLib.HarmonyAttribute), false))
                 return true;
 
-            MethodInfo[] methods = type.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.DeclaredOnly);
+            MethodInfo[] methods = type.GetMethods(
+                BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.DeclaredOnly);
+
             for (int i = 0; i < methods.Length; i++)
             {
                 if (methods[i].IsDefined(typeof(HarmonyLib.HarmonyAttribute), false))
@@ -132,7 +139,7 @@ public static class HarmonyManager
         }
         catch
         {
-            return true;
+            return false; // Never pass a type that failed reflection into Harmony
         }
 
         return false;

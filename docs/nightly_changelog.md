@@ -9,6 +9,9 @@
 - Added Kill Zone setting in Kill All Plants/Zombies/Bullets
 - Added Color Picker
 - Added Trigger Zones in some modules
+- Added documentations
+- Added Console
 
 ## Bugfixes
 
+- Fixed `Internal CLR error` that may occur sometimes when opening the game

@@ -11,6 +11,15 @@ public static partial class DrawSetting
 {
     private static int cursorIndex;
     private static int selectIndex;
+
+    /// <summary>
+    /// Moves the active manual text field cursor and selection to <paramref name="index"/>.
+    /// </summary>
+    public static void SetTextFieldCursor(int index)
+    {
+        cursorIndex = Mathf.Max(0, index);
+        selectIndex = cursorIndex;
+    }
     private static float scrollOffset;
     private static float lastClickTime = -1f;
     private static int lastClickIndex = -1;

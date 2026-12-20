@@ -15,6 +15,12 @@ public class MelonLoaderEntry : MelonMod
         Main.Initialize();
     }
 
+    public override void OnLateInitializeMelon()
+    {
+        // Apply the harmony patches
+        Main.ApplyHarmonyPatches();
+    }
+
     public override void OnUpdate() => Main.Instance?.OnUpdate();
     public override void OnGUI() => Main.Instance?.OnGUI();
     public override void OnApplicationQuit() => Main.Instance?.OnApplicationQuit();

@@ -278,7 +278,7 @@ public static class CategoryWindowDrawer
 
     private static List<Modules.Module> FilterModulesByCategory(ModuleCategory category)
     {
-        string currentQuery = SearchWindowDrawer.SearchQuery ?? "";
+        string currentQuery = ConsoleManager.ModuleSearchQuery ?? "";
         int filterVersion = Api.ModuleFilterRegistry.FilterVersion;
 
         if (currentQuery != _lastSearchQuery || filterVersion != _lastFilterVersion)

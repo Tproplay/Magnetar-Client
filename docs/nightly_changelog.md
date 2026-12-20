@@ -11,7 +11,7 @@
 - Added Trigger Zones in some modules
 - Added documentations
 - Added Console
-- Added Crystalline Theme
+- Added Crystalline, Cyber Green, Honeycomb Themes
 
 ## Bugfixes
 

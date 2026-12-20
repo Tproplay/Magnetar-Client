@@ -296,7 +296,9 @@ public static class ThemeData
     public static readonly ThemeDefinition[] BuiltInTemplates =
     {
         MeteorPurpleTheme.Definition,
-        CrystallineTheme.Definition
+        CrystallineTheme.Definition,
+        CyberGreenTheme.Definition,
+        HoneycombTheme.Definition
     };
 
     public static readonly Dictionary<string, ThemeDefinition> LoadedThemes = new(StringComparer.OrdinalIgnoreCase);

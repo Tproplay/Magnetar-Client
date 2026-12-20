@@ -9,10 +9,10 @@ using Magnetar_Client.UI.Setting;
 using Magnetar_Client.Utils;
 using UnityEngine;
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 using Il2CppPlaceRule;
-#elif BEPINEX || RELEASE_BEPINEX
+#elif BEPINEX
 using PlaceRule;
 #endif
 

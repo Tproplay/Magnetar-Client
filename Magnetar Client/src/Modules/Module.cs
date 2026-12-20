@@ -9,7 +9,7 @@ using Magnetar_Client.Utils;
 using System.Text.RegularExpressions;
 using Newtonsoft.Json.Linq;
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 #endif
 

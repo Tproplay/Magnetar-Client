@@ -5,10 +5,10 @@ using static Magnetar_Client.GameData;
 using static Magnetar_Client.Utils.Maths;
 using System;
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 using Il2CppTMPro;
-#elif BEPINEX || RELEASE_BEPINEX
+#elif BEPINEX
 using TMPro;
 #endif
 

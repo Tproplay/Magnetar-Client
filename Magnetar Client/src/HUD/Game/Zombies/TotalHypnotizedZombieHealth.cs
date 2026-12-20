@@ -2,7 +2,7 @@ using UnityEngine;
 using static Magnetar_Client.GameData;
 using static Magnetar_Client.Utils.Maths;
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 #endif
 

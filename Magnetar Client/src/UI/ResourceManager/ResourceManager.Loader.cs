@@ -5,9 +5,9 @@ using UnityEngine;
 using Magnetar_Client.Api;
 using Magnetar_Client.Utils;
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
-#elif BEPINEX || RELEASE_BEPINEX
+#elif BEPINEX
 using BepInEx;
 #endif
 

@@ -1,9 +1,9 @@
-﻿using Magnetar_Client.Modules;
+using Magnetar_Client.Modules;
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using MelonLoader;
 using MelonLoader.Logging;
-#elif BEPINEX || RELEASE_BEPINEX
+#elif BEPINEX
 using BepInEx.Logging;
 using System;
 using System.Runtime.InteropServices;
@@ -17,16 +17,16 @@ namespace Magnetar_Client.Utils;
 public class CustomLogger
 {
     private readonly string _name;
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
     private MelonLogger.Instance _melonLogger;
     private ColorARGB _loggerColor;
-#elif BEPINEX || RELEASE_BEPINEX
+#elif BEPINEX
     private readonly ManualLogSource _bepInExLogger;
     private readonly string _ansiColorPrefix;
     private const string AnsiReset = "\x1b[0m";
 #endif
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
     /// <summary>
     /// Create a new Logger
     /// </summary>
@@ -36,7 +36,7 @@ public class CustomLogger
         _melonLogger = new MelonLogger.Instance(name, melonColor);
         _loggerColor = melonColor;
     }
-#elif BEPINEX || RELEASE_BEPINEX
+#elif BEPINEX
 /// <summary>
     /// Create a new Logger
     /// </summary>
@@ -52,9 +52,9 @@ public class CustomLogger
     /// </summary>
     public void Msg(string message)
     {
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
         _melonLogger.Msg(_loggerColor, message);
-#elif BEPINEX || RELEASE_BEPINEX
+#elif BEPINEX
 #if ANDROID
         // Avoid string allocations and ANSI sequences in Android logcat
         _bepInExLogger.LogInfo(message);
@@ -69,9 +69,9 @@ public class CustomLogger
     /// <param name="message"></param>
     public void Warning(string message)
     {
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
         _melonLogger.Warning(message);
-#elif BEPINEX || RELEASE_BEPINEX
+#elif BEPINEX
         _bepInExLogger.LogWarning(message);
 #endif
     }
@@ -81,9 +81,9 @@ public class CustomLogger
     /// <param name="message"></param>
     public void Error(string message)
     {
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
         _melonLogger.Error(message);
-#elif BEPINEX || RELEASE_BEPINEX
+#elif BEPINEX
         _bepInExLogger.LogError(message);
 #endif
     }
@@ -115,7 +115,7 @@ public static class Magnetar_Logger
     /// </summary>
     public static CustomLogger GUILogger { get; private set; }
 
-#if !ANDROID && (BEPINEX || RELEASE_BEPINEX)
+#if PC && BEPINEX
     // Completely strip P/Invoke declarations on Android
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern IntPtr GetStdHandle(int nStdHandle);
@@ -132,7 +132,7 @@ public static class Magnetar_Logger
 
     internal static void Init()
     {
-#if !ANDROID && (BEPINEX || RELEASE_BEPINEX)
+#if PC && BEPINEX
         try
         {
             IntPtr stdOutHandle = GetStdHandle(STD_OUTPUT_HANDLE);
@@ -145,13 +145,13 @@ public static class Magnetar_Logger
         catch { }
 #endif
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
         TranslatorLogger = new CustomLogger("Magnetar Translator", ColorARGB.Magenta);
         DebugLogger = new CustomLogger("Magnetar Debugger", ColorARGB.Cyan);
         AutoSaveLogger = new CustomLogger("Magnetar AutoSave", ColorARGB.Lime);
         DebugModeLogger = new CustomLogger("Debug Mode", ColorARGB.Red);
         GUILogger = new CustomLogger("Magnetar GUI", ColorARGB.Purple);
-#elif BEPINEX || RELEASE_BEPINEX
+#elif BEPINEX
         TranslatorLogger = new CustomLogger("Magnetar Translator", "\x1b[35m");
         DebugLogger = new CustomLogger("Magnetar Debugger", "\x1b[36m");
         AutoSaveLogger = new CustomLogger("Magnetar AutoSave", "\x1b[32m");

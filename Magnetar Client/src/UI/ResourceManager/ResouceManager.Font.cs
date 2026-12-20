@@ -1,15 +1,15 @@
-﻿using System;
+using System;
 using System.IO;
 using UnityEngine;
 using static Magnetar_Client.Utils.Magnetar_Logger;
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2CppTMPro;
-#elif BEPINEX || RELEASE_BEPINEX
+#elif BEPINEX
 using TMPro;
 #endif
 
-#if BEPINEX || RELEASE_BEPINEX || ANDROID
+#if BEPINEX
 using Il2CppInterop.Runtime;
 #endif
 
@@ -88,9 +88,9 @@ public static partial class ResourceManager
 
                 foreach (string name in possibleNames)
                 {
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
                     Font font = bundle.LoadAsset<Font>(name);
-#elif BEPINEX || RELEASE_BEPINEX || ANDROID
+#elif BEPINEX
                     var raw = bundle.LoadAsset(name, Il2CppType.Of<Font>());
                     Font font = raw != null ? raw.TryCast<Font>() : null;
 #endif

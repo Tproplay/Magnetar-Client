@@ -1,12 +1,12 @@
 using Magnetar_Client.UI.Setting;
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2CppTMPro;
-#elif BEPINEX || RELEASE_BEPINEX
+#elif BEPINEX
 using TMPro;
 #endif
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 #endif
 

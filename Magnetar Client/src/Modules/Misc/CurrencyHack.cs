@@ -1,7 +1,7 @@
-﻿using Magnetar_Client.UI.Setting;
-#if MELONLOADER || RELEASE_MELON
+using Magnetar_Client.UI.Setting;
+#if MELONLOADER
 using Il2Cpp;
-#elif BEPINEX || RELEASE_BEPINEX
+#elif BEPINEX
 using GameLevel.RogueShooting;
 #endif
 

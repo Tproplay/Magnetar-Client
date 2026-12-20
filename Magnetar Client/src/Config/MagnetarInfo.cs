@@ -11,9 +11,9 @@ public static class MagnetarInfo
     public static PlatformType Platform =>
 #if ANDROID
             PlatformType.Android;
-#elif MELONLOADER || RELEASE_MELON || NIGHTLY_MELON
+#elif MELONLOADER
             PlatformType.Melonloader;
-#elif RELEASE_BEPINEX || BEPINEX
+#elif BEPINEX
             PlatformType.BepInEx;
 #endif
     public const string Developer = "Tproplay";

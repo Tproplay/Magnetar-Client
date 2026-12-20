@@ -5,7 +5,7 @@ using static Magnetar_Client.Utils.Magnetar_Logger;
 using HarmonyLib;
 
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 #endif
 
@@ -126,7 +126,7 @@ public class NoGridItem : Module
     public bool TurnOffAfterUse = true;
     public BoolSetting AutoTurnOff;
 
-#if MELONLOADER || BEPINEX
+#if DEBUG
     public BoolSetting DebugMode;
 #endif
 
@@ -153,7 +153,7 @@ public class NoGridItem : Module
         };
         AddSettings(AutoTurnOff);
 
-#if MELONLOADER || BEPINEX
+#if DEBUG
         DebugMode = new BoolSetting("Debug Mode", false)
         {
             Tooltip = "Logs grid item removal details to the console"
@@ -186,7 +186,7 @@ public class NoGridItem : Module
     {
         if (GameData.BoardInstanceIsNull || GameData.BoardInstance.griditemArray == null) return;
 
-#if MELONLOADER || BEPINEX
+#if DEBUG
         if (DebugMode.Value)
         {
             DebugLogger.Msg("Found " + GameData.BoardInstance.griditemArray.Count + " grid items.");
@@ -195,7 +195,7 @@ public class NoGridItem : Module
 
         for (int i = GameData.BoardInstance.griditemArray.Count - 1; i >= 0; i--)
         {
-#if MELONLOADER || BEPINEX
+#if DEBUG
             if (DebugMode.Value) DebugLogger.Msg($"Checking Grid Item at index {i}");
 #endif
             GridItem item = GameData.BoardInstance.griditemArray[i];
@@ -203,7 +203,7 @@ public class NoGridItem : Module
             if (selectedGridItems.IsSelected((int)item.theItemType))
             { 
                 item.Die();
-#if MELONLOADER || BEPINEX
+#if DEBUG
                 if (DebugMode.Value) DebugLogger.Msg($"Removed Grid Item of type {item.theItemType} at index {i}");
 #endif
             }

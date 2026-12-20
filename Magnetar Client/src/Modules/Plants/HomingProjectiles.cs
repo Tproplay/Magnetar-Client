@@ -1,6 +1,6 @@
 using HarmonyLib;
 using Magnetar_Client.UI.Setting;
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 #endif
 

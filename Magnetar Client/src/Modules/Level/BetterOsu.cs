@@ -6,10 +6,10 @@ using UnityEngine;
 
 using static Magnetar_Client.Utils.Magnetar_Logger;
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 using Il2CppRhythmGame;
-#elif BEPINEX || RELEASE_BEPINEX
+#elif BEPINEX
 using RhythmGame;
 #endif
 

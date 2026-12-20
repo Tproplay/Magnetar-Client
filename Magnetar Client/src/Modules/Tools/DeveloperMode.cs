@@ -1,4 +1,4 @@
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 #endif
 namespace Magnetar_Client.Modules;

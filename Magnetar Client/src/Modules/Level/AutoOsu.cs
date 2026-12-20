@@ -1,8 +1,8 @@
 using HarmonyLib;
 using UnityEngine;
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2CppRhythmGame;
-#elif BEPINEX || RELEASE_BEPINEX
+#elif BEPINEX
 using RhythmGame;
 #endif
 

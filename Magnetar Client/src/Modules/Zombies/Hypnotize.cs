@@ -4,7 +4,7 @@ using Magnetar_Client.UI.Setting;
 
 using static Magnetar_Client.GameData;
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 #endif
 

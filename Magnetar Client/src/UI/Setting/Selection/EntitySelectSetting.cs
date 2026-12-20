@@ -4,7 +4,7 @@ using UnityEngine;
 using Magnetar_Client.Modules;
 using Magnetar_Client.Utils;
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 #endif
 

@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 #endif
 using Magnetar_Client.UI.Setting;

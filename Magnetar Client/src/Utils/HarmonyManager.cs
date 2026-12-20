@@ -86,6 +86,9 @@ public static class HarmonyManager
             if (!IsHarmonyPatchClass(type)) continue;
             evaluatedCount++;
 
+#if DEBUG
+            Magnetar_Logger.DebugLogger.Msg($"[Harmony] Patching: {type.FullName}");
+#endif
             try
             {
                 var patchedMethods = harmony.CreateClassProcessor(type).Patch();

@@ -7,7 +7,7 @@ using System;
 using System.Text.RegularExpressions;
 using UnityEngine;
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 #endif
 
@@ -317,7 +317,6 @@ public class GameObjectSetting<T> : GameObjectSettingBase where T : class
                         return;
                     }
 
-                    #if MELONLOADER || RELEASE_MELON || BEPINEX || RELEASE_BEPINEX
                     try
                     {
                         Value = Activator.CreateInstance(typeof(T), comp.Pointer) as T;
@@ -326,7 +325,6 @@ public class GameObjectSetting<T> : GameObjectSettingBase where T : class
                     catch
                     {
                     }
-                    #endif
 
                     Value = comp as T;
                     return;

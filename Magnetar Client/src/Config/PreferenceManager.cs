@@ -5,9 +5,9 @@ using static Magnetar_Client.Utils.Magnetar_Logger;
 using UnityEngine;
 
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using MelonLoader;
-#elif BEPINEX || RELEASE_BEPINEX || ANDROID
+#elif BEPINEX
 using BepInEx.Configuration;
 using System.IO;
 #endif
@@ -26,7 +26,7 @@ public static class PreferenceManager
         void Save();
     }
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
     public static MelonPreferences_Category MagnetarCategory { get; private set; }
 
     private class MelonEntryWrapper<T> : IPreferenceEntry<T>
@@ -42,7 +42,7 @@ public static class PreferenceManager
         public MelonEntryWrapper(MelonPreferences_Entry<T> entry) => _entry = entry;
         public void Save() => MagnetarCategory?.SaveToFile();
     }
-#elif BEPINEX || RELEASE_BEPINEX || ANDROID
+#elif BEPINEX
     public static ConfigFile BepInExConfig;
 
     private class BepInExEntryWrapper<T> : IPreferenceEntry<T>
@@ -71,12 +71,12 @@ public static class PreferenceManager
     /// </summary>
     public static IPreferenceEntry<T> CreateEntry<T>(string category, string key, T defaultValue, string displayName = null, string description = null)
     {
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
         MagnetarCategory ??= MelonPreferences.CreateCategory("Magnetar Client", "Magnetar Client");
 
         var melonEntry = MagnetarCategory.CreateEntry(key, defaultValue, displayName ?? key, description);
         return new MelonEntryWrapper<T>(melonEntry);
-#elif BEPINEX || RELEASE_BEPINEX || ANDROID
+#elif BEPINEX
         if (BepInExConfig == null)
         {
             string configDir = PathsManager.ConfigDir;
@@ -98,9 +98,9 @@ public static class PreferenceManager
         {
             // Creating Category
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
             MagnetarCategory = MelonPreferences.CreateCategory("Magnetar Client", "Magnetar Client");
-#elif BEPINEX || RELEASE_BEPINEX || ANDROID
+#elif BEPINEX
             string configDir = PathsManager.ConfigDir;
             if (!Directory.Exists(configDir)) Directory.CreateDirectory(configDir);
             string configFilePath = Path.Combine(configDir, "Magnetar_Client.cfg");

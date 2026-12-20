@@ -66,7 +66,7 @@ public static class GUIManager
             if (PreferenceManager.ShowFloatingIconEntry.Value == value) return;
             PreferenceManager.ShowFloatingIconEntry.Value = value;
 
-#if BEPINEX || RELEASE_BEPINEX || ANDROID
+#if BEPINEX
             PreferenceManager.BepInExConfig.Save();
 #endif
         }
@@ -80,7 +80,7 @@ public static class GUIManager
 
             PreferenceManager.ShowMobileButtonsEntry.Value = value;
 
-#if BEPINEX || RELEASE_BEPINEX || ANDROID
+#if BEPINEX
             PreferenceManager.BepInExConfig?.Save();
 #endif
         }
@@ -323,12 +323,12 @@ public static class GUIManager
     public static void SetFloatingIcon(bool enabled)
     {
         ShowFloatingIcon = enabled;
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
         if (PreferenceManager.ShowFloatingIconEntry != null)
         {
             PreferenceManager.ShowFloatingIconEntry.Value = enabled;
         }
-#elif BEPINEX || RELEASE_BEPINEX || ANDROID
+#elif BEPINEX
         if (PreferenceManager.ShowFloatingIconEntry != null)
         {
             PreferenceManager.ShowFloatingIconEntry.Value = enabled;

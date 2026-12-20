@@ -1,4 +1,4 @@
-﻿#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Magnetar_Client;
 using MelonLoader;
 

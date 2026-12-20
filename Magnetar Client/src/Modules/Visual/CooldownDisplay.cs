@@ -5,10 +5,10 @@ using Magnetar_Client.UI;
 using Magnetar_Client.UI.Setting;
 using UnityEngine;
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 using Il2CppTMPro;
-#elif BEPINEX || RELEASE_BEPINEX
+#elif BEPINEX
 using TMPro;
 #endif
 

@@ -66,7 +66,6 @@ public static partial class Translator
     {
         IntPtr threadPtr = IntPtr.Zero;
 
-#if MELONLOADER || RELEASE_MELON || BEPINEX || RELEASE_BEPINEX
         try
         {
             IntPtr domain = Il2CppInterop.Runtime.IL2CPP.il2cpp_domain_get();
@@ -76,7 +75,6 @@ public static partial class Translator
             }
         }
         catch { }
-#endif
 
         try
         {
@@ -129,7 +127,6 @@ public static partial class Translator
         }
         finally
         {
-#if MELONLOADER || RELEASE_MELON || BEPINEX || RELEASE_BEPINEX
             if (threadPtr != IntPtr.Zero)
             {
                 try
@@ -138,7 +135,6 @@ public static partial class Translator
                 }
                 catch { }
             }
-#endif
         }
     }
 

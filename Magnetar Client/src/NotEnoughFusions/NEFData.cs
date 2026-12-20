@@ -8,7 +8,7 @@ using static Magnetar_Client.Utils.Translator;
 using Magnetar_Client.Core;
 
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 #endif
 

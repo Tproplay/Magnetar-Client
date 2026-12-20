@@ -1,9 +1,9 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 using Magnetar_Client.Api;
 using UnityEngine;
 using UnityEngine.UI;
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 #endif
 

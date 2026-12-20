@@ -6,9 +6,9 @@ using System.Collections;
 using UnityEngine;
 
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
-#elif BEPINEX || RELEASE_BEPINEX
+#elif BEPINEX
 using BepInEx.Unity.IL2CPP.Utils;
 #endif
 

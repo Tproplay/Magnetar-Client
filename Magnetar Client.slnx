@@ -4,6 +4,7 @@
     <BuildType Name="Bepinex" />
     <BuildType Name="Melonloader" />
     <BuildType Name="Nightly_melon" />
+    <BuildType Name="Release_android" />
     <BuildType Name="Release_bepinex" />
     <BuildType Name="Release_melon" />
   </Configurations>
@@ -14,7 +15,8 @@
       <BuildType Solution="Bepinex|*" Project="BepInEx" />
       <BuildType Solution="Melonloader|*" Project="MelonLoader" />
       <BuildType Solution="Nightly_melon|*" Project="MelonLoader" />
-      <BuildType Solution="Release_bepinex|*" Project="BepInEx" />
+      <BuildType Solution="Release_android|*" Project="BepInEx" />
+    <BuildType Solution="Release_bepinex|*" Project="BepInEx" />
       <BuildType Solution="Release_melon|*" Project="MelonLoader" />
     </Project>
     <Project Path="Addons/Advanced Difficulty/Project/AdvancedDifficulty.csproj">
@@ -23,7 +25,8 @@
       <BuildType Solution="Bepinex|*" Project="BepInEx" />
       <BuildType Solution="Melonloader|*" Project="MelonLoader" />
       <BuildType Solution="Nightly_melon|*" Project="MelonLoader" />
-      <BuildType Solution="Release_bepinex|*" Project="BepInEx" />
+      <BuildType Solution="Release_android|*" Project="BepInEx" />
+    <BuildType Solution="Release_bepinex|*" Project="BepInEx" />
       <BuildType Solution="Release_melon|*" Project="MelonLoader" />
     </Project>
     <Project Path="Addons/Advanced Spawner/Project/Advanced Spawner.csproj">
@@ -32,7 +35,8 @@
       <BuildType Solution="Bepinex|*" Project="BepInEx" />
       <BuildType Solution="Melonloader|*" Project="MelonLoader" />
       <BuildType Solution="Nightly_melon|*" Project="MelonLoader" />
-      <BuildType Solution="Release_bepinex|*" Project="BepInEx" />
+      <BuildType Solution="Release_android|*" Project="BepInEx" />
+    <BuildType Solution="Release_bepinex|*" Project="BepInEx" />
       <BuildType Solution="Release_melon|*" Project="MelonLoader" />
     </Project>
     <Project Path="Addons/Assist Bot/Project/Assist Bot.csproj">
@@ -41,7 +45,8 @@
       <BuildType Solution="Bepinex|*" Project="BepInEx" />
       <BuildType Solution="Melonloader|*" Project="MelonLoader" />
       <BuildType Solution="Nightly_melon|*" Project="MelonLoader" />
-      <BuildType Solution="Release_bepinex|*" Project="BepInEx" />
+      <BuildType Solution="Release_android|*" Project="BepInEx" />
+    <BuildType Solution="Release_bepinex|*" Project="BepInEx" />
       <BuildType Solution="Release_melon|*" Project="MelonLoader" />
     </Project>
     <Project Path="Addons/Audio Addon/Project/AudioAddon.csproj">
@@ -50,7 +55,8 @@
       <BuildType Solution="Bepinex|*" Project="BepInEx" />
       <BuildType Solution="Melonloader|*" Project="MelonLoader" />
       <BuildType Solution="Nightly_melon|*" Project="MelonLoader" />
-      <BuildType Solution="Release_bepinex|*" Project="BepInEx" />
+      <BuildType Solution="Release_android|*" Project="BepInEx" />
+    <BuildType Solution="Release_bepinex|*" Project="BepInEx" />
       <BuildType Solution="Release_melon|*" Project="MelonLoader" />
     </Project>
     <Project Path="Addons/Video Player/Project/VideoPlayer.csproj">
@@ -59,7 +65,8 @@
       <BuildType Solution="Bepinex|*" Project="BepInEx" />
       <BuildType Solution="Melonloader|*" Project="MelonLoader" />
       <BuildType Solution="Nightly_melon|*" Project="MelonLoader" />
-      <BuildType Solution="Release_bepinex|*" Project="BepInEx" />
+      <BuildType Solution="Release_android|*" Project="BepInEx" />
+    <BuildType Solution="Release_bepinex|*" Project="BepInEx" />
       <BuildType Solution="Release_melon|*" Project="MelonLoader" />
     </Project>
   </Folder>
@@ -74,6 +81,7 @@
     <BuildType Solution="Bepinex|*" Project="Bepinex" />
     <BuildType Solution="Melonloader|*" Project="melonloader" />
     <BuildType Solution="Nightly_melon|*" Project="Nightly_Melon" />
+    <BuildType Solution="Release_android|*" Project="Release_android" />
     <BuildType Solution="Release_bepinex|*" Project="Release_bepinex" />
     <BuildType Solution="Release_melon|*" Project="Release_Melon" />
   </Project>

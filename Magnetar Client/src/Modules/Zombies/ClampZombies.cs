@@ -7,7 +7,7 @@ using UnityEngine;
 
 
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 #endif
 

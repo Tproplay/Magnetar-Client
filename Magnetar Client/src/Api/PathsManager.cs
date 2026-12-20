@@ -1,11 +1,11 @@
-﻿using System;
+using System;
 using System.IO;
 using UnityEngine;
 using static Magnetar_Client.Utils.Magnetar_Logger;
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using MelonLoader.Utils;
-#elif BEPINEX || RELEASE_BEPINEX
+#elif BEPINEX
 using BepInEx;
 #endif
 
@@ -63,9 +63,9 @@ public static class PathsManager
             {
                 targetDir = Path.Combine(Application.persistentDataPath, "Magnetar", "Plugins");
             }
-#elif MELONLOADER || RELEASE_MELON
+#elif MELONLOADER
             targetDir = MelonEnvironment.ModsDirectory;
-#elif BEPINEX || RELEASE_BEPINEX
+#elif BEPINEX
             targetDir = Paths.PluginPath;
 #else
             targetDir = Path.Combine(Application.persistentDataPath, "Magnetar", "Plugins");
@@ -144,7 +144,7 @@ public static class PathsManager
             {
                 try
                 {
-#if BEPINEX || RELEASE_BEPINEX
+#if BEPINEX
                     if (!string.IsNullOrEmpty(Paths.ConfigPath))
                     {
                         targetDir = Paths.ConfigPath;
@@ -159,9 +159,9 @@ public static class PathsManager
             {
                 targetDir = Path.Combine(Application.persistentDataPath, "Magnetar", "Config");
             }
-#elif MELONLOADER || RELEASE_MELON
+#elif MELONLOADER
             targetDir = MelonEnvironment.UserDataDirectory;
-#elif BEPINEX || RELEASE_BEPINEX
+#elif BEPINEX
             targetDir = Paths.ConfigPath;
 #endif
 

@@ -9,7 +9,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using static Magnetar_Client.Utils.Translator;
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 #endif
 

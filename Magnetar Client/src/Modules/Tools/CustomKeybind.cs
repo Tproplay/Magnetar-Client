@@ -6,10 +6,10 @@ using UnityEngine;
 
 using static Magnetar_Client.Utils.Magnetar_Logger;
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 using Il2CppGameLevel.RogueShooting;
-#elif BEPINEX || RELEASE_BEPINEX
+#elif BEPINEX
 using GameLevel.RogueShooting;
 #endif
 
@@ -100,7 +100,7 @@ public class CustomKeybind : Module
     public BindSetting Fullscreen;
     public BindSetting SmallWindow;
 
-#if MELONLOADER || BEPINEX
+#if DEBUG
     public BoolSetting DebugMode;
 #endif
 
@@ -236,7 +236,7 @@ public class CustomKeybind : Module
         AddSettings(Fullscreen, SmallWindow);
         EndCategory();
 
-#if MELONLOADER || BEPINEX
+#if DEBUG
         DebugMode = new BoolSetting("Debug Mode", false) { Tooltip = "Logs keybind synchronization errors to the console" };
         AddSettings(DebugMode);
 #endif
@@ -312,13 +312,17 @@ public class CustomKeybind : Module
                 KeyCodeManager.HideUI = KeyCode.F1;
             }
         }
+#if DEBUG
         catch (System.Exception ex)
         {
-#if MELONLOADER || BEPINEX
             if (DebugMode?.Value == true)
                 DebugLogger.Msg($"[Custom Keybind] KeyCodeManager sync exception: {ex.Message}");
-#endif
         }
+#else
+        catch
+        {
+        }
+#endif
     }
 
     private static bool RanbyMod;

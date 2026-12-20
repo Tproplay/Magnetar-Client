@@ -1,10 +1,10 @@
 using HarmonyLib;
 
 using Magnetar_Client.UI.Setting;
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 using Il2CppZenGarden;
-#elif BEPINEX || RELEASE_BEPINEX
+#elif BEPINEX
 using ZenGarden;
 #endif
 using System;

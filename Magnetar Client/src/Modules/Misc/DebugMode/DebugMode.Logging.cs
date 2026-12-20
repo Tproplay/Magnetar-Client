@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using System.Linq;
 using System.Collections.Generic;
 using System.Reflection;
@@ -9,7 +9,7 @@ using System.Runtime.InteropServices;
 using Magnetar_Client.NEF;
 
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 #endif
 

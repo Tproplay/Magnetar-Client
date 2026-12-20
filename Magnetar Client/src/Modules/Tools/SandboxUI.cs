@@ -2,7 +2,7 @@ using HarmonyLib;
 using Magnetar_Client.UI.Setting;
 using System.Collections.Generic;
 using UnityEngine;
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 #endif
 

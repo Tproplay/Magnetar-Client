@@ -2,8 +2,8 @@
 
 	<PropertyGroup>
 		<!-- PC builds (Melon / BepInEx) target net6.0; Android targets net10.0 -->
-		<TargetFramework Condition="!$(Configuration.Contains('Android'))">net6.0</TargetFramework>
-		<TargetFramework Condition="$(Configuration.Contains('Android'))">net10.0</TargetFramework>
+		<TargetFramework Condition="!$(Configuration.Contains('Android')) and !$(Configuration.Contains('android'))">net6.0</TargetFramework>
+		<TargetFramework Condition="$(Configuration.Contains('Android')) or $(Configuration.Contains('android'))">net10.0</TargetFramework>
 		<CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
 		<RootNamespace>Magnetar_Client</RootNamespace>
 		<AssemblyName>Magnetar Client</AssemblyName>
@@ -11,37 +11,50 @@
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-		<Configurations>melonloader;Release_Melon;Nightly_Melon;Bepinex;Release_bepinex;Nightly_Bepinex;Android</Configurations>
+		<Configurations>melonloader;Release_Melon;Nightly_Melon;Bepinex;Release_bepinex;Nightly_Bepinex;Android;Release_android</Configurations>
 	</PropertyGroup>
 
 	<!-- Suppress higher-version framework conflict warnings across interop stubs -->
-	<PropertyGroup Condition="$(Configuration.Contains('Android'))">
+	<PropertyGroup Condition="$(Configuration.Contains('Android')) or $(Configuration.Contains('android'))">
 		<AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
 		<GenerateBindingRedirectsOutputType>true</GenerateBindingRedirectsOutputType>
 		<NoWarn>$(NoWarn);MSB3277;CS1701;CS1702</NoWarn>
 	</PropertyGroup>
 
 	<PropertyGroup>
-		<DefineConstants>$(Configuration)</DefineConstants>
+		<OutputPath>bin\$(Configuration)\</OutputPath>
+		<DefineConstants></DefineConstants>
 	</PropertyGroup>
 
+	<!-- Loader constants -->
+	<PropertyGroup Condition="$(Configuration.Contains('melon')) or $(Configuration.Contains('Melon'))">
+		<DefineConstants>$(DefineConstants);MELONLOADER</DefineConstants>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="$(Configuration.Contains('Bepinex')) or $(Configuration.Contains('bepinex')) or $(Configuration.Contains('Android')) or $(Configuration.Contains('android'))">
+		<DefineConstants>$(DefineConstants);BEPINEX</DefineConstants>
+	</PropertyGroup>
+
+	<!-- Platform constants -->
+	<PropertyGroup Condition="$(Configuration.Contains('Android')) or $(Configuration.Contains('android'))">
+		<DefineConstants>$(DefineConstants);ANDROID</DefineConstants>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="!$(Configuration.Contains('Android')) and !$(Configuration.Contains('android'))">
+		<DefineConstants>$(DefineConstants);PC</DefineConstants>
+	</PropertyGroup>
+
+	<!-- Build-channel constants -->
 	<PropertyGroup Condition="$(Configuration.Contains('Nightly')) or $(Configuration.Contains('nightly'))">
 		<DefineConstants>$(DefineConstants);NIGHTLY</DefineConstants>
 	</PropertyGroup>
 
-	<PropertyGroup Condition="$(Configuration.Contains('melon')) or $(Configuration.Contains('Melon'))">
-		<OutputPath>bin\$(Configuration)\</OutputPath>
-		<DefineConstants>$(DefineConstants);MELONLOADER;RELEASE_MELON</DefineConstants>
+	<PropertyGroup Condition="$(Configuration.Contains('Release')) or $(Configuration.Contains('release'))">
+		<DefineConstants>$(DefineConstants);RELEASE</DefineConstants>
 	</PropertyGroup>
 
-	<PropertyGroup Condition="$(Configuration.Contains('Bepinex')) or $(Configuration.Contains('bepinex'))">
-		<OutputPath>bin\$(Configuration)\</OutputPath>
-		<DefineConstants>$(DefineConstants);BEPINEX;RELEASE_BEPINEX</DefineConstants>
-	</PropertyGroup>
-
-	<PropertyGroup Condition="$(Configuration.Contains('Android'))">
-		<OutputPath>bin\$(Configuration)\</OutputPath>
-		<DefineConstants>$(DefineConstants);ANDROID;BEPINEX;RELEASE_BEPINEX</DefineConstants>
+	<PropertyGroup Condition="!$(Configuration.Contains('Release')) and !$(Configuration.Contains('release')) and !$(Configuration.Contains('Nightly')) and !$(Configuration.Contains('nightly'))">
+		<DefineConstants>$(DefineConstants);DEBUG</DefineConstants>
 	</PropertyGroup>
 
 	<PropertyGroup>
@@ -137,7 +150,7 @@
 	</ItemGroup>
 
 	<!-- BepInEx References -->
-	<ItemGroup Condition="$(Configuration.Contains('bepinex')) or $(Configuration.Contains('Bepinex')) or $(Configuration.Contains('Android'))">
+	<ItemGroup Condition="$(Configuration.Contains('bepinex')) or $(Configuration.Contains('Bepinex')) or $(Configuration.Contains('Android')) or $(Configuration.Contains('android'))">
 		<Reference Include="BepInEx.Core">
 			<HintPath>$(RefDir)\Bepinex\BepInEx.Core.dll</HintPath>
 		</Reference>

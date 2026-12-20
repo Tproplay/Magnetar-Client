@@ -2,7 +2,7 @@ using HarmonyLib;
 using Magnetar_Client.UI.Setting;
 using UnityEngine;
 using static Magnetar_Client.Utils.Magnetar_Logger;
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 #endif
 
@@ -28,7 +28,7 @@ public class RePickPlants : Module
 
     public BoolSetting AllowAllCards;
     public BoolSetting AllowUltimateCards;
-#if MELONLOADER || BEPINEX
+#if DEBUG
     public BoolSetting DebugMode;
 #endif
 
@@ -112,7 +112,7 @@ public class RePickPlants : Module
         AddSettings(AllowAllCards, AllowUltimateCards);
         EndCategory();
 
-#if MELONLOADER || BEPINEX
+#if DEBUG
         DebugMode = new BoolSetting("Debug Mode", false)
         {
             Tooltip = "Logs repick button and state debug messages to the console"
@@ -135,7 +135,7 @@ public class RePickPlants : Module
     // --- Mod Logic ---
     public void ResetState()
     {
-#if MELONLOADER || BEPINEX
+#if DEBUG
         if (DebugMode.Value && Active)
             DebugLogger.Msg("[RePickPlants] Resetting state (Level ended or restarted).");
 #endif
@@ -171,7 +171,7 @@ public class RePickPlants : Module
             if (siblingBtn != null)
             {
                 referenceBtnObj = siblingBtn.gameObject;
-#if MELONLOADER || BEPINEX
+#if DEBUG
                 if (DebugMode.Value)
                     DebugLogger.Msg($"[RePickPlants] Turned on the ShowCards button!");
 #endif
@@ -193,7 +193,7 @@ public class RePickPlants : Module
             {
                 if (!showCardsObj.activeSelf)
                 {
-#if MELONLOADER || BEPINEX
+#if DEBUG
                     if (DebugMode.Value)
                         DebugLogger.Msg("[RePickPlants] Other buttons appeared. Activating ShowCards button.");
 #endif
@@ -205,7 +205,7 @@ public class RePickPlants : Module
             {
                 if (RepickenabledByMod && showCardsObj.activeSelf)
                 {
-#if MELONLOADER || BEPINEX
+#if DEBUG
                     if (DebugMode.Value)
                         DebugLogger.Msg("[RePickPlants] Other buttons hid. Hiding ShowCards button.");
 #endif
@@ -229,7 +229,7 @@ public class RePickPlants : Module
 
     public override void OnDisable()
     {
-#if MELONLOADER || BEPINEX
+#if DEBUG
         if (DebugMode.Value)
             DebugLogger.Msg("[RePickPlants] Mod disabled");
 #endif

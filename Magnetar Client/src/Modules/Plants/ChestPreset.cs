@@ -9,7 +9,7 @@ using Magnetar_Client.Api;
 using Magnetar_Client.UI.Setting;
 using static Magnetar_Client.Utils.Magnetar_Logger;
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 #endif
 

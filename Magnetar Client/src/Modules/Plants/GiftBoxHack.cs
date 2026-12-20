@@ -85,11 +85,23 @@ public class GiftBoxHack : Module
 
     // Mod Logic
 
-    [HarmonyPatch(typeof(Present))]
+#if MELONLOADER
     public static class PresentPatch
     {
-        [HarmonyPatch(nameof(Present.RandomPlant))]
+        [HarmonyTargetMethod]
+        private static System.Reflection.MethodBase TargetMethod()
+        {
+            var presentType = typeof(Plant).Assembly.GetType("Il2Cpp.Present");
+            return AccessTools.DeclaredMethod(presentType, "RandomPlant");
+        }
+
         [HarmonyPrefix]
+#else
+    [HarmonyPatch(typeof(Present), nameof(Present.RandomPlant))]
+    public static class PresentPatch
+    {
+        [HarmonyPrefix]
+#endif
         public static bool RandomPlant(Present __instance)
         {
             if (instance == null || __instance == null || !instance.Active || !instance.ModifyNormalGiftbox.Value) return true;

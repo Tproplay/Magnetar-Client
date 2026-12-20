@@ -168,14 +168,17 @@ public static class ThemeManager
 
         try
         {
-            // Dump Meteor Purple as template if file does not exist
-            string templatePath = Path.Combine(ThemesDir, "Meteor Purple.json");
-            if (!File.Exists(templatePath))
+            // Dump built-in theme templates if their files do not exist
+            foreach (var builtIn in ThemeData.BuiltInTemplates)
             {
-                string json = JsonConvert.SerializeObject(ThemeData.MeteorPurpleTemplate, Formatting.Indented);
-                File.WriteAllText(templatePath, json);
-                ThemeData.LoadedThemes[ThemeData.MeteorPurpleTemplate.Name] = ThemeData.MeteorPurpleTemplate;
-                GUILogger.Msg($"Dumped 'Meteor Purple.json' template to {ThemesDir}");
+                string templatePath = Path.Combine(ThemesDir, $"{builtIn.Name}.json");
+                if (!File.Exists(templatePath))
+                {
+                    string json = JsonConvert.SerializeObject(builtIn, Formatting.Indented);
+                    File.WriteAllText(templatePath, json);
+                    ThemeData.LoadedThemes[builtIn.Name] = builtIn;
+                    GUILogger.Msg($"Dumped '{builtIn.Name}.json' template to {ThemesDir}");
+                }
             }
 
             // Load all themes from the Themes directory
@@ -204,16 +207,22 @@ public static class ThemeManager
                 }
             }
 
-            // Fallback ensure Meteor Purple is registered even if disk loading failed
-            if (!ThemeData.LoadedThemes.ContainsKey(ThemeData.MeteorPurpleTemplate.Name))
+            // Fallback ensure all built-in themes are registered even if disk loading failed
+            foreach (var builtIn in ThemeData.BuiltInTemplates)
             {
-                ThemeData.LoadedThemes[ThemeData.MeteorPurpleTemplate.Name] = ThemeData.MeteorPurpleTemplate;
+                if (!ThemeData.LoadedThemes.ContainsKey(builtIn.Name))
+                {
+                    ThemeData.LoadedThemes[builtIn.Name] = builtIn;
+                }
             }
         }
         catch (Exception ex)
         {
             GUILogger.Error($"Error handling Themes directory: {ex.Message}");
-            ThemeData.LoadedThemes[ThemeData.MeteorPurpleTemplate.Name] = ThemeData.MeteorPurpleTemplate;
+            foreach (var builtIn in ThemeData.BuiltInTemplates)
+            {
+                ThemeData.LoadedThemes[builtIn.Name] = builtIn;
+            }
         }
     }
 

@@ -213,4 +213,8 @@
 	  <None Include="C:\Users\Tproplay\Desktop\Visual studio\Magnetar Client\Magnetar Client\.editorconfig" />
 	</ItemGroup>
 
+	<ItemGroup>
+	  <Folder Include="src\UI\Themes\Built-in\" />
+	</ItemGroup>
+
 </Project>

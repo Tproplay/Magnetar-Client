@@ -17,7 +17,7 @@ public static class CyberGreenTheme
             new ColorState("#E8FFF3FF", "#FFFFFFFF", "#FFFFFFFF"),
             new ColorState("#09140EE6", "#11251BFF", "#173325FF")
         ),
-        CategoryWindow = new WindowStyleTheme("#E8FFF3FF", "#060D09DC"),
+        CategoryWindow = new WindowStyleTheme("#E8FFF3FF", "#060D09B8"),
         CategoryModuleOff = new ElementStyleTheme(
             new ColorState("#7FA892FF", "#E8FFF3FF", "#E8FFF3FF"),
             new ColorState("#0B1710D0", "#13281CEB", "#0F2017FF")
@@ -30,7 +30,7 @@ public static class CyberGreenTheme
             new ColorState("#03120AFF", "#03120AFF", "#03120AFF"),
             new ColorState("#00FF88FF", "#3BFFAAFF", "#00CC6EFF")
         ),
-        SettingsWindow = new WindowStyleTheme("#03120AFF", "#00FF88FF", "#060D09EE"),
+        SettingsWindow = new WindowStyleTheme("#03120AFF", "#00FF88FF", "#060D09B8"),
         SettingOff = new ElementStyleTheme(
             new ColorState("#7FA892FF", "#E8FFF3FF", "#E8FFF3FF"),
             new ColorState("#0D1B14DC", "#152C20FF", "#09140EFF")

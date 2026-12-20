@@ -6,8 +6,8 @@ public static class CrystallineTheme
     {
         Name = "Crystalline",
         TopBarOff = new ElementStyleTheme(
-            new ColorState("#9CC2DFDD", "#F0F8FFFF", "#F0F8FFFF"),
-            new ColorState("#0C1726DC", "#152942EE", "#1B3554FF")
+            new ColorState("#9CC2DFA9", "#F0F8FFFF", "#F0F8FFFF"),
+            new ColorState("#0C1726", "#152942", "#1B3554FF")
         ),
         TopBarActive = new ElementStyleTheme(
             new ColorState("#06131FFF", "#06131FFF", "#06131FFF"),
@@ -17,27 +17,27 @@ public static class CrystallineTheme
             new ColorState("#F0F8FFFF", "#FFFFFFFF", "#FFFFFFFF"),
             new ColorState("#0E1B2CE6", "#18304CFF", "#1F3E61FF")
         ),
-        CategoryWindow = new WindowStyleTheme("#F0F8FFFF", "#0A1420DC"),
+        CategoryWindow = new WindowStyleTheme("#F0F8FFFF", "#0A1420B6"),
         CategoryModuleOff = new ElementStyleTheme(
             new ColorState("#9CC2DFFF", "#F0F8FFFF", "#F0F8FFFF"),
             new ColorState("#102033D0", "#1B3452EB", "#162B44FF")
         ),
         CategoryModuleOn = new ElementStyleTheme(
             new ColorState("#06131FFF", "#06131FFF", "#06131FFF"),
-            new ColorState("#5CE1E6FF", "#7CEBFFFF", "#38C6D9FF")
+            new ColorState("#35B4F1", "#35B4F1", "#35B4F1")
         ),
         CloseButton = new ElementStyleTheme(
             new ColorState("#06131FFF", "#06131FFF", "#06131FFF"),
             new ColorState("#5CE1E6FF", "#7CEBFFFF", "#38C6D9FF")
         ),
-        SettingsWindow = new WindowStyleTheme("#06131FFF", "#5CE1E6FF", "#0A1420EE"),
+        SettingsWindow = new WindowStyleTheme("#06131FFF", "#5CE1E6FF", "#04162CCA"),
         SettingOff = new ElementStyleTheme(
             new ColorState("#9CC2DFFF", "#F0F8FFFF", "#F0F8FFFF"),
-            new ColorState("#122337DC", "#1D3754FF", "#0E1B2BFF")
+            new ColorState("#12235CEA", "#1D3780", "#001228")
         ),
         SettingOn = new ElementStyleTheme(
             new ColorState("#06131FFF", "#06131FFF", "#06131FFF"),
-            new ColorState("#5CE1E6FF", "#7CEBFFFF", "#38C6D9FF")
+            new ColorState("#3E6EE8F7", "#3EBBE8F7", "#58C3E9")
         ),
         EntitySelectOff = new ElementStyleTheme(
             new ColorState("#9CC2DFFF", "#F0F8FFFF", "#F0F8FFFF"),

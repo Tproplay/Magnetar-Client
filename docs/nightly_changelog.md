@@ -17,3 +17,4 @@
 ## Bugfixes
 
 - Fixed `Internal CLR error` that may occur sometimes when opening the game
+- Fixed a bug where `Zombie Glove` custom keybind won't work

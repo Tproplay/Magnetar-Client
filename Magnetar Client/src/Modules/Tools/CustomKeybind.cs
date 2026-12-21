@@ -342,6 +342,9 @@ public class CustomKeybind : Module
                 if (GetKeyComboDown(PickUpGlove) && Glove.Instance != null)
                     Glove.Instance.OnClick(Mouse.Instance);
 
+                if (GetKeyComboDown(ZombieGlove) && Glove.Instance != null)
+                    Glove.Instance.SwitchStatus();
+
                 if (GetKeyComboDown(PickUpHammer) && Hammer.Instance != null)
                     Hammer.Instance.OnClick(Mouse.Instance);
 

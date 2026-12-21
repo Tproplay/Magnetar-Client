@@ -305,6 +305,9 @@ public class Main
 
     internal static void WarmUp()
     {
+        Api.CustomEntities.CustomEntityRegistry.SyncAll();
+        GameData.Actions.OnBoardInstantiated += _ => Api.CustomEntities.CustomEntityRegistry.SyncAll();
+
         ResourceManager.Init();
         UI.Themes.ThemeManager.Init();
 

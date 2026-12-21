@@ -12,6 +12,7 @@
 - Added documentations
 - Added Console
 - Added Crystalline, Cyber Green, Honeycomb Themes
+- Added Support for more custom libraries
 
 ## Bugfixes
 

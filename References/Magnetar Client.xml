@@ -125,6 +125,59 @@
             automatically discovered and registered by AddonManager.
             </summary>
         </member>
+        <member name="T:Magnetar_Client.Api.CustomEntities.CustomCoreReflectionProvider">
+            <summary>
+            Reflection-based adapter for modding libraries exposing a <c>CustomCore</c> static registry
+            (such as <c>CustomizeLib.BepInEx</c> / <c>YueDongCore</c> and <c>MengxiLib.BepInEx</c> / <c>SubspeciesEntry</c>).
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Api.CustomEntities.CustomEntityEntry">
+            <summary>
+            Metadata describing a runtime-registered modded entity (Plant, Zombie, or Bullet).
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Api.CustomEntities.CustomFusionEntry">
+            <summary>
+            Describes a 2-plant fusion recipe registered by an external modding library.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Api.CustomEntities.ICustomEntityProvider">
+            <summary>
+            Contract for external modding library adapters that supply custom entities and fusion recipes.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Api.CustomEntities.CustomEntityCollector">
+            <summary>
+            Collects entities and recipes reported by <see cref="T:Magnetar_Client.Api.CustomEntities.ICustomEntityProvider"/> implementations.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Api.CustomEntities.CustomEntityRegistry">
+            <summary>
+            Centralized registry of runtime-registered modded entities (Plants, Zombies, Bullets) and
+            fusion recipes discovered from optional external modding libraries via reflection.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.Api.CustomEntities.CustomEntityRegistry.Version">
+            <summary>
+            Incremented whenever new custom entities or fusions are discovered during <see cref="M:Magnetar_Client.Api.CustomEntities.CustomEntityRegistry.SyncAll"/>.
+            </summary>
+        </member>
+        <member name="E:Magnetar_Client.Api.CustomEntities.CustomEntityRegistry.OnEntitiesUpdated">
+            <summary>
+            Invoked whenever <see cref="M:Magnetar_Client.Api.CustomEntities.CustomEntityRegistry.SyncAll"/> discovers new custom entities or fusion recipes.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.CustomEntities.CustomEntityRegistry.SyncAll">
+            <summary>
+            Queries all registered providers and merges newly discovered custom entities and fusions.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.CustomEntities.CustomEntityRegistry.MergeNames(Magnetar_Client.UI.Setting.EntityType,System.Collections.Generic.Dictionary{System.Int32,System.String},System.Boolean)">
+            <summary>
+            Merges discovered custom entity names into <paramref name="target"/> without overwriting
+            existing non-placeholder entries.
+            </summary>
+        </member>
         <member name="T:Magnetar_Client.Api.ModifierOp">
             <summary>
             Operations supported when registering a stat modifier in <see cref="T:Magnetar_Client.Api.EntityStatManager"/>.
@@ -673,6 +726,11 @@
             Activates or deactivates a registered rule, reconciling suppressed modules and invalidating UI caches.
             </summary>
         </member>
+        <member name="M:Magnetar_Client.Api.ModuleFilterRegistry.RefreshAllModuleSettingVisibility">
+            <summary>
+            Invokes <see cref="M:Magnetar_Client.Modules.Module.UpdateSettingVisibility"/> on every registered module.
+            </summary>
+        </member>
         <member name="M:Magnetar_Client.Api.ModuleFilterRegistry.ReconcileSuppressedModules">
             <summary>
             Disables newly disallowed active modules and restores previously suppressed modules
@@ -964,6 +1022,17 @@
             API to create new preference entries at runtime.
             </summary>
         </member>
+        <member name="T:Magnetar_Client.ConsoleCommands.ModuleCommand">
+            <summary>
+            Enables, disables, or toggles modules using ".module" or ".m".
+            Format: .m [module_name] on/off/toggle
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.ConsoleCommands.SaveCommand">
+            <summary>
+            Saves the current client configuration to disk immediately.
+            </summary>
+        </member>
         <member name="T:Magnetar_Client.Core.Main">
             <summary>
             The Core of Magnetar Client that handles everything
@@ -1008,6 +1077,78 @@
         <member name="M:Magnetar_Client.Core.AddonManager.InitServices">
             <summary>
             Discovers and registers all IClientService implementations from addon assemblies into the ServiceRegistry.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Core.ConsoleManager">
+            <summary>
+            Global bottom input bar that switches context automatically between
+            MultiSelect search, Module search, and the general Console command input.
+            Typing any registered command prefix ('/' or '.') temporarily overrides
+            the active context with Command Mode without modifying saved search queries.
+            </summary>
+        </member>
+        <member name="F:Magnetar_Client.Core.ConsoleManager.AllowWhenMenuClosed">
+            <summary>
+            Allows the console bar to open and render even when the main Magnetar menu is closed.
+            Defaults to false; toggle on when adding in-game console support.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Core.ConsoleManager_.ConsoleAutocompleteDrawer">
+            <summary>
+            Renders the scrollable autocomplete suggestion list directly above the console bar.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Core.ConsoleManager_.ConsoleCommandRegistry">
+            <summary>
+            Manages console prefixes, command registration, quoted-argument parsing,
+            prefix-first/substring autocomplete matching, and command dispatch.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Core.ConsoleManager_.ConsoleSuggestion">
+            <summary>
+            Represents a single autocomplete entry displayed above the console bar.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.Core.ConsoleManager_.ConsoleSuggestion.InsertText">
+            <summary>
+            Full command text placed into the console input when accepted (including prefix).
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.Core.ConsoleManager_.ConsoleSuggestion.DisplayText">
+            <summary>
+            Primary label rendered on the left side of the suggestion row.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.Core.ConsoleManager_.ConsoleSuggestion.Description">
+            <summary>
+            Optional dim usage or description rendered on the right side of the row.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Core.ConsoleManager_.ConsoleCommandContext">
+            <summary>
+            Parsed state passed to console commands and completion providers.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.Core.ConsoleManager_.ConsoleCommandContext.ActiveArgIndex">
+            <summary>
+            Index into <see cref="P:Magnetar_Client.Core.ConsoleManager_.ConsoleCommandContext.Args"/> that the user is currently typing when requesting completions,
+            or <see cref="P:Magnetar_Client.Core.ConsoleManager_.ConsoleCommandContext.Args"/>.Length if <see cref="P:Magnetar_Client.Core.ConsoleManager_.ConsoleCommandContext.HasTrailingSpace"/> is true.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.Core.ConsoleManager_.ConsoleCommandContext.CurrentArg">
+            <summary>
+            Text of the argument currently being typed (empty when <see cref="P:Magnetar_Client.Core.ConsoleManager_.ConsoleCommandContext.HasTrailingSpace"/> is true).
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Core.ConsoleManager_.IConsoleCommand">
+            <summary>
+            Contract for commands registered under a console prefix (e.g. '/' or '.').
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Core.ConsoleManager_.ConsolePrefixHandler">
+            <summary>
+            Optional dynamic handler for a registered prefix when no explicit <see cref="T:Magnetar_Client.Core.ConsoleManager_.IConsoleCommand"/> matches.
+            Useful for data-driven namespaces such as '.' module commands.
             </summary>
         </member>
         <member name="T:Magnetar_Client.Core.CustomWindowManager">
@@ -1074,6 +1215,26 @@
         <member name="M:Magnetar_Client.Core.HUDManager_.HudTranslationHandler.SyncHudToAllLanguages">
             <summary>
             Synchronizes hud_translations.json from English to all target language directories.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Core.HUDManager_.OnScreenButtonData">
+            <summary>
+            Serializable definition for a user-created on-screen keybind button.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Core.HUDManager_.BindTargetOption">
+            <summary>
+            Represents a selectable bind target within a module.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Core.HUDManager_.OnScreenButtonElement">
+            <summary>
+            Dynamic HUD element that renders an interactive on-screen button bound to a module keybind or BindSetting.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Core.HUDManager_.OnScreenButtonManager">
+            <summary>
+            Manages creation, resolution, and lifecycle of dynamic on-screen keybind buttons.
             </summary>
         </member>
         <member name="M:Magnetar_Client.Core.ModuleManager.TryGetSettingsWindowRect(Magnetar_Client.Modules.Module,UnityEngine.Rect@)">
@@ -1531,12 +1692,6 @@
             then falling back to the global Translator.
             </summary>
         </member>
-        <member name="M:Magnetar_Client.Modules.CustomKeybind.SyncKeyCodeManager(System.Boolean)">
-            <summary>
-            Synchronizes custom keybinds directly into PvZ Fusion's native KeyCodeManager.
-            This eliminates hook latency and allows the vanilla game to natively react to the remapped keys.
-            </summary>
-        </member>
         <member name="M:Magnetar_Client.Modules.QuickSetup.ApplySetupCode(System.String)">
             <summary>
             Decodes a setup code and spawns all plants. Optionally clears the lawn first.
@@ -1616,6 +1771,17 @@
         <member name="M:Magnetar_Client.Modules.Module.OnSettingOpened">
             <summary>
             Runs once when the module's setting window is opened.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Modules.Module.UpdateSettingVisibility">
+            <summary>
+            Updates <see cref="P:Magnetar_Client.UI.Setting.Setting.IsVisible"/> for this module's settings (e.g. based on active game mode or filter rules).
+            Called automatically when filter rules change and before <see cref="M:Magnetar_Client.Modules.Module.OnSettingOpened"/>.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Modules.Module.SetCategoryVisible(System.String,System.Boolean)">
+            <summary>
+            Sets <see cref="P:Magnetar_Client.UI.Setting.Setting.IsVisible"/> on any <see cref="T:Magnetar_Client.UI.Setting.CategorySetting"/> with the specified name.
             </summary>
         </member>
         <member name="M:Magnetar_Client.Modules.Module.OnSettingClosed">
@@ -1734,6 +1900,16 @@
             Translates a Enum to { Enum_val : Translated_name }
             </summary>
         </member>
+        <member name="M:Magnetar_Client.Modules.Module.TranslateStruct(System.Type)">
+            <summary>
+            Translates public instance fields of a struct using the central Translator.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Modules.Module.TranslateStruct``1">
+            <summary>
+            Translates public instance fields of a struct to { FieldName : TranslatedName }.
+            </summary>
+        </member>
         <member name="P:Magnetar_Client.Modules.Module.SaveData">
             <summary>
             Should the data of this module be saved in profile
@@ -1809,9 +1985,33 @@
             Bypasses both the stack size limit and the slot count limit in Pumpiner.Add.
             </summary>
         </member>
+        <member name="M:Magnetar_Client.Modules.CustomKeybind.SyncKeyCodeManager(System.Boolean)">
+            <summary>
+            Synchronizes custom keybinds directly into PvZ Fusion's native KeyCodeManager.
+            This eliminates hook latency and allows the vanilla game to natively react to the remapped keys.
+            </summary>
+        </member>
         <member name="F:Magnetar_Client.Modules.CooldownDisplay.AutoCompleteArgs">
             <summary>
             Autocomplete variable names available inside <see cref="F:Magnetar_Client.Modules.CooldownDisplay.FormatString"/>.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Modules.KillZoneHelper">
+            <summary>
+            Shared Kill Zone configuration, visibility, and 2D world-space hit-testing helpers
+            used by <see cref="T:Magnetar_Client.Modules.KillPlants"/>, <see cref="T:Magnetar_Client.Modules.KillZombies"/>, and <see cref="T:Magnetar_Client.Modules.KillBullets"/>.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Modules.ZoneHelper">
+            <summary>
+            Shared Kill Zone / Trigger Zone configuration, visibility, 2D world-space hit-testing,
+            and per-entity zone membership tracking helpers.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Modules.ZoneTracker">
+            <summary>
+            Tracks per-entity zone membership and permanent zone attachments, reporting
+            transitions so callers only re-evaluate stats when an entity enters, exits, or switches zones.
             </summary>
         </member>
         <member name="T:Magnetar_Client.UI.AnimationHandler">
@@ -1853,6 +2053,17 @@
             <param name="tab">The target tab to check.</param>
             <param name="renderAction">The render delegate to execute.</param>
             <param name="threshold">Minimum visible alpha threshold.</param>
+        </member>
+        <member name="T:Magnetar_Client.UI.ColorPickerWidget">
+            <summary>
+            Reusable IL2CPP-safe IMGUI HSV + Alpha + Preset + Hex color picker widget.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.UI.ColorPickerPopupManager">
+            <summary>
+            Manages top-most floating <see cref="T:Magnetar_Client.UI.ColorPickerWidget"/> popups for <see cref="T:Magnetar_Client.UI.Setting.ColorSetting"/>
+            inside <c>GUI.Window</c>s without clipping.
+            </summary>
         </member>
         <member name="T:Magnetar_Client.UI.CustomWindow">
             <summary>
@@ -2387,6 +2598,36 @@
             </summary>
             <param name="y">Reference to the vertical layout offset.</param>
             <param name="width">The total available layout width.</param>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.BindSetting.VirtualDown">
+            <summary>
+            True during the Update frame when a virtual on-screen button bound to this setting was pressed.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.BindSetting.VirtualHeld">
+            <summary>
+            True while a virtual on-screen button bound to this setting is held down.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.BindSetting.VirtualUp">
+            <summary>
+            True during the Update frame when a virtual on-screen button bound to this setting was released.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.BindSetting.TriggerVirtualPress">
+            <summary>
+            Latches a virtual press event (safe to call from OnGUI; promoted on the next Update frame).
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.BindSetting.TriggerVirtualRelease">
+            <summary>
+            Latches a virtual release event (safe to call from OnGUI; promoted on the next Update frame).
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.BindSetting.ResetVirtualInput">
+            <summary>
+            Immediately clears any held or pending virtual input state for this setting.
+            </summary>
         </member>
         <member name="T:Magnetar_Client.UI.Setting.BoolSetting">
             <summary>
@@ -3432,6 +3673,11 @@
             Whether this section's children are currently visible in the UI.
             </summary>
         </member>
+        <member name="F:Magnetar_Client.UI.Setting.SectionInstance.IsEnabled">
+            <summary>
+            Whether this section is toggled On (used by <see cref="T:Magnetar_Client.UI.Setting.SectionToggleSetting"/>).
+            </summary>
+        </member>
         <member name="F:Magnetar_Client.UI.Setting.SectionInstance.ChildSettings">
             <summary>
             The collection of child settings belonging to this specific section instance.
@@ -3686,6 +3932,21 @@
             </summary>
             <param name="isExpanded"><see langword="true"/> to expand all; <see langword="false"/> to collapse all.</param>
         </member>
+        <member name="M:Magnetar_Client.UI.Setting.SectionSetting.BindSectionTranslations(Magnetar_Client.UI.Setting.SectionInstance)">
+            <summary>
+            Hook for subclasses to initialize newly created <see cref="T:Magnetar_Client.UI.Setting.SectionInstance"/> objects.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.SectionSetting.DrawSectionHeader(System.Int32,Magnetar_Client.UI.Setting.SectionInstance,System.Single,System.Single,System.Single,System.Boolean,System.Int32@)">
+            <summary>
+            Renders an individual section's sub-header bar and handles foldout/remove interactions.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.SectionSetting.DrawGroupHeader(System.Single,System.Single)">
+            <summary>
+            Renders the group header bar and returns the next vertical Y coordinate.
+            </summary>
+        </member>
         <member name="M:Magnetar_Client.UI.Setting.SectionSetting.Draw(System.Single@,System.Single)">
             <summary>
             Renders the section group header, each child section's sub-header bar, child settings,
@@ -3697,6 +3958,21 @@
         <member name="M:Magnetar_Client.UI.Setting.SectionSetting.GetEnumerator">
             <summary>
             Returns an enumerator that iterates through the active <see cref="T:Magnetar_Client.UI.Setting.SectionInstance"/> list.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.UI.Setting.SectionToggleSetting">
+            <summary>
+            A <see cref="T:Magnetar_Client.UI.Setting.SectionSetting"/> variant with an On/Off toggle button on each section header.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.SectionToggleSetting.DefaultEnabled">
+            <summary>
+            Default toggle state assigned to newly created sections and checked on <see cref="M:Magnetar_Client.UI.Setting.SectionSetting.Reset"/>.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.SectionToggleSetting.OnSectionToggled">
+            <summary>
+            Invoked whenever a section's <see cref="F:Magnetar_Client.UI.Setting.SectionInstance.IsEnabled"/> state changes.
             </summary>
         </member>
         <member name="T:Magnetar_Client.UI.Setting.StyleFeatures">
@@ -3815,6 +4091,277 @@
             Renders the style foldout header and child controls into the IMGUI layout.
             </summary>
         </member>
+        <member name="T:Magnetar_Client.UI.Setting.ScreenSpaceDrawing">
+            <summary>
+            Shared IL2CPP-safe IMGUI drawing and 2D screen/world geometry helpers for <see cref="T:Magnetar_Client.UI.Setting.ScreenSpaceSetting"/> overlays.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.ScreenSpaceDrawing.DrawPolygonFill(System.Collections.Generic.List{UnityEngine.Vector2},UnityEngine.Color)">
+            <summary>
+            Renders a filled polygon (including concave and self-intersecting polygons) in IMGUI screen space
+            using even-odd scanline spans and IL2CPP-safe <c>GUI.Box</c>.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.ScreenSpaceDrawing.WorldToScreenGUI(UnityEngine.Camera,UnityEngine.Vector2)">
+            <summary>
+            Converts a 2D world position to IMGUI screen coordinates (top-left origin).
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.ScreenSpaceDrawing.ScreenGUIToWorld(UnityEngine.Camera,UnityEngine.Vector2)">
+            <summary>
+            Converts IMGUI screen coordinates (top-left origin) to 2D world coordinates on the Z=0 plane.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.ScreenSpaceDrawing.GetMouseScreenGUI">
+            <summary>
+            Gets the current mouse position in IMGUI screen coordinates (top-left origin).
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.ScreenSpaceDrawing.DistanceToSegment(UnityEngine.Vector2,UnityEngine.Vector2,UnityEngine.Vector2,UnityEngine.Vector2@)">
+            <summary>
+            Computes the shortest distance from point <paramref name="p"/> to segment [<paramref name="a"/>, <paramref name="b"/>].
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.UI.Setting.ScreenSpaceOverlayManager">
+            <summary>
+            Global manager coordinating full-screen interactive overlay sessions for all <see cref="T:Magnetar_Client.UI.Setting.ScreenSpaceSetting"/> instances
+            (game-object picking and world geometry customization).
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.ScreenSpaceOverlayManager.CurrentPickerRect">
+            <summary>
+            Gets the screen-space bounds of the floating color picker popup when open.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.ScreenSpaceOverlayManager.IsPointerOverOverlayUI(UnityEngine.Vector2)">
+            <summary>
+            Returns whether <paramref name="mouseScreen"/> is over the top banner or open color picker popup.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.ScreenSpaceOverlayManager.SessionEndFrame">
+            <summary>
+            Gets the frame index when the last overlay session completed or cancelled, used to suppress click bleed-through.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.ScreenSpaceOverlayManager.IsActive">
+            <summary>
+            Gets whether an interactive screen-space overlay session is currently active.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.ScreenSpaceOverlayManager.ActiveSetting">
+            <summary>
+            Gets the setting currently owning the overlay session.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.ScreenSpaceOverlayManager.CurrentBannerRect">
+            <summary>
+            Gets the screen-space bounds of the top control banner for input hit-testing.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.ScreenSpaceOverlayManager.IsInStartGuard">
+            <summary>
+            Gets whether the current frame is still within the initial click-guard window after opening the overlay.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.UI.Setting.ScreenSpaceOverlayManager.Mouse_Update_OverlayPatch">
+            <summary>
+            Suppresses all in-game mouse processing, tools, and clicks during screen-space sessions and the commit frame.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.UI.Setting.ScreenSpaceSetting">
+            <summary>
+            Abstract base class for settings that open a full-screen interactive world/lawn overlay
+            (e.g. <see cref="T:Magnetar_Client.UI.Setting.GameObjectSettingBase"/> and <see cref="T:Magnetar_Client.UI.Setting.WorldShapeSetting`1"/>).
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.ScreenSpaceSetting.CustomBgNormal">
+            <summary>
+            Optional per-setting override for the normal fill/background color in the screen-space overlay.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.ScreenSpaceSetting.CustomBgHover">
+            <summary>
+            Optional per-setting override for the hovered fill/background color in the screen-space overlay.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.ScreenSpaceSetting.CustomBorderColor">
+            <summary>
+            Optional per-setting override for the border/line color in the screen-space overlay.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.ScreenSpaceSetting.IsFocused">
+            <summary>
+            Gets whether this setting currently owns the active screen-space overlay session.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.ScreenSpaceSetting.ShowBannerActions">
+            <summary>
+            Whether the top banner should display clickable Done / Cancel buttons.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.ScreenSpaceSetting.SupportsPreviewToggle">
+            <summary>
+            Whether this setting supports keeping its visuals rendered after exiting edit mode.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.ScreenSpaceSetting.SupportsRemoveVertex">
+            <summary>
+            Whether this setting supports toggling a "Remove Vertex" mode in the top bar.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.ScreenSpaceSetting.SupportsColorPicker">
+            <summary>
+            Whether this setting supports picking a custom overlay color in the top bar.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.ScreenSpaceSetting.RemoveVertexMode">
+            <summary>
+            Gets or sets whether clicking a vertex removes it instead of dragging.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.ScreenSpaceSetting.ShowPreview">
+            <summary>
+            Gets or sets whether this setting's visuals remain visible after exiting edit mode.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.ScreenSpaceSetting.OwnerSection">
+            <summary>
+            Optional owning <see cref="T:Magnetar_Client.UI.Setting.SectionInstance"/> when this setting lives inside a <see cref="T:Magnetar_Client.UI.Setting.SectionSetting"/>.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.ScreenSpaceSetting.PreviewCondition">
+            <summary>
+            Optional predicate that must return <see langword="true"/> for passive previews to render.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.ScreenSpaceSetting.DrawPreviewOverlay">
+            <summary>
+            Renders non-interactive world visuals when <see cref="P:Magnetar_Client.UI.Setting.ScreenSpaceSetting.ShowPreview"/> is enabled outside edit mode.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.ScreenSpaceSetting.ActionButtonText">
+            <summary>
+            Text shown on the action button in the settings row.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.ScreenSpaceSetting.GetOverlayBgColor(System.Boolean)">
+            <summary>
+            Resolves the overlay fill color for normal or hovered state using per-setting overrides or <see cref="T:Magnetar_Client.UI.Themes.ThemeManager"/>.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.ScreenSpaceSetting.GetOverlayBorderColor">
+            <summary>
+            Resolves the overlay border/line color using per-setting overrides or <see cref="T:Magnetar_Client.UI.Themes.ThemeManager"/>.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.ScreenSpaceSetting.SetCustomColor(System.Nullable{UnityEngine.Color})">
+            <summary>
+            Applies a single base color to border, normal fill, and hover fill, or clears overrides when <see langword="null"/>.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.ScreenSpaceSetting.StartSession">
+            <summary>
+            Starts the interactive screen-space session for this setting.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.ScreenSpaceSetting.CancelSession">
+            <summary>
+            Cancels the active screen-space session if owned by this setting.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.ScreenSpaceSetting.GetDisplayText">
+            <summary>
+            Returns the formatted summary string displayed inside the setting row.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.ScreenSpaceSetting.GetBannerText">
+            <summary>
+            Returns the instruction text shown in the top overlay banner.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.ScreenSpaceSetting.Draw(System.Single@,System.Single)">
+            <summary>
+            Renders the common setting row: Label + Summary box + Action button + Reset button.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.UI.Setting.WorldBox">
+            <summary>
+            Represents an axis-aligned 2D world-space box (<see cref="F:Magnetar_Client.UI.Setting.WorldBox.Center"/> + <see cref="F:Magnetar_Client.UI.Setting.WorldBox.Size"/>), similar to <see cref="T:UnityEngine.BoxCollider2D"/>.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.UI.Setting.WorldBoxSetting">
+            <summary>
+            Setting representing an axis-aligned 2D world-space box with 8 resize handles and interior move-drag.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.UI.Setting.WorldLine">
+            <summary>
+            Represents a 2D world-space line segment between <see cref="F:Magnetar_Client.UI.Setting.WorldLine.Start"/> and <see cref="F:Magnetar_Client.UI.Setting.WorldLine.End"/>.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.UI.Setting.WorldLineSetting">
+            <summary>
+            Setting representing a 2-point 2D world-space line segment with endpoint and body-drag handles.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.UI.Setting.WorldPointSetting">
+            <summary>
+            Setting representing a single 2D world-space point (<see cref="T:UnityEngine.Vector2"/>) with an interactive screen-space adjustor.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.UI.Setting.WorldPolygonSetting">
+            <summary>
+            Setting representing a closed 2D world-space polygon (<see cref="T:System.Collections.Generic.List`1"/>), similar to <see cref="T:UnityEngine.PolygonCollider2D"/>.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.WorldPolygonSetting.Contains(UnityEngine.Vector2)">
+            <summary>
+            Tests whether <paramref name="point"/> lies inside the closed polygon using ray-casting.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.UI.Setting.WorldPointListSetting">
+            <summary>
+            Shared Unity Collider2D-style vertex/edge/body editor base for <see cref="T:Magnetar_Client.UI.Setting.WorldPolyLineSetting"/> and <see cref="T:Magnetar_Client.UI.Setting.WorldPolygonSetting"/>.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.UI.Setting.WorldPolyLineSetting">
+            <summary>
+            Setting representing an open 2D world-space polyline (<see cref="T:System.Collections.Generic.List`1"/>), similar to <see cref="T:UnityEngine.EdgeCollider2D"/>.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.UI.Setting.WorldShapeSetting`1">
+            <summary>
+            Generic base class for 2D world-space geometry settings (<see cref="T:Magnetar_Client.UI.Setting.WorldPointSetting"/>,
+            <see cref="T:Magnetar_Client.UI.Setting.WorldLineSetting"/>, <see cref="T:Magnetar_Client.UI.Setting.WorldPolyLineSetting"/>, <see cref="T:Magnetar_Client.UI.Setting.WorldBoxSetting"/>,
+            <see cref="T:Magnetar_Client.UI.Setting.WorldPolygonSetting"/>) with snapshot/restore editing and <see cref="T:Magnetar_Client.UI.Setting.ScreenSpaceOverlayManager"/> integration.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.WorldShapeSetting`1.Value">
+            <summary>
+            Gets or sets the current geometry value.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.WorldShapeSetting`1.DefaultValue">
+            <summary>
+            Gets or sets the default geometry value used by <see cref="M:Magnetar_Client.UI.Setting.WorldShapeSetting`1.Reset"/>.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.WorldShapeSetting`1.OnValueChanged">
+            <summary>
+            Invoked whenever <see cref="P:Magnetar_Client.UI.Setting.WorldShapeSetting`1.Value"/> changes.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.WorldShapeSetting`1.SetValueSilent(`0)">
+            <summary>
+            Direct internal value mutation used during interactive dragging without firing <see cref="P:Magnetar_Client.UI.Setting.WorldShapeSetting`1.OnValueChanged"/> every frame.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.WorldShapeSetting`1.DrawWorldPreview">
+            <summary>
+            Draws a non-interactive preview of this shape in screen space over the active world camera.
+            Modules may call this from <c>OnLateGUI</c> or <c>OnGUI</c> to visualize configured regions.
+            </summary>
+        </member>
         <member name="T:Magnetar_Client.UI.Setting.EntitySelectSetting">
             <summary>
             A multi-select setting specialized for in-game entities (Plants, Zombies, Bullets, or Custom)
@@ -3854,6 +4401,12 @@
         <member name="M:Magnetar_Client.UI.Setting.EntitySelectSetting.#ctor(System.String,System.Collections.Generic.Dictionary{System.Int32,System.String},System.Collections.Generic.Dictionary{System.Int32,UnityEngine.Texture2D},System.Collections.Generic.IEnumerable{System.Int32})">
             <summary>
             Initializes a new instance of <see cref="T:Magnetar_Client.UI.Setting.EntitySelectSetting"/> with options and a dictionary of textures, and no preset <see cref="P:Magnetar_Client.UI.Setting.EntitySelectSetting.EntityType"/>.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.EntitySelectSetting.SyncDynamicEntities">
+            <summary>
+            Appends any newly discovered custom modded entities from <see cref="T:Magnetar_Client.Api.CustomEntities.CustomEntityRegistry"/>
+            into <c>Options</c> and <c>CustomNames</c>.
             </summary>
         </member>
         <member name="M:Magnetar_Client.UI.Setting.EntitySelectSetting.GetTexture(System.Int32)">
@@ -3903,7 +4456,8 @@
         </member>
         <member name="T:Magnetar_Client.UI.Setting.GameObjectPickerManager">
             <summary>
-            Global manager responsible for lawn object picking, screen-space highlight rendering, and input interaction.
+            Lawn object picking coordinator that plugs into <see cref="T:Magnetar_Client.UI.Setting.ScreenSpaceOverlayManager"/>
+            for <see cref="T:Magnetar_Client.UI.Setting.GameObjectSettingBase"/> instances.
             </summary>
         </member>
         <member name="P:Magnetar_Client.UI.Setting.GameObjectPickerManager.PickEndFrame">
@@ -3913,64 +4467,17 @@
         </member>
         <member name="P:Magnetar_Client.UI.Setting.GameObjectPickerManager.IsPicking">
             <summary>
-            Gets whether an interactive lawn object picking session is currently in progress.
+            Gets whether an interactive screen-space overlay session is currently in progress.
             </summary>
         </member>
         <member name="P:Magnetar_Client.UI.Setting.GameObjectPickerManager.ActiveSetting">
             <summary>
-            Gets the setting currently being populated by the lawn picker.
+            Gets the setting currently being populated by the lawn picker, or null if another <see cref="T:Magnetar_Client.UI.Setting.ScreenSpaceSetting"/> is active.
             </summary>
         </member>
         <member name="P:Magnetar_Client.UI.Setting.GameObjectPickerManager.HoveredObject">
             <summary>
             Gets the GameObject currently hovered under the mouse cursor that satisfies the target criteria.
-            </summary>
-        </member>
-        <member name="M:Magnetar_Client.UI.Setting.GameObjectPickerManager.RegisterSetting(Magnetar_Client.UI.Setting.GameObjectSettingBase)">
-            <summary>
-            Registers a lawn object setting to receive board lifecycle notifications (e.g. auto-clearing dead references).
-            </summary>
-            <param name="setting">The setting instance to register.</param>
-        </member>
-        <member name="M:Magnetar_Client.UI.Setting.GameObjectPickerManager.RescueEventSystem">
-            <summary>
-            Rescues and re-enables any Unity EventSystem in the active scene if it was disabled.
-            </summary>
-        </member>
-        <member name="M:Magnetar_Client.UI.Setting.GameObjectPickerManager.Init">
-            <summary>
-            Initializes event hooks for updates, overlay rendering, and board lifecycle events.
-            </summary>
-        </member>
-        <member name="M:Magnetar_Client.UI.Setting.GameObjectPickerManager.StartPicking(Magnetar_Client.UI.Setting.GameObjectSettingBase)">
-            <summary>
-            Initiates picking mode for the specified lawn object setting.
-            </summary>
-            <param name="setting">The setting to populate.</param>
-        </member>
-        <member name="M:Magnetar_Client.UI.Setting.GameObjectPickerManager.FinishPicking">
-            <summary>
-            Confirms and commits the selection, restoring previous GUI state.
-            </summary>
-        </member>
-        <member name="M:Magnetar_Client.UI.Setting.GameObjectPickerManager.CancelPicking">
-            <summary>
-            Cancels picking mode without altering the setting's previous value, restoring previous GUI state.
-            </summary>
-        </member>
-        <member name="M:Magnetar_Client.UI.Setting.GameObjectPickerManager.Update">
-            <summary>
-            Updates raycasting, mouse hover detection, and picking input every frame.
-            </summary>
-        </member>
-        <member name="M:Magnetar_Client.UI.Setting.GameObjectPickerManager.DrawOverlay">
-            <summary>
-            Renders screen-space highlights, bounding boxes, and target info overlays during picking mode.
-            </summary>
-        </member>
-        <member name="T:Magnetar_Client.UI.Setting.GameObjectPickerManager.Mouse_Update_PickerPatch">
-            <summary>
-            Suppresses all in-game mouse processing, tools, and clicks during lawn picking sessions and the commit frame.
             </summary>
         </member>
         <member name="T:Magnetar_Client.UI.Setting.GameObjectSettingBase">
@@ -4010,10 +4517,11 @@
             Indicates whether this setting can be reset to its cleared state.
             </summary>
         </member>
-        <member name="P:Magnetar_Client.UI.Setting.GameObjectSettingBase.IsFocused">
-            <summary>
-            Indicates whether this setting is currently active in the lawn picker.
-            </summary>
+        <member name="P:Magnetar_Client.UI.Setting.GameObjectSettingBase.ShowBannerActions">
+            <inheritdoc/>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.GameObjectSettingBase.ActionButtonText">
+            <inheritdoc/>
         </member>
         <member name="M:Magnetar_Client.UI.Setting.GameObjectSettingBase.FormatObjectName(UnityEngine.GameObject)">
             <summary>
@@ -4048,22 +4556,10 @@
             Clears the currently selected object.
             </summary>
         </member>
-        <member name="M:Magnetar_Client.UI.Setting.GameObjectSettingBase.GetDisplayText">
-            <summary>
-            Returns the formatted display text representing the current selection.
-            </summary>
-        </member>
         <member name="M:Magnetar_Client.UI.Setting.GameObjectSettingBase.Reset">
             <summary>
             Resets the setting back to its cleared state.
             </summary>
-        </member>
-        <member name="M:Magnetar_Client.UI.Setting.GameObjectSettingBase.Draw(System.Single@,System.Single)">
-            <summary>
-            Renders the setting row in the module settings window.
-            </summary>
-            <param name="y">Reference to the current vertical layout offset.</param>
-            <param name="width">The total width available for rendering this row.</param>
         </member>
         <member name="T:Magnetar_Client.UI.Setting.GameObjectSetting`1">
             <summary>
@@ -4397,6 +4893,11 @@
             Restores the selected value from a deserialized JSON object.
             </summary>
         </member>
+        <member name="M:Magnetar_Client.UI.Setting.BaseSelectSetting.GetTranslatableOptionNames">
+            <summary>
+            Returns translatable option display strings for non-enum select settings, or null if enum-backed.
+            </summary>
+        </member>
         <member name="M:Magnetar_Client.UI.Setting.BaseSelectSetting.GetRenderableOptions">
             <summary>
             Returns the sequence of renderable key-display pairs for the dropdown options list.
@@ -4636,10 +5137,36 @@
             Optional custom display name override. If set, this name is displayed directly in the UI instead of translating <see cref="F:Magnetar_Client.UI.Setting.Setting.Name"/>.
             </summary>
         </member>
+        <member name="P:Magnetar_Client.UI.Setting.Setting.TranslationNode">
+            <summary>
+            Optional structured translation node bound to this setting when module translations are linked.
+            </summary>
+        </member>
         <member name="P:Magnetar_Client.UI.Setting.Setting.DisplayName">
             <summary>
             Gets the resolved display text for rendering this setting's label.
-            Returns <see cref="P:Magnetar_Client.UI.Setting.Setting.CustomName"/> if specified; otherwise translates <see cref="F:Magnetar_Client.UI.Setting.Setting.Name"/>.
+            Returns <see cref="P:Magnetar_Client.UI.Setting.Setting.CustomName"/> if specified; otherwise uses the bound translation node or <see cref="M:Magnetar_Client.Utils.Translator.Translate(System.String)"/>.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.Setting.Tooltip">
+            <summary>
+            Optional hover tooltip text or localization key displayed when the cursor rests on this setting's label.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.Setting.CustomTooltip">
+            <summary>
+            Optional un-translated tooltip override. If set, this text is displayed directly instead of translating <see cref="P:Magnetar_Client.UI.Setting.Setting.Tooltip"/>.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.Setting.DisplayTooltip">
+            <summary>
+            Gets the resolved tooltip text for rendering.
+            Returns <see cref="P:Magnetar_Client.UI.Setting.Setting.CustomTooltip"/> if specified; otherwise uses the bound translation node or <see cref="M:Magnetar_Client.Utils.Translator.Translate(System.String)"/>.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.Setting.ResolveOptionTranslation(System.String)">
+            <summary>
+            Resolves a localized option label from <see cref="P:Magnetar_Client.UI.Setting.Setting.TranslationNode"/> if available.
             </summary>
         </member>
         <member name="P:Magnetar_Client.UI.Setting.Setting.CustomSaveKey">
@@ -4700,6 +5227,26 @@
             <param name="y">Reference to the current vertical layout offset.</param>
             <param name="width">The total width available for rendering this row.</param>
         </member>
+        <member name="M:Magnetar_Client.UI.Setting.Setting.RegisterTooltipHover(UnityEngine.Rect)">
+            <summary>
+            Registers a hover rectangle for displaying this setting's tooltip after the hover delay.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.Setting.DrawLabel(UnityEngine.Rect,System.String,UnityEngine.GUIStyle)">
+            <summary>
+            Draws a setting label and registers it for hover tooltip display.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.UI.Setting.Setting.SettingRowLayout">
+            <summary>
+            Standard horizontal column rectangles for a single-row setting.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.Setting.GetRowLayout(System.Single,System.Single,System.Boolean,System.Single)">
+            <summary>
+            Computes aligned label, control, and optional reset button rectangles for a single setting row.
+            </summary>
+        </member>
         <member name="M:Magnetar_Client.UI.Setting.Setting.DrawResetButton(UnityEngine.Rect)">
             <summary>
             Helper method that renders a standardized reset button and detects left-click events.
@@ -4715,6 +5262,27 @@
         <member name="T:Magnetar_Client.UI.Themes.ThemeManager">
             <summary>
             Manages the Theme colors and styles
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.UI.TooltipManager">
+            <summary>
+            Manages deferred top-layer rendering and hover delay tracking for setting tooltips.
+            </summary>
+        </member>
+        <member name="F:Magnetar_Client.UI.TooltipManager.HoverDelaySeconds">
+            <summary>
+            Delay in seconds the cursor must remain over a setting label before its tooltip appears.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.TooltipManager.RegisterHover(System.Object,System.String)">
+            <summary>
+            Records a hovered tooltip target during the current Repaint pass.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.TooltipManager.Render">
+            <summary>
+            Evaluates hover state from the previous Repaint pass and queues the top-most tooltip <c>GUI.Window</c>
+            when the hover delay has elapsed. Must be called inside the root GUI matrix in <c>OnGUI</c>.
             </summary>
         </member>
         <member name="T:Magnetar_Client.UI.WindowDrawing.DrawSetting">
@@ -4863,19 +5431,6 @@
             Resets all dropdown interaction and scroll tracking states.
             </summary>
         </member>
-        <member name="M:Magnetar_Client.UI.WindowDrawing.DrawSetting.HandleSelectSetting(Magnetar_Client.UI.Setting.BaseSelectSetting,System.Single@,System.Single)">
-            <summary>
-            Renders a dropdown selection setting control and handles user interaction.
-            </summary>
-            <param name="selSet">The <see cref="T:Magnetar_Client.UI.Setting.BaseSelectSetting"/> to draw and handle.</param>
-            <param name="y">The vertical drawing coordinate reference.</param>
-            <param name="width">The total available width for the control.</param>
-        </member>
-        <member name="M:Magnetar_Client.UI.WindowDrawing.DrawSetting.HandleSelectSetting(Magnetar_Client.UI.Setting.SelectSetting,System.Single@,System.Single)">
-            <summary>
-            Overload for backwards compatibility with <see cref="T:Magnetar_Client.UI.Setting.SelectSetting"/>.
-            </summary>
-        </member>
         <member name="M:Magnetar_Client.UI.WindowDrawing.DrawSetting.DrawEntitySelectWindow(UnityEngine.Rect,Magnetar_Client.UI.Setting.EntitySelectSetting,System.Action)">
             <summary>
             Renders the entity-select modal window dialog with a NEF-style textured block pattern grid.
@@ -4889,6 +5444,11 @@
         <member name="F:Magnetar_Client.UI.WindowDrawing.DrawSetting.multiSelectSearchQuery">
             <summary>
             Gets or sets the search filter query entered into the multi-select modal dialog.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.WindowDrawing.DrawSetting.SetMultiSelectSearchQuery(System.String)">
+            <summary>
+            Updates the multi-select search filter query and resets scroll state when changed.
             </summary>
         </member>
         <member name="F:Magnetar_Client.UI.WindowDrawing.DrawSetting.manualScrollY">
@@ -4919,14 +5479,10 @@
             <param name="activeMultiSelect">The multi-select setting being edited.</param>
             <param name="onClose">Optional callback invoked when the window is closed.</param>
         </member>
-        <member name="M:Magnetar_Client.UI.WindowDrawing.DrawSetting.HandleNumericSetting(System.Object,System.Single@,System.Single,System.Boolean)">
+        <member name="M:Magnetar_Client.UI.WindowDrawing.DrawSetting.SetTextFieldCursor(System.Int32)">
             <summary>
-            Renders a numeric setting control (slider and manual input field) and handles user interaction.
+            Moves the active manual text field cursor and selection to <paramref name="index"/>.
             </summary>
-            <param name="setting">The numeric setting object, which must be a <see cref="T:Magnetar_Client.UI.Setting.FloatSetting"/> or <see cref="T:Magnetar_Client.UI.Setting.IntSetting"/>.</param>
-            <param name="y">The vertical drawing coordinate reference.</param>
-            <param name="width">The total available width for the control.</param>
-            <param name="isFloat"><see langword="true"/> if the setting is a <see cref="T:Magnetar_Client.UI.Setting.FloatSetting"/>; otherwise <see langword="false"/> for <see cref="T:Magnetar_Client.UI.Setting.IntSetting"/>.</param>
         </member>
         <member name="F:Magnetar_Client.UI.WindowDrawing.DrawSetting.autocompleteScrollY">
             <summary>
@@ -4966,14 +5522,6 @@
             <param name="c">The cursor position index.</param>
             <param name="s">The selection anchor index.</param>
         </member>
-        <member name="M:Magnetar_Client.UI.WindowDrawing.DrawSetting.HandleStringSetting(Magnetar_Client.UI.Setting.StringSetting,System.Single@,System.Single)">
-            <summary>
-            Renders a string setting control with a label and editable text input box.
-            </summary>
-            <param name="strSet">The <see cref="T:Magnetar_Client.UI.Setting.StringSetting"/> to draw and handle.</param>
-            <param name="y">The vertical drawing coordinate reference.</param>
-            <param name="width">The total available width for the control.</param>
-        </member>
         <member name="M:Magnetar_Client.UI.WindowDrawing.DrawSetting.FormatBracketRichText(System.String)">
             <summary>
             Wraps text inside brackets (including brackets) with rich text color tags using <see cref="P:Magnetar_Client.UI.Themes.ThemeManager.RichTextColor"/>.
@@ -4991,38 +5539,6 @@
             <param name="autocompleteVars">Optional list of variable names for bracket autocomplete.</param>
             <param name="ownerSetting">The optional parent setting that owns this text field, used for tracking focused setting state.</param>
             <returns>The updated text string after processing user input.</returns>
-        </member>
-        <member name="M:Magnetar_Client.UI.WindowDrawing.DrawSetting.HandleBoolSetting(Magnetar_Client.UI.Setting.BoolSetting,System.Single@,System.Single)">
-            <summary>
-            Renders a boolean toggle setting control and updates its state upon user interaction.
-            </summary>
-            <param name="boolSet">The <see cref="T:Magnetar_Client.UI.Setting.BoolSetting"/> to draw and handle.</param>
-            <param name="y">The vertical drawing coordinate reference.</param>
-            <param name="width">The total available width for the control.</param>
-        </member>
-        <member name="M:Magnetar_Client.UI.WindowDrawing.DrawSetting.HandleBindSetting(Magnetar_Client.UI.Setting.BindSetting,System.Single@,System.Single)">
-            <summary>
-            Renders a keybind setting control and captures keystrokes when in binding mode.
-            </summary>
-            <param name="bSet">The <see cref="T:Magnetar_Client.UI.Setting.BindSetting"/> to draw and handle.</param>
-            <param name="y">The vertical drawing coordinate reference.</param>
-            <param name="width">The total available width for the control.</param>
-        </member>
-        <member name="M:Magnetar_Client.UI.WindowDrawing.DrawSetting.HandleButtonSetting(Magnetar_Client.UI.Setting.ButtonSetting,System.Single@,System.Single)">
-            <summary>
-            Renders a clickable button setting control and triggers its associated action on click.
-            </summary>
-            <param name="btnSet">The <see cref="T:Magnetar_Client.UI.Setting.ButtonSetting"/> to draw and handle.</param>
-            <param name="y">The vertical drawing coordinate reference.</param>
-            <param name="width">The total available width for the control.</param>
-        </member>
-        <member name="M:Magnetar_Client.UI.WindowDrawing.DrawSetting.HandleLabelSetting(Magnetar_Client.UI.Setting.LabelSetting,System.Single@,System.Single)">
-            <summary>
-            Renders an informational label or description text within the settings window.
-            </summary>
-            <param name="lblSet">The <see cref="T:Magnetar_Client.UI.Setting.LabelSetting"/> containing text to display.</param>
-            <param name="y">The vertical drawing coordinate reference.</param>
-            <param name="width">The total available width for the control.</param>
         </member>
         <member name="T:Magnetar_Client.UI.WindowDrawing.MultiSelectTabStorage">
             <summary>
@@ -5051,7 +5567,7 @@
             Draws a scalable horizontal separator spanning the full window width.
             </summary>
         </member>
-        <member name="M:Magnetar_Client.UI.WindowDrawing.MiscDrawing.Seperator(System.Single@,System.Single,System.Single,System.Single,System.String,System.Boolean,System.Boolean,System.Nullable{UnityEngine.Color})">
+        <member name="M:Magnetar_Client.UI.WindowDrawing.MiscDrawing.Seperator(System.Single@,System.Single,System.Single,System.Single,System.String,System.Boolean,System.Boolean,System.Nullable{UnityEngine.Color},Magnetar_Client.UI.Setting.Setting)">
             <summary>
             Draws a scalable separator with indent margins. Optionally draws a labeled, clickable category foldout.
             </summary>
@@ -5059,6 +5575,16 @@
         <member name="M:Magnetar_Client.UI.WindowDrawing.MiscDrawing.DrawOrthogonalLine(UnityEngine.Vector2,UnityEngine.Vector2,System.Single)">
             <summary>
             Draws an orthogonal link line between two points, scaling by both Canvas Zoom and GUIScale.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.UI.WindowDrawing.ScrollableWindowState">
+            <summary>
+            Shared per-window scroll, animation, and touch-drag state for scrollable IMGUI windows.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.UI.WindowDrawing.ScrollableWindowHelper">
+            <summary>
+            Shared chrome, input blocking, scrolling, and settings-list helpers for <c>GUI.Window</c> drawers.
             </summary>
         </member>
         <member name="T:Magnetar_Client.CoroutineManager">
@@ -5165,6 +5691,22 @@
             Formats time to "HHh MMm SSs" format
             </summary>
         </member>
+        <member name="T:Magnetar_Client.Utils.DocsExportResult">
+            <summary>
+            Summary returned after exporting Markdown module documentation.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Utils.ModuleDocsExporter">
+            <summary>
+            Exports Markdown documentation for all registered built-in modules (grouped by category)
+            and loaded addon modules (one file per addon) to <c>Magnetar Data/Docs/Modules/</c>.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Utils.ModuleDocsExporter.ExportAll(System.Boolean)">
+            <summary>
+            Exports Markdown docs for all currently registered modules.
+            </summary>
+        </member>
         <member name="T:Magnetar_Client.Utils.ProfileManager">
             <summary>
             Manages the profile creation and handeling.
@@ -5215,6 +5757,23 @@
         <member name="M:Magnetar_Client.Utils.SaveLoadData.SaveRegistry.Register``1(System.String,System.Func{``0},System.Action{``0},``0)">
             <summary>
             Registers a new save entry. Can be called anywhere (e.g. extensions, plugins, managers).
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Utils.SettingTranslationNode">
+            <summary>
+            Structured translation data for an individual setting, including its name, tooltip,
+            button/none labels, selectable options, and nested child settings.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Utils.SettingTranslationNodeConverter">
+            <summary>
+            Backward-compatible JSON converter for <see cref="T:Magnetar_Client.Utils.SettingTranslationNode"/> that reads both
+            legacy flat string entries and structured setting objects, and writes the structured format.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Utils.CustomWindowTranslationNode">
+            <summary>
+            Structured translation data for a module's <see cref="T:Magnetar_Client.UI.CustomWindow"/>.
             </summary>
         </member>
         <member name="T:Magnetar_Client.Utils.ModuleTranslationNode">
@@ -5438,6 +5997,17 @@
             Translates an enum from the Enums folder in translation directory
             </summary>
             <param name="enumType">The enum to translate</param>
+        </member>
+        <member name="M:Magnetar_Client.Utils.Translator.TranslateStruct(System.Type)">
+            <summary>
+            Translates public instance fields of a struct from the Structs folder in the translation directory.
+            </summary>
+            <param name="structType">The struct type whose fields to translate.</param>
+        </member>
+        <member name="M:Magnetar_Client.Utils.Translator.TranslateStruct``1">
+            <summary>
+            Translates public instance fields of a struct from the Structs folder in the translation directory.
+            </summary>
         </member>
         <member name="P:Magnetar_Client.Utils.Translator.Language">
             <summary>

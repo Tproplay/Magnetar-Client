@@ -62,7 +62,7 @@ public class DimBackground : Module
             OnSelectionChanged = (_) => UpdateSettingVisibility()
         };
 
-        BlurFpsSetting = new IntSetting("Blur FPS", 0, 60, 15)
+        BlurFpsSetting = new IntSetting("Blur FPS", 0, 60, 30)
         {
             Tooltip = "Refresh rate of the live background blur in FPS (0 = capture once on menu open)"
         };

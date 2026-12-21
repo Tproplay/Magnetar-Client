@@ -423,7 +423,7 @@ public class MultiSelectSetting<T> : BaseMultiSelectSetting
             OnSelectionChanged?.Invoke(id, false);
     }
 
-    public bool IsSelected(T id) => SelectedValues.Contains(id);
+    public virtual bool IsSelected(T id) => SelectedValues.Contains(id);
 
     public void SetDirect(T id)
     {

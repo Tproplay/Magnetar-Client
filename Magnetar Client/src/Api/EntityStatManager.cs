@@ -1104,6 +1104,12 @@ public static class EntityStatManager
                         state = stat.CaptureState(entity);
                         entry.States[stat] = state;
                     }
+                    else if (!stat.IsApplicable(entity, state))
+                    {
+                        // Re-capture if the entity was registered before Start() initialized this stat (e.g. SetPlant postfix).
+                        state = stat.CaptureState(entity);
+                        entry.States[stat] = state;
+                    }
 
                     if (!stat.IsApplicable(entity, state)) continue;
 

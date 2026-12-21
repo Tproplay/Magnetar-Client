@@ -86,78 +86,37 @@ public static class NEFData
     {
         try
         {
-            var customizeLib = AppDomain.CurrentDomain.GetAssemblies()
-                .FirstOrDefault(a => a.GetName().Name == "PVZCustomization" || a.FullName.Contains("CustomizeLib"));
+            Api.CustomEntities.CustomEntityRegistry.SyncAll();
 
-            if (customizeLib == null) return;
-
-            Type customCoreType = customizeLib.GetType("CustomizeLib.BepInEx.CustomCore");
-            if (customCoreType == null) return;
-
-            Magnetar_Client.Utils.Magnetar_Logger.DebugLogger.Msg("[NEF] Scaping recipes from CustomizeLib");
-
-            var plantNamesProp = customCoreType.GetProperty("CustomPlantNames", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
-            if (plantNamesProp?.GetValue(null) is System.Collections.IDictionary customPlantNames)
+            foreach (var entry in Api.CustomEntities.CustomEntityRegistry.GetEntries(UI.Setting.EntityType.Plant))
             {
-                foreach (System.Collections.DictionaryEntry entry in customPlantNames)
-                    CustomNames[Convert.ToInt32(entry.Key)] = entry.Value.ToString();
+                if (CustomNames.ContainsKey(entry.Id)) continue;
+
+                string translated = Translate(entry.Name);
+                CustomNames[entry.Id] = string.Equals(translated, entry.Name, StringComparison.Ordinal)
+                    ? entry.Name
+                    : translated;
             }
 
-            var plantTypesProp = customCoreType.GetProperty("CustomPlantTypes", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
-            if (plantTypesProp?.GetValue(null) is System.Collections.IEnumerable customPlantTypes)
+            foreach (var fusion in Api.CustomEntities.CustomEntityRegistry.CustomFusions)
             {
-                foreach (var pt in customPlantTypes)
+                if (!CustomNames.ContainsKey(fusion.ResultId)) CustomNames[fusion.ResultId] = $"Unknown Target #{fusion.ResultId}";
+                if (!CustomNames.ContainsKey(fusion.IngredientA)) CustomNames[fusion.IngredientA] = $"Unknown Ingredient #{fusion.IngredientA}";
+                if (!CustomNames.ContainsKey(fusion.IngredientB)) CustomNames[fusion.IngredientB] = $"Unknown Ingredient #{fusion.IngredientB}";
+
+                AddedRecipes.Add(new CustomRecipe
                 {
-                    int id = Convert.ToInt32(pt);
-                    if (CustomNames.ContainsKey(id)) continue;
-
-                    string defaultRawName = Enum.IsDefined(typeof(PlantType), id)
-                        ? ((PlantType)id).ToString()
-                        : $"Custom Plant #{id}";
-
-                    // 1. Check NEF's translation domain scoped to PlantType enum or general NEF strings
-                    string translated = Translate(defaultRawName);
-
-                    // 2. If untranslated and raw name was just a number or default, assign fallback label
-                    if (string.Equals(translated, defaultRawName, StringComparison.Ordinal))
-                    {
-                        CustomNames[id] = defaultRawName;
-                    }
-                    else
-                    {
-                        CustomNames[id] = translated;
-                    }
-                }
-            }
-
-            var fusionsProp = customCoreType.GetProperty("CustomFusions", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
-            if (fusionsProp?.GetValue(null) is System.Collections.IEnumerable customFusions)
-            {
-                foreach (var fusion in customFusions)
-                {
-                    Type type = fusion.GetType();
-                    int target = Convert.ToInt32(type.GetField("Item1").GetValue(fusion));
-                    int item1 = Convert.ToInt32(type.GetField("Item2").GetValue(fusion));
-                    int item2 = Convert.ToInt32(type.GetField("Item3").GetValue(fusion));
-
-                    if (!CustomNames.ContainsKey(target)) CustomNames[target] = $"Unknown Target #{target}";
-                    if (!CustomNames.ContainsKey(item1)) CustomNames[item1] = $"Unknown Ingredient #{item1}";
-                    if (!CustomNames.ContainsKey(item2)) CustomNames[item2] = $"Unknown Ingredient #{item2}";
-
-                    AddedRecipes.Add(new CustomRecipe
-                    {
-                        Result = RecipeEntity.Custom(target),
-                        ParentA = RecipeEntity.Custom(item1),
-                        ParentB = RecipeEntity.Custom(item2)
-                    });
-                }
+                    Result = RecipeEntity.Custom(fusion.ResultId),
+                    ParentA = RecipeEntity.Custom(fusion.IngredientA),
+                    ParentB = RecipeEntity.Custom(fusion.IngredientB)
+                });
             }
 
             Magnetar_Client.Utils.Magnetar_Logger.DebugLogger.Msg($"[NEF] Scrape Complete! Synced {CustomNames.Count(k => k.Key >= 3000)} entities and {AddedRecipes.Count} recipes.");
         }
         catch (Exception ex)
         {
-            Magnetar_Client.Utils.Magnetar_Logger.DebugLogger.Error($"[NEF] Failed to sync with CustomizeLib: {ex.Message}");
+            Magnetar_Client.Utils.Magnetar_Logger.DebugLogger.Error($"[NEF] Failed to sync custom entity registries: {ex.Message}");
         }
     }
 

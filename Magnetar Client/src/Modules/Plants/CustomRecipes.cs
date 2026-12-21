@@ -118,7 +118,7 @@ public class CustomRecipes : Module
         }
     }
 
-    public SectionSetting RecipeSections;
+    public SectionToggleSetting RecipeSections;
 
     private readonly ConditionalWeakTable<Setting, SectionControls> _controlsByType = new();
     private readonly Dictionary<(PlantType First, PlantType Second), PlantType> _standardLookup = new();
@@ -162,7 +162,7 @@ public class CustomRecipes : Module
 
         CreateCategory("Recipes");
 
-        RecipeSections = new SectionSetting("Custom Recipes", _ => CreateRecipeSectionTemplate(), 0)
+        RecipeSections = new SectionToggleSetting("Custom Recipes", _ => CreateRecipeSectionTemplate(), 0, defaultEnabled: true, onSectionToggled: (_, _) => OnRecipesChanged())
         {
             CustomSaveKey = "CustomRecipes",
             TranslateTitles = false,
@@ -176,7 +176,7 @@ public class CustomRecipes : Module
 
         CreateCategory("PU Recipes");
 
-        PuRecipeSections = new SectionSetting("PU Custom Recipes", _ => CreatePuRecipeSectionTemplate(), 0)
+        PuRecipeSections = new SectionToggleSetting("PU Custom Recipes", _ => CreatePuRecipeSectionTemplate(), 0, defaultEnabled: true, onSectionToggled: (_, _) => RebuildPuLookup())
         {
             CustomSaveKey = "PuCustomRecipes",
             TranslateTitles = false,
@@ -192,8 +192,8 @@ public class CustomRecipes : Module
         {
             if (Active)
             {
-                SyncMixDataRecipes();
-                SyncNefRecipes();
+                RebuildAndSync();
+                RebuildPuLookup();
                 SyncPuFusionRecipes();
             }
         };
@@ -202,7 +202,7 @@ public class CustomRecipes : Module
         GameData.Actions.OnBoardDied += ClearTrackedConversions;
     }
 
-    private SectionSetting PuRecipeSections;
+    private SectionToggleSetting PuRecipeSections;
     private readonly Dictionary<(PuPlantType, PuPlantType), PuPlantType> _puStandardLookup = new();
 
     private List<Setting> CreatePuRecipeSectionTemplate()
@@ -275,6 +275,7 @@ public class CustomRecipes : Module
 
         foreach (var sec in PuRecipeSections.Sections)
         {
+            if (!sec.IsEnabled) continue;
             if (!sec.Find<EntitySelectSetting>(KeySlotA, out var sA) || sA.SelectedValues.Count == 0) continue;
             if (!sec.Find<EntitySelectSetting>(KeySlotB, out var sB) || sB.SelectedValues.Count == 0) continue;
             if (!sec.Find<EntitySelectSetting>(KeyResult, out var sR) || sR.SelectedValues.Count == 0) continue;
@@ -452,6 +453,17 @@ public class CustomRecipes : Module
     {
         RefreshAllLocalizedNames();
         SyncAllSections();
+    }
+
+    public override void OnSettingsRestored()
+    {
+        SyncAllSections();
+        if (Active)
+        {
+            RebuildAndSync();
+            RebuildPuLookup();
+            SyncPuFusionRecipes();
+        }
     }
 
     public override void OnEnable()
@@ -685,7 +697,9 @@ public class CustomRecipes : Module
 
         for (int i = 0; i < RecipeSections.Sections.Count; i++)
         {
-            var ctrls = ResolveSectionControls(RecipeSections.Sections[i]);
+            var section = RecipeSections.Sections[i];
+            if (!section.IsEnabled) continue;
+            var ctrls = ResolveSectionControls(section);
             if (ctrls == null) continue;
 
             if (!TryGetSelectedPlant(ctrls.SlotA, out PlantType a) ||
@@ -759,7 +773,9 @@ public class CustomRecipes : Module
 
         for (int i = 0; i < RecipeSections.Sections.Count; i++)
         {
-            var ctrls = ResolveSectionControls(RecipeSections.Sections[i]);
+            var section = RecipeSections.Sections[i];
+            if (!section.IsEnabled) continue;
+            var ctrls = ResolveSectionControls(section);
             if (ctrls == null) continue;
 
             if (!TryGetSelectedPlant(ctrls.SlotA, out PlantType a) ||
@@ -1054,6 +1070,33 @@ public class CustomRecipes : Module
                 PendingResult = PlantType.Nothing;
                 CapturedSpawn = null;
             }
+        }
+    }
+
+    [HarmonyPatch(typeof(MixData), nameof(MixData.TryGetMix))]
+    public static class MixDataTryGetMixPatch
+    {
+        [HarmonyPrefix]
+        public static bool Prefix(PlantType a, PlantType b, ref PlantType c, bool order, ref bool __result)
+        {
+            if (instance == null || !instance.Active || instance._standardLookup.Count == 0)
+                return true;
+
+            if (instance._standardLookup.TryGetValue((a, b), out PlantType result))
+            {
+                c = result;
+                __result = true;
+                return false;
+            }
+
+            if (!order && instance._standardLookup.TryGetValue((b, a), out PlantType revResult))
+            {
+                c = revResult;
+                __result = true;
+                return false;
+            }
+
+            return true;
         }
     }
 

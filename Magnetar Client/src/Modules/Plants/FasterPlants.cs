@@ -190,7 +190,15 @@ public class FasterPlants : Module
 
     public override void OnSettingOpened() => UpdateSettingVisibility();
 
-    public override void OnSettingsRestored() => UpdateSettingVisibility();
+    public override void OnSettingsRestored()
+    {
+        UpdateSettingVisibility();
+        if (Active)
+        {
+            _dirty = true;
+            UpdateModifiers();
+        }
+    }
 
     public override void OnLanguageChanged()
     {

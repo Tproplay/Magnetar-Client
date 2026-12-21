@@ -203,6 +203,12 @@ public class BulletStorm : Module
             damage
         };
 
+        for (int i = 0; i < list.Count; i++)
+        {
+            if (list[i] is ScreenSpaceSetting ss)
+                ss.PreviewCondition = () => Active;
+        }
+
         bool inPu = ModuleFilterRegistry.IsRuleActive(ModuleFilterRegistry.ParallelUniverseRuleId);
         ApplyVisibility(list, inPu);
         return list;

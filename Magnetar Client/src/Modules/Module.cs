@@ -340,6 +340,12 @@ public abstract class Module
             }
         }
 
+        var customKind = Api.CustomEntities.CustomEntityRegistry.MapEnumType(enumType);
+        if (customKind.HasValue)
+        {
+            Api.CustomEntities.CustomEntityRegistry.MergeNames(customKind.Value, names, appendId: enumKey);
+        }
+
         return names;
     }
 

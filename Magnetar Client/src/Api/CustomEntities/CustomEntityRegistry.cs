@@ -61,6 +61,9 @@ public static class CustomEntityRegistry
             },
             "MengxiLib.BepInEx.CustomCore"));
 
+        // Covers ChairLib (both ChairLib.MelonLoader and ChairLib.BepInEx).
+        RegisterProvider(new ChairLibProvider());
+
         // Fallback scan of native game dictionaries to catch any custom entities registered directly.
         RegisterProvider(new NativeGameTableProvider());
     }

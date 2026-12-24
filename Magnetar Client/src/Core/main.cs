@@ -41,6 +41,8 @@ public class Main
 
         Api.Actions.Invoke_OnEarlyInitialize();
 
+        Main.ApplyHarmonyPatches();
+
         // Load the IAddons first so that they can register their actions and sevices
         AddonManager.InitAddons();
 

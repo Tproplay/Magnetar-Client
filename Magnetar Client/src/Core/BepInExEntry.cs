@@ -15,7 +15,6 @@ public class BepInExEntry : BasePlugin
     public override void Load()
     {
         Main.Initialize();
-        Main.ApplyHarmonyPatches();
 
         ClassInjector.RegisterTypeInIl2Cpp<MagnetarUnityHook>();
         AddComponent<MagnetarUnityHook>();

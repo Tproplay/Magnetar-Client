@@ -1185,10 +1185,23 @@ public class CustomZombieData : Module
         }
     }
 
+#if MELONLOADER
+    private static class IZECardStartPatch
+    {
+        [HarmonyTargetMethod]
+        private static System.Reflection.MethodBase TargetMethod()
+        {
+            var izeCardType = typeof(Zombie).Assembly.GetType("Il2Cpp.IZECard");
+            return AccessTools.DeclaredMethod(izeCardType, "Start");
+        }
+
+        [HarmonyPrefix]
+#else
     [HarmonyPatch(typeof(IZECard), nameof(IZECard.Start))]
     private static class IZECardStartPatch
     {
         [HarmonyPrefix]
+#endif
         private static void Prefix(IZECard __instance)
         {
             if (Instance == null || !Instance.Active || __instance == null) return;

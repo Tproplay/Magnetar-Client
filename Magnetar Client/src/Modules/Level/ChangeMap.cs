@@ -53,12 +53,12 @@ public class ChangeMap : Module
 
     public override void OnEnable()
     {
-        ChangeMapButton.IsDisabled = true;
+        ChangeMapButton.IsDisabled = false;
     }
 
     public override void OnDisable()
     {
-        ChangeMapButton.IsDisabled = false;
+        ChangeMapButton.IsDisabled = true;
     }
 
     public void ChangeMapButtonCallBack()

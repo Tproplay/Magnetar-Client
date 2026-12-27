@@ -65,6 +65,7 @@ public static class PreferenceManager
     public static IPreferenceEntry<string> CurrentProfileEntry { get; private set; }
     public static IPreferenceEntry<string> LanguageEntry { get; private set; }
     public static IPreferenceEntry<KeyCode> ModMenuKeyEntry { get; private set; }
+    public static IPreferenceEntry<bool> ShowHiddenModulesEntry { get; private set; }
 
     /// <summary>
     /// API to create new preference entries at runtime.
@@ -135,6 +136,8 @@ public static class PreferenceManager
             }
 
             ModMenuKeyEntry = CreateEntry("UI", "MenuBind", KeyCode.RightShift, "MenuBind", "KeyCode to open the gui.");
+            ShowHiddenModulesEntry = CreateEntry("UI", "ShowHiddenModules", false,
+                "Show Hidden Modules", "Display the Hidden module category.");
 
         }
         catch (Exception ex)

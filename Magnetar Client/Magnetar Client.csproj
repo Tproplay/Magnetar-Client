@@ -227,6 +227,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
+	  <Folder Include="src\Modules\Hidden\" />
 	  <Folder Include="src\UI\Themes\Built-in\" />
 	</ItemGroup>
 

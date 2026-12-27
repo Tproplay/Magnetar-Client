@@ -18,7 +18,7 @@ public partial class DebugMode : Module
         "systemlog debugdump printdebug debugmonitor showlogs debugmessages debugview debugactive loggingmode" +
         " debugtrace debugpanel infolog";
 
-    public override ModuleCategory Category { get; set; } = ModuleCategory.Misc;
+    public override ModuleCategory Category { get; set; } = ModuleCategory.Hidden;
 
     // Mod Data
     public static DebugMode instance;

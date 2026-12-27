@@ -99,6 +99,8 @@ public static class CategoryWindowDrawer
         for (int catIdx = 0; catIdx < allCats.Count; catIdx++)
         {
             var cat = allCats[catIdx];
+            if (cat == ModuleCategory.Hidden && !ClientConfig.ShowHiddenModules) continue;
+
             var categoryModules = FilterModulesByCategory(cat);
             if (categoryModules.Count == 0) continue;
 

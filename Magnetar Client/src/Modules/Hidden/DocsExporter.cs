@@ -11,7 +11,7 @@ public class DocsExporter : Module
     public override string Name { get; set; } = "Docs Exporter";
     public override string Description { get; set; } = "Exports Markdown module docs per category and per addon to Magnetar Data/Docs/Modules/.";
     public override string SearchHints { get; set; } = "docs documentation markdown export dump dev developer modules wiki";
-    public override ModuleCategory Category { get; set; } = ModuleCategory.Misc;
+    public override ModuleCategory Category { get; set; } = ModuleCategory.Hidden;
 
     private readonly BoolSetting _includeAddons;
     private readonly BoolSetting _openFolderAfterExport;

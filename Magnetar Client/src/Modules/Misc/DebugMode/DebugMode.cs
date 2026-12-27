@@ -41,6 +41,7 @@ public partial class DebugMode : Module
         AllRecipes,
         CreatePlant_SetPlant,
         AllNodes,
+        LevelInfo,
     }
 
     public static Dictionary<int, string> ParticleNameTranslated;
@@ -74,6 +75,7 @@ public partial class DebugMode : Module
                 { (int)Options.AllRecipes, "All recipes (single use)" },
                 { (int)Options.CreatePlant_SetPlant, "CreatePlant.SetPlant logs" },
                 { (int)Options.AllNodes, "All Nodes info (single use)" },
+                { (int)Options.LevelInfo, "Level info (single use)" },
             }
         };
 

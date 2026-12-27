@@ -13,6 +13,7 @@
 - Added Console
 - Added Crystalline, Cyber Green, Honeycomb Themes
 - Added Support for more custom libraries
+- Added LevelInfo in Debug Mode
 
 ## Bugfixes
 

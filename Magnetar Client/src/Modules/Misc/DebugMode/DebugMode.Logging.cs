@@ -11,6 +11,9 @@ using Magnetar_Client.NEF;
 
 #if MELONLOADER
 using Il2Cpp;
+using GameLevelNs = Il2CppGameLevel;
+#elif BEPINEX
+using GameLevelNs = GameLevel;
 #endif
 
 namespace Magnetar_Client.Modules;
@@ -158,5 +161,81 @@ public partial class DebugMode
             selected.Deselect((int)Options.AllNodes);
             DumpEventNodes();
         }
+
+        if (selected.IsSelected((int)Options.LevelInfo))
+        {
+            selected.Deselect((int)Options.LevelInfo);
+            DumpLevelInfo();
+        }
+    }
+
+    private static void DumpLevelInfo()
+    {
+        LevelType type = GameAPP.theBoardType;
+        int num = GameAPP.theBoardLevel;
+        string izName = GameAPP.theIZLevelName;
+
+        string canonicalId = $"{(int)type}:{num}";
+        GameLevelNs.LevelData levelData = null;
+        GameLevelNs.CustomLevelData customData = null;
+        string lookupError = null;
+
+        try
+        {
+            if (GameLevelNs.LevelManager.TryGetLevelData(type, num, out levelData) && levelData != null)
+            {
+                if (type == LevelType.CustomLevel)
+                {
+                    customData = levelData.TryCast<GameLevelNs.CustomLevelData>();
+                    if (customData != null && !string.IsNullOrEmpty(customData.levelId))
+                    {
+                        canonicalId = $"{(int)type}:{customData.levelId}";
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            lookupError = ex.Message;
+        }
+
+        if (type == LevelType.IZ && !string.IsNullOrEmpty(izName))
+        {
+            canonicalId = $"{(int)type}:{num}:{izName}";
+        }
+
+        StringBuilder sb = new();
+        sb.AppendLine("=== Current Level Info ===");
+        sb.AppendLine($"Canonical ID: {canonicalId}");
+        sb.AppendLine($"theBoardType: {type} ({(int)type})");
+        sb.AppendLine($"theBoardLevel: {num}");
+
+        if (!string.IsNullOrEmpty(izName))
+        {
+            sb.AppendLine($"theIZLevelName: {izName}");
+        }
+
+        sb.AppendLine($"advantureLevel: {GameAPP.advantureLevel}");
+        sb.AppendLine($"advantureZhouMu (NG+): {GameAPP.advantureZhouMu}");
+        sb.AppendLine($"towerLevel: {GameAPP.towerLevel}");
+
+        if (levelData != null)
+        {
+            sb.AppendLine($"LevelData: {levelData.GetIl2CppType().Name} (LevelType={levelData.LevelType}, LevelNumber={levelData.LevelNumber})");
+            if (customData != null)
+            {
+                sb.AppendLine($"CustomLevelData.levelId: {customData.levelId} (edit={customData.edit})");
+            }
+        }
+        else if (!string.IsNullOrEmpty(lookupError))
+        {
+            sb.AppendLine($"LevelManager lookup failed: {lookupError}");
+        }
+        else
+        {
+            sb.AppendLine("LevelManager.TryGetLevelData: not found");
+        }
+
+        DebugModeLogger.Msg(sb.ToString());
     }
 }

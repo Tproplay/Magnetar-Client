@@ -1,25 +1,30 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using Magnetar_Client.Api;
 using static Magnetar_Client.Utils.Magnetar_Logger;
 
 namespace Magnetar_Client.Core.ConsoleManager_;
 
 /// <summary>
-/// Manages console prefixes, command registration, quoted-argument parsing,
-/// prefix-first/substring autocomplete matching, and command dispatch.
+/// Manages per-prefix <see cref="CommandNode"/> trees, quoted-argument tokenization,
+/// prefix-first/substring autocomplete matching, and typed command dispatch.
 /// </summary>
 public static class ConsoleCommandRegistry
 {
     private sealed class PrefixBucket
     {
         public ConsolePrefixHandler Handler;
-        public readonly List<IConsoleCommand> Commands = new();
-        public readonly Dictionary<string, IConsoleCommand> Lookup = new(StringComparer.OrdinalIgnoreCase);
+        public readonly CommandNode Root = CommandNode.Literal("root");
     }
 
     private static readonly Dictionary<char, PrefixBucket> _prefixes = new();
     private static bool _defaultsInitialized;
+
+    /// <summary>
+    /// Raised whenever command execution produces a user-facing result or error message.
+    /// </summary>
+    public static event Action<string> OnCommandOutput;
 
     public static void InitializeDefaults()
     {
@@ -64,60 +69,50 @@ public static class ConsoleCommandRegistry
             return;
         }
 
-        if (string.IsNullOrWhiteSpace(command.Name))
+        CommandNode rootNode = command.Build();
+        RegisterNode(command.Prefix, rootNode);
+    }
+
+    public static void RegisterNode(char prefix, CommandNode node)
+    {
+        if (node == null)
+        {
+            DebugLogger.Error("[Console] Cannot register a null CommandNode.");
+            return;
+        }
+
+        if (node.IsArg)
+        {
+            DebugLogger.Error($"[Console] Root command node '{node.Name}' cannot be an argument node.");
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(node.Name))
         {
             DebugLogger.Error("[Console] Cannot register a command with an empty name.");
             return;
         }
 
-        if (!_prefixes.TryGetValue(command.Prefix, out var bucket))
+        if (!_prefixes.TryGetValue(prefix, out var bucket))
         {
-            RegisterPrefix(command.Prefix, command.Prefix.ToString());
-            bucket = _prefixes[command.Prefix];
+            RegisterPrefix(prefix, prefix.ToString());
+            bucket = _prefixes[prefix];
         }
 
-        if (bucket.Lookup.ContainsKey(command.Name))
+        if (bucket.Root.TryGetLiteral(node.Name, out var existing) &&
+            string.Equals(existing.Name, node.Name, StringComparison.OrdinalIgnoreCase))
         {
-            DebugLogger.Warning($"[Console] Command '{command.Prefix}{command.Name}' is already registered. Overwriting.");
-            bucket.Commands.Remove(bucket.Lookup[command.Name]);
+            DebugLogger.Warning($"[Console] Command '{prefix}{node.Name}' is already registered. Overwriting.");
         }
 
-        bucket.Commands.Add(command);
-        bucket.Lookup[command.Name] = command;
-
-        if (command.Aliases == null) return;
-        for (int i = 0; i < command.Aliases.Length; i++)
-        {
-            string alias = command.Aliases[i];
-            if (string.IsNullOrWhiteSpace(alias)) continue;
-            bucket.Lookup[alias] = command;
-        }
+        bucket.Root.Then(node);
     }
 
     public static bool UnregisterCommand(char prefix, string name)
     {
         if (string.IsNullOrWhiteSpace(name)) return false;
         if (!_prefixes.TryGetValue(prefix, out var bucket)) return false;
-        if (!bucket.Lookup.TryGetValue(name, out var cmd)) return false;
-
-        bucket.Commands.Remove(cmd);
-        bucket.Lookup.Remove(cmd.Name);
-
-        if (cmd.Aliases != null)
-        {
-            for (int i = 0; i < cmd.Aliases.Length; i++)
-            {
-                string alias = cmd.Aliases[i];
-                if (!string.IsNullOrWhiteSpace(alias) &&
-                    bucket.Lookup.TryGetValue(alias, out var existing) &&
-                    ReferenceEquals(existing, cmd))
-                {
-                    bucket.Lookup.Remove(alias);
-                }
-            }
-        }
-
-        return true;
+        return bucket.Root.RemoveLiteral(name);
     }
 
     public static ConsoleCommandContext ParseInput(string rawInput)
@@ -129,27 +124,17 @@ public static class ConsoleCommandRegistry
         bool hasTrailingSpace = body.Length > 0 && char.IsWhiteSpace(body[body.Length - 1]);
 
         List<string> tokens = Tokenize(body);
-        string commandName = tokens.Count > 0 ? tokens[0] : "";
-
-        string[] args;
-        if (tokens.Count > 1)
-        {
-            args = new string[tokens.Count - 1];
-            tokens.CopyTo(1, args, 0, args.Length);
-        }
-        else
-        {
-            args = Array.Empty<string>();
-        }
-
+        string[] args = tokens.Count > 0 ? tokens.ToArray() : Array.Empty<string>();
         int activeArgIndex = hasTrailingSpace ? args.Length : Math.Max(0, args.Length - 1);
         string currentArg = (!hasTrailingSpace && args.Length > 0) ? args[args.Length - 1] : "";
+        int completedCount = hasTrailingSpace ? args.Length : Math.Max(0, args.Length - 1);
 
         return new ConsoleCommandContext
         {
             Prefix = prefix,
             RawInput = rawInput,
-            CommandName = commandName,
+            CommandName = args.Length > 0 ? args[0] : "",
+            BasePath = BuildBasePath(prefix, args, completedCount),
             Args = args,
             HasTrailingSpace = hasTrailingSpace,
             ActiveArgIndex = activeArgIndex,
@@ -164,78 +149,95 @@ public static class ConsoleCommandRegistry
         if (context == null) return results;
 
         if (!_prefixes.TryGetValue(context.Prefix, out var bucket))
-        {
             return results;
-        }
 
-        bool isTypingCommandName = !context.HasTrailingSpace && context.Args.Length == 0;
+        int completedCount = context.HasTrailingSpace
+            ? context.Args.Length
+            : Math.Max(0, context.Args.Length - 1);
+        string currentWord = context.CurrentArg ?? "";
 
-        if (isTypingCommandName)
+        // Walk the tree using completed tokens, capturing parsed argument values into context.
+        CommandNode current = bucket.Root;
+        for (int i = 0; i < completedCount; i++)
         {
-            string query = context.CommandName ?? "";
-            var prefixMatches = new List<ConsoleSuggestion>();
-            var substringMatches = new List<ConsoleSuggestion>();
-            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
-            for (int i = 0; i < bucket.Commands.Count; i++)
+            CommandNode next = MatchChild(current, context.Args[i], context, out _);
+            if (next == null)
             {
-                IConsoleCommand cmd = bucket.Commands[i];
-                AddCommandMatch(context.Prefix, cmd, cmd.Name, query, seen, prefixMatches, substringMatches);
-
-                if (cmd.Aliases == null) continue;
-                for (int a = 0; a < cmd.Aliases.Length; a++)
+                if (bucket.Handler?.GetFallbackSuggestions != null)
                 {
-                    string alias = cmd.Aliases[a];
-                    if (string.IsNullOrWhiteSpace(alias)) continue;
-                    // Only surface alias matches when the user has typed something to narrow them down.
-                    if (!string.IsNullOrEmpty(query))
-                    {
-                        AddCommandMatch(context.Prefix, cmd, alias, query, seen, prefixMatches, substringMatches);
-                    }
+                    var fallbackSeen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                    var fallbackPrefix = new List<ConsoleSuggestion>();
+                    var fallbackSub = new List<ConsoleSuggestion>();
+                    AppendRankedSuggestions(bucket.Handler.GetFallbackSuggestions(context), currentWord, fallbackSeen, fallbackPrefix, fallbackSub);
+                    results.AddRange(fallbackPrefix);
+                    results.AddRange(fallbackSub);
                 }
+                return results;
             }
-
-            if (bucket.Handler?.GetFallbackSuggestions != null)
-            {
-                AppendRankedSuggestions(bucket.Handler.GetFallbackSuggestions(context), query, seen, prefixMatches, substringMatches);
-            }
-
-            prefixMatches.Sort((a, b) => string.Compare(a.DisplayText, b.DisplayText, StringComparison.OrdinalIgnoreCase));
-            substringMatches.Sort((a, b) => string.Compare(a.DisplayText, b.DisplayText, StringComparison.OrdinalIgnoreCase));
-
-            results.AddRange(prefixMatches);
-            results.AddRange(substringMatches);
-            return results;
+            current = next;
         }
 
-        // Typing arguments for a command
-        if (bucket.Lookup.TryGetValue(context.CommandName, out var matchedCommand))
+        bool atRoot = ReferenceEquals(current, bucket.Root);
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var literalPrefix = new List<ConsoleSuggestion>();
+        var literalSub = new List<ConsoleSuggestion>();
+        var dynamicPrefix = new List<ConsoleSuggestion>();
+        var dynamicSub = new List<ConsoleSuggestion>();
+        var placeholders = new List<ConsoleSuggestion>();
+
+        // 1. Literal children (canonical names always; aliases only when typing a filter query).
+        for (int i = 0; i < current.LiteralNodes.Count; i++)
         {
-            var completions = matchedCommand.GetCompletions(context);
-            if (completions != null)
+            CommandNode child = current.LiteralNodes[i];
+            AddLiteralMatch(context, atRoot, child, child.Name, currentWord, seen, literalPrefix, literalSub);
+
+            if (string.IsNullOrEmpty(currentWord) || child.Aliases == null) continue;
+            for (int a = 0; a < child.Aliases.Length; a++)
             {
-                var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                var prefixMatches = new List<ConsoleSuggestion>();
-                var substringMatches = new List<ConsoleSuggestion>();
-                AppendRankedSuggestions(completions, context.CurrentArg ?? "", seen, prefixMatches, substringMatches);
-
-                results.AddRange(prefixMatches);
-                results.AddRange(substringMatches);
+                AddLiteralMatch(context, atRoot, child, child.Aliases[a], currentWord, seen, literalPrefix, literalSub);
             }
-            return results;
         }
 
-        if (bucket.Handler?.GetFallbackSuggestions != null)
+        // 2. Argument children (dynamic suggestions if provided, otherwise non-insertable type placeholder).
+        for (int i = 0; i < current.ArgNodes.Count; i++)
         {
-            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            var prefixMatches = new List<ConsoleSuggestion>();
-            var substringMatches = new List<ConsoleSuggestion>();
-            AppendRankedSuggestions(bucket.Handler.GetFallbackSuggestions(context), context.CurrentArg ?? "", seen, prefixMatches, substringMatches);
-
-            results.AddRange(prefixMatches);
-            results.AddRange(substringMatches);
+            CommandNode argChild = current.ArgNodes[i];
+            if (argChild.SuggestionsProvider != null)
+            {
+                AppendRankedSuggestions(argChild.SuggestionsProvider(context), currentWord, seen, dynamicPrefix, dynamicSub);
+            }
+            else
+            {
+                placeholders.Add(new ConsoleSuggestion
+                {
+                    InsertText = "",
+                    DisplayText = argChild.FormatTypeHint(),
+                    Description = argChild.GetDescription(),
+                    IsInsertable = false
+                });
+            }
         }
 
+        // 3. Extra suggestions attached directly to the current literal node.
+        if (current.SuggestionsProvider != null)
+        {
+            AppendRankedSuggestions(current.SuggestionsProvider(context), currentWord, seen, dynamicPrefix, dynamicSub);
+        }
+
+        // 4. Optional prefix-level fallback suggestions at root.
+        if (atRoot && bucket.Handler?.GetFallbackSuggestions != null)
+        {
+            AppendRankedSuggestions(bucket.Handler.GetFallbackSuggestions(context), currentWord, seen, dynamicPrefix, dynamicSub);
+        }
+
+        literalPrefix.Sort((a, b) => string.Compare(a.DisplayText, b.DisplayText, StringComparison.OrdinalIgnoreCase));
+        literalSub.Sort((a, b) => string.Compare(a.DisplayText, b.DisplayText, StringComparison.OrdinalIgnoreCase));
+
+        results.AddRange(literalPrefix);
+        results.AddRange(dynamicPrefix);
+        results.AddRange(literalSub);
+        results.AddRange(dynamicSub);
+        results.AddRange(placeholders);
         return results;
     }
 
@@ -243,37 +245,78 @@ public static class ConsoleCommandRegistry
     {
         ConsoleCommandContext context = ParseInput(rawInput);
         if (context == null)
-        {
             return false;
-        }
 
-        if (string.IsNullOrEmpty(context.CommandName))
+        if (context.Args.Length == 0)
         {
-            DebugLogger.Warning($"[Console] Empty command for prefix '{context.Prefix}'.");
+            EmitWarning($"empty command for prefix '{context.Prefix}'.");
             return false;
         }
 
         if (!_prefixes.TryGetValue(context.Prefix, out var bucket))
         {
-            DebugLogger.Warning($"[Console] Unknown command prefix '{context.Prefix}'.");
+            EmitWarning($"unknown command prefix '{context.Prefix}'.");
             return false;
         }
 
         try
         {
-            if (bucket.Lookup.TryGetValue(context.CommandName, out var command))
+            CommandNode current = bucket.Root;
+            for (int i = 0; i < context.Args.Length; i++)
             {
-                command.Execute(context);
-                return true;
+                string token = context.Args[i];
+                CommandNode next = MatchChild(current, token, context, out string error);
+                if (next == null)
+                {
+                    if (bucket.Handler?.TryExecute != null)
+                    {
+                        string fallbackMsg = bucket.Handler.TryExecute(context);
+                        if (!string.IsNullOrEmpty(fallbackMsg))
+                        {
+                            EmitOutput(fallbackMsg);
+                            return true;
+                        }
+                    }
+
+                    if (!string.IsNullOrEmpty(error))
+                    {
+                        EmitWarning(error);
+                    }
+                    else if (i == 0)
+                    {
+                        EmitWarning($"unknown command: {context.Prefix}{token}");
+                    }
+                    else
+                    {
+                        string valid = current.FormatChildrenHint();
+                        string msg = string.IsNullOrEmpty(valid)
+                            ? $"unexpected argument: '{token}'"
+                            : $"unknown argument '{token}'. expected: {valid}";
+                        EmitWarning(msg);
+                    }
+                    return false;
+                }
+
+                current = next;
             }
 
-            if (bucket.Handler?.TryExecute != null && bucket.Handler.TryExecute(context))
+            if (current.Handler == null)
             {
-                return true;
+                string valid = current.FormatChildrenHint();
+                string path = BuildBasePath(context.Prefix, context.Args, context.Args.Length);
+                string msg = string.IsNullOrEmpty(valid)
+                    ? $"incomplete command: {path}"
+                    : $"usage: {path} <{valid}>";
+                EmitWarning(msg);
+                return false;
             }
 
-            DebugLogger.Warning($"[Console] Unknown command: {context.Prefix}{context.CommandName}");
-            return false;
+            string result = current.Handler(context);
+            if (!string.IsNullOrEmpty(result))
+            {
+                EmitOutput(result);
+            }
+            return true;
         }
         catch (Exception ex)
         {
@@ -282,24 +325,59 @@ public static class ConsoleCommandRegistry
         }
     }
 
-    private static void AddCommandMatch(
-        char prefix,
-        IConsoleCommand cmd,
+    private static CommandNode MatchChild(CommandNode node, string token, ConsoleCommandContext context, out string error)
+    {
+        error = null;
+
+        // Always prefer exact literal match (case-insensitive, including aliases).
+        if (node.TryGetLiteral(token, out CommandNode literal))
+            return literal;
+
+        // Otherwise evaluate argument children in registration order.
+        for (int i = 0; i < node.ArgNodes.Count; i++)
+        {
+            CommandNode argNode = node.ArgNodes[i];
+            if (argNode.TryParseArg(token, out object parsedValue, out string argError))
+            {
+                context.SetArg(argNode.Name, parsedValue);
+                return argNode;
+            }
+
+            error ??= argError;
+        }
+
+        return null;
+    }
+
+    private static void AddLiteralMatch(
+        ConsoleCommandContext context,
+        bool atRoot,
+        CommandNode child,
         string matchedToken,
         string query,
         HashSet<string> seen,
         List<ConsoleSuggestion> prefixMatches,
         List<ConsoleSuggestion> substringMatches)
     {
-        string insert = $"{prefix}{matchedToken}";
+        string display = atRoot ? $"{context.Prefix}{matchedToken}" : matchedToken;
+        string insert = atRoot
+            ? $"{context.Prefix}{matchedToken}"
+            : $"{context.BasePath} {matchedToken}";
+
         if (!seen.Add(insert)) return;
 
-        string hint = !string.IsNullOrEmpty(cmd.Usage) ? cmd.Usage : cmd.Description;
+        string desc = child.GetDescription();
+        if (string.IsNullOrEmpty(desc) && child.HasChildren)
+        {
+            desc = child.FormatChildrenHint();
+        }
+
         var suggestion = new ConsoleSuggestion
         {
             InsertText = insert,
-            DisplayText = insert,
-            Description = hint ?? ""
+            DisplayText = display,
+            Description = desc ?? "",
+            IsInsertable = true
         };
 
         if (string.IsNullOrEmpty(query) || matchedToken.StartsWith(query, StringComparison.OrdinalIgnoreCase))
@@ -323,19 +401,59 @@ public static class ConsoleCommandRegistry
 
         foreach (var item in source)
         {
-            if (item == null || string.IsNullOrEmpty(item.InsertText)) continue;
-            if (!seen.Add(item.InsertText)) continue;
+            if (item == null || string.IsNullOrEmpty(item.DisplayText) && string.IsNullOrEmpty(item.InsertText))
+                continue;
+
+            string key = item.IsInsertable ? item.InsertText : item.DisplayText;
+            if (!seen.Add(key)) continue;
 
             string label = string.IsNullOrEmpty(item.DisplayText) ? item.InsertText : item.DisplayText;
-            if (string.IsNullOrEmpty(query) || label.StartsWith(query, StringComparison.OrdinalIgnoreCase) || item.InsertText.StartsWith(query, StringComparison.OrdinalIgnoreCase))
+            if (string.IsNullOrEmpty(query) ||
+                label.StartsWith(query, StringComparison.OrdinalIgnoreCase) ||
+                (!string.IsNullOrEmpty(item.InsertText) && item.InsertText.StartsWith(query, StringComparison.OrdinalIgnoreCase)))
             {
                 prefixMatches.Add(item);
             }
-            else if (label.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0 || item.InsertText.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0)
+            else if (label.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                     (!string.IsNullOrEmpty(item.InsertText) && item.InsertText.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0))
             {
                 substringMatches.Add(item);
             }
         }
+    }
+
+    private static string BuildBasePath(char prefix, string[] tokens, int count)
+    {
+        if (count <= 0) return "";
+
+        var sb = new StringBuilder();
+        sb.Append(prefix);
+        for (int i = 0; i < count; i++)
+        {
+            if (i > 0) sb.Append(' ');
+            string tok = tokens[i];
+            if (tok.IndexOf(' ') >= 0)
+            {
+                sb.Append('"').Append(tok).Append('"');
+            }
+            else
+            {
+                sb.Append(tok);
+            }
+        }
+        return sb.ToString();
+    }
+
+    private static void EmitOutput(string message)
+    {
+        DebugLogger.Msg($"[Console] {message}");
+        OnCommandOutput?.Invoke(message);
+    }
+
+    private static void EmitWarning(string message)
+    {
+        DebugLogger.Warning($"[Console] {message}");
+        OnCommandOutput?.Invoke(message);
     }
 
     private static List<string> Tokenize(string input)

@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Reflection;
+using Magnetar_Client.Api;
 using Magnetar_Client.Core.ConsoleManager_;
 using Magnetar_Client.Core.ModuleManager_;
 using Magnetar_Client.UI;
@@ -170,6 +171,12 @@ public static class ConsoleManager
     {
         ConsoleCommandRegistry.InitializeDefaults();
         ConsoleCommandRegistry.RegisterCommand(command);
+    }
+
+    public static void RegisterCommand(char prefix, CommandNode node)
+    {
+        ConsoleCommandRegistry.InitializeDefaults();
+        ConsoleCommandRegistry.RegisterNode(prefix, node);
     }
 
     public static bool UnregisterCommand(char prefix, string name)
@@ -437,7 +444,7 @@ public static class ConsoleManager
 
     private static void ApplySuggestion(ConsoleSuggestion suggestion)
     {
-        if (suggestion == null || string.IsNullOrEmpty(suggestion.InsertText)) return;
+        if (suggestion == null || !suggestion.IsInsertable || string.IsNullOrEmpty(suggestion.InsertText)) return;
 
         CommandText = suggestion.InsertText;
         if (!ReferenceEquals(_baseContext, _consoleContext))

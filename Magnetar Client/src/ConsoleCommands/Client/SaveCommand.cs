@@ -1,7 +1,7 @@
 using Magnetar_Client.Api;
 using Magnetar_Client.Utils;
 
-namespace Magnetar_Client.ConsoleCommands;
+namespace Magnetar_Client.ConsoleCommands.Client;
 
 /// <summary>
 /// Saves the current client configuration to disk immediately.
@@ -13,7 +13,7 @@ public sealed class SaveCommand : IConsoleCommand
     public CommandNode Build()
     {
         return CommandNode.Literal("save")
-            .Describe("Saves current config")
+            .Describe("Force saves current client config")
             .Executes(_ =>
             {
                 SaveLoad.Save(true);

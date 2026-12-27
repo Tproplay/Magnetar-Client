@@ -1,20 +1,13 @@
-using System;
+﻿using System;
 using Magnetar_Client.Api;
 
-namespace Magnetar_Client.ConsoleCommands;
+namespace Magnetar_Client.ConsoleCommands.Game;
 
-/// <summary>
-/// Modifies board sun or money values using ".board".
-/// Format: .board sun/money set/add/remove {value}
-/// </summary>
-public sealed class BoardCommand : IConsoleCommand
+public sealed partial class BoardCommand : IConsoleCommand
 {
-    public char Prefix => '.';
-
-    public CommandNode Build()
+    public CommandNode BuildResource(CommandNode commandNode)
     {
-        return CommandNode.Literal("board")
-            .Describe("modify board sun or money")
+        return commandNode
             .Then(BuildResourceNode("sun"))
             .Then(BuildResourceNode("money"));
     }

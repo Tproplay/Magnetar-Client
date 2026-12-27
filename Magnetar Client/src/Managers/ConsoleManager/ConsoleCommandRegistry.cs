@@ -219,7 +219,9 @@ public static class ConsoleCommandRegistry
         }
 
         // 3. Extra suggestions attached directly to the current literal node.
-        if (current.SuggestionsProvider != null)
+        // Argument nodes own their SuggestionsProvider for completing the arg itself (step 2 above),
+        // not for suggesting their children after the arg has already been entered.
+        if (!current.IsArg && current.SuggestionsProvider != null)
         {
             AppendRankedSuggestions(current.SuggestionsProvider(context), currentWord, seen, dynamicPrefix, dynamicSub);
         }

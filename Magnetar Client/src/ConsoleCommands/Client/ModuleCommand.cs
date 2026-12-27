@@ -5,7 +5,7 @@ using Magnetar_Client.Api;
 using Magnetar_Client.Core;
 using Magnetar_Client.Modules;
 
-namespace Magnetar_Client.ConsoleCommands;
+namespace Magnetar_Client.ConsoleCommands.Client;
 
 /// <summary>
 /// Enables, disables, or toggles modules using ".m".

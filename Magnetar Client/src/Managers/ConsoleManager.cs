@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using Magnetar_Client.Api;
@@ -22,6 +23,7 @@ namespace Magnetar_Client.Core;
 public static class ConsoleManager
 {
     public const int WindowId = 999;
+    public const int MaxHistoryCount = 50;
 
     public const string ContextConsole = "Console";
     public const string ContextModuleSearch = "ModuleSearch";
@@ -34,7 +36,7 @@ public static class ConsoleManager
     public static bool AllowWhenMenuClosed;
 
     public static float AnimationSpeed = 15f;
-    public static float WidthMultiplier = 1.5f;
+    public static float WidthMultiplier = 2.25f;
 
     public static bool IsOpen { get; private set; }
     public static float AnimProgress { get; private set; }
@@ -62,6 +64,11 @@ public static class ConsoleManager
     private static bool _wasFocused;
     private static bool _requestFocus;
     private static bool _isCommandModeOverride;
+    private static readonly List<string> _history = new();
+    private static int _historyIndex = -1;
+    private static bool _isBrowsingHistory;
+    private static string _historyDraft = "";
+    private static bool _historyEnteredFromOverride;
     private static int _lastFieldId = -1;
     private static string _lastContextId;
     private static ConsoleContext _baseContext;
@@ -208,6 +215,7 @@ public static class ConsoleManager
         _requestFocus = false;
         _wasFocused = false;
         _isCommandModeOverride = false;
+        ResetHistoryNavigation();
         ConsoleAutocompleteDrawer.Reset();
 
         if (ActiveTextFieldId == GetEffectiveFieldId())
@@ -259,14 +267,17 @@ public static class ConsoleManager
         bool keepOpenOnAndroid = IsAlwaysOpenHere(baseContext);
 
         // Update autocomplete suggestions based on the current active text.
+        // Suppress autocomplete while actively scrolling through history so repeated Up/Down
+        // presses always step through past commands instead of being captured by the popup.
         string currentTextForAutocomplete = activeContext.GetText() ?? "";
-        bool showAutocomplete = IsOpen && ConsoleCommandRegistry.StartsWithPrefix(currentTextForAutocomplete);
+        bool showAutocomplete = IsOpen && !_isBrowsingHistory && ConsoleCommandRegistry.StartsWithPrefix(currentTextForAutocomplete);
         ConsoleAutocompleteDrawer.UpdateSuggestions(currentTextForAutocomplete, showAutocomplete);
 
         if (IsOpen && ActiveTextFieldId == fieldId &&
-            ConsoleAutocompleteDrawer.HandleNavigationEvent(currentEvent, ApplySuggestion))
+            (ConsoleAutocompleteDrawer.HandleNavigationEvent(currentEvent, ApplySuggestion) ||
+             HandleHistoryNavigation(currentEvent, activeContext)))
         {
-            // Navigation event (Up/Down/Tab) consumed.
+            // Navigation event (autocomplete or command history) consumed.
         }
         else if (keepOpenOnAndroid)
         {
@@ -400,7 +411,8 @@ public static class ConsoleManager
         Event winEvent = Event.current;
         if (winEvent != null && IsOpen && ActiveTextFieldId == controlId)
         {
-            if (ConsoleAutocompleteDrawer.HandleNavigationEvent(winEvent, ApplySuggestion))
+            if (ConsoleAutocompleteDrawer.HandleNavigationEvent(winEvent, ApplySuggestion) ||
+                HandleHistoryNavigation(winEvent, context))
             {
                 return;
             }
@@ -419,6 +431,11 @@ public static class ConsoleManager
         string updatedText = DrawManualTextField(tfRect, currentText, placeholder);
 
         if (updatedText == currentText) return;
+
+        if (_isBrowsingHistory)
+        {
+            ResetHistoryNavigation();
+        }
 
         // Typing a registered command prefix overrides search contexts without modifying saved queries.
         if (!_isCommandModeOverride &&
@@ -447,6 +464,7 @@ public static class ConsoleManager
         if (suggestion == null || !suggestion.IsInsertable || string.IsNullOrEmpty(suggestion.InsertText)) return;
 
         CommandText = suggestion.InsertText;
+        ResetHistoryNavigation();
         if (!ReferenceEquals(_baseContext, _consoleContext))
         {
             _isCommandModeOverride = true;
@@ -540,9 +558,12 @@ public static class ConsoleManager
         string trimmed = rawCommand?.Trim() ?? "";
         CommandText = "";
         _isCommandModeOverride = false;
+        ResetHistoryNavigation();
         ConsoleAutocompleteDrawer.Reset();
 
         if (string.IsNullOrEmpty(trimmed)) return;
+
+        RecordHistory(trimmed);
 
         if (ConsoleCommandRegistry.StartsWithPrefix(trimmed))
         {
@@ -550,6 +571,101 @@ public static class ConsoleManager
         }
 
         OnCommandSubmitted?.Invoke(trimmed);
+    }
+
+    private static void RecordHistory(string command)
+    {
+        if (string.IsNullOrEmpty(command)) return;
+
+        if (_history.Count > 0 && string.Equals(_history[_history.Count - 1], command, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        _history.Add(command);
+        if (_history.Count > MaxHistoryCount)
+        {
+            _history.RemoveAt(0);
+        }
+    }
+
+    private static void ResetHistoryNavigation()
+    {
+        _historyIndex = -1;
+        _isBrowsingHistory = false;
+        _historyDraft = "";
+        _historyEnteredFromOverride = false;
+    }
+
+    private static bool HandleHistoryNavigation(Event currentEvent, ConsoleContext activeContext)
+    {
+        if (currentEvent == null || currentEvent.type != EventType.KeyDown) return false;
+        if (currentEvent.keyCode != KeyCode.UpArrow && currentEvent.keyCode != KeyCode.DownArrow) return false;
+        if (ConsoleAutocompleteDrawer.IsVisible || _history.Count == 0) return false;
+
+        bool isConsole = ReferenceEquals(activeContext, _consoleContext);
+        bool canEnterFromEmptySearch = !isConsole && string.IsNullOrEmpty(activeContext.GetText());
+        if (!isConsole && !canEnterFromEmptySearch) return false;
+
+        if (currentEvent.keyCode == KeyCode.UpArrow)
+        {
+            if (!_isBrowsingHistory)
+            {
+                _historyDraft = isConsole ? (CommandText ?? "") : "";
+                _historyEnteredFromOverride = canEnterFromEmptySearch;
+                _historyIndex = _history.Count - 1;
+                _isBrowsingHistory = true;
+            }
+            else if (_historyIndex > 0)
+            {
+                _historyIndex--;
+            }
+
+            ApplyHistoryText(_history[_historyIndex], overrideBase: canEnterFromEmptySearch || _historyEnteredFromOverride);
+            currentEvent.Use();
+            return true;
+        }
+
+        // DownArrow only applies while already browsing history.
+        if (!_isBrowsingHistory) return false;
+
+        if (_historyIndex < _history.Count - 1)
+        {
+            _historyIndex++;
+            ApplyHistoryText(_history[_historyIndex], overrideBase: _historyEnteredFromOverride);
+        }
+        else
+        {
+            string draft = _historyDraft;
+            bool exitOverride = _historyEnteredFromOverride && string.IsNullOrEmpty(draft);
+            ResetHistoryNavigation();
+            CommandText = draft;
+            if (exitOverride)
+            {
+                _isCommandModeOverride = false;
+                _currentContext = _baseContext ?? _consoleContext;
+                ActiveContextId = _currentContext.Id;
+            }
+            ConsoleAutocompleteDrawer.Reset();
+            SetTextFieldCursor((_currentContext?.GetText() ?? "").Length);
+        }
+
+        currentEvent.Use();
+        return true;
+    }
+
+    private static void ApplyHistoryText(string text, bool overrideBase)
+    {
+        CommandText = text ?? "";
+        if (overrideBase && !ReferenceEquals(_baseContext, _consoleContext))
+        {
+            _isCommandModeOverride = true;
+        }
+
+        _currentContext = _consoleContext;
+        ActiveContextId = ContextConsole;
+        ConsoleAutocompleteDrawer.Reset();
+        SetTextFieldCursor(CommandText.Length);
     }
 
     private static bool HandleEscape()

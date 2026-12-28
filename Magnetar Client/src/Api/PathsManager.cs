@@ -221,6 +221,16 @@ public static class PathsManager
 
     /// <summary>
     /// Melonloader:
+    /// Game Folder / UserData / Custom_Zombie_Setups.json
+    /// </summary>
+    /// <remarks>
+    /// BepInEx:
+    /// Game Folder / BepInEx / config / Custom_Zombie_Setups.json
+    /// </remarks>
+    public static string SavedSetupZombiePath => Path.Combine(ConfigDir, "Custom_Zombie_Setups.json");
+
+    /// <summary>
+    /// Melonloader:
     /// Game Folder / UserData / Chest_Presets
     /// </summary>
     /// <remarks>

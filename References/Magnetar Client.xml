@@ -125,6 +125,116 @@
             automatically discovered and registered by AddonManager.
             </summary>
         </member>
+        <member name="T:Magnetar_Client.Api.CommandArgParser">
+            <summary>
+            Custom argument parser used by argument <see cref="T:Magnetar_Client.Api.CommandNode"/> instances.
+            Returns true and sets <paramref name="value"/> on success, or returns false with a human-readable <paramref name="error"/>.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Api.CommandNode">
+            <summary>
+            Declarative node in a console command tree (literal keywords and typed arguments).
+            Supports fluent chaining via <see cref="M:Magnetar_Client.Api.CommandNode.Then(Magnetar_Client.Api.CommandNode)"/>, aliases, descriptions, dynamic suggestions, and typed handlers.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.Api.CommandNode.LiteralNodes">
+            <summary>
+            Canonical literal children (excludes duplicate alias entries).
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.Api.CommandNode.ArgNodes">
+            <summary>
+            Ordered argument children evaluated when no literal child matches.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.Api.CommandNode.HasChildren">
+            <summary>
+            Whether this node has any literal or argument children.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.CommandNode.Literal(System.String)">
+            <summary>
+            Creates a literal keyword node (case-insensitive match).
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.CommandNode.Arg``1(System.String,System.Func{``0,System.String},Magnetar_Client.Api.CommandArgParser)">
+            <summary>
+            Creates a typed argument node with culture-invariant default parsing for common primitives and enums.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.CommandNode.Arg(System.String,System.Type,Magnetar_Client.Api.CommandArgParser)">
+            <summary>
+            Creates a typed argument node from a runtime <see cref="T:System.Type"/>.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.CommandNode.Alias(System.String[])">
+            <summary>
+            Registers one or more alternate names for a literal node.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.CommandNode.Describe(System.String)">
+            <summary>
+            Sets a static description displayed on the right side of autocomplete suggestions.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.CommandNode.Describe(System.Func{System.String})">
+            <summary>
+            Sets a dynamic description callback evaluated when building autocomplete suggestions.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.CommandNode.Suggest(System.Func{Magnetar_Client.Api.ConsoleCommandContext,System.Collections.Generic.IEnumerable{Magnetar_Client.Api.ConsoleSuggestion}})">
+            <summary>
+            Supplies dynamic autocomplete suggestions for this argument node (or extra suggestions at this literal).
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.CommandNode.Executes(System.Func{Magnetar_Client.Api.ConsoleCommandContext,System.String})">
+            <summary>
+            Assigns the execution handler invoked when input terminates at this node.
+            Returning a non-empty string logs it as console output; returning null keeps execution silent.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.CommandNode.Then(Magnetar_Client.Api.CommandNode)">
+            <summary>
+            Attaches a child literal or argument node and returns this node for fluent chaining.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.CommandNode.RemoveLiteral(System.String)">
+            <summary>
+            Removes a top-level literal child and any aliases pointing to it.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.CommandNode.TryGetLiteral(System.String,Magnetar_Client.Api.CommandNode@)">
+            <summary>
+            Attempts to resolve a literal child (including aliases) using case-insensitive comparison.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.CommandNode.GetDescription">
+            <summary>
+            Returns the resolved description text (dynamic provider first, falling back to static description).
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.CommandNode.FormatTypeHint">
+            <summary>
+            Formats a placeholder hint for argument nodes without custom suggestions (e.g. "&lt;value: int&gt;").
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.CommandNode.FormatChildrenHint">
+            <summary>
+            Builds a concise usage hint from the node's immediate children.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.CommandNode.TryParseArg(System.String,System.Object@,System.String@)">
+            <summary>
+            Parses a raw token using this argument node's custom or default invariant parser and optional validator.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Api.CustomEntities.ChairLibProvider">
+            <summary>
+            Reflection-based adapter for <c>ChairLib</c> (both <c>ChairLib.MelonLoader</c> and
+            <c>ChairLib.BepInEx</c>). Reads registered plants, zombies, bullets, skin bullets, and
+            fusion recipes from <c>ChairLib.Core</c> without taking a hard assembly reference.
+            </summary>
+        </member>
         <member name="T:Magnetar_Client.Api.CustomEntities.CustomCoreReflectionProvider">
             <summary>
             Reflection-based adapter for modding libraries exposing a <c>CustomCore</c> static registry
@@ -176,6 +286,13 @@
             <summary>
             Merges discovered custom entity names into <paramref name="target"/> without overwriting
             existing non-placeholder entries.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Api.CustomEntities.NativeGameTableProvider">
+            <summary>
+            Discovers custom modded Plants, Zombies, and Bullets directly from the game's native
+            <see cref="T:Il2Cpp.ResourcesManager"/> and <see cref="T:Il2Cpp.PlantDataManager"/> dictionaries.
+            Catches mods that register straight into game tables without going through CustomizeLib/MengxiLib.
             </summary>
         </member>
         <member name="T:Magnetar_Client.Api.ModifierOp">
@@ -506,6 +623,82 @@
         <member name="M:Magnetar_Client.Api.IScaleAware.OnGUIScaleChanged(System.Single)">
             <summary>
             Runs after the GUI Scale is changed.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Api.ConsoleSuggestion">
+            <summary>
+            Represents a single autocomplete entry displayed above the console bar.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.Api.ConsoleSuggestion.InsertText">
+            <summary>
+            Full command text placed into the console input when accepted (including prefix).
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.Api.ConsoleSuggestion.DisplayText">
+            <summary>
+            Primary label rendered on the left side of the suggestion row.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.Api.ConsoleSuggestion.Description">
+            <summary>
+            Optional dim usage or description rendered on the right side of the row.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.Api.ConsoleSuggestion.IsInsertable">
+            <summary>
+            False for display-only placeholder hints (such as &lt;value: int&gt;) that should not overwrite input when accepted.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Api.ConsoleCommandContext">
+            <summary>
+            Parsed execution and completion state passed to <see cref="T:Magnetar_Client.Api.CommandNode"/> handlers and suggestion providers.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.Api.ConsoleCommandContext.BasePath">
+            <summary>
+            Completed prefix and tokens up to (not including) <see cref="P:Magnetar_Client.Api.ConsoleCommandContext.CurrentArg"/>.
+            Useful for suggestion providers building <see cref="P:Magnetar_Client.Api.ConsoleSuggestion.InsertText"/>.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.Api.ConsoleCommandContext.Args">
+            <summary>
+            Raw tokens following the prefix.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.Api.ConsoleCommandContext.ActiveArgIndex">
+            <summary>
+            Index of the token currently being typed when requesting completions.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.Api.ConsoleCommandContext.CurrentArg">
+            <summary>
+            Text of the argument currently being typed (empty when <see cref="P:Magnetar_Client.Api.ConsoleCommandContext.HasTrailingSpace"/> is true).
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.ConsoleCommandContext.Get``1(System.String,``0)">
+            <summary>
+            Returns the parsed argument value stored under <paramref name="name"/>, or <paramref name="defaultValue"/> if absent.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.ConsoleCommandContext.TryGet``1(System.String,``0@)">
+            <summary>
+            Attempts to retrieve a parsed argument value stored under <paramref name="name"/>.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Api.ConsoleCommandContext.Has(System.String)">
+            <summary>
+            Checks whether a parsed argument value exists for <paramref name="name"/>.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Api.IConsoleCommand">
+            <summary>
+            Contract for tree-based commands registered under a console prefix (e.g. '/' or '.').
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Api.ConsolePrefixHandler">
+            <summary>
+            Optional dynamic handler for a registered prefix when no <see cref="T:Magnetar_Client.Api.CommandNode"/> branch matches.
             </summary>
         </member>
         <member name="T:Magnetar_Client.Api.AddonInfo">
@@ -952,6 +1145,11 @@
             The key used to open the Menu (default Right-shift)
             </summary>
         </member>
+        <member name="P:Magnetar_Client.ClientConfig.ShowHiddenModules">
+            <summary>
+            Whether the Hidden module category is visible in the GUI.
+            </summary>
+        </member>
         <member name="F:Magnetar_Client.ClientConfig.showgui">
             <summary>
             True if the menu is open.
@@ -1022,15 +1220,24 @@
             API to create new preference entries at runtime.
             </summary>
         </member>
-        <member name="T:Magnetar_Client.ConsoleCommands.ModuleCommand">
+        <member name="T:Magnetar_Client.ConsoleCommands.Client.ClientConfigCommand">
             <summary>
-            Enables, disables, or toggles modules using ".module" or ".m".
-            Format: .m [module_name] on/off/toggle
+            Manages global client configuration actions using ".client-config".
             </summary>
         </member>
-        <member name="T:Magnetar_Client.ConsoleCommands.SaveCommand">
+        <member name="T:Magnetar_Client.ConsoleCommands.Client.ClientProfileCommand">
             <summary>
-            Saves the current client configuration to disk immediately.
+            Manages client profiles and saving using ".client-profile".
+            Format:
+            - .client-profile save [delay=0] [force=true]
+            - .client-profile switch {name}
+            - .client-profile create {name}
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.ConsoleCommands.Client.ModuleCommand">
+            <summary>
+            Enables, disables, or toggles modules using ".m".
+            Format: .m [module_name] on/off/toggle
             </summary>
         </member>
         <member name="T:Magnetar_Client.Core.Main">
@@ -1098,57 +1305,42 @@
             Renders the scrollable autocomplete suggestion list directly above the console bar.
             </summary>
         </member>
+        <member name="T:Magnetar_Client.Core.ConsoleManager_.ConsoleOutputKind">
+            <summary>
+            Classifies entries emitted by <see cref="E:Magnetar_Client.Core.ConsoleManager_.ConsoleCommandRegistry.OnCommandFeedback"/>.
+            </summary>
+        </member>
         <member name="T:Magnetar_Client.Core.ConsoleManager_.ConsoleCommandRegistry">
             <summary>
-            Manages console prefixes, command registration, quoted-argument parsing,
-            prefix-first/substring autocomplete matching, and command dispatch.
+            Manages per-prefix <see cref="T:Magnetar_Client.Api.CommandNode"/> trees, quoted-argument tokenization,
+            prefix-first/substring autocomplete matching, and typed command dispatch.
             </summary>
         </member>
-        <member name="T:Magnetar_Client.Core.ConsoleManager_.ConsoleSuggestion">
+        <member name="P:Magnetar_Client.Core.ConsoleManager_.ConsoleCommandRegistry.DisableExternalLog">
             <summary>
-            Represents a single autocomplete entry displayed above the console bar.
+            When true, command feedback is not forwarded to the MelonLoader/BepInEx console logger.
             </summary>
         </member>
-        <member name="P:Magnetar_Client.Core.ConsoleManager_.ConsoleSuggestion.InsertText">
+        <member name="E:Magnetar_Client.Core.ConsoleManager_.ConsoleCommandRegistry.OnCommandOutput">
             <summary>
-            Full command text placed into the console input when accepted (including prefix).
+            Raised whenever command execution produces a user-facing result or error message.
             </summary>
         </member>
-        <member name="P:Magnetar_Client.Core.ConsoleManager_.ConsoleSuggestion.DisplayText">
+        <member name="E:Magnetar_Client.Core.ConsoleManager_.ConsoleCommandRegistry.OnCommandFeedback">
             <summary>
-            Primary label rendered on the left side of the suggestion row.
+            Raised for echoed commands, normal outputs, and warnings/errors in execution order.
             </summary>
         </member>
-        <member name="P:Magnetar_Client.Core.ConsoleManager_.ConsoleSuggestion.Description">
+        <member name="T:Magnetar_Client.Core.ConsoleManager_.ConsoleHistoryStore">
             <summary>
-            Optional dim usage or description rendered on the right side of the row.
+            Shared in-memory command history shared between the bottom console bar and floating console window.
             </summary>
         </member>
-        <member name="T:Magnetar_Client.Core.ConsoleManager_.ConsoleCommandContext">
+        <member name="T:Magnetar_Client.Core.ConsoleManager_.ConsoleWindow">
             <summary>
-            Parsed state passed to console commands and completion providers.
-            </summary>
-        </member>
-        <member name="P:Magnetar_Client.Core.ConsoleManager_.ConsoleCommandContext.ActiveArgIndex">
-            <summary>
-            Index into <see cref="P:Magnetar_Client.Core.ConsoleManager_.ConsoleCommandContext.Args"/> that the user is currently typing when requesting completions,
-            or <see cref="P:Magnetar_Client.Core.ConsoleManager_.ConsoleCommandContext.Args"/>.Length if <see cref="P:Magnetar_Client.Core.ConsoleManager_.ConsoleCommandContext.HasTrailingSpace"/> is true.
-            </summary>
-        </member>
-        <member name="P:Magnetar_Client.Core.ConsoleManager_.ConsoleCommandContext.CurrentArg">
-            <summary>
-            Text of the argument currently being typed (empty when <see cref="P:Magnetar_Client.Core.ConsoleManager_.ConsoleCommandContext.HasTrailingSpace"/> is true).
-            </summary>
-        </member>
-        <member name="T:Magnetar_Client.Core.ConsoleManager_.IConsoleCommand">
-            <summary>
-            Contract for commands registered under a console prefix (e.g. '/' or '.').
-            </summary>
-        </member>
-        <member name="T:Magnetar_Client.Core.ConsoleManager_.ConsolePrefixHandler">
-            <summary>
-            Optional dynamic handler for a registered prefix when no explicit <see cref="T:Magnetar_Client.Core.ConsoleManager_.IConsoleCommand"/> matches.
-            Useful for data-driven namespaces such as '.' module commands.
+            Dedicated floating, draggable, resizable console window with Minecraft-style feedback history,
+            independent command input, shared command history navigation, autocomplete, and scoped ".console clear".
+            Displays everywhere regardless of whether the main Magnetar menu is open.
             </summary>
         </member>
         <member name="T:Magnetar_Client.Core.CustomWindowManager">
@@ -1240,6 +1432,11 @@
         <member name="M:Magnetar_Client.Core.ModuleManager.TryGetSettingsWindowRect(Magnetar_Client.Modules.Module,UnityEngine.Rect@)">
             <summary>
             Attempts to retrieve the current screen-space rectangle of the settings window for <paramref name="mod"/>.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Core.ModuleManager.ResetModule(Magnetar_Client.Modules.Module)">
+            <summary>
+            Disables and resets a single module, its keybind, hold mode, settings, and custom windows to defaults.
             </summary>
         </member>
         <member name="M:Magnetar_Client.Core.ModuleManager_.ModuleTranslationHandler.SaveModuleTranslations(Magnetar_Client.Modules.Module,System.String)">
@@ -2269,6 +2466,16 @@
         <member name="P:Magnetar_Client.UI.LockUI.BlockCanvas">
             <summary>
             Disables Canvas Click detection
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.LockUI.ForceSetClickCursor">
+            <summary>
+            Applies the game's click cursor even when <see cref="P:Magnetar_Client.UI.LockUI.LockCursorTextureToDefault"/> is active.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.LockUI.ResetCursorToDefault">
+            <summary>
+            Restores the game's default cursor.
             </summary>
         </member>
         <member name="T:Magnetar_Client.UI.ResourceManager">
@@ -5659,6 +5866,11 @@
         <member name="P:Magnetar_Client.Utils.Magnetar_Logger.GUILogger">
             <summary>
             Logger for the core GUI
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.Utils.Magnetar_Logger.ConsoleLogger">
+            <summary>
+            Logger for console command feedback
             </summary>
         </member>
         <member name="T:Magnetar_Client.Utils.HarmonyManager">

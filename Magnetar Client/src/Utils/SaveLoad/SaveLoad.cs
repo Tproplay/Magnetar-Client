@@ -22,6 +22,7 @@ public static class SaveLoad
 
 #pragma warning disable CS1591 // Missing XML comment for publicly visible type or member
     public static float MinTimeBetweenSaves { get; set; } = 120f;
+    public static bool AutoSaveEnabled { get; set; } = true;
 #pragma warning restore CS1591 // Missing XML comment for publicly visible type or member
 
     #region Handler Registration API
@@ -82,6 +83,8 @@ public static class SaveLoad
     {
         if (!force)
         {
+            if (!AutoSaveEnabled) return;
+
             if (_lastSavedTime == 0f)
             {
                 _lastSavedTime = Time.realtimeSinceStartup;

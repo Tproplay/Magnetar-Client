@@ -29,7 +29,10 @@ public sealed class ModuleCommand : IConsoleCommand
                     .Executes(ctx => SetModuleState(ctx.Get<string>("module"), "off")))
                 .Then(CommandNode.Literal("toggle")
                     .Describe("toggle module")
-                    .Executes(ctx => SetModuleState(ctx.Get<string>("module"), "toggle"))));
+                    .Executes(ctx => SetModuleState(ctx.Get<string>("module"), "toggle")))
+                .Then(CommandNode.Literal("resetall")
+                    .Describe("reset module and settings to defaults")
+                    .Executes(ctx => ResetSingleModule(ctx.Get<string>("module")))));
     }
 
     private static string SetModuleState(string moduleArg, string action)
@@ -58,6 +61,16 @@ public sealed class ModuleCommand : IConsoleCommand
             default:
                 return $"invalid action '{action}'.";
         }
+    }
+
+    private static string ResetSingleModule(string moduleArg)
+    {
+        Module target = FindModule(moduleArg);
+        if (target == null)
+            return $"unknown module: {moduleArg}";
+
+        ModuleManager.ResetModule(target);
+        return $"{ToSlug(target.Name)} -> reset to defaults";
     }
 
     private static IEnumerable<ConsoleSuggestion> GetModuleSuggestions(ConsoleCommandContext context)

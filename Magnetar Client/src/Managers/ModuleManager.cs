@@ -332,39 +332,46 @@ public static class ModuleManager
 
         foreach (var mod in Modules)
         {
-            if (mod == null) continue;
+            ResetModule(mod);
+        }
+    }
 
-            if (mod.Active)
+    /// <summary>
+    /// Disables and resets a single module, its keybind, hold mode, settings, and custom windows to defaults.
+    /// </summary>
+    public static void ResetModule(Modules.Module mod)
+    {
+        if (mod == null) return;
+
+        if (mod.Active)
+        {
+            mod.Active = false;
+            try { mod.OnDisable(); } catch { }
+        }
+
+        mod.KeyBind?.Reset();
+        mod.HoldMode = mod.DefaultHoldMode;
+        if (mod.Active != mod.DefaultActive)
+        {
+            if (ModuleFilterRegistry.IsAllowed(mod))
             {
-                mod.Active = false;
-                try { mod.OnDisable(); } catch { }
-
+                mod.Toggle();
             }
+        }
 
-            mod.KeyBind?.Reset();
-            mod.HoldMode = mod.DefaultHoldMode;
-            if (mod.Active != mod.DefaultActive)
+        if (mod.Settings != null)
+        {
+            foreach (var setting in mod.Settings)
             {
-                if (ModuleFilterRegistry.IsAllowed(mod))
-                {
-                    mod.Toggle();
-                }
+                try { setting?.Reset(); } catch { }
             }
+        }
 
-            if (mod.Settings != null)
+        if (mod.CustomWindows != null)
+        {
+            foreach (var window in mod.CustomWindows)
             {
-                foreach (var setting in mod.Settings)
-                {
-                    try { setting?.Reset(); } catch { }
-                }
-            }
-
-            if (mod.CustomWindows != null)
-            {
-                foreach (var window in mod.CustomWindows)
-                {
-                    try { window?.ResetSettings(); } catch { }
-                }
+                try { window?.ResetSettings(); } catch { }
             }
         }
     }

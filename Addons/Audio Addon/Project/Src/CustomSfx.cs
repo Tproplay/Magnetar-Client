@@ -46,12 +46,19 @@ public class CustomSfx : Module
         SfxOverride = new SectionSetting("SFX Overrides", (index) =>
         {
             var audios = GetSfxOptions();
-            var enabledSetting = new BoolSetting("Enabled", true);
+            var enabledSetting = new BoolSetting("Enabled", true)
+            {
+                Tooltip = "Enable or disable this sound effect override."
+            };
             var soundSetting = new SingleSelectSetting("Sound", typeof(SoundType))
             {
-                CustomNames = TranslateEnum(typeof(SoundType))
+                CustomNames = TranslateEnum(typeof(SoundType)),
+                Tooltip = "Select the in-game sound effect to replace."
             };
-            var replacementSetting = new SingleSelectSetting<string>("Replacement", audios, GetSfxOptionDisplayName);
+            var replacementSetting = new SingleSelectSetting<string>("Replacement", audios, GetSfxOptionDisplayName)
+            {
+                Tooltip = "Select the custom audio clip to play instead."
+            };
 
             enabledSetting.OnValueChanged = (_) => ApplyAllOverridesAsync();
             soundSetting.OnSelectionChanged = (_) =>
@@ -83,6 +90,7 @@ public class CustomSfx : Module
             };
         }, defaultSections: 0);
 
+        SfxOverride.Tooltip = "Configure custom sound effect overrides for in-game sounds.";
         SfxOverride.OnSectionsChanged = () =>
         {
             UpdateSectionTitles();

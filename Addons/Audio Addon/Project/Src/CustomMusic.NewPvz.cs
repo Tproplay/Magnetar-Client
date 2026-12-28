@@ -47,6 +47,7 @@ public partial class CustomMusic
             var setting = new SingleSelectSetting($"PU: {trackName}", _optionsDict, defaultIndex)
             {
                 AllowNone = false,
+                Tooltip = $"Select the replacement music track for Parallel Universe {trackName}.",
                 OnSelectionChanged = (newVal) =>
                 {
                     ApplyPuTrackOverride(track, newVal);

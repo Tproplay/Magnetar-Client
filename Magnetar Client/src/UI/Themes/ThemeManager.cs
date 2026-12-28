@@ -48,6 +48,15 @@ public static class ThemeManager
     public static Color ScreenSpaceBgNormal => ThemeData.ScreenSpaceBgNormal;
     public static Color ScreenSpaceBgHover => ThemeData.ScreenSpaceBgHover;
     public static Color ScreenSpaceBorderColor => ThemeData.ScreenSpaceBorderColor;
+    public static Color ConsoleWindowBg => ThemeData.ConsoleWindowBg;
+    public static Color ConsoleTitleBg => ThemeData.ConsoleTitleBg;
+    public static Color ConsoleTitleText => ThemeData.ConsoleTitleText;
+    public static Color ConsoleInputBg => ThemeData.ConsoleInputBg;
+    public static Color ConsoleInputText => ThemeData.ConsoleInputText;
+    public static Color ConsoleBorderColor => ThemeData.ConsoleBorderColor;
+    public static Color ConsoleCommandText => ThemeData.ConsoleCommandText;
+    public static Color ConsoleOutputText => ThemeData.ConsoleOutputText;
+    public static Color ConsoleWarningText => ThemeData.ConsoleWarningText;
 
     public static Dictionary<string, ThemeDefinition> LoadedThemes => ThemeData.LoadedThemes;
     public static ThemeDefinition InternalDefaultTheme => ThemeData.InternalDefaultTheme;
@@ -97,6 +106,11 @@ public static class ThemeManager
     public static GUIStyle MultiSelectCountTextStyle { get; private set; }
     public static GUIStyle TooltipStyle { get; private set; }
     public static GUIStyle TooltipBorderStyle { get; private set; }
+    public static GUIStyle ConsoleWindowStyle { get; private set; }
+    public static GUIStyle ConsoleTitleBarStyle { get; private set; }
+    public static GUIStyle ConsoleInputStyle { get; private set; }
+    public static GUIStyle ConsoleLogStyle { get; private set; }
+    public static GUIStyle ConsoleBorderStyle { get; private set; }
     
     #endregion
 
@@ -138,6 +152,8 @@ public static class ThemeManager
     private const int TooltipFontSize = 12;
     private const int TooltipPaddingLR = 8;
     private const int TooltipPaddingTB = 5;
+    private const int ConsoleTitleFontSize = 13;
+    private const int ConsoleLogFontSize = 12;
     #endregion
 
     private static float _lastScale = -1f;
@@ -436,6 +452,56 @@ public static class ThemeManager
         ThemeData.ScreenSpaceBgHover = ssBg.hover;
         ThemeData.ScreenSpaceBorderColor = ssBorder;
 
+        // 13. Console Window
+        var dc = d.Console;
+        var tc = theme.Console;
+        Color consoleWinBg = ThemeData.ParseColor(tc?.WindowBackground ?? theme.SettingsWindow?.WindowBackground, dc.WindowBackground);
+        Color consoleTitleBg = ThemeData.ParseColor(tc?.TitleBarBackground ?? theme.CategoryHeader?.BackgroundColor?.Normal, dc.TitleBarBackground);
+        Color consoleTitleText = ThemeData.ParseColor(tc?.TitleBarText ?? theme.CategoryHeader?.Text?.Normal, dc.TitleBarText);
+        Color consoleInputBg = ThemeData.ParseColor(tc?.InputBackground ?? theme.SettingOff?.BackgroundColor?.Normal, dc.InputBackground);
+        Color consoleInputText = ThemeData.ParseColor(tc?.InputText ?? theme.Typography?.Text, dc.InputText);
+        Color consoleBorder = ThemeData.ParseColor(tc?.BorderColor ?? theme.CategoryModuleOn?.BackgroundColor?.Normal, dc.BorderColor);
+        Color consoleCmdText = ThemeData.ParseColor(tc?.CommandText ?? theme.Typography?.RichText, dc.CommandText);
+        Color consoleOutText = ThemeData.ParseColor(tc?.OutputText ?? theme.Typography?.Text, dc.OutputText);
+        Color consoleWarnText = ThemeData.ParseColor(tc?.WarningText ?? theme.ListRemoveButton?.Text?.Normal, dc.WarningText);
+
+        ThemeData.ConsoleWindowBg = consoleWinBg;
+        ThemeData.ConsoleTitleBg = consoleTitleBg;
+        ThemeData.ConsoleTitleText = consoleTitleText;
+        ThemeData.ConsoleInputBg = consoleInputBg;
+        ThemeData.ConsoleInputText = consoleInputText;
+        ThemeData.ConsoleBorderColor = consoleBorder;
+        ThemeData.ConsoleCommandText = consoleCmdText;
+        ThemeData.ConsoleOutputText = consoleOutText;
+        ThemeData.ConsoleWarningText = consoleWarnText;
+
+        Texture2D consoleWinTex = ThemeData.GetTex(consoleWinBg);
+        Texture2D consoleTitleTex = ThemeData.GetTex(consoleTitleBg);
+        Texture2D consoleInputTex = ThemeData.GetTex(consoleInputBg);
+        Texture2D consoleBorderTex = ThemeData.GetTex(consoleBorder);
+
+        ConsoleWindowStyle.normal.background = consoleWinTex;
+        ConsoleWindowStyle.hover.background = consoleWinTex;
+        ConsoleWindowStyle.active.background = consoleWinTex;
+        ConsoleWindowStyle.focused.background = consoleWinTex;
+        ConsoleWindowStyle.onNormal.background = consoleWinTex;
+        ConsoleWindowStyle.onHover.background = consoleWinTex;
+        ConsoleWindowStyle.onActive.background = consoleWinTex;
+        ConsoleWindowStyle.onFocused.background = consoleWinTex;
+
+        ConsoleTitleBarStyle.normal.background = consoleTitleTex;
+        ConsoleTitleBarStyle.normal.textColor = consoleTitleText;
+        ConsoleTitleBarStyle.hover.background = consoleTitleTex;
+        ConsoleTitleBarStyle.hover.textColor = consoleTitleText;
+
+        ConsoleInputStyle.normal.background = consoleInputTex;
+        ConsoleInputStyle.normal.textColor = consoleInputText;
+        ConsoleInputStyle.focused.background = consoleInputTex;
+        ConsoleInputStyle.focused.textColor = consoleInputText;
+
+        ConsoleLogStyle.normal.textColor = consoleOutText;
+        ConsoleBorderStyle.normal.background = consoleBorderTex;
+
         // Update Runtime Colors on ThemeData
         var catModOffBg = ThemeData.ResolveState(theme.CategoryModuleOff?.BackgroundColor, d.CategoryModuleOff.BackgroundColor);
         var catModOnBg = ThemeData.ResolveState(theme.CategoryModuleOn?.BackgroundColor, d.CategoryModuleOn.BackgroundColor);
@@ -527,6 +593,12 @@ public static class ThemeManager
         MultiSelectCountTextStyle = new GUIStyle { alignment = TextAnchor.MiddleCenter, wordWrap = false, clipping = TextClipping.Clip };
         TooltipStyle = new GUIStyle { wordWrap = true, alignment = TextAnchor.UpperLeft, richText = true };
         TooltipBorderStyle = new GUIStyle();
+
+        ConsoleWindowStyle = new GUIStyle();
+        ConsoleTitleBarStyle = new GUIStyle { alignment = TextAnchor.MiddleLeft, fontStyle = FontStyle.Bold, clipping = TextClipping.Clip };
+        ConsoleInputStyle = new GUIStyle { alignment = TextAnchor.MiddleLeft, wordWrap = false, clipping = TextClipping.Clip };
+        ConsoleLogStyle = new GUIStyle { alignment = TextAnchor.UpperLeft, wordWrap = true, richText = false, clipping = TextClipping.Clip };
+        ConsoleBorderStyle = new GUIStyle();
     }
 
     public static void Rescale()
@@ -624,6 +696,14 @@ public static class ThemeManager
         // Tooltip
         TooltipStyle.fontSize = S(TooltipFontSize);
         SetOffset(TooltipStyle.padding, S(TooltipPaddingLR), S(TooltipPaddingLR), S(TooltipPaddingTB), S(TooltipPaddingTB));
+
+        // Console Window
+        ConsoleTitleBarStyle.fontSize = S(ConsoleTitleFontSize);
+        SetOffset(ConsoleTitleBarStyle.padding, S(8), S(8), 0, 0);
+        ConsoleInputStyle.fontSize = S(ConsoleLogFontSize);
+        SetOffset(ConsoleInputStyle.padding, S(6), S(6), 0, 0);
+        ConsoleLogStyle.fontSize = S(ConsoleLogFontSize);
+        SetOffset(ConsoleLogStyle.padding, 0, 0, 0, 0);
     }
 
     private class ThemeService : IWarmUp

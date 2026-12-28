@@ -20,6 +20,7 @@ public static class ConsoleAutocompleteDrawer
 
     private static List<ConsoleSuggestion> _suggestions = new();
     private static string _lastQuery;
+    private static CommandNode _lastExtraRoot;
     private static float _scrollY;
     private static Action<ConsoleSuggestion> _onAccept;
     private static bool _scrollbarDragging;
@@ -45,7 +46,7 @@ public static class ConsoleAutocompleteDrawer
         PopupRect = Rect.zero;
     }
 
-    public static void UpdateSuggestions(string query, bool active)
+    public static void UpdateSuggestions(string query, bool active, char extraPrefix = '\0', CommandNode extraRoot = null)
     {
         if (!active || !ConsoleCommandRegistry.StartsWithPrefix(query))
         {
@@ -56,10 +57,11 @@ public static class ConsoleAutocompleteDrawer
             return;
         }
 
-        if (query != _lastQuery)
+        if (query != _lastQuery || !ReferenceEquals(extraRoot, _lastExtraRoot))
         {
             _lastQuery = query;
-            _suggestions = ConsoleCommandRegistry.GetSuggestions(query);
+            _lastExtraRoot = extraRoot;
+            _suggestions = ConsoleCommandRegistry.GetSuggestions(query, extraPrefix, extraRoot);
             _scrollY = 0f;
             SelectedIndex = _suggestions.Count > 0 ? 0 : -1;
         }

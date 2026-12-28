@@ -126,6 +126,18 @@ public static class HoneycombTheme
         {
             BackgroundColor = new ColorState("#D4A44B30", "#E0B56250"),
             BorderColor = "#D4A44BD8"
+        },
+        Console = new ConsoleTheme
+        {
+            WindowBackground = "#120E08E6",
+            TitleBarBackground = "#1C160CF2",
+            TitleBarText = "#E8DFCCFF",
+            InputBackground = "#0E0B06F2",
+            InputText = "#E8DFCCFF",
+            BorderColor = "#D4A44BCC",
+            CommandText = "#E0BA70FF",
+            OutputText = "#E8DFCCFF",
+            WarningText = "#E08A82FF"
         }
     };
 }

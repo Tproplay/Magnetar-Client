@@ -169,6 +169,37 @@ public class ScreenSpaceTheme
 }
 
 [Serializable]
+public class ConsoleTheme
+{
+    [JsonProperty("window background", NullValueHandling = NullValueHandling.Ignore)]
+    public string WindowBackground { get; set; }
+
+    [JsonProperty("title bar background", NullValueHandling = NullValueHandling.Ignore)]
+    public string TitleBarBackground { get; set; }
+
+    [JsonProperty("title bar text", NullValueHandling = NullValueHandling.Ignore)]
+    public string TitleBarText { get; set; }
+
+    [JsonProperty("input background", NullValueHandling = NullValueHandling.Ignore)]
+    public string InputBackground { get; set; }
+
+    [JsonProperty("input text", NullValueHandling = NullValueHandling.Ignore)]
+    public string InputText { get; set; }
+
+    [JsonProperty("border color", NullValueHandling = NullValueHandling.Ignore)]
+    public string BorderColor { get; set; }
+
+    [JsonProperty("command text", NullValueHandling = NullValueHandling.Ignore)]
+    public string CommandText { get; set; }
+
+    [JsonProperty("output text", NullValueHandling = NullValueHandling.Ignore)]
+    public string OutputText { get; set; }
+
+    [JsonProperty("warning text", NullValueHandling = NullValueHandling.Ignore)]
+    public string WarningText { get; set; }
+}
+
+[Serializable]
 public class SectionSettingTheme
 {
     [JsonProperty("group header", NullValueHandling = NullValueHandling.Ignore)]
@@ -261,6 +292,9 @@ public class ThemeDefinition
 
     [JsonProperty("ScreenSpace", NullValueHandling = NullValueHandling.Ignore)]
     public ScreenSpaceTheme ScreenSpace { get; set; }
+
+    [JsonProperty("Console", NullValueHandling = NullValueHandling.Ignore)]
+    public ConsoleTheme Console { get; set; }
 }
 #endregion
 
@@ -288,6 +322,17 @@ public static class ThemeData
     public static Color ScreenSpaceBgNormal { get; set; }
     public static Color ScreenSpaceBgHover { get; set; }
     public static Color ScreenSpaceBorderColor { get; set; }
+
+    // Console Window Colors
+    public static Color ConsoleWindowBg { get; set; }
+    public static Color ConsoleTitleBg { get; set; }
+    public static Color ConsoleTitleText { get; set; }
+    public static Color ConsoleInputBg { get; set; }
+    public static Color ConsoleInputText { get; set; }
+    public static Color ConsoleBorderColor { get; set; }
+    public static Color ConsoleCommandText { get; set; }
+    public static Color ConsoleOutputText { get; set; }
+    public static Color ConsoleWarningText { get; set; }
 
     // --- Built-in Themes (defined in Themes/Built-in/) ---
     public static ThemeDefinition InternalDefaultTheme => MagnetarDefaultTheme.Definition;

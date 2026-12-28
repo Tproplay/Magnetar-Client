@@ -126,6 +126,18 @@ public static class MeteorPurpleTheme
         {
             BackgroundColor = new ColorState("#8B0FFF38", "#8B0FFF60"),
             BorderColor = "#8B0FFFF0"
+        },
+        Console = new ConsoleTheme
+        {
+            WindowBackground = "#0E0A14E6",
+            TitleBarBackground = "#1A1026F2",
+            TitleBarText = "#E6EDF3FF",
+            InputBackground = "#0A070EF2",
+            InputText = "#E6EDF3FF",
+            BorderColor = "#8B0FFFCC",
+            CommandText = "#C084FCFF",
+            OutputText = "#E6EDF3FF",
+            WarningText = "#FF77BCFF"
         }
     };
 }

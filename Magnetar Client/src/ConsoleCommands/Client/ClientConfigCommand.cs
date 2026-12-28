@@ -1,5 +1,6 @@
 using Magnetar_Client.Api;
 using Magnetar_Client.Core;
+using Magnetar_Client.Core.ConsoleManager_;
 using Magnetar_Client.Utils;
 using static Magnetar_Client.Utils.Magnetar_Logger;
 
@@ -33,7 +34,16 @@ public sealed class ClientConfigCommand : IConsoleCommand
                     .Executes(_ => SetAutoSave(true)))
                 .Then(CommandNode.Literal("off")
                     .Describe("disable automatic saves")
-                    .Executes(_ => SetAutoSave(false))));
+                    .Executes(_ => SetAutoSave(false))))
+            .Then(CommandNode.Literal("consolewindow")
+                .Describe(() => $"console window: {(ConsoleWindow.IsOpen ? "on" : "off")}")
+                .Executes(_ => $"console window is {(ConsoleWindow.IsOpen ? "on" : "off")}.")
+                .Then(CommandNode.Literal("on")
+                    .Describe("show floating console window")
+                    .Executes(_ => SetConsoleWindow(true)))
+                .Then(CommandNode.Literal("off")
+                    .Describe("hide floating console window")
+                    .Executes(_ => SetConsoleWindow(false))));
     }
 
     private static string DisableAllModules()
@@ -89,5 +99,11 @@ public sealed class ClientConfigCommand : IConsoleCommand
     {
         SaveLoad.AutoSaveEnabled = enabled;
         return $"autosave -> {(enabled ? "on" : "off")}";
+    }
+
+    private static string SetConsoleWindow(bool enabled)
+    {
+        ConsoleWindow.SetOpen(enabled);
+        return $"console window -> {(enabled ? "on" : "off")}";
     }
 }

@@ -126,6 +126,18 @@ public static class MagnetarDefaultTheme
         {
             BackgroundColor = new ColorState("#FF3D3D38", "#FF3D3D60"),
             BorderColor = "#FF3D3DF0"
+        },
+        Console = new ConsoleTheme
+        {
+            WindowBackground = "#121212E6",
+            TitleBarBackground = "#1E1E1EF2",
+            TitleBarText = "#FFFFFFFF",
+            InputBackground = "#0C0C0CF2",
+            InputText = "#FFFFFFFF",
+            BorderColor = "#FF3D3DCC",
+            CommandText = "#9FD3FFFF",
+            OutputText = "#E6E6E6FF",
+            WarningText = "#FF7878FF"
         }
     };
 }

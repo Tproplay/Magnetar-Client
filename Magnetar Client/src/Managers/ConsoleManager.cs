@@ -23,7 +23,7 @@ namespace Magnetar_Client.Core;
 public static class ConsoleManager
 {
     public const int WindowId = 999;
-    public const int MaxHistoryCount = 50;
+    public const int MaxHistoryCount = ConsoleHistoryStore.MaxHistoryCount;
 
     public const string ContextConsole = "Console";
     public const string ContextModuleSearch = "ModuleSearch";
@@ -64,7 +64,6 @@ public static class ConsoleManager
     private static bool _wasFocused;
     private static bool _requestFocus;
     private static bool _isCommandModeOverride;
-    private static readonly List<string> _history = new();
     private static int _historyIndex = -1;
     private static bool _isBrowsingHistory;
     private static string _historyDraft = "";
@@ -88,6 +87,7 @@ public static class ConsoleManager
         _initialized = true;
 
         ConsoleCommandRegistry.InitializeDefaults();
+        ConsoleWindow.Initialize();
 
         _consoleContext = new ConsoleContext
         {
@@ -171,18 +171,21 @@ public static class ConsoleManager
     public static void RegisterPrefix(char prefix, string name, ConsolePrefixHandler handler = null)
     {
         ConsoleCommandRegistry.InitializeDefaults();
+        ConsoleWindow.Initialize();
         ConsoleCommandRegistry.RegisterPrefix(prefix, name, handler);
     }
 
     public static void RegisterCommand(IConsoleCommand command)
     {
         ConsoleCommandRegistry.InitializeDefaults();
+        ConsoleWindow.Initialize();
         ConsoleCommandRegistry.RegisterCommand(command);
     }
 
     public static void RegisterCommand(char prefix, CommandNode node)
     {
         ConsoleCommandRegistry.InitializeDefaults();
+        ConsoleWindow.Initialize();
         ConsoleCommandRegistry.RegisterNode(prefix, node);
     }
 
@@ -194,6 +197,7 @@ public static class ConsoleManager
     public static bool ExecuteCommand(string rawCommand)
     {
         ConsoleCommandRegistry.InitializeDefaults();
+        ConsoleWindow.Initialize();
         return ConsoleCommandRegistry.Execute(rawCommand);
     }
 
@@ -229,6 +233,9 @@ public static class ConsoleManager
         if (!_initialized) Initialize();
         if (currentEvent == null) return;
 
+        // Floating console window renders everywhere (menu open or closed).
+        ConsoleWindow.Render(currentEvent);
+
         bool isMenuOpen = AnimationHandler.ShouldRenderGUI;
         if (!isMenuOpen && !AllowWhenMenuClosed)
         {
@@ -242,6 +249,18 @@ public static class ConsoleManager
 
         ConsoleContext baseContext = ResolveBaseContext(isMenuOpen);
         _baseContext = baseContext;
+
+        // While the floating console window is open, the bottom bar stays strictly for
+        // Module/MultiSelect search so there aren't two competing command inputs.
+        if (ConsoleWindow.IsOpen && ReferenceEquals(baseContext, _consoleContext))
+        {
+            if (IsOpen || AnimProgress > 0f)
+            {
+                Close();
+                AnimProgress = 0f;
+            }
+            return;
+        }
 
         if (_isCommandModeOverride && string.IsNullOrEmpty(CommandText))
         {
@@ -267,11 +286,14 @@ public static class ConsoleManager
         bool keepOpenOnAndroid = IsAlwaysOpenHere(baseContext);
 
         // Update autocomplete suggestions based on the current active text.
-        // Suppress autocomplete while actively scrolling through history so repeated Up/Down
-        // presses always step through past commands instead of being captured by the popup.
-        string currentTextForAutocomplete = activeContext.GetText() ?? "";
-        bool showAutocomplete = IsOpen && !_isBrowsingHistory && ConsoleCommandRegistry.StartsWithPrefix(currentTextForAutocomplete);
-        ConsoleAutocompleteDrawer.UpdateSuggestions(currentTextForAutocomplete, showAutocomplete);
+        // Suppress autocomplete while actively scrolling through history or while the floating
+        // console window owns keyboard focus.
+        if (!ConsoleWindow.IsInputFocused)
+        {
+            string currentTextForAutocomplete = activeContext.GetText() ?? "";
+            bool showAutocomplete = IsOpen && !_isBrowsingHistory && ConsoleCommandRegistry.StartsWithPrefix(currentTextForAutocomplete);
+            ConsoleAutocompleteDrawer.UpdateSuggestions(currentTextForAutocomplete, showAutocomplete);
+        }
 
         if (IsOpen && ActiveTextFieldId == fieldId &&
             (ConsoleAutocompleteDrawer.HandleNavigationEvent(currentEvent, ApplySuggestion) ||
@@ -340,7 +362,10 @@ public static class ConsoleManager
 
         if (AnimProgress <= 0.01f)
         {
-            ConsoleAutocompleteDrawer.Reset();
+            if (!ConsoleWindow.IsInputFocused)
+            {
+                ConsoleAutocompleteDrawer.Reset();
+            }
             return;
         }
 
@@ -358,7 +383,7 @@ public static class ConsoleManager
 
         // Render autocomplete popup before the console bar so clicking a row consumes MouseDown
         // before the bar's text field sees a click outside its bounds.
-        if (ConsoleAutocompleteDrawer.IsVisible)
+        if (!ConsoleWindow.IsInputFocused && ConsoleAutocompleteDrawer.IsVisible)
         {
             ConsoleAutocompleteDrawer.Render(WindowRect, currentEvent, fadeAlpha * AnimProgress, ApplySuggestion);
         }
@@ -575,18 +600,7 @@ public static class ConsoleManager
 
     private static void RecordHistory(string command)
     {
-        if (string.IsNullOrEmpty(command)) return;
-
-        if (_history.Count > 0 && string.Equals(_history[_history.Count - 1], command, StringComparison.Ordinal))
-        {
-            return;
-        }
-
-        _history.Add(command);
-        if (_history.Count > MaxHistoryCount)
-        {
-            _history.RemoveAt(0);
-        }
+        ConsoleHistoryStore.Record(command);
     }
 
     private static void ResetHistoryNavigation()
@@ -601,7 +615,7 @@ public static class ConsoleManager
     {
         if (currentEvent == null || currentEvent.type != EventType.KeyDown) return false;
         if (currentEvent.keyCode != KeyCode.UpArrow && currentEvent.keyCode != KeyCode.DownArrow) return false;
-        if (ConsoleAutocompleteDrawer.IsVisible || _history.Count == 0) return false;
+        if (ConsoleAutocompleteDrawer.IsVisible || ConsoleHistoryStore.Count == 0) return false;
 
         bool isConsole = ReferenceEquals(activeContext, _consoleContext);
         bool canEnterFromEmptySearch = !isConsole && string.IsNullOrEmpty(activeContext.GetText());
@@ -613,7 +627,7 @@ public static class ConsoleManager
             {
                 _historyDraft = isConsole ? (CommandText ?? "") : "";
                 _historyEnteredFromOverride = canEnterFromEmptySearch;
-                _historyIndex = _history.Count - 1;
+                _historyIndex = ConsoleHistoryStore.Count - 1;
                 _isBrowsingHistory = true;
             }
             else if (_historyIndex > 0)
@@ -621,7 +635,7 @@ public static class ConsoleManager
                 _historyIndex--;
             }
 
-            ApplyHistoryText(_history[_historyIndex], overrideBase: canEnterFromEmptySearch || _historyEnteredFromOverride);
+            ApplyHistoryText(ConsoleHistoryStore.GetAt(_historyIndex), overrideBase: canEnterFromEmptySearch || _historyEnteredFromOverride);
             currentEvent.Use();
             return true;
         }
@@ -629,10 +643,10 @@ public static class ConsoleManager
         // DownArrow only applies while already browsing history.
         if (!_isBrowsingHistory) return false;
 
-        if (_historyIndex < _history.Count - 1)
+        if (_historyIndex < ConsoleHistoryStore.Count - 1)
         {
             _historyIndex++;
-            ApplyHistoryText(_history[_historyIndex], overrideBase: _historyEnteredFromOverride);
+            ApplyHistoryText(ConsoleHistoryStore.GetAt(_historyIndex), overrideBase: _historyEnteredFromOverride);
         }
         else
         {

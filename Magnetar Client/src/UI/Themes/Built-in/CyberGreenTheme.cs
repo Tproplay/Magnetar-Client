@@ -126,6 +126,18 @@ public static class CyberGreenTheme
         {
             BackgroundColor = new ColorState("#00FF8838", "#3BFFAA60"),
             BorderColor = "#00FF88F0"
+        },
+        Console = new ConsoleTheme
+        {
+            WindowBackground = "#040A07E6",
+            TitleBarBackground = "#09140EF2",
+            TitleBarText = "#E8FFF3FF",
+            InputBackground = "#050D09F2",
+            InputText = "#E8FFF3FF",
+            BorderColor = "#00FF88CC",
+            CommandText = "#3BFFAAFF",
+            OutputText = "#D1FAE5FF",
+            WarningText = "#FF7A8AFF"
         }
     };
 }

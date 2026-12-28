@@ -126,6 +126,18 @@ public static class CrystallineTheme
         {
             BackgroundColor = new ColorState("#5CE1E638", "#7CEBFF60"),
             BorderColor = "#5CE1E6F0"
+        },
+        Console = new ConsoleTheme
+        {
+            WindowBackground = "#06131FE6",
+            TitleBarBackground = "#0E1B2CF2",
+            TitleBarText = "#F0F8FFFF",
+            InputBackground = "#081726F2",
+            InputText = "#F0F8FFFF",
+            BorderColor = "#5CE1E6CC",
+            CommandText = "#7CEBFFFF",
+            OutputText = "#E0F2FEFF",
+            WarningText = "#FDA4AFFF"
         }
     };
 }

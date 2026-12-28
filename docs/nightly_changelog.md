@@ -10,7 +10,7 @@
 - Added Color Picker
 - Added Trigger Zones in some modules
 - Added documentations
-- Added Console
+- Added Console, Console Window
 - Added Crystalline, Cyber Green, Honeycomb Themes
 - Added Support for more custom libraries
 - Added LevelInfo in Debug Mode

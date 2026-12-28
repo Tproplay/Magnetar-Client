@@ -75,9 +75,11 @@ public static class LockUI
     }
 
     static bool _lockCursor;
-    public static bool LockCursorTextureToDefault 
-    { 
-        get => _lockCursor; 
+    static bool _bypassCursorLock;
+
+    public static bool LockCursorTextureToDefault
+    {
+        get => _lockCursor;
         set
         {
             _lockCursor = value;
@@ -88,6 +90,30 @@ public static class LockUI
         }
     }
 
+    /// <summary>
+    /// Applies the game's click cursor even when <see cref="LockCursorTextureToDefault"/> is active.
+    /// </summary>
+    internal static void ForceSetClickCursor()
+    {
+        _bypassCursorLock = true;
+        try
+        {
+            CursorChange.SetClickCursor();
+        }
+        finally
+        {
+            _bypassCursorLock = false;
+        }
+    }
+
+    /// <summary>
+    /// Restores the game's default cursor.
+    /// </summary>
+    internal static void ResetCursorToDefault()
+    {
+        CursorChange.SetDefaultCursor();
+    }
+
     [HarmonyPatch(typeof(CursorChange))]
     static class CursorChangePatch
     {
@@ -95,7 +121,7 @@ public static class LockUI
         [HarmonyPrefix]
         static bool SetClickCursorPrefix()
         {
-            return !LockCursorTextureToDefault;
+            return _bypassCursorLock || !LockCursorTextureToDefault;
         }
     }
 

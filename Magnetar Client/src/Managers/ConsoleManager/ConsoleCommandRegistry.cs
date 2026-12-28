@@ -7,6 +7,16 @@ using static Magnetar_Client.Utils.Magnetar_Logger;
 namespace Magnetar_Client.Core.ConsoleManager_;
 
 /// <summary>
+/// Classifies entries emitted by <see cref="ConsoleCommandRegistry.OnCommandFeedback"/>.
+/// </summary>
+public enum ConsoleOutputKind
+{
+    Command,
+    Output,
+    Warning
+}
+
+/// <summary>
 /// Manages per-prefix <see cref="CommandNode"/> trees, quoted-argument tokenization,
 /// prefix-first/substring autocomplete matching, and typed command dispatch.
 /// </summary>
@@ -25,6 +35,11 @@ public static class ConsoleCommandRegistry
     /// Raised whenever command execution produces a user-facing result or error message.
     /// </summary>
     public static event Action<string> OnCommandOutput;
+
+    /// <summary>
+    /// Raised for echoed commands, normal outputs, and warnings/errors in execution order.
+    /// </summary>
+    public static event Action<ConsoleOutputKind, string> OnCommandFeedback;
 
     public static void InitializeDefaults()
     {
@@ -142,7 +157,7 @@ public static class ConsoleCommandRegistry
         };
     }
 
-    public static List<ConsoleSuggestion> GetSuggestions(string rawInput)
+    public static List<ConsoleSuggestion> GetSuggestions(string rawInput, char extraPrefix = '\0', CommandNode extraRoot = null)
     {
         var results = new List<ConsoleSuggestion>();
         ConsoleCommandContext context = ParseInput(rawInput);
@@ -151,6 +166,7 @@ public static class ConsoleCommandRegistry
         if (!_prefixes.TryGetValue(context.Prefix, out var bucket))
             return results;
 
+        bool hasExtra = extraRoot != null && context.Prefix == extraPrefix;
         int completedCount = context.HasTrailingSpace
             ? context.Args.Length
             : Math.Max(0, context.Args.Length - 1);
@@ -161,6 +177,11 @@ public static class ConsoleCommandRegistry
         for (int i = 0; i < completedCount; i++)
         {
             CommandNode next = MatchChild(current, context.Args[i], context, out _);
+            if (next == null && i == 0 && hasExtra)
+            {
+                next = MatchChild(extraRoot, context.Args[i], context, out _);
+            }
+
             if (next == null)
             {
                 if (bucket.Handler?.GetFallbackSuggestions != null)
@@ -195,6 +216,22 @@ public static class ConsoleCommandRegistry
             for (int a = 0; a < child.Aliases.Length; a++)
             {
                 AddLiteralMatch(context, atRoot, child, child.Aliases[a], currentWord, seen, literalPrefix, literalSub);
+            }
+        }
+
+        // Scoped extra root literals (e.g. ".console clear" when inside the floating console window).
+        if (atRoot && hasExtra)
+        {
+            for (int i = 0; i < extraRoot.LiteralNodes.Count; i++)
+            {
+                CommandNode child = extraRoot.LiteralNodes[i];
+                AddLiteralMatch(context, true, child, child.Name, currentWord, seen, literalPrefix, literalSub);
+
+                if (string.IsNullOrEmpty(currentWord) || child.Aliases == null) continue;
+                for (int a = 0; a < child.Aliases.Length; a++)
+                {
+                    AddLiteralMatch(context, true, child, child.Aliases[a], currentWord, seen, literalPrefix, literalSub);
+                }
             }
         }
 
@@ -243,7 +280,7 @@ public static class ConsoleCommandRegistry
         return results;
     }
 
-    public static bool Execute(string rawInput)
+    public static bool Execute(string rawInput, char extraPrefix = '\0', CommandNode extraRoot = null)
     {
         ConsoleCommandContext context = ParseInput(rawInput);
         if (context == null)
@@ -261,6 +298,10 @@ public static class ConsoleCommandRegistry
             return false;
         }
 
+        OnCommandFeedback?.Invoke(ConsoleOutputKind.Command, rawInput.Trim());
+
+        bool hasExtra = extraRoot != null && context.Prefix == extraPrefix;
+
         try
         {
             CommandNode current = bucket.Root;
@@ -268,6 +309,11 @@ public static class ConsoleCommandRegistry
             {
                 string token = context.Args[i];
                 CommandNode next = MatchChild(current, token, context, out string error);
+                if (next == null && i == 0 && hasExtra)
+                {
+                    next = MatchChild(extraRoot, token, context, out error);
+                }
+
                 if (next == null)
                 {
                     if (bucket.Handler?.TryExecute != null)
@@ -450,12 +496,14 @@ public static class ConsoleCommandRegistry
     {
         DebugLogger.Msg($"[Console] {message}");
         OnCommandOutput?.Invoke(message);
+        OnCommandFeedback?.Invoke(ConsoleOutputKind.Output, message);
     }
 
     private static void EmitWarning(string message)
     {
         DebugLogger.Warning($"[Console] {message}");
         OnCommandOutput?.Invoke(message);
+        OnCommandFeedback?.Invoke(ConsoleOutputKind.Warning, message);
     }
 
     private static List<string> Tokenize(string input)

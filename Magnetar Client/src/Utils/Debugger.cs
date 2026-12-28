@@ -114,6 +114,10 @@ public static class Magnetar_Logger
     /// Logger for the core GUI
     /// </summary>
     public static CustomLogger GUILogger { get; private set; }
+    /// <summary>
+    /// Logger for console command feedback
+    /// </summary>
+    public static CustomLogger ConsoleLogger { get; private set; }
 
 #if PC && BEPINEX
     // Completely strip P/Invoke declarations on Android
@@ -151,12 +155,14 @@ public static class Magnetar_Logger
         AutoSaveLogger = new CustomLogger("Magnetar AutoSave", ColorARGB.Lime);
         DebugModeLogger = new CustomLogger("Debug Mode", ColorARGB.Red);
         GUILogger = new CustomLogger("Magnetar GUI", ColorARGB.Purple);
+        ConsoleLogger = new CustomLogger("Magnetar Console", ColorARGB.White);
 #elif BEPINEX
         TranslatorLogger = new CustomLogger("Magnetar Translator", "\x1b[35m");
         DebugLogger = new CustomLogger("Magnetar Debugger", "\x1b[36m");
         AutoSaveLogger = new CustomLogger("Magnetar AutoSave", "\x1b[32m");
         DebugModeLogger = new CustomLogger("Debug Mode", "\x1b[31m");
         GUILogger = new CustomLogger("Magnetar GUI", "\x1b[35m");
+        ConsoleLogger = new CustomLogger("Magnetar Console", "\x1b[97m");
 #endif
     }
 }

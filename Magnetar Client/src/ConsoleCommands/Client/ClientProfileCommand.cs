@@ -4,9 +4,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Magnetar_Client.Api;
+using Magnetar_Client.Core.ConsoleManager_;
 using Magnetar_Client.Utils;
 using UnityEngine;
-using static Magnetar_Client.Utils.Magnetar_Logger;
 
 namespace Magnetar_Client.ConsoleCommands.Client;
 
@@ -71,7 +71,7 @@ public sealed class ClientProfileCommand : IConsoleCommand
         }
 
         string msg = ExecuteSaveNow(force);
-        DebugLogger.Msg($"[Console] {msg}");
+        ConsoleCommandRegistry.EmitOutput(msg);
     }
 
     private static string ExecuteSaveNow(bool force)

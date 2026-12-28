@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Text;
 using Magnetar_Client.Api;
 using Magnetar_Client.UI;
 using Magnetar_Client.UI.Themes;
@@ -18,7 +20,13 @@ namespace Magnetar_Client.Core.ConsoleManager_;
 public static class ConsoleWindow
 {
     public const int WindowId = 997;
-    public const int MaxLogEntries = 200;
+    public const int MaxLogEntries = 1000;
+
+    private const string LogFileName = "Magnetar_Console.txt";
+    private const string WarningFilePrefix = "[WARN] ";
+    private static readonly object _logFileLock = new();
+    private static int _fileLineCount;
+    private static string LogFilePath => Path.Combine(PathsManager.ConfigDir, LogFileName);
 
     private const float DefaultWidth = 520f;
     private const float DefaultHeight = 280f;
@@ -64,12 +72,23 @@ public static class ConsoleWindow
     private static Vector2 _resizeStartMouse;
     private static Vector2 _resizeStartSize;
 
-    // Log scroll state
+    // Log scroll & selection state
     private static float _logScrollY;
     private static bool _stickToBottom = true;
     private static bool _scrollbarDragging;
     private static float _scrollDragStartMouseY;
     private static float _scrollDragStartY;
+    private static int _selectionAnchor = -1;
+    private static int _selectionEnd = -1;
+    private static bool _isSelectingLog;
+    private static int _logSelectControlId;
+    private static float _copiedBannerUntil;
+    private static GUIStyle _rowHighlightStyle;
+    private static float _lastLogClickTime = -1f;
+    private static int _lastLogClickRow = -1;
+    private const float DoubleClickWindow = 0.35f;
+
+    private static bool HasLogSelection => _selectionAnchor >= 0 && _selectionEnd >= 0 && _log.Count > 0;
 
     // Command history state
     private static int _historyIndex = -1;
@@ -94,8 +113,18 @@ public static class ConsoleWindow
                     {
                         ClearOutput();
                         return null;
-                    })));
+                    }))
+                .Then(CommandNode.Literal("disableexternallog")
+                    .Describe(() => $"disable external log: {(ConsoleCommandRegistry.DisableExternalLog ? "true" : "false")}")
+                    .Executes(_ => $"disableexternallog is {(ConsoleCommandRegistry.DisableExternalLog ? "true" : "false")}.")
+                    .Then(CommandNode.Literal("true")
+                        .Describe("stop sending feedback to MelonLoader/BepInEx console")
+                        .Executes(_ => SetDisableExternalLog(true)))
+                    .Then(CommandNode.Literal("false")
+                        .Describe("send feedback to MelonLoader/BepInEx console")
+                        .Executes(_ => SetDisableExternalLog(false)))));
 
+        LoadLogFromFile();
         ConsoleCommandRegistry.OnCommandFeedback += HandleCommandFeedback;
         SaveLoad.RegisterHandler(new ConsoleWindowSaveHandler());
     }
@@ -117,26 +146,167 @@ public static class ConsoleWindow
     public static void ClearOutput()
     {
         _log.Clear();
+        ClearLogSelection();
         _logScrollY = 0f;
         _stickToBottom = true;
+        WriteLogToFile();
+    }
+
+    private static string SetDisableExternalLog(bool disabled)
+    {
+        ConsoleCommandRegistry.DisableExternalLog = disabled;
+        return $"disableexternallog -> {(disabled ? "true" : "false")}";
     }
 
     private static void HandleCommandFeedback(ConsoleOutputKind kind, string message)
     {
         if (string.IsNullOrEmpty(message)) return;
 
-        string formatted = kind == ConsoleOutputKind.Command ? $"> {message}" : message;
-        _log.Add(new LogEntry { Kind = kind, Text = formatted });
+        string[] lines = message.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
+        var serializedLines = new List<string>(lines.Length);
 
-        if (_log.Count > MaxLogEntries)
+        for (int i = 0; i < lines.Length; i++)
         {
-            _log.RemoveAt(0);
+            string line = lines[i];
+            if (lines.Length > 1 && line.Length == 0) continue;
+
+            string displayText = kind == ConsoleOutputKind.Command ? $"> {line}" : line;
+            var entry = new LogEntry { Kind = kind, Text = displayText };
+            _log.Add(entry);
+            serializedLines.Add(SerializeEntryForFile(entry));
+
+            if (_log.Count > MaxLogEntries)
+            {
+                _log.RemoveAt(0);
+                if (_selectionAnchor >= 0) _selectionAnchor--;
+                if (_selectionEnd >= 0) _selectionEnd--;
+                if (_selectionAnchor < 0 || _selectionEnd < 0)
+                {
+                    ClearLogSelection();
+                }
+            }
+        }
+
+        if (serializedLines.Count > 0)
+        {
+            AppendLinesToFile(serializedLines);
         }
 
         if (_stickToBottom)
         {
             _logScrollY = float.MaxValue;
         }
+    }
+
+    private static string SerializeEntryForFile(LogEntry entry)
+    {
+        return entry.Kind == ConsoleOutputKind.Warning
+            ? WarningFilePrefix + entry.Text
+            : entry.Text;
+    }
+
+    private static void LoadLogFromFile()
+    {
+        try
+        {
+            string path = LogFilePath;
+            if (!File.Exists(path)) return;
+
+            string[] lines;
+            lock (_logFileLock)
+            {
+                lines = File.ReadAllLines(path, Encoding.UTF8);
+            }
+
+            int start = Math.Max(0, lines.Length - MaxLogEntries);
+            _log.Clear();
+
+            for (int i = start; i < lines.Length; i++)
+            {
+                string raw = lines[i];
+                if (raw.StartsWith("> ", StringComparison.Ordinal))
+                {
+                    _log.Add(new LogEntry { Kind = ConsoleOutputKind.Command, Text = raw });
+                }
+                else if (raw.StartsWith(WarningFilePrefix, StringComparison.Ordinal))
+                {
+                    _log.Add(new LogEntry { Kind = ConsoleOutputKind.Warning, Text = raw.Substring(WarningFilePrefix.Length) });
+                }
+                else
+                {
+                    _log.Add(new LogEntry { Kind = ConsoleOutputKind.Output, Text = raw });
+                }
+            }
+
+            _fileLineCount = lines.Length;
+            if (_fileLineCount > MaxLogEntries)
+            {
+                WriteLogToFile();
+            }
+
+            _stickToBottom = true;
+            _logScrollY = float.MaxValue;
+        }
+        catch (Exception ex)
+        {
+            Magnetar_Logger.ConsoleLogger?.Warning($"Failed to load '{LogFileName}': {ex.Message}");
+        }
+    }
+
+    private static void AppendLinesToFile(List<string> serializedLines)
+    {
+        try
+        {
+            lock (_logFileLock)
+            {
+                string path = LogFilePath;
+                if (_fileLineCount + serializedLines.Count > MaxLogEntries)
+                {
+                    WriteLogToFileLocked(path);
+                    return;
+                }
+
+                var sb = new StringBuilder();
+                for (int i = 0; i < serializedLines.Count; i++)
+                {
+                    sb.Append(serializedLines[i]).Append(Environment.NewLine);
+                }
+
+                File.AppendAllText(path, sb.ToString(), Encoding.UTF8);
+                _fileLineCount += serializedLines.Count;
+            }
+        }
+        catch (Exception ex)
+        {
+            Magnetar_Logger.ConsoleLogger?.Warning($"Failed to append to '{LogFileName}': {ex.Message}");
+        }
+    }
+
+    private static void WriteLogToFile()
+    {
+        try
+        {
+            lock (_logFileLock)
+            {
+                WriteLogToFileLocked(LogFilePath);
+            }
+        }
+        catch (Exception ex)
+        {
+            Magnetar_Logger.ConsoleLogger?.Warning($"Failed to save '{LogFileName}': {ex.Message}");
+        }
+    }
+
+    private static void WriteLogToFileLocked(string path)
+    {
+        var sb = new StringBuilder();
+        for (int i = 0; i < _log.Count; i++)
+        {
+            sb.Append(SerializeEntryForFile(_log[i])).Append(Environment.NewLine);
+        }
+
+        File.WriteAllText(path, sb.ToString(), Encoding.UTF8);
+        _fileLineCount = _log.Count;
     }
 
     public static void Render(Event currentEvent)
@@ -166,12 +336,26 @@ public static class ConsoleWindow
             LockUI.BlockKeys = true;
         }
 
-        // Escape unfocuses the input without closing the window.
-        if (IsInputFocused && currentEvent.type == EventType.KeyDown && currentEvent.keyCode == KeyCode.Escape)
+        // Escape unfocuses the input or clears log selection without closing the window.
+        if (currentEvent.type == EventType.KeyDown && currentEvent.keyCode == KeyCode.Escape)
         {
-            UnfocusInput();
-            ConsoleAutocompleteDrawer.Reset();
-            currentEvent.Use();
+            if (IsInputFocused)
+            {
+                UnfocusInput();
+                ConsoleAutocompleteDrawer.Reset();
+                currentEvent.Use();
+            }
+            else if (HasLogSelection)
+            {
+                ClearLogSelection();
+                currentEvent.Use();
+            }
+        }
+
+        // Ctrl+C / Ctrl+A operate on selected log rows when the command input isn't focused.
+        if (!IsInputFocused && HasLogSelection)
+        {
+            HandleLogShortcuts(currentEvent);
         }
 
         // Update autocomplete popup anchored to the window's input box while focused.
@@ -216,17 +400,24 @@ public static class ConsoleWindow
             _logicalY = clampedY / scale;
         }
 
-        // Click outside the window blurs input without closing the window.
-        if (IsInputFocused && currentEvent.type == EventType.MouseDown &&
+        // Click outside the window blurs input and clears log selection without closing the window.
+        if (currentEvent.type == EventType.MouseDown &&
             !WindowRect.Contains(currentEvent.mousePosition) &&
             !(ConsoleAutocompleteDrawer.IsVisible && ConsoleAutocompleteDrawer.PopupRect.Contains(currentEvent.mousePosition)))
         {
-            UnfocusInput();
-            ConsoleAutocompleteDrawer.Reset();
+            if (IsInputFocused)
+            {
+                UnfocusInput();
+                ConsoleAutocompleteDrawer.Reset();
+            }
+            if (HasLogSelection)
+            {
+                ClearLogSelection();
+            }
         }
 
         // Prevent clicks/scrolls on the console window from leaking into the game world.
-        if (!_isDraggingWindow && !_isResizing && !_scrollbarDragging &&
+        if (!_isDraggingWindow && !_isResizing && !_scrollbarDragging && !_isSelectingLog &&
             WindowRect.Contains(currentEvent.mousePosition))
         {
             if (currentEvent.type == EventType.MouseDown || currentEvent.rawType == EventType.MouseDown ||
@@ -244,8 +435,9 @@ public static class ConsoleWindow
         // Allocate stable control IDs before any conditional returns so hotControl stays valid across all events.
         int dragId = GUIUtility.GetControlID(FocusType.Passive);
         int resizeId = GUIUtility.GetControlID(FocusType.Passive);
+        int logSelectId = GUIUtility.GetControlID(FocusType.Passive);
 
-        if ((_isDraggingWindow || _isResizing || _scrollbarDragging) &&
+        if ((_isDraggingWindow || _isResizing || _scrollbarDragging || _isSelectingLog) &&
             (e.type == EventType.MouseUp || e.rawType == EventType.MouseUp))
         {
             CancelPointerInteractions();
@@ -266,7 +458,8 @@ public static class ConsoleWindow
 
         // Title bar
         Rect titleRect = new(border, border, w - (border * 2f), titleH);
-        GUI.Box(titleRect, "Console", ThemeManager.ConsoleTitleBarStyle);
+        string titleText = Time.realtimeSinceStartup < _copiedBannerUntil ? "Console  (Copied)" : "Console";
+        GUI.Box(titleRect, titleText, ThemeManager.ConsoleTitleBarStyle);
 
         // Close button ('X')
         float closeSize = titleH - GUIManager.S(4f);
@@ -293,7 +486,7 @@ public static class ConsoleWindow
         float inputTop = h - border - pad - inputH;
         float logHeight = Mathf.Max(GUIManager.S(20f), inputTop - pad - logTop);
         Rect logAreaRect = new(border + pad, logTop, w - (border * 2f) - (pad * 2f), logHeight);
-        DrawLogArea(logAreaRect, e);
+        DrawLogArea(logAreaRect, e, logSelectId);
 
         // Input box
         Rect inputBgRect = new(border + pad, inputTop, w - (border * 2f) - (pad * 2f) - GUIManager.S(ResizeGripSize * 0.5f), inputH);
@@ -332,6 +525,10 @@ public static class ConsoleWindow
         }
 
         string updatedText = DrawManualTextField(tfRect, _inputText, "Type a command...");
+        if (IsInputFocused && HasLogSelection)
+        {
+            ClearLogSelection();
+        }
         if (updatedText != _inputText)
         {
             if (_isBrowsingHistory)
@@ -380,7 +577,7 @@ public static class ConsoleWindow
         }
     }
 
-    private static void DrawLogArea(Rect area, Event e)
+    private static void DrawLogArea(Rect area, Event e, int logSelectId)
     {
         float lineSpacing = GUIManager.S(3f);
         float sbWidth = GUIManager.S(6f);
@@ -459,9 +656,92 @@ public static class ConsoleWindow
             GUI.Box(thumbRect, "", ThemeManager.SliderThumbStyle);
         }
 
+        // Row selection & copy interactions (click/drag to select, double-click LMB to copy).
+        float contentWidth = needsScrollbar ? textWidth : area.width;
+        Rect textAreaRect = new(area.x, area.y, contentWidth, area.height);
+        if (_log.Count > 0)
+        {
+            if (e.type == EventType.MouseDown && textAreaRect.Contains(e.mousePosition))
+            {
+                float localY = e.mousePosition.y - area.y + _logScrollY;
+                int hitIndex = FindRowIndexAtY(heights, lineSpacing, localY);
+
+                if (e.button == 0 && hitIndex >= 0)
+                {
+                    UnfocusInput();
+                    ConsoleAutocompleteDrawer.Reset();
+
+                    float now = Time.unscaledTime;
+                    bool isDoubleClick = hitIndex == _lastLogClickRow &&
+                        (e.clickCount >= 2 || (now - _lastLogClickTime) < DoubleClickWindow);
+
+                    if (e.shift && _selectionAnchor >= 0)
+                    {
+                        _selectionEnd = hitIndex;
+                    }
+                    else
+                    {
+                        _selectionAnchor = hitIndex;
+                        _selectionEnd = hitIndex;
+                    }
+
+                    if (isDoubleClick)
+                    {
+                        _lastLogClickTime = -1f;
+                        _lastLogClickRow = -1;
+                        _isSelectingLog = false;
+                        CopySelectedLogLines();
+                    }
+                    else
+                    {
+                        _lastLogClickTime = now;
+                        _lastLogClickRow = hitIndex;
+                        _isSelectingLog = true;
+                        _logSelectControlId = logSelectId;
+                        GUIUtility.hotControl = logSelectId;
+                    }
+                    e.Use();
+                }
+            }
+            else if (_isSelectingLog && e.type == EventType.MouseDrag && GUIUtility.hotControl == _logSelectControlId)
+            {
+                if (needsScrollbar)
+                {
+                    if (e.mousePosition.y < area.y)
+                    {
+                        _logScrollY = Mathf.Clamp(_logScrollY - GUIManager.S(12f), 0f, maxScroll);
+                        _stickToBottom = false;
+                    }
+                    else if (e.mousePosition.y > area.yMax)
+                    {
+                        _logScrollY = Mathf.Clamp(_logScrollY + GUIManager.S(12f), 0f, maxScroll);
+                        _stickToBottom = _logScrollY >= maxScroll - 2f;
+                    }
+                }
+
+                float localY = e.mousePosition.y - area.y + _logScrollY;
+                int hitIndex = FindRowIndexAtY(heights, lineSpacing, localY);
+                if (hitIndex >= 0)
+                {
+                    _selectionEnd = hitIndex;
+                }
+                e.Use();
+            }
+        }
+
         // Clipped log lines
-        Color prevColor = logStyle.normal.textColor;
-        GUI.BeginGroup(new Rect(area.x, area.y, needsScrollbar ? textWidth : area.width, area.height));
+        Color prevTextColor = logStyle.normal.textColor;
+        Color prevGuiColor = GUI.color;
+        Texture2D highlightTex = ThemeManager.TextHighlightedStyle?.normal?.background ?? Texture2D.whiteTexture;
+        _rowHighlightStyle ??= new GUIStyle();
+        if (_rowHighlightStyle.normal.background != highlightTex)
+        {
+            _rowHighlightStyle.normal.background = highlightTex;
+        }
+        Vector2 localMouseInGroup = e.mousePosition - new Vector2(area.x, area.y);
+        bool pointerInsideTextArea = textAreaRect.Contains(e.mousePosition);
+
+        GUI.BeginGroup(new Rect(area.x, area.y, contentWidth, area.height));
         try
         {
             float y = -_logScrollY;
@@ -470,6 +750,19 @@ public static class ConsoleWindow
                 float rowH = heights[i];
                 if (y + rowH >= 0f && y <= area.height)
                 {
+                    Rect rowRect = new(0f, y, contentWidth, rowH);
+                    bool selected = IsRowSelected(i);
+                    bool hovered = pointerInsideTextArea && rowRect.Contains(localMouseInGroup);
+
+                    if (selected || hovered)
+                    {
+                        GUI.color = selected
+                            ? new Color(prevGuiColor.r, prevGuiColor.g, prevGuiColor.b, prevGuiColor.a * 0.35f)
+                            : new Color(prevGuiColor.r, prevGuiColor.g, prevGuiColor.b, prevGuiColor.a * 0.12f);
+                        GUI.Box(rowRect, "", _rowHighlightStyle);
+                        GUI.color = prevGuiColor;
+                    }
+
                     LogEntry entry = _log[i];
                     logStyle.normal.textColor = entry.Kind switch
                     {
@@ -484,16 +777,85 @@ public static class ConsoleWindow
         }
         finally
         {
-            logStyle.normal.textColor = prevColor;
+            GUI.color = prevGuiColor;
+            logStyle.normal.textColor = prevTextColor;
             GUI.EndGroup();
         }
+    }
+
+    private static int FindRowIndexAtY(float[] heights, float lineSpacing, float localY)
+    {
+        if (heights.Length == 0) return -1;
+        if (localY < 0f) return 0;
+
+        float y = 0f;
+        for (int i = 0; i < heights.Length; i++)
+        {
+            float rowEnd = y + heights[i] + lineSpacing;
+            if (localY < rowEnd) return i;
+            y = rowEnd;
+        }
+        return heights.Length - 1;
+    }
+
+    private static bool IsRowSelected(int index)
+    {
+        if (!HasLogSelection) return false;
+        int min = Math.Min(_selectionAnchor, _selectionEnd);
+        int max = Math.Max(_selectionAnchor, _selectionEnd);
+        return index >= min && index <= max;
+    }
+
+    private static void ClearLogSelection()
+    {
+        _selectionAnchor = -1;
+        _selectionEnd = -1;
+        _isSelectingLog = false;
+    }
+
+    private static void HandleLogShortcuts(Event e)
+    {
+        if (e == null || e.type != EventType.KeyDown) return;
+        bool ctrl = e.control || e.command;
+        if (!ctrl) return;
+
+        if (e.keyCode == KeyCode.C)
+        {
+            CopySelectedLogLines();
+            e.Use();
+        }
+        else if (e.keyCode == KeyCode.A && _log.Count > 0)
+        {
+            _selectionAnchor = 0;
+            _selectionEnd = _log.Count - 1;
+            e.Use();
+        }
+    }
+
+    private static void CopySelectedLogLines()
+    {
+        if (!HasLogSelection) return;
+
+        int min = Mathf.Clamp(Math.Min(_selectionAnchor, _selectionEnd), 0, _log.Count - 1);
+        int max = Mathf.Clamp(Math.Max(_selectionAnchor, _selectionEnd), 0, _log.Count - 1);
+
+        var sb = new StringBuilder();
+        for (int i = min; i <= max; i++)
+        {
+            if (i > min) sb.Append(Environment.NewLine);
+            sb.Append(_log[i].Text);
+        }
+
+        GUIUtility.systemCopyBuffer = sb.ToString();
+        _copiedBannerUntil = Time.realtimeSinceStartup + 1.5f;
     }
 
     private static void CancelPointerInteractions()
     {
         int activeHot = GUIUtility.hotControl;
         if ((_dragControlId != 0 && activeHot == _dragControlId) ||
-            (_resizeControlId != 0 && activeHot == _resizeControlId))
+            (_resizeControlId != 0 && activeHot == _resizeControlId) ||
+            (_logSelectControlId != 0 && activeHot == _logSelectControlId))
         {
             GUIUtility.hotControl = 0;
         }
@@ -501,12 +863,14 @@ public static class ConsoleWindow
         _dragControlId = 0;
         _isResizing = false;
         _resizeControlId = 0;
+        _isSelectingLog = false;
+        _logSelectControlId = 0;
         _scrollbarDragging = false;
     }
 
     private static void HandleGlobalDragAndResize(Event e)
     {
-        bool anyActive = _isDraggingWindow || _isResizing || _scrollbarDragging;
+        bool anyActive = _isDraggingWindow || _isResizing || _scrollbarDragging || _isSelectingLog;
         if (!anyActive) return;
 
         bool releaseEvent = e.type == EventType.MouseUp || e.rawType == EventType.MouseUp || !Application.isFocused;
@@ -515,7 +879,8 @@ public static class ConsoleWindow
         bool hotControlLost =
             e.type == EventType.Repaint &&
             ((_isDraggingWindow && GUIUtility.hotControl != _dragControlId) ||
-             (_isResizing && GUIUtility.hotControl != _resizeControlId));
+             (_isResizing && GUIUtility.hotControl != _resizeControlId) ||
+             (_isSelectingLog && GUIUtility.hotControl != _logSelectControlId));
 
         if (releaseEvent || hotControlLost)
         {
@@ -663,6 +1028,7 @@ public static class ConsoleWindow
         public float Y { get; set; } = -1f;
         public float Width { get; set; } = DefaultWidth;
         public float Height { get; set; } = DefaultHeight;
+        public bool DisableExternalLog { get; set; }
     }
 
     private sealed class ConsoleWindowSaveHandler : ISaveHandler
@@ -677,7 +1043,8 @@ public static class ConsoleWindow
                 X = _logicalX,
                 Y = _logicalY,
                 Width = _logicalWidth,
-                Height = _logicalHeight
+                Height = _logicalHeight,
+                DisableExternalLog = ConsoleCommandRegistry.DisableExternalLog
             };
         }
 
@@ -695,6 +1062,7 @@ public static class ConsoleWindow
                 _logicalY = data.Y;
                 _logicalWidth = Mathf.Max(MinWidth, data.Width);
                 _logicalHeight = Mathf.Max(MinHeight, data.Height);
+                ConsoleCommandRegistry.DisableExternalLog = data.DisableExternalLog;
             }
             catch
             {
@@ -709,6 +1077,7 @@ public static class ConsoleWindow
             _logicalY = -1f;
             _logicalWidth = DefaultWidth;
             _logicalHeight = DefaultHeight;
+            ConsoleCommandRegistry.DisableExternalLog = false;
         }
     }
 }

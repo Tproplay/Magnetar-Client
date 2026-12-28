@@ -32,6 +32,11 @@ public static class ConsoleCommandRegistry
     private static bool _defaultsInitialized;
 
     /// <summary>
+    /// When true, command feedback is not forwarded to the MelonLoader/BepInEx console logger.
+    /// </summary>
+    public static bool DisableExternalLog { get; set; }
+
+    /// <summary>
     /// Raised whenever command execution produces a user-facing result or error message.
     /// </summary>
     public static event Action<string> OnCommandOutput;
@@ -80,7 +85,7 @@ public static class ConsoleCommandRegistry
     {
         if (command == null)
         {
-            DebugLogger.Error("[Console] Cannot register a null command.");
+            ConsoleLogger?.Error("Cannot register a null command.");
             return;
         }
 
@@ -92,19 +97,19 @@ public static class ConsoleCommandRegistry
     {
         if (node == null)
         {
-            DebugLogger.Error("[Console] Cannot register a null CommandNode.");
+            ConsoleLogger?.Error("Cannot register a null CommandNode.");
             return;
         }
 
         if (node.IsArg)
         {
-            DebugLogger.Error($"[Console] Root command node '{node.Name}' cannot be an argument node.");
+            ConsoleLogger?.Error($"Root command node '{node.Name}' cannot be an argument node.");
             return;
         }
 
         if (string.IsNullOrWhiteSpace(node.Name))
         {
-            DebugLogger.Error("[Console] Cannot register a command with an empty name.");
+            ConsoleLogger?.Error("Cannot register a command with an empty name.");
             return;
         }
 
@@ -117,7 +122,7 @@ public static class ConsoleCommandRegistry
         if (bucket.Root.TryGetLiteral(node.Name, out var existing) &&
             string.Equals(existing.Name, node.Name, StringComparison.OrdinalIgnoreCase))
         {
-            DebugLogger.Warning($"[Console] Command '{prefix}{node.Name}' is already registered. Overwriting.");
+            ConsoleLogger?.Warning($"Command '{prefix}{node.Name}' is already registered. Overwriting.");
         }
 
         bucket.Root.Then(node);
@@ -368,7 +373,12 @@ public static class ConsoleCommandRegistry
         }
         catch (Exception ex)
         {
-            DebugLogger.Error($"[Console] Error executing '{rawInput}': {ex}");
+            if (!DisableExternalLog)
+            {
+                ConsoleLogger?.Error($"Error executing '{rawInput}': {ex}");
+            }
+            OnCommandOutput?.Invoke($"error: {ex.Message}");
+            OnCommandFeedback?.Invoke(ConsoleOutputKind.Warning, $"error: {ex.Message}");
             return false;
         }
     }
@@ -492,16 +502,22 @@ public static class ConsoleCommandRegistry
         return sb.ToString();
     }
 
-    private static void EmitOutput(string message)
+    internal static void EmitOutput(string message)
     {
-        DebugLogger.Msg($"[Console] {message}");
+        if (!DisableExternalLog)
+        {
+            ConsoleLogger?.Msg(message);
+        }
         OnCommandOutput?.Invoke(message);
         OnCommandFeedback?.Invoke(ConsoleOutputKind.Output, message);
     }
 
-    private static void EmitWarning(string message)
+    internal static void EmitWarning(string message)
     {
-        DebugLogger.Warning($"[Console] {message}");
+        if (!DisableExternalLog)
+        {
+            ConsoleLogger?.Warning(message);
+        }
         OnCommandOutput?.Invoke(message);
         OnCommandFeedback?.Invoke(ConsoleOutputKind.Warning, message);
     }

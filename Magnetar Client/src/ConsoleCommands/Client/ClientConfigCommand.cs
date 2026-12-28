@@ -2,7 +2,6 @@ using Magnetar_Client.Api;
 using Magnetar_Client.Core;
 using Magnetar_Client.Core.ConsoleManager_;
 using Magnetar_Client.Utils;
-using static Magnetar_Client.Utils.Magnetar_Logger;
 
 namespace Magnetar_Client.ConsoleCommands.Client;
 
@@ -63,7 +62,7 @@ public sealed class ClientConfigCommand : IConsoleCommand
             }
             catch (System.Exception ex)
             {
-                DebugLogger.Warning($"[Console] Failed to disable '{mod.Name}': {ex.Message}");
+                ConsoleCommandRegistry.EmitWarning($"Failed to disable '{mod.Name}': {ex.Message}");
             }
         }
 

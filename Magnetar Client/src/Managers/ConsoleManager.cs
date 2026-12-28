@@ -163,7 +163,7 @@ public static class ConsoleManager
             }
             catch (Exception ex)
             {
-                DebugLogger.Error($"[ConsoleManager] Failed to register command '{type.FullName}': {ex}");
+                ConsoleLogger?.Error($"Failed to register command '{type.FullName}': {ex}");
             }
         }
     }

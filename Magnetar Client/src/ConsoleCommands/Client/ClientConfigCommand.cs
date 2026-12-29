@@ -1,6 +1,7 @@
 using Magnetar_Client.Api;
 using Magnetar_Client.Core;
 using Magnetar_Client.Core.ConsoleManager_;
+using Magnetar_Client.Core.ModuleManager_;
 using Magnetar_Client.Utils;
 
 namespace Magnetar_Client.ConsoleCommands.Client;
@@ -42,7 +43,19 @@ public sealed class ClientConfigCommand : IConsoleCommand
                     .Executes(_ => SetConsoleWindow(true)))
                 .Then(CommandNode.Literal("off")
                     .Describe("hide floating console window")
-                    .Executes(_ => SetConsoleWindow(false))));
+                    .Executes(_ => SetConsoleWindow(false))))
+            .Then(CommandNode.Literal("hiddencategory")
+                .Describe(() => $"hidden category: {(ClientConfig.ShowHiddenModules ? "on" : "off")}")
+                .Executes(_ => $"hidden category is {(ClientConfig.ShowHiddenModules ? "on" : "off")}.")
+                .Then(CommandNode.Literal("on")
+                    .Describe("show hidden module category")
+                    .Executes(_ => SetHiddenCategory(true)))
+                .Then(CommandNode.Literal("off")
+                    .Describe("hide hidden module category")
+                    .Executes(_ => SetHiddenCategory(false))))
+            .Then(CommandNode.Literal("resetmoduleslayout")
+                .Describe("reset category window positions, fold states, and scrolls")
+                .Executes(_ => ResetModulesLayout()));
     }
 
     private static string DisableAllModules()
@@ -104,5 +117,20 @@ public sealed class ClientConfigCommand : IConsoleCommand
     {
         ConsoleWindow.SetOpen(enabled);
         return $"console window -> {(enabled ? "on" : "off")}";
+    }
+
+    private static string SetHiddenCategory(bool enabled)
+    {
+        if (PreferenceManager.ShowHiddenModulesEntry == null)
+            return "hidden category preference is not initialized.";
+
+        ClientConfig.ShowHiddenModules = enabled;
+        return $"hidden category -> {(enabled ? "on" : "off")}";
+    }
+
+    private static string ResetModulesLayout()
+    {
+        CategoryWindowDrawer.InitializeLayout();
+        return "modules layout reset to defaults.";
     }
 }

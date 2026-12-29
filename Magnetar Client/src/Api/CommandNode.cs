@@ -24,6 +24,8 @@ public sealed class CommandNode
     public string[] Aliases { get; private set; } = Array.Empty<string>();
     public Func<ConsoleCommandContext, string> Handler { get; private set; }
     public Func<ConsoleCommandContext, IEnumerable<ConsoleSuggestion>> SuggestionsProvider { get; private set; }
+    public Func<ConsoleCommandContext, string[], string> TailHandler { get; private set; }
+    public Func<ConsoleCommandContext, string[], IEnumerable<ConsoleSuggestion>> TailSuggestionsProvider { get; private set; }
 
     private readonly CommandArgParser _customParser;
     private readonly Func<object, string> _validator;
@@ -47,6 +49,11 @@ public sealed class CommandNode
     /// Whether this node has any literal or argument children.
     /// </summary>
     public bool HasChildren => _literalNodes.Count > 0 || _argNodes.Count > 0;
+
+    /// <summary>
+    /// Whether this node defines a greedy tail handler or suggestion provider for variable-depth arguments.
+    /// </summary>
+    public bool HasTail => TailHandler != null || TailSuggestionsProvider != null;
 
     private CommandNode(
         string name,
@@ -157,6 +164,26 @@ public sealed class CommandNode
     public CommandNode Executes(Func<ConsoleCommandContext, string> handler)
     {
         Handler = handler;
+        return this;
+    }
+
+    /// <summary>
+    /// Assigns a greedy handler invoked with all remaining unmatched tokens when no child literal or arg matches.
+    /// Enables variable-depth, runtime-typed sub-grammars (such as module settings and nested sections).
+    /// </summary>
+    public CommandNode ExecutesTail(Func<ConsoleCommandContext, string[], string> handler)
+    {
+        TailHandler = handler;
+        return this;
+    }
+
+    /// <summary>
+    /// Supplies dynamic autocomplete suggestions for a greedy tail branch.
+    /// The string array contains completed tokens after this node (excluding the token currently being typed).
+    /// </summary>
+    public CommandNode SuggestTail(Func<ConsoleCommandContext, string[], IEnumerable<ConsoleSuggestion>> provider)
+    {
+        TailSuggestionsProvider = provider;
         return this;
     }
 

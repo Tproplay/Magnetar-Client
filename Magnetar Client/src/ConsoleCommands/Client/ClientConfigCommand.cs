@@ -44,6 +44,15 @@ public sealed class ClientConfigCommand : IConsoleCommand
                 .Then(CommandNode.Literal("off")
                     .Describe("hide floating console window")
                     .Executes(_ => SetConsoleWindow(false))))
+            .Then(CommandNode.Literal("consolehideonmenu")
+                .Describe(() => $"console hide on menu: {(ConsoleWindow.HideOnMenu ? "on" : "off")}")
+                .Executes(_ => $"console hide on menu is {(ConsoleWindow.HideOnMenu ? "on" : "off")}.")
+                .Then(CommandNode.Literal("on")
+                    .Describe("hide console window while GUI menu is shown")
+                    .Executes(_ => SetConsoleHideOnMenu(true)))
+                .Then(CommandNode.Literal("off")
+                    .Describe("keep console window visible while GUI menu is shown")
+                    .Executes(_ => SetConsoleHideOnMenu(false))))
             .Then(CommandNode.Literal("hiddencategory")
                 .Describe(() => $"hidden category: {(ClientConfig.ShowHiddenModules ? "on" : "off")}")
                 .Executes(_ => $"hidden category is {(ClientConfig.ShowHiddenModules ? "on" : "off")}.")
@@ -117,6 +126,12 @@ public sealed class ClientConfigCommand : IConsoleCommand
     {
         ConsoleWindow.SetOpen(enabled);
         return $"console window -> {(enabled ? "on" : "off")}";
+    }
+
+    private static string SetConsoleHideOnMenu(bool enabled)
+    {
+        ConsoleWindow.HideOnMenu = enabled;
+        return $"console hide on menu -> {(enabled ? "on" : "off")}";
     }
 
     private static string SetHiddenCategory(bool enabled)

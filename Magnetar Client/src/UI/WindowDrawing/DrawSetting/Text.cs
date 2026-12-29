@@ -4,6 +4,7 @@ using static Magnetar_Client.Utils.Translator;
 using System.Collections.Generic;
 using UnityEngine;
 using Magnetar_Client.Core;
+using Magnetar_Client.Core.ConsoleManager_;
 
 namespace Magnetar_Client.UI.WindowDrawing;
 
@@ -533,7 +534,7 @@ public static partial class DrawSetting
         }
 
 #if !ANDROID
-        if (ActiveTextFieldId == controlId && e.type == EventType.KeyDown)
+        if (ActiveTextFieldId == controlId && e.type == EventType.KeyDown && !ConsoleKeyCapture.IsSuppressingTextInput)
         {
             char c = e.character;
             KeyCode k = e.keyCode;

@@ -354,6 +354,12 @@ public class EntitySelectSetting : MultiSelectSetting
         catch { }
     }
 
+    public override IEnumerable<(object Key, string DisplayName, string InternalName)> GetRenderableOptions()
+    {
+        SyncDynamicEntities();
+        return base.GetRenderableOptions();
+    }
+
     public override bool IsSelected(int id)
     {
         SyncDynamicEntities();

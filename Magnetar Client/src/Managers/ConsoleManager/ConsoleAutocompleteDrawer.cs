@@ -30,6 +30,7 @@ public static class ConsoleAutocompleteDrawer
     private static GUIStyle _descStyle;
     private static GUIStyle _cachedBaseTextStyle;
     private static GUIStyle _cachedBaseDescStyle;
+    private static GUIStyle _scrollbarFlatStyle;
 
     private static GUI.WindowFunction _cachedWindowDelegate;
     private static GUI.WindowFunction WindowDelegate => _cachedWindowDelegate ??=
@@ -173,13 +174,14 @@ public static class ConsoleAutocompleteDrawer
         if (needsScrollbar)
         {
             Rect trackRect = new(pad + rowWidth + scrollbarGap, pad, scrollbarWidth, viewHeight);
+            Rect hitRect = new(trackRect.x - GUIManager.S(3f), trackRect.y, trackRect.width + GUIManager.S(6f), trackRect.height);
             float thumbRatio = Mathf.Clamp01(viewHeight / contentHeight);
             float thumbHeight = Mathf.Max(GUIManager.S(16f), viewHeight * thumbRatio);
             float scrollPct = maxScroll > 0f ? _scrollY / maxScroll : 0f;
             float thumbY = pad + ((viewHeight - thumbHeight) * scrollPct);
             Rect thumbRect = new(trackRect.x, thumbY, scrollbarWidth, thumbHeight);
 
-            if (e.type == EventType.MouseDown && e.button == 0 && trackRect.Contains(e.mousePosition))
+            if (e.type == EventType.MouseDown && e.button == 0 && hitRect.Contains(e.mousePosition))
             {
                 _scrollbarDragging = true;
                 _dragStartMouseY = e.mousePosition.y;
@@ -204,8 +206,19 @@ public static class ConsoleAutocompleteDrawer
                 e.Use();
             }
 
-            GUI.Box(trackRect, "", ThemeManager.SliderTrackOffStyle);
-            GUI.Box(thumbRect, "", ThemeManager.SliderThumbStyle);
+            _scrollbarFlatStyle ??= new GUIStyle();
+            if (_scrollbarFlatStyle.normal.background != Texture2D.whiteTexture)
+            {
+                _scrollbarFlatStyle.normal.background = Texture2D.whiteTexture;
+            }
+
+            bool sbActive = _scrollbarDragging || hitRect.Contains(e.mousePosition);
+            Color prevSbColor = GUI.color;
+            GUI.color = new Color(1f, 1f, 1f, 0.08f);
+            GUI.Box(trackRect, "", _scrollbarFlatStyle);
+            GUI.color = new Color(prevSbColor.r, prevSbColor.g, prevSbColor.b, sbActive ? 1f : 0.78f);
+            GUI.Box(thumbRect, "", ThemeManager.ConsoleBorderStyle);
+            GUI.color = prevSbColor;
         }
 
         GUI.BeginGroup(new Rect(pad, pad, rowWidth, viewHeight));

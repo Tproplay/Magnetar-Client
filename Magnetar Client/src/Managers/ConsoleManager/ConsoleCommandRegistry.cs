@@ -53,7 +53,7 @@ public static class ConsoleCommandRegistry
 
         RegisterPrefix('/', "Client");
         RegisterPrefix('.', "Modules");
-        // '?' is intentionally left unregistered for future use.
+        RegisterPrefix('?', "Help");
     }
 
     public static void RegisterPrefix(char prefix, string name, ConsolePrefixHandler handler = null)
@@ -189,6 +189,18 @@ public static class ConsoleCommandRegistry
 
             if (next == null)
             {
+                if (current.TailSuggestionsProvider != null)
+                {
+                    string[] remaining = SliceArgs(context.Args, i, completedCount);
+                    var tailSeen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                    var tailPrefix = new List<ConsoleSuggestion>();
+                    var tailSub = new List<ConsoleSuggestion>();
+                    AppendRankedSuggestions(current.TailSuggestionsProvider(context, remaining), currentWord, tailSeen, tailPrefix, tailSub);
+                    results.AddRange(tailPrefix);
+                    results.AddRange(tailSub);
+                    return results;
+                }
+
                 if (bucket.Handler?.GetFallbackSuggestions != null)
                 {
                     var fallbackSeen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -268,6 +280,12 @@ public static class ConsoleCommandRegistry
             AppendRankedSuggestions(current.SuggestionsProvider(context), currentWord, seen, dynamicPrefix, dynamicSub);
         }
 
+        // 3b. Dynamic tail suggestions immediately after this node (e.g. ".m <module> ").
+        if (current.TailSuggestionsProvider != null)
+        {
+            AppendRankedSuggestions(current.TailSuggestionsProvider(context, Array.Empty<string>()), currentWord, seen, dynamicPrefix, dynamicSub);
+        }
+
         // 4. Optional prefix-level fallback suggestions at root.
         if (atRoot && bucket.Handler?.GetFallbackSuggestions != null)
         {
@@ -321,6 +339,17 @@ public static class ConsoleCommandRegistry
 
                 if (next == null)
                 {
+                    if (current.TailHandler != null)
+                    {
+                        string[] remaining = SliceArgs(context.Args, i, context.Args.Length);
+                        string tailResult = current.TailHandler(context, remaining);
+                        if (!string.IsNullOrEmpty(tailResult))
+                        {
+                            EmitOutput(tailResult);
+                        }
+                        return true;
+                    }
+
                     if (bucket.Handler?.TryExecute != null)
                     {
                         string fallbackMsg = bucket.Handler.TryExecute(context);
@@ -520,6 +549,20 @@ public static class ConsoleCommandRegistry
         }
         OnCommandOutput?.Invoke(message);
         OnCommandFeedback?.Invoke(ConsoleOutputKind.Warning, message);
+    }
+
+    private static string[] SliceArgs(string[] args, int start, int end)
+    {
+        if (args == null || end <= start || start >= args.Length)
+            return Array.Empty<string>();
+
+        int clampedEnd = Math.Min(end, args.Length);
+        int count = clampedEnd - start;
+        if (count <= 0) return Array.Empty<string>();
+
+        var result = new string[count];
+        Array.Copy(args, start, result, 0, count);
+        return result;
     }
 
     private static List<string> Tokenize(string input)

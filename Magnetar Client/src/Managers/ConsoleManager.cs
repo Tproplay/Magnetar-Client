@@ -233,6 +233,9 @@ public static class ConsoleManager
         if (!_initialized) Initialize();
         if (currentEvent == null) return;
 
+        // Intercept keys while "?key" capture is active before console/window handlers run.
+        ConsoleKeyCapture.ProcessEvent(currentEvent);
+
         // Floating console window renders everywhere (menu open or closed).
         ConsoleWindow.Render(currentEvent);
 
@@ -250,9 +253,9 @@ public static class ConsoleManager
         ConsoleContext baseContext = ResolveBaseContext(isMenuOpen);
         _baseContext = baseContext;
 
-        // While the floating console window is open, the bottom bar stays strictly for
+        // While the floating console window is visible, the bottom bar stays strictly for
         // Module/MultiSelect search so there aren't two competing command inputs.
-        if (ConsoleWindow.IsOpen && ReferenceEquals(baseContext, _consoleContext))
+        if (ConsoleWindow.IsVisible && ReferenceEquals(baseContext, _consoleContext))
         {
             if (IsOpen || AnimProgress > 0f)
             {
@@ -295,7 +298,11 @@ public static class ConsoleManager
             ConsoleAutocompleteDrawer.UpdateSuggestions(currentTextForAutocomplete, showAutocomplete);
         }
 
-        if (IsOpen && ActiveTextFieldId == fieldId &&
+        if (ConsoleKeyCapture.IsSuppressingTextInput)
+        {
+            // Skip nav/submit handling while key capture or held-key drain is active.
+        }
+        else if (IsOpen && ActiveTextFieldId == fieldId &&
             (ConsoleAutocompleteDrawer.HandleNavigationEvent(currentEvent, ApplySuggestion) ||
              HandleHistoryNavigation(currentEvent, activeContext)))
         {
@@ -434,7 +441,7 @@ public static class ConsoleManager
         // Handle navigation & submit directly inside DrawWindow using the exact controlId
         // and Event.current that DrawManualTextField sees, so Return/Tab/Arrows can never be missed.
         Event winEvent = Event.current;
-        if (winEvent != null && IsOpen && ActiveTextFieldId == controlId)
+        if (winEvent != null && IsOpen && ActiveTextFieldId == controlId && !ConsoleKeyCapture.IsSuppressingTextInput)
         {
             if (ConsoleAutocompleteDrawer.HandleNavigationEvent(winEvent, ApplySuggestion) ||
                 HandleHistoryNavigation(winEvent, context))

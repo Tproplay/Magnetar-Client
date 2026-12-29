@@ -24,6 +24,8 @@ public static class ConsoleWindow
 
     private const string LogFileName = "Magnetar_Console.txt";
     private const string WarningFilePrefix = "[WARN] ";
+    private const string AnimGroup = "ConsoleWindow";
+    private const string AnimViewKey = "Main";
     private static readonly object _logFileLock = new();
     private static int _fileLineCount;
     private static string LogFilePath => Path.Combine(PathsManager.ConfigDir, LogFileName);
@@ -40,7 +42,9 @@ public static class ConsoleWindow
     private const float ResizeGripSize = 14f;
 
     public static bool IsOpen { get; private set; }
-    public static bool IsInputFocused => IsOpen && _lastInputFieldId != -1 && ActiveTextFieldId == _lastInputFieldId;
+    public static bool HideOnMenu { get; set; }
+    public static bool IsVisible => IsOpen && !(HideOnMenu && ClientConfig.showgui);
+    public static bool IsInputFocused => IsVisible && _lastInputFieldId != -1 && ActiveTextFieldId == _lastInputFieldId;
     public static Rect WindowRect { get; private set; }
 
     private sealed class LogEntry
@@ -52,6 +56,7 @@ public static class ConsoleWindow
     private static readonly List<LogEntry> _log = new();
     private static CommandNode _scopedRoot;
     private static bool _initialized;
+    private static bool _lastTargetVisible;
 
     // Logical (unscaled) bounds persisted via SaveLoad
     private static float _logicalX = DefaultX;
@@ -84,6 +89,7 @@ public static class ConsoleWindow
     private static int _logSelectControlId;
     private static float _copiedBannerUntil;
     private static GUIStyle _rowHighlightStyle;
+    private static GUIStyle _scrollbarFlatStyle;
     private static float _lastLogClickTime = -1f;
     private static int _lastLogClickRow = -1;
     private const float DoubleClickWindow = 0.35f;
@@ -125,6 +131,8 @@ public static class ConsoleWindow
                         .Executes(_ => SetDisableExternalLog(false)))));
 
         LoadLogFromFile();
+        _lastTargetVisible = IsVisible;
+        AnimationHandler.SetViewImmediate(AnimGroup, AnimViewKey, _lastTargetVisible ? 1f : 0f);
         ConsoleCommandRegistry.OnCommandFeedback += HandleCommandFeedback;
         SaveLoad.RegisterHandler(new ConsoleWindowSaveHandler());
     }
@@ -133,8 +141,18 @@ public static class ConsoleWindow
     {
         if (IsOpen == open) return;
         IsOpen = open;
+        SyncFadeTarget();
+    }
 
-        if (!open)
+    private static void SyncFadeTarget()
+    {
+        bool shouldShow = IsVisible;
+        if (shouldShow == _lastTargetVisible) return;
+
+        _lastTargetVisible = shouldShow;
+        AnimationHandler.FadeView(AnimGroup, AnimViewKey, shouldShow ? 1f : 0f, AnimationHandler.FadeSpeed);
+
+        if (!shouldShow)
         {
             UnfocusInput();
             CancelPointerInteractions();
@@ -312,7 +330,13 @@ public static class ConsoleWindow
     public static void Render(Event currentEvent)
     {
         if (!_initialized) Initialize();
-        if (!IsOpen || currentEvent == null) return;
+        if (currentEvent == null) return;
+
+        SyncFadeTarget();
+
+        bool isInteractive = IsVisible;
+        float fadeAlpha = AnimationHandler.GetViewAlpha(AnimGroup, AnimViewKey);
+        if (fadeAlpha <= 0.001f) return;
 
         float width = Mathf.Clamp(GUIManager.S(_logicalWidth), GUIManager.S(MinWidth), ClientConfig.NativeWidth);
         float height = Mathf.Clamp(GUIManager.S(_logicalHeight), GUIManager.S(MinHeight), ClientConfig.NativeHeight);
@@ -327,59 +351,62 @@ public static class ConsoleWindow
 
         WindowRect = new Rect(x, y, width, height);
 
-        // Handle resize / drag updates globally so fast mouse movement outside the window stays smooth.
-        HandleGlobalDragAndResize(currentEvent);
-
-        // Keep game keys blocked while actively typing in the console window, even when menu is closed.
-        if (IsInputFocused)
+        if (isInteractive)
         {
-            LockUI.BlockKeys = true;
-        }
+            // Handle resize / drag updates globally so fast mouse movement outside the window stays smooth.
+            HandleGlobalDragAndResize(currentEvent);
 
-        // Escape unfocuses the input or clears log selection without closing the window.
-        if (currentEvent.type == EventType.KeyDown && currentEvent.keyCode == KeyCode.Escape)
-        {
+            // Keep game keys blocked while actively typing in the console window, even when menu is closed.
             if (IsInputFocused)
             {
-                UnfocusInput();
-                ConsoleAutocompleteDrawer.Reset();
-                currentEvent.Use();
+                LockUI.BlockKeys = true;
             }
-            else if (HasLogSelection)
+
+            // Escape unfocuses the input or clears log selection without closing the window.
+            if (currentEvent.type == EventType.KeyDown && currentEvent.keyCode == KeyCode.Escape)
             {
-                ClearLogSelection();
-                currentEvent.Use();
+                if (IsInputFocused)
+                {
+                    UnfocusInput();
+                    ConsoleAutocompleteDrawer.Reset();
+                    currentEvent.Use();
+                }
+                else if (HasLogSelection)
+                {
+                    ClearLogSelection();
+                    currentEvent.Use();
+                }
             }
-        }
 
-        // Ctrl+C / Ctrl+A operate on selected log rows when the command input isn't focused.
-        if (!IsInputFocused && HasLogSelection)
-        {
-            HandleLogShortcuts(currentEvent);
-        }
-
-        // Update autocomplete popup anchored to the window's input box while focused.
-        if (IsInputFocused)
-        {
-            bool showAutocomplete = !_isBrowsingHistory && ConsoleCommandRegistry.StartsWithPrefix(_inputText);
-            ConsoleAutocompleteDrawer.UpdateSuggestions(_inputText, showAutocomplete, '.', _scopedRoot);
-
-            if (ConsoleAutocompleteDrawer.HandleNavigationEvent(currentEvent, ApplySuggestion) ||
-                HandleHistoryNavigation(currentEvent))
+            // Ctrl+C / Ctrl+A operate on selected log rows when the command input isn't focused.
+            if (!IsInputFocused && HasLogSelection)
             {
-                // Event consumed.
+                HandleLogShortcuts(currentEvent);
             }
-        }
 
-        // Draw autocomplete popup before the window so row clicks consume MouseDown cleanly.
-        if (IsInputFocused && ConsoleAutocompleteDrawer.IsVisible)
-        {
-            Rect screenInputRect = GetScreenInputRect();
-            ConsoleAutocompleteDrawer.Render(screenInputRect, currentEvent, 1f, ApplySuggestion);
+            // Update autocomplete popup anchored to the window's input box while focused.
+            if (IsInputFocused)
+            {
+                bool showAutocomplete = !_isBrowsingHistory && ConsoleCommandRegistry.StartsWithPrefix(_inputText);
+                ConsoleAutocompleteDrawer.UpdateSuggestions(_inputText, showAutocomplete, '.', _scopedRoot);
+
+                if (ConsoleAutocompleteDrawer.HandleNavigationEvent(currentEvent, ApplySuggestion) ||
+                    HandleHistoryNavigation(currentEvent))
+                {
+                    // Event consumed.
+                }
+            }
+
+            // Draw autocomplete popup before the window so row clicks consume MouseDown cleanly.
+            if (IsInputFocused && ConsoleAutocompleteDrawer.IsVisible)
+            {
+                Rect screenInputRect = GetScreenInputRect();
+                ConsoleAutocompleteDrawer.Render(screenInputRect, currentEvent, fadeAlpha, ApplySuggestion);
+            }
         }
 
         Color prevColor = GUI.color;
-        GUI.color = Color.white;
+        GUI.color = new Color(1f, 1f, 1f, fadeAlpha);
         try
         {
             WindowRect = GUI.Window(WindowId, WindowRect, WindowDelegate, "", ThemeManager.ConsoleWindowStyle);
@@ -388,6 +415,8 @@ public static class ConsoleWindow
         {
             GUI.color = prevColor;
         }
+
+        if (!isInteractive) return;
 
         // Persist and clamp position changes.
         if (IsOpen && !_isResizing && !_isDraggingWindow)
@@ -432,12 +461,14 @@ public static class ConsoleWindow
     private static void DrawWindow(int id)
     {
         Event e = Event.current;
+        bool isInteractive = IsVisible;
         // Allocate stable control IDs before any conditional returns so hotControl stays valid across all events.
         int dragId = GUIUtility.GetControlID(FocusType.Passive);
         int resizeId = GUIUtility.GetControlID(FocusType.Passive);
         int logSelectId = GUIUtility.GetControlID(FocusType.Passive);
 
-        if ((_isDraggingWindow || _isResizing || _scrollbarDragging || _isSelectingLog) &&
+        if (isInteractive &&
+            (_isDraggingWindow || _isResizing || _scrollbarDragging || _isSelectingLog) &&
             (e.type == EventType.MouseUp || e.rawType == EventType.MouseUp))
         {
             CancelPointerInteractions();
@@ -464,15 +495,22 @@ public static class ConsoleWindow
         // Close button ('X')
         float closeSize = titleH - GUIManager.S(4f);
         Rect closeRect = new(w - border - closeSize - GUIManager.S(2f), border + GUIManager.S(2f), closeSize, closeSize);
-        if (GUI.Button(closeRect, "X", ThemeManager.CloseButtonStyle))
+        if (isInteractive)
         {
-            SetOpen(false);
-            return;
+            if (GUI.Button(closeRect, "X", ThemeManager.CloseButtonStyle))
+            {
+                SetOpen(false);
+                return;
+            }
+        }
+        else
+        {
+            GUI.Box(closeRect, "X", ThemeManager.CloseButtonStyle);
         }
 
         // Title bar drag (manual tracking with hotControl; avoids Input.GetMouseButton which ResetInputAxes clears).
         Rect dragRect = new(titleRect.x, titleRect.y, titleRect.width - closeSize - GUIManager.S(6f), titleRect.height);
-        if (e.type == EventType.MouseDown && e.button == 0 && dragRect.Contains(e.mousePosition))
+        if (isInteractive && e.type == EventType.MouseDown && e.button == 0 && dragRect.Contains(e.mousePosition))
         {
             _isDraggingWindow = true;
             _dragControlId = dragId;
@@ -486,7 +524,7 @@ public static class ConsoleWindow
         float inputTop = h - border - pad - inputH;
         float logHeight = Mathf.Max(GUIManager.S(20f), inputTop - pad - logTop);
         Rect logAreaRect = new(border + pad, logTop, w - (border * 2f) - (pad * 2f), logHeight);
-        DrawLogArea(logAreaRect, e, logSelectId);
+        DrawLogArea(logAreaRect, e, logSelectId, isInteractive);
 
         // Input box
         Rect inputBgRect = new(border + pad, inputTop, w - (border * 2f) - (pad * 2f) - GUIManager.S(ResizeGripSize * 0.5f), inputH);
@@ -496,7 +534,7 @@ public static class ConsoleWindow
         int controlId = tfRect.GetHashCode();
         _lastInputFieldId = controlId;
 
-        if (_requestFocus)
+        if (isInteractive && _requestFocus)
         {
             ActiveTextFieldId = controlId;
             GUI.FocusWindow(WindowId);
@@ -507,7 +545,7 @@ public static class ConsoleWindow
         }
 
         // Handle navigation & submit directly inside DrawWindow with the exact controlId.
-        if (e != null && ActiveTextFieldId == controlId)
+        if (isInteractive && e != null && ActiveTextFieldId == controlId && !ConsoleKeyCapture.IsSuppressingTextInput)
         {
             if (ConsoleAutocompleteDrawer.HandleNavigationEvent(e, ApplySuggestion) ||
                 HandleHistoryNavigation(e))
@@ -524,20 +562,34 @@ public static class ConsoleWindow
             }
         }
 
-        string updatedText = DrawManualTextField(tfRect, _inputText, "Type a command...");
-        if (IsInputFocused && HasLogSelection)
+        if (isInteractive)
         {
-            ClearLogSelection();
-        }
-        if (updatedText != _inputText)
-        {
-            if (_isBrowsingHistory)
+            string updatedText = DrawManualTextField(tfRect, _inputText, "Type a command...");
+            if (IsInputFocused && HasLogSelection)
             {
-                ResetHistoryNavigation();
+                ClearLogSelection();
             }
+            if (updatedText != _inputText)
+            {
+                if (_isBrowsingHistory)
+                {
+                    ResetHistoryNavigation();
+                }
 
-            _inputText = updatedText;
-            ConsoleAutocompleteDrawer.UpdateSuggestions(_inputText, ConsoleCommandRegistry.StartsWithPrefix(_inputText), '.', _scopedRoot);
+                _inputText = updatedText;
+                ConsoleAutocompleteDrawer.UpdateSuggestions(_inputText, ConsoleCommandRegistry.StartsWithPrefix(_inputText), '.', _scopedRoot);
+            }
+        }
+        else
+        {
+            string displayText = string.IsNullOrEmpty(_inputText) ? "Type a command..." : _inputText;
+            Color prevInputColor = GUI.color;
+            if (string.IsNullOrEmpty(_inputText))
+            {
+                GUI.color = new Color(prevInputColor.r, prevInputColor.g, prevInputColor.b, prevInputColor.a * 0.5f);
+            }
+            GUI.Label(new Rect(tfRect.x + 5f, tfRect.y, Mathf.Max(0f, tfRect.width - 5f), tfRect.height), displayText, ThemeManager.TextStyle);
+            GUI.color = prevInputColor;
         }
 
         // Resize grip (bottom-right corner)
@@ -545,20 +597,23 @@ public static class ConsoleWindow
         Rect gripRect = new(w - grip, h - grip, grip, grip);
         GUI.Box(new Rect(gripRect.x + grip * 0.55f, gripRect.y + grip * 0.55f, grip * 0.35f, grip * 0.35f), "", ThemeManager.ConsoleBorderStyle);
 
-        if (e.type == EventType.Repaint)
+        if (isInteractive)
         {
-            SetResizeCursor(_isResizing || gripRect.Contains(e.mousePosition));
-        }
+            if (e.type == EventType.Repaint)
+            {
+                SetResizeCursor(_isResizing || gripRect.Contains(e.mousePosition));
+            }
 
-        if (e.type == EventType.MouseDown && e.button == 0 && gripRect.Contains(e.mousePosition))
-        {
-            _isResizing = true;
-            _resizeControlId = resizeId;
-            _resizeStartMouse = WindowRect.position + e.mousePosition;
-            _resizeStartSize = new Vector2(_logicalWidth, _logicalHeight);
-            GUIUtility.hotControl = resizeId;
-            SetResizeCursor(true);
-            e.Use();
+            if (e.type == EventType.MouseDown && e.button == 0 && gripRect.Contains(e.mousePosition))
+            {
+                _isResizing = true;
+                _resizeControlId = resizeId;
+                _resizeStartMouse = WindowRect.position + e.mousePosition;
+                _resizeStartSize = new Vector2(_logicalWidth, _logicalHeight);
+                GUIUtility.hotControl = resizeId;
+                SetResizeCursor(true);
+                e.Use();
+            }
         }
     }
 
@@ -577,7 +632,7 @@ public static class ConsoleWindow
         }
     }
 
-    private static void DrawLogArea(Rect area, Event e, int logSelectId)
+    private static void DrawLogArea(Rect area, Event e, int logSelectId, bool isInteractive)
     {
         float lineSpacing = GUIManager.S(3f);
         float sbWidth = GUIManager.S(6f);
@@ -608,7 +663,7 @@ public static class ConsoleWindow
         }
 
         // Mouse wheel scrolling
-        if (needsScrollbar && e.type == EventType.ScrollWheel && area.Contains(e.mousePosition))
+        if (isInteractive && needsScrollbar && e.type == EventType.ScrollWheel && area.Contains(e.mousePosition))
         {
             _logScrollY = Mathf.Clamp(_logScrollY + (e.delta.y * GUIManager.S(22f)), 0f, maxScroll);
             _stickToBottom = _logScrollY >= maxScroll - 2f;
@@ -619,47 +674,62 @@ public static class ConsoleWindow
         if (needsScrollbar)
         {
             Rect trackRect = new(area.x + textWidth + sbGap, area.y, sbWidth, area.height);
+            Rect hitRect = new(trackRect.x - GUIManager.S(3f), trackRect.y, trackRect.width + GUIManager.S(6f), trackRect.height);
             float thumbRatio = Mathf.Clamp01(area.height / contentHeight);
             float thumbHeight = Mathf.Max(GUIManager.S(16f), area.height * thumbRatio);
             float scrollPct = maxScroll > 0f ? _logScrollY / maxScroll : 0f;
             float thumbY = area.y + ((area.height - thumbHeight) * scrollPct);
             Rect thumbRect = new(trackRect.x, thumbY, sbWidth, thumbHeight);
 
-            if (e.type == EventType.MouseDown && e.button == 0 && trackRect.Contains(e.mousePosition))
+            if (isInteractive)
             {
-                _scrollbarDragging = true;
-                _scrollDragStartMouseY = e.mousePosition.y;
-                if (!thumbRect.Contains(e.mousePosition))
+                if (e.type == EventType.MouseDown && e.button == 0 && hitRect.Contains(e.mousePosition))
                 {
-                    float clickedPct = Mathf.Clamp01((e.mousePosition.y - area.y - (thumbHeight * 0.5f)) / Mathf.Max(1f, area.height - thumbHeight));
-                    _logScrollY = clickedPct * maxScroll;
+                    _scrollbarDragging = true;
+                    _scrollDragStartMouseY = e.mousePosition.y;
+                    if (!thumbRect.Contains(e.mousePosition))
+                    {
+                        float clickedPct = Mathf.Clamp01((e.mousePosition.y - area.y - (thumbHeight * 0.5f)) / Mathf.Max(1f, area.height - thumbHeight));
+                        _logScrollY = clickedPct * maxScroll;
+                    }
+                    _scrollDragStartY = _logScrollY;
+                    _stickToBottom = _logScrollY >= maxScroll - 2f;
+                    e.Use();
                 }
-                _scrollDragStartY = _logScrollY;
-                _stickToBottom = _logScrollY >= maxScroll - 2f;
-                e.Use();
-            }
-            else if (_scrollbarDragging && e.type == EventType.MouseDrag && e.button == 0)
-            {
-                float delta = e.mousePosition.y - _scrollDragStartMouseY;
-                float range = Mathf.Max(1f, area.height - thumbHeight);
-                _logScrollY = Mathf.Clamp(_scrollDragStartY + (delta / range * maxScroll), 0f, maxScroll);
-                _stickToBottom = _logScrollY >= maxScroll - 2f;
-                e.Use();
-            }
-            else if (_scrollbarDragging && (e.type == EventType.MouseUp || e.rawType == EventType.MouseUp))
-            {
-                _scrollbarDragging = false;
-                e.Use();
+                else if (_scrollbarDragging && e.type == EventType.MouseDrag && e.button == 0)
+                {
+                    float delta = e.mousePosition.y - _scrollDragStartMouseY;
+                    float range = Mathf.Max(1f, area.height - thumbHeight);
+                    _logScrollY = Mathf.Clamp(_scrollDragStartY + (delta / range * maxScroll), 0f, maxScroll);
+                    _stickToBottom = _logScrollY >= maxScroll - 2f;
+                    e.Use();
+                }
+                else if (_scrollbarDragging && (e.type == EventType.MouseUp || e.rawType == EventType.MouseUp))
+                {
+                    _scrollbarDragging = false;
+                    e.Use();
+                }
             }
 
-            GUI.Box(trackRect, "", ThemeManager.SliderTrackOffStyle);
-            GUI.Box(thumbRect, "", ThemeManager.SliderThumbStyle);
+            _scrollbarFlatStyle ??= new GUIStyle();
+            if (_scrollbarFlatStyle.normal.background != Texture2D.whiteTexture)
+            {
+                _scrollbarFlatStyle.normal.background = Texture2D.whiteTexture;
+            }
+
+            bool sbActive = isInteractive && (_scrollbarDragging || hitRect.Contains(e.mousePosition));
+            Color prevSbColor = GUI.color;
+            GUI.color = new Color(1f, 1f, 1f, prevSbColor.a * 0.08f);
+            GUI.Box(trackRect, "", _scrollbarFlatStyle);
+            GUI.color = new Color(prevSbColor.r, prevSbColor.g, prevSbColor.b, prevSbColor.a * (sbActive ? 1f : 0.78f));
+            GUI.Box(thumbRect, "", ThemeManager.ConsoleBorderStyle);
+            GUI.color = prevSbColor;
         }
 
         // Row selection & copy interactions (click/drag to select, double-click LMB to copy).
         float contentWidth = needsScrollbar ? textWidth : area.width;
         Rect textAreaRect = new(area.x, area.y, contentWidth, area.height);
-        if (_log.Count > 0)
+        if (isInteractive && _log.Count > 0)
         {
             if (e.type == EventType.MouseDown && textAreaRect.Contains(e.mousePosition))
             {
@@ -690,7 +760,7 @@ public static class ConsoleWindow
                         _lastLogClickTime = -1f;
                         _lastLogClickRow = -1;
                         _isSelectingLog = false;
-                        CopySelectedLogLines();
+                        CopySelectedLogLines(stripCommandPrefix: true);
                     }
                     else
                     {
@@ -739,7 +809,7 @@ public static class ConsoleWindow
             _rowHighlightStyle.normal.background = highlightTex;
         }
         Vector2 localMouseInGroup = e.mousePosition - new Vector2(area.x, area.y);
-        bool pointerInsideTextArea = textAreaRect.Contains(e.mousePosition);
+        bool pointerInsideTextArea = isInteractive && textAreaRect.Contains(e.mousePosition);
 
         GUI.BeginGroup(new Rect(area.x, area.y, contentWidth, area.height));
         try
@@ -832,7 +902,7 @@ public static class ConsoleWindow
         }
     }
 
-    private static void CopySelectedLogLines()
+    private static void CopySelectedLogLines(bool stripCommandPrefix = false)
     {
         if (!HasLogSelection) return;
 
@@ -843,7 +913,13 @@ public static class ConsoleWindow
         for (int i = min; i <= max; i++)
         {
             if (i > min) sb.Append(Environment.NewLine);
-            sb.Append(_log[i].Text);
+            LogEntry entry = _log[i];
+            string text = stripCommandPrefix &&
+                          entry.Kind == ConsoleOutputKind.Command &&
+                          entry.Text.StartsWith("> ", StringComparison.Ordinal)
+                ? entry.Text.Substring(2)
+                : entry.Text;
+            sb.Append(text);
         }
 
         GUIUtility.systemCopyBuffer = sb.ToString();
@@ -928,6 +1004,7 @@ public static class ConsoleWindow
             }
             else
             {
+                HandleCommandFeedback(ConsoleOutputKind.Command, trimmed);
                 HandleCommandFeedback(ConsoleOutputKind.Warning, $"not a command: {trimmed}");
             }
         }
@@ -1029,6 +1106,7 @@ public static class ConsoleWindow
         public float Width { get; set; } = DefaultWidth;
         public float Height { get; set; } = DefaultHeight;
         public bool DisableExternalLog { get; set; }
+        public bool HideOnMenu { get; set; }
     }
 
     private sealed class ConsoleWindowSaveHandler : ISaveHandler
@@ -1044,7 +1122,8 @@ public static class ConsoleWindow
                 Y = _logicalY,
                 Width = _logicalWidth,
                 Height = _logicalHeight,
-                DisableExternalLog = ConsoleCommandRegistry.DisableExternalLog
+                DisableExternalLog = ConsoleCommandRegistry.DisableExternalLog,
+                HideOnMenu = HideOnMenu
             };
         }
 
@@ -1063,6 +1142,9 @@ public static class ConsoleWindow
                 _logicalWidth = Mathf.Max(MinWidth, data.Width);
                 _logicalHeight = Mathf.Max(MinHeight, data.Height);
                 ConsoleCommandRegistry.DisableExternalLog = data.DisableExternalLog;
+                HideOnMenu = data.HideOnMenu;
+                _lastTargetVisible = IsVisible;
+                AnimationHandler.SetViewImmediate(AnimGroup, AnimViewKey, _lastTargetVisible ? 1f : 0f);
             }
             catch
             {
@@ -1078,6 +1160,9 @@ public static class ConsoleWindow
             _logicalWidth = DefaultWidth;
             _logicalHeight = DefaultHeight;
             ConsoleCommandRegistry.DisableExternalLog = false;
+            HideOnMenu = false;
+            _lastTargetVisible = false;
+            AnimationHandler.SetViewImmediate(AnimGroup, AnimViewKey, 0f);
         }
     }
 }

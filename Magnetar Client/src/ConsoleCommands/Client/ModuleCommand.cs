@@ -8,8 +8,13 @@ using Magnetar_Client.Modules;
 namespace Magnetar_Client.ConsoleCommands.Client;
 
 /// <summary>
-/// Enables, disables, or toggles modules using ".m".
-/// Format: .m [module_name] on/off/toggle
+/// Enables, disables, toggles, resets, and configures module settings using ".m".
+/// Format:
+///   .m {module} on|off|toggle|resetall
+///   .m {module} resetsetting {setting} [{section#} {child}]
+///   .m {module} {setting} [value]
+///   .m {module} {multiselect} add|remove|clear [key|name]
+///   .m {module} {section} {section#} {setting} [value]
 /// </summary>
 public sealed class ModuleCommand : IConsoleCommand
 {
@@ -18,7 +23,7 @@ public sealed class ModuleCommand : IConsoleCommand
     public CommandNode Build()
     {
         return CommandNode.Literal("m")
-            .Describe("set module state")
+            .Describe("set module state or configure settings")
             .Then(CommandNode.Arg<string>("module")
                 .Suggest(GetModuleSuggestions)
                 .Then(CommandNode.Literal("on")
@@ -32,7 +37,49 @@ public sealed class ModuleCommand : IConsoleCommand
                     .Executes(ctx => SetModuleState(ctx.Get<string>("module"), "toggle")))
                 .Then(CommandNode.Literal("resetall")
                     .Describe("reset module and settings to defaults")
-                    .Executes(ctx => ResetSingleModule(ctx.Get<string>("module")))));
+                    .Executes(ctx => ResetSingleModule(ctx.Get<string>("module"))))
+                .Then(CommandNode.Literal("resetsetting")
+                    .Describe("reset a single setting to default")
+                    .SuggestTail((ctx, remaining) =>
+                    {
+                        Module target = FindModule(ctx.Get<string>("module"));
+                        return target != null && ModuleFilterRegistry.IsAllowed(target)
+                            ? ModuleSettingCommandHelper.GetResetSuggestions(ctx, target, remaining)
+                            : Enumerable.Empty<ConsoleSuggestion>();
+                    })
+                    .ExecutesTail((ctx, remaining) => ResetSingleSetting(ctx.Get<string>("module"), remaining)))
+                .SuggestTail((ctx, remaining) =>
+                {
+                    Module target = FindModule(ctx.Get<string>("module"));
+                    return target != null && ModuleFilterRegistry.IsAllowed(target)
+                        ? ModuleSettingCommandHelper.GetTailSuggestions(ctx, target, remaining)
+                        : Enumerable.Empty<ConsoleSuggestion>();
+                })
+                .ExecutesTail((ctx, remaining) => HandleSettingCommand(ctx.Get<string>("module"), remaining)));
+    }
+
+    private static string HandleSettingCommand(string moduleArg, string[] remaining)
+    {
+        Module target = FindModule(moduleArg);
+        if (target == null)
+            return $"unknown module: {moduleArg}";
+
+        if (!ModuleFilterRegistry.IsAllowed(target))
+            return $"module not available in current mode: {ModuleSettingCommandHelper.ToSlug(target.Name)}";
+
+        return ModuleSettingCommandHelper.HandleSettingTail(target, remaining);
+    }
+
+    private static string ResetSingleSetting(string moduleArg, string[] remaining)
+    {
+        Module target = FindModule(moduleArg);
+        if (target == null)
+            return $"unknown module: {moduleArg}";
+
+        if (!ModuleFilterRegistry.IsAllowed(target))
+            return $"module not available in current mode: {ModuleSettingCommandHelper.ToSlug(target.Name)}";
+
+        return ModuleSettingCommandHelper.HandleResetSetting(target, remaining);
     }
 
     private static string SetModuleState(string moduleArg, string action)
@@ -42,21 +89,21 @@ public sealed class ModuleCommand : IConsoleCommand
             return $"unknown module: {moduleArg}";
 
         if (!ModuleFilterRegistry.IsAllowed(target))
-            return $"module not available in current mode: {ToSlug(target.Name)}";
+            return $"module not available in current mode: {ModuleSettingCommandHelper.ToSlug(target.Name)}";
 
         switch (action)
         {
             case "on":
                 if (!target.Active) target.Toggle();
-                return $"{ToSlug(target.Name)} -> on";
+                return $"{ModuleSettingCommandHelper.ToSlug(target.Name)} -> on";
 
             case "off":
                 if (target.Active) target.Toggle();
-                return $"{ToSlug(target.Name)} -> off";
+                return $"{ModuleSettingCommandHelper.ToSlug(target.Name)} -> off";
 
             case "toggle":
                 target.Toggle();
-                return $"{ToSlug(target.Name)} -> {(target.Active ? "on" : "off")}";
+                return $"{ModuleSettingCommandHelper.ToSlug(target.Name)} -> {(target.Active ? "on" : "off")}";
 
             default:
                 return $"invalid action '{action}'.";
@@ -70,18 +117,18 @@ public sealed class ModuleCommand : IConsoleCommand
             return $"unknown module: {moduleArg}";
 
         ModuleManager.ResetModule(target);
-        return $"{ToSlug(target.Name)} -> reset to defaults";
+        return $"{ModuleSettingCommandHelper.ToSlug(target.Name)} -> reset to defaults";
     }
 
     private static IEnumerable<ConsoleSuggestion> GetModuleSuggestions(ConsoleCommandContext context)
     {
         var modules = ModuleManager.GetModulesSnapshot()
             .Where(m => m != null && !string.IsNullOrEmpty(m.Name) && ModuleFilterRegistry.IsVisible(m))
-            .OrderBy(m => ToSlug(m.Name), StringComparer.Ordinal);
+            .OrderBy(m => ModuleSettingCommandHelper.ToSlug(m.Name), StringComparer.Ordinal);
 
         foreach (var mod in modules)
         {
-            string slug = ToSlug(mod.Name);
+            string slug = ModuleSettingCommandHelper.ToSlug(mod.Name);
             yield return new ConsoleSuggestion
             {
                 InsertText = $"{context.BasePath} {slug}",
@@ -105,18 +152,14 @@ public sealed class ModuleCommand : IConsoleCommand
             if (mod == null || string.IsNullOrEmpty(mod.Name)) continue;
 
             string nameLower = mod.Name.Trim().ToLowerInvariant();
-            if (nameLower == normalizedInput || ToSlug(nameLower) == normalizedInput || nameLower.Replace(" ", "") == compactInput)
+            if (nameLower == normalizedInput ||
+                ModuleSettingCommandHelper.ToSlug(nameLower) == normalizedInput ||
+                nameLower.Replace(" ", "") == compactInput)
             {
                 return mod;
             }
         }
 
         return null;
-    }
-
-    private static string ToSlug(string name)
-    {
-        if (string.IsNullOrWhiteSpace(name)) return "";
-        return string.Join("_", name.Trim().ToLowerInvariant().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries));
     }
 }

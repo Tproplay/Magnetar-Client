@@ -115,10 +115,12 @@ public class QuickSetup : Module
         };
         LoadSetup = new ButtonSetting("Load Selected Setup", LoadSelectedSetupCallBack, "Load")
         {
-            Tooltip = "Places all plants from the selected saved setup onto the lawn"
+            Tooltip = "Places all plants from the selected saved setup onto the lawn",
+            IsDisabled = true
         };
         LoadFromClipBoard = new ButtonSetting("Load Setup From Clipboard", LoadSetupFromClipBoard, "Load From Clipboard")
         {
+            IsDisabled = true,
             Tooltip = "Decodes and places a setup from your clipboard onto the lawn",
             SaveButtonTranslation = false
         };
@@ -138,6 +140,18 @@ public class QuickSetup : Module
         EndCategory();
 
         LoadSetupsFromDisk();
+    }
+
+    public override void OnEnable()
+    {
+        LoadSetup.IsDisabled = false;
+        LoadFromClipBoard.IsDisabled = false;
+    }
+
+    public override void OnDisable()
+    {
+        LoadSetup.IsDisabled = true;
+        LoadFromClipBoard.IsDisabled = true;
     }
 
     #endregion

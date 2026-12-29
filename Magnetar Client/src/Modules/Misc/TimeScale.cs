@@ -25,6 +25,7 @@ public class TimeScale : Module
     public static TimeScale instance;
 
     public FloatSetting TimeScaleSetting;
+    public BoolSetting LockTimeScale;
 
     public SectionSetting ButtonsSection;
     public BoolSetting ResetOnDoubleActive;
@@ -54,7 +55,12 @@ public class TimeScale : Module
             },
             IsDisabled = true
         };
-        AddSettings(TimeScaleSetting);
+        LockTimeScale = new BoolSetting("Lock TimeScale", false)
+        {
+            Tooltip = "Prevents the game from overriding the current target time scale while active"
+        };
+
+        AddSettings(TimeScaleSetting, LockTimeScale);
 
         EndCategory();
         CreateCategory("Buttons");
@@ -150,6 +156,11 @@ public class TimeScale : Module
         }
 
         wasPausedLastFrame = currentlyPaused;
+
+        if (Active && LockTimeScale.Value && !currentlyPaused && !Mathf.Approximately(Time.timeScale, TargetSpeed))
+        {
+            Time.timeScale = TargetSpeed;
+        }
 
         TimeScaleSetting.Value = Time.timeScale;
     }

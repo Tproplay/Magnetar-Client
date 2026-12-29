@@ -15,8 +15,11 @@
 - Added Support for more custom libraries
 - Added LevelInfo in Debug Mode
 - Added Hidden Module Category
+- Added "Lock TimeScale" in `Time Scale` module
+- Made load button in `Quick Setup` get disabled while the module is not active
 
 ## Bugfixes
 
 - Fixed `Internal CLR error` that may occur sometimes when opening the game
 - Fixed a bug where `Zombie Glove` custom keybind won't work
+- Fixed `Change Map` button being disabled while the module `Change Map` was active

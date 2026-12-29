@@ -120,12 +120,14 @@ public class QuickZombieSetup : Module
         };
         LoadSetup = new ButtonSetting("Load Selected Setup", LoadSelectedSetupCallBack, "Load")
         {
-            Tooltip = "Spawns all zombies from the selected saved setup onto the lawn"
+            Tooltip = "Spawns all zombies from the selected saved setup onto the lawn",
+            IsDisabled = true
         };
         LoadFromClipBoard = new ButtonSetting("Load Setup From Clipboard", LoadSetupFromClipBoard, "Load From Clipboard")
         {
             Tooltip = "Decodes and spawns a zombie setup from your clipboard onto the lawn",
-            SaveButtonTranslation = false
+            SaveButtonTranslation = false,
+            IsDisabled = true
         };
         DeleteSelectedSetup = new ButtonSetting("Delete Selected Setup", DeleteSelectedSetupCallBack, "<color=red>Delete</color>")
         {
@@ -144,6 +146,18 @@ public class QuickZombieSetup : Module
         EndCategory();
 
         LoadSetupsFromDisk();
+    }
+
+    public override void OnEnable()
+    {
+        LoadSetup.IsDisabled = false;
+        LoadFromClipBoard.IsDisabled = false;
+    }
+
+    public override void OnDisable()
+    {
+        LoadSetup.IsDisabled = true;
+        LoadFromClipBoard.IsDisabled = true;
     }
 
     #endregion

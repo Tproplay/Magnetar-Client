@@ -39,7 +39,8 @@ public class ChangeMap : Module
 
         ChangeMapButton = new ButtonSetting("Change Map Now", ChangeMapButtonCallBack)
         {
-            Tooltip = "Changes the current lawn's map to the selected map in above option"
+            Tooltip = "Changes the current lawn's map to the selected map in above option",
+            IsDisabled = true,
         };
 
         AddSettings(MapSetting, ChangeMapButton);

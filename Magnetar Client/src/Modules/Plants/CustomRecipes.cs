@@ -1073,55 +1073,6 @@ public class CustomRecipes : Module
         }
     }
 
-    [HarmonyPatch(typeof(MixData), nameof(MixData.TryGetMix))]
-    public static class MixDataTryGetMixPatch
-    {
-        [HarmonyPrefix]
-        public static bool Prefix(PlantType a, PlantType b, ref PlantType c, bool order, ref bool __result)
-        {
-            if (instance == null || !instance.Active || instance._standardLookup.Count == 0)
-                return true;
-
-            if (instance._standardLookup.TryGetValue((a, b), out PlantType result))
-            {
-                c = result;
-                __result = true;
-                return false;
-            }
-
-            if (!order && instance._standardLookup.TryGetValue((b, a), out PlantType revResult))
-            {
-                c = revResult;
-                __result = true;
-                return false;
-            }
-
-            return true;
-        }
-    }
-
-    [HarmonyPatch(typeof(PuEntityManager))]
-    public static class PuEntityManagerPatch
-    {
-        [HarmonyPatch(nameof(PuEntityManager.TryGetFusionResult))]
-        [HarmonyPrefix]
-        public static bool TryGetFusionResultPrefix(
-            PuPlantType incoming,
-            PuPlantType existing,
-            ref PuPlantType result,
-            ref bool __result)
-        {
-            if (instance != null && instance.Active &&
-                instance._puStandardLookup.TryGetValue((incoming, existing), out var customResult))
-            {
-                result = customResult;
-                __result = true;
-                return false;
-            }
-            return true;
-        }
-    }
-
     [HarmonyPatch(typeof(Pu.GameLevel.DaytimeProgress))]
     public static class PuDaytimeProgressPatch
     {

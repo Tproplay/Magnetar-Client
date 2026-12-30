@@ -1,6 +1,10 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
 using HarmonyLib;
 using Magnetar_Client.Api;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 #if MELONLOADER
@@ -50,9 +54,43 @@ public static class LockUI
 
             if (GameAPP.canvasUp != null)
                 LockCanvas(GameAPP.canvasUp.GetComponent<Canvas>(), value);
+
+            SetAllRaycastersLocked(value);
         }
     }
     static bool _blockCanvas = false;
+    static readonly List<BaseRaycaster> _disabledRaycasters = new();
+
+    static void SetAllRaycastersLocked(bool locked)
+    {
+        if (locked)
+        {
+            var raycasters = UnityEngine.Object.FindObjectsOfType<BaseRaycaster>();
+            if (raycasters == null) return;
+
+            for (int i = 0; i < raycasters.Length; i++)
+            {
+                BaseRaycaster raycaster = raycasters[i];
+                if (raycaster != null && raycaster.enabled)
+                {
+                    raycaster.enabled = false;
+                    _disabledRaycasters.Add(raycaster);
+                }
+            }
+        }
+        else
+        {
+            for (int i = 0; i < _disabledRaycasters.Count; i++)
+            {
+                BaseRaycaster raycaster = _disabledRaycasters[i];
+                if (raycaster != null)
+                {
+                    raycaster.enabled = true;
+                }
+            }
+            _disabledRaycasters.Clear();
+        }
+    }
 
     static void LockCanvas(Canvas canvas, bool locked)
     {
@@ -72,6 +110,91 @@ public static class LockUI
         {
             raycaster.enabled = !locked;
         }
+    }
+
+    /// <summary>
+    /// Blocks EventSystem raycast queries at the single funnel across all canvases (including NewPVZ)
+    /// while keeping EventSystem.current non-null so game scripts don't hit NullReferenceException.
+    /// </summary>
+    [HarmonyPatch(typeof(EventSystem), nameof(EventSystem.RaycastAll))]
+    static class BlockEventSystemRaycastAllPatch
+    {
+        [HarmonyPrefix]
+        static bool Prefix(Il2CppSystem.Collections.Generic.List<RaycastResult> raycastResults)
+        {
+            if (!BlockCanvas) return true;
+            raycastResults?.Clear();
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Blocks EventSystem UI raycasts across all canvases (including NewPVZ and nested canvases)
+    /// while keeping EventSystem.current non-null so game scripts don't hit NullReferenceException.
+    /// </summary>
+    [HarmonyPatch(typeof(GraphicRaycaster), nameof(GraphicRaycaster.Raycast),
+        new[] { typeof(PointerEventData), typeof(Il2CppSystem.Collections.Generic.List<RaycastResult>) })]
+    static class BlockGraphicRaycasterPatch
+    {
+        [HarmonyPrefix]
+        static bool Prefix() => !BlockCanvas;
+    }
+
+    [HarmonyPatch(typeof(PhysicsRaycaster), nameof(PhysicsRaycaster.Raycast),
+        new[] { typeof(PointerEventData), typeof(Il2CppSystem.Collections.Generic.List<RaycastResult>) })]
+    static class BlockPhysicsRaycasterPatch
+    {
+        [HarmonyPrefix]
+        static bool Prefix() => !BlockCanvas;
+    }
+
+    [HarmonyPatch(typeof(Physics2DRaycaster), nameof(Physics2DRaycaster.Raycast),
+        new[] { typeof(PointerEventData), typeof(Il2CppSystem.Collections.Generic.List<RaycastResult>) })]
+    static class BlockPhysics2DRaycasterPatch
+    {
+        [HarmonyPrefix]
+        static bool Prefix() => !BlockCanvas;
+    }
+
+    /// <summary>
+    /// Blocks legacy Collider/Collider2D OnMouse* events (UIButton, UIButton_mainMenu, CardUI, InGameTool, etc.).
+    /// </summary>
+    [HarmonyPatch]
+    static class BlockSendMouseEventsPatch
+    {
+        static MethodBase _target;
+
+        static bool Prepare()
+        {
+            Type type = typeof(Input).Assembly.GetType("UnityEngine.SendMouseEvents");
+            _target = type != null ? AccessTools.Method(type, "DoSendMouseEvents") : null;
+            return _target != null;
+        }
+
+        static MethodBase TargetMethod() => _target;
+
+        [HarmonyPrefix]
+        static bool Prefix() => !BlockCanvas;
+    }
+
+    /// <summary>
+    /// Blocks Classic in-game board/seedbank/tool input polling while the canvas is locked.
+    /// </summary>
+    [HarmonyPatch(typeof(Mouse), nameof(Mouse.Update))]
+    static class BlockMouseUpdatePatch
+    {
+        [HarmonyPrefix]
+        static bool Prefix() => !BlockCanvas;
+    }
+
+    /// <summary>
+    /// Blocks Parallel Universe (NewPVZ) in-game board/seedbank/tool input polling while the canvas is locked.
+    /// </summary>
+    [HarmonyPatch(typeof(PuBoardInput), nameof(PuBoardInput.OnUpdate))]
+    static class BlockPuBoardInputPatch
+    {
+        [HarmonyPrefix]
+        static bool Prefix() => !BlockCanvas;
     }
 
     static bool _lockCursor;

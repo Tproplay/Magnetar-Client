@@ -185,6 +185,13 @@ public static class ScreenSpaceOverlayManager
         setting?.OnSessionConfirm();
     }
 
+    private static bool ShouldKeepCanvasLocked()
+    {
+        return (ClientConfig.InGUI && Modules.DimBackground.instance != null && Modules.DimBackground.instance.Active)
+               || GameObjectPickerManager.IsPicking
+               || Time.frameCount <= GameObjectPickerManager.PickEndFrame;
+    }
+
     public static void CancelSession()
     {
         var setting = ActiveSetting;
@@ -194,7 +201,10 @@ public static class ScreenSpaceOverlayManager
         SessionEndFrame = Time.frameCount;
         ClientConfig.showgui = _wasShowGui;
         Input.ResetInputAxes();
-        LockUI.BlockCanvas = false;
+        if (!ShouldKeepCanvasLocked())
+        {
+            LockUI.BlockCanvas = false;
+        }
         RescueEventSystem();
 
         setting?.OnSessionCancel();
@@ -206,7 +216,10 @@ public static class ScreenSpaceOverlayManager
         {
             CancelSession();
         }
-        LockUI.BlockCanvas = false;
+        if (!ShouldKeepCanvasLocked())
+        {
+            LockUI.BlockCanvas = false;
+        }
         RescueEventSystem();
     }
 
@@ -216,7 +229,7 @@ public static class ScreenSpaceOverlayManager
         {
             if (Time.frameCount > SessionEndFrame)
             {
-                if (LockUI.BlockCanvas)
+                if (LockUI.BlockCanvas && !ShouldKeepCanvasLocked())
                 {
                     LockUI.BlockCanvas = false;
                 }

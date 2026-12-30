@@ -48,6 +48,7 @@ public class DimBackground : Module
         instance = this;
         AllowInMode(ModuleFilterRegistry.VanillaRuleId, ModuleFilterRegistry.ParallelUniverseRuleId);
         ClientConfig.dimBg = Active;
+        HookMenuEvents();
 
         CreateCategory("General");
 
@@ -92,8 +93,7 @@ public class DimBackground : Module
     public override void OnEnable()
     {
         ClientConfig.dimBg = true;
-        Actions.OnMenuOpen += OnMenuOpenHandler;
-        Actions.OnMenuClosed += OnMenuClosedHandler;
+        HookMenuEvents();
         if (ClientConfig.InGUI)
         {
             LockUI.BlockCanvas = true;
@@ -103,8 +103,7 @@ public class DimBackground : Module
     public override void OnDisable()
     {
         ClientConfig.dimBg = false;
-        Actions.OnMenuOpen -= OnMenuOpenHandler;
-        Actions.OnMenuClosed -= OnMenuClosedHandler;
+        UnhookMenuEvents();
         if (ClientConfig.InGUI)
         {
             LockUI.BlockCanvas = false;
@@ -112,7 +111,28 @@ public class DimBackground : Module
         ReleaseBlurTexture();
     }
 
-    private static void OnMenuOpenHandler() => LockUI.BlockCanvas = true;
+    private static void HookMenuEvents()
+    {
+        Actions.OnMenuOpen -= OnMenuOpenHandler;
+        Actions.OnMenuClosed -= OnMenuClosedHandler;
+        Actions.OnMenuOpen += OnMenuOpenHandler;
+        Actions.OnMenuClosed += OnMenuClosedHandler;
+    }
+
+    private static void UnhookMenuEvents()
+    {
+        Actions.OnMenuOpen -= OnMenuOpenHandler;
+        Actions.OnMenuClosed -= OnMenuClosedHandler;
+    }
+
+    private static void OnMenuOpenHandler()
+    {
+        if (instance != null && instance.Active)
+        {
+            LockUI.BlockCanvas = true;
+        }
+    }
+
     private static void OnMenuClosedHandler() => LockUI.BlockCanvas = false;
 
     public override void OnUpdate()

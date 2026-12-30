@@ -130,6 +130,7 @@ public static class ConsoleAutocompleteDrawer
         try
         {
             PopupRect = GUI.Window(WindowId, PopupRect, WindowDelegate, "", ThemeManager.CategoryWindowStyle);
+            Magnetar_Client.UI.LockUI.TrackWindowRect(PopupRect);
         }
         finally
         {

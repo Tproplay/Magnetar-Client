@@ -59,6 +59,7 @@ public static class NEFManager
             "Not Enough Fusions",
             ThemeManager.CategoryWindowStyle
         );
+        LockUI.TrackWindowRect(windowRect);
     }
 
     private class NEFManagerService : IWarmUp, ICloseHandler, ILanguageAware, IMenuRenderable

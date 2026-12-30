@@ -411,6 +411,7 @@ public static class ConsoleWindow
         try
         {
             WindowRect = GUI.Window(WindowId, WindowRect, WindowDelegate, "", ThemeManager.ConsoleWindowStyle);
+            LockUI.TrackWindowRect(WindowRect);
         }
         finally
         {

@@ -110,6 +110,7 @@ public static class HUDButtonsDrawer
         try
         {
             WindowRect = GUI.Window(2002, WindowRect, WindowDelegate, "", windowBgStyle);
+            LockUI.TrackWindowRect(WindowRect);
 
             if (_editingElement != null)
             {
@@ -117,6 +118,7 @@ public static class HUDButtonsDrawer
                 EditorRect.x = Mathf.Clamp(EditorRect.x, 0f, Mathf.Max(0f, ClientConfig.NativeWidth - EditorRect.width));
                 EditorRect.y = Mathf.Clamp(EditorRect.y, 0f, Mathf.Max(0f, ClientConfig.NativeHeight - EditorRect.height));
                 EditorRect = GUI.Window(2003, EditorRect, EditorDelegate, "", windowBgStyle);
+                LockUI.TrackWindowRect(EditorRect);
             }
         }
         finally

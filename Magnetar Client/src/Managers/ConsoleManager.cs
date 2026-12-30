@@ -404,6 +404,7 @@ public static class ConsoleManager
         try
         {
             WindowRect = GUI.Window(WindowId, WindowRect, WindowDelegate, "", ThemeManager.CategoryWindowStyle);
+            LockUI.TrackWindowRect(WindowRect);
         }
         finally
         {

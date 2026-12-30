@@ -167,15 +167,12 @@ public static class CustomWindowManager
             winRect.x = Mathf.Clamp(winRect.x, 0f, Mathf.Max(0f, ClientConfig.NativeWidth - winRect.width));
             winRect.y = Mathf.Clamp(winRect.y, 0f, Mathf.Max(0f, ClientConfig.NativeHeight - winRect.height));
             window.WindowRect = winRect;
+            LockUI.TrackWindowRect(winRect);
 
-            if (winRect.Contains(new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y))
-                || (currentEvent != null && winRect.Contains(currentEvent.mousePosition)))
+            if (currentEvent != null && winRect.Contains(currentEvent.mousePosition)
+                && (currentEvent.type == EventType.MouseDown || currentEvent.rawType == EventType.MouseDown))
             {
-                if (Input.GetMouseButtonDown(0) || Input.GetMouseButtonDown(1) || Input.GetMouseButtonDown(2)
-                    || (currentEvent != null && (currentEvent.type == EventType.MouseDown || currentEvent.rawType == EventType.MouseDown)))
-                {
-                    Input.ResetInputAxes();
-                }
+                Input.ResetInputAxes();
             }
         }
     }

@@ -385,6 +385,7 @@ public static class ColorPickerPopupManager
             }
 
             GUI.Window(PickerWindowId, _currentWindowRect, _cachedWindowDelegate, GUIContent.none, GUIStyle.none);
+            LockUI.TrackWindowRect(_currentWindowRect);
             GUI.BringWindowToFront(PickerWindowId);
         }
         finally

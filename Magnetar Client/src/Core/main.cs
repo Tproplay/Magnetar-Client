@@ -234,6 +234,7 @@ public class Main
     internal void OnGUI()
     {
         LockUI.BlockKeys = false;
+        LockUI.BeginGUIRects();
 
         Matrix4x4 originalMatrix = GUI.matrix;
 
@@ -299,6 +300,7 @@ public class Main
         }
         finally
         {
+            LockUI.EndGUIRects();
             GUI.matrix = originalMatrix;
         }
 

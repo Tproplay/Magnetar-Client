@@ -143,6 +143,7 @@ internal static class SettingsWindowDrawer
         winRect.y = Mathf.Clamp(winRect.y, 0f, maxY);
 
         _settingsPositions[targetMod] = winRect;
+        LockUI.TrackWindowRect(winRect);
 
         GUI.color = prevColor;
     }

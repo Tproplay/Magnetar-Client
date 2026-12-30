@@ -122,6 +122,7 @@ public static class CategoryWindowDrawer
             );
 
             WindowPositions[cat] = ScreenBoundaryHelper.Clamp(WindowPositions[cat]);
+            LockUI.TrackWindowRect(WindowPositions[cat]);
 
             if (WindowPositions[cat].Contains(new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y)))
             {

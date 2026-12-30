@@ -55,6 +55,7 @@ GUIManager.S(BaseWindowHeight));
             "",
             windowBgStyle
         );
+        LockUI.TrackWindowRect(WindowRect);
     }
 
     private static void DrawProfileWindow(int windowID)

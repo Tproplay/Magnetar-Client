@@ -36,6 +36,7 @@ public static class HUDControlsDrawer
         try
         {
             WindowRect = GUI.Window(2000, WindowRect, ControlsDelegate, "", windowBgStyle);
+            LockUI.TrackWindowRect(WindowRect);
         }
         finally
         {

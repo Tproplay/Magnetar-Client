@@ -60,6 +60,88 @@ public static class LockUI
     }
     static bool _blockCanvas = false;
     static readonly List<BaseRaycaster> _disabledRaycasters = new();
+    static List<Rect> _activeScreenRects = new();
+    static List<Rect> _pendingScreenRects = new();
+    static bool _collectingRects;
+
+    /// <summary>
+    /// True when either the whole canvas is locked (e.g. Dim Background) or the pointer/touch is over a tracked GUI window.
+    /// </summary>
+    public static bool IsInputBlocked => BlockCanvas || IsPointerOverTrackedRect();
+
+    /// <summary>
+    /// Begins collecting interactive GUI window rects for the current Repaint pass.
+    /// </summary>
+    public static void BeginGUIRects()
+    {
+        if (Event.current?.type != EventType.Repaint) return;
+        _pendingScreenRects.Clear();
+        _collectingRects = true;
+    }
+
+    /// <summary>
+    /// Registers an interactive window rect (in the caller's current <see cref="GUI.matrix"/> space)
+    /// so pointer and touch input inside it is blocked from bleeding into the game even when Dim Background is off.
+    /// </summary>
+    public static void TrackWindowRect(Rect guiRect)
+    {
+        if (!_collectingRects || guiRect.width <= 0f || guiRect.height <= 0f) return;
+
+        Matrix4x4 matrix = GUI.matrix;
+        Vector3 min = matrix.MultiplyPoint3x4(new Vector3(guiRect.xMin, guiRect.yMin, 0f));
+        Vector3 max = matrix.MultiplyPoint3x4(new Vector3(guiRect.xMax, guiRect.yMax, 0f));
+
+        float xMin = Mathf.Min(min.x, max.x);
+        float yMin = Mathf.Min(min.y, max.y);
+        float xMax = Mathf.Max(min.x, max.x);
+        float yMax = Mathf.Max(min.y, max.y);
+
+        _pendingScreenRects.Add(Rect.MinMaxRect(xMin, yMin, xMax, yMax));
+    }
+
+    /// <summary>
+    /// Publishes the rects collected during this Repaint pass for input blocking checks.
+    /// </summary>
+    public static void EndGUIRects()
+    {
+        if (!_collectingRects) return;
+        _collectingRects = false;
+
+        var temp = _activeScreenRects;
+        _activeScreenRects = _pendingScreenRects;
+        _pendingScreenRects = temp;
+    }
+
+    public static bool IsPointerOverTrackedRect()
+    {
+        int rectCount = _activeScreenRects.Count;
+        if (rectCount == 0) return false;
+
+        float screenH = Screen.height;
+        Vector3 rawMouse = Input.mousePosition;
+        Vector2 mouseGui = new(rawMouse.x, screenH - rawMouse.y);
+
+        for (int i = 0; i < rectCount; i++)
+        {
+            if (_activeScreenRects[i].Contains(mouseGui))
+                return true;
+        }
+
+        int touchCount = Input.touchCount;
+        for (int t = 0; t < touchCount; t++)
+        {
+            Vector2 rawTouch = Input.GetTouch(t).position;
+            Vector2 touchGui = new(rawTouch.x, screenH - rawTouch.y);
+
+            for (int i = 0; i < rectCount; i++)
+            {
+                if (_activeScreenRects[i].Contains(touchGui))
+                    return true;
+            }
+        }
+
+        return false;
+    }
 
     static void SetAllRaycastersLocked(bool locked)
     {
@@ -122,7 +204,7 @@ public static class LockUI
         [HarmonyPrefix]
         static bool Prefix(Il2CppSystem.Collections.Generic.List<RaycastResult> raycastResults)
         {
-            if (!BlockCanvas) return true;
+            if (!IsInputBlocked) return true;
             raycastResults?.Clear();
             return false;
         }
@@ -137,7 +219,7 @@ public static class LockUI
     static class BlockGraphicRaycasterPatch
     {
         [HarmonyPrefix]
-        static bool Prefix() => !BlockCanvas;
+        static bool Prefix() => !IsInputBlocked;
     }
 
     [HarmonyPatch(typeof(PhysicsRaycaster), nameof(PhysicsRaycaster.Raycast),
@@ -145,7 +227,7 @@ public static class LockUI
     static class BlockPhysicsRaycasterPatch
     {
         [HarmonyPrefix]
-        static bool Prefix() => !BlockCanvas;
+        static bool Prefix() => !IsInputBlocked;
     }
 
     [HarmonyPatch(typeof(Physics2DRaycaster), nameof(Physics2DRaycaster.Raycast),
@@ -153,7 +235,7 @@ public static class LockUI
     static class BlockPhysics2DRaycasterPatch
     {
         [HarmonyPrefix]
-        static bool Prefix() => !BlockCanvas;
+        static bool Prefix() => !IsInputBlocked;
     }
 
     /// <summary>
@@ -174,7 +256,7 @@ public static class LockUI
         static MethodBase TargetMethod() => _target;
 
         [HarmonyPrefix]
-        static bool Prefix() => !BlockCanvas;
+        static bool Prefix() => !IsInputBlocked;
     }
 
     /// <summary>
@@ -184,7 +266,7 @@ public static class LockUI
     static class BlockMouseUpdatePatch
     {
         [HarmonyPrefix]
-        static bool Prefix() => !BlockCanvas;
+        static bool Prefix() => !IsInputBlocked;
     }
 
     /// <summary>
@@ -194,7 +276,7 @@ public static class LockUI
     static class BlockPuBoardInputPatch
     {
         [HarmonyPrefix]
-        static bool Prefix() => !BlockCanvas;
+        static bool Prefix() => !IsInputBlocked;
     }
 
     static bool _lockCursor;

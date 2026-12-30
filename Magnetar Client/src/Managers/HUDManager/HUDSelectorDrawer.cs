@@ -59,6 +59,7 @@ GUIManager.S(BaseSelectorHeight));
         try
         {
             SelectorRect = GUI.Window(2001, SelectorRect, SelectorDelegate, "", windowBgStyle);
+            LockUI.TrackWindowRect(SelectorRect);
         }
         finally
         {

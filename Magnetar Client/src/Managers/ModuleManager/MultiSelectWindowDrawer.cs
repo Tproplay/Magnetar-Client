@@ -95,6 +95,7 @@ ModuleManager
             try
             {
                 WindowRect = GUI.Window(1000, WindowRect, MultiSelectDelegate, "", ThemeManager.CategoryWindowStyle);
+                LockUI.TrackWindowRect(WindowRect);
 
                 if (currentEvent != null && WindowRect.Contains(currentEvent.mousePosition) && currentEvent.type == EventType.MouseDown)
                 {

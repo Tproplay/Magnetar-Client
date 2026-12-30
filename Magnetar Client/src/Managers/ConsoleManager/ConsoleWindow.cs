@@ -338,23 +338,24 @@ public static class ConsoleWindow
         float fadeAlpha = AnimationHandler.GetViewAlpha(AnimGroup, AnimViewKey);
         if (fadeAlpha <= 0.001f) return;
 
-        float width = Mathf.Clamp(GUIManager.S(_logicalWidth), GUIManager.S(MinWidth), ClientConfig.NativeWidth);
-        float height = Mathf.Clamp(GUIManager.S(_logicalHeight), GUIManager.S(MinHeight), ClientConfig.NativeHeight);
+        Rect bounds = GetVisibleBounds();
+        float width = Mathf.Clamp(GUIManager.S(_logicalWidth), GUIManager.S(MinWidth), bounds.width);
+        float height = Mathf.Clamp(GUIManager.S(_logicalHeight), GUIManager.S(MinHeight), bounds.height);
 
         float x = GUIManager.S(_logicalX);
         float y = _logicalY < 0f
-            ? ClientConfig.NativeHeight - height - GUIManager.S(DefaultBottomMargin)
+            ? bounds.yMax - height - GUIManager.S(DefaultBottomMargin)
             : GUIManager.S(_logicalY);
 
-        x = Mathf.Clamp(x, 0f, Mathf.Max(0f, ClientConfig.NativeWidth - width));
-        y = Mathf.Clamp(y, 0f, Mathf.Max(0f, ClientConfig.NativeHeight - height));
+        x = Mathf.Clamp(x, bounds.xMin, Mathf.Max(bounds.xMin, bounds.xMax - width));
+        y = Mathf.Clamp(y, bounds.yMin, Mathf.Max(bounds.yMin, bounds.yMax - height));
 
         WindowRect = new Rect(x, y, width, height);
 
         if (isInteractive)
         {
             // Handle resize / drag updates globally so fast mouse movement outside the window stays smooth.
-            HandleGlobalDragAndResize(currentEvent);
+            HandleGlobalDragAndResize(currentEvent, bounds);
 
             // Keep game keys blocked while actively typing in the console window, even when menu is closed.
             if (IsInputFocused)
@@ -422,8 +423,8 @@ public static class ConsoleWindow
         if (IsOpen && !_isResizing && !_isDraggingWindow)
         {
             float scale = Mathf.Max(0.01f, GUIManager.S(1f));
-            float clampedX = Mathf.Clamp(WindowRect.x, 0f, Mathf.Max(0f, ClientConfig.NativeWidth - WindowRect.width));
-            float clampedY = Mathf.Clamp(WindowRect.y, 0f, Mathf.Max(0f, ClientConfig.NativeHeight - WindowRect.height));
+            float clampedX = Mathf.Clamp(WindowRect.x, bounds.xMin, Mathf.Max(bounds.xMin, bounds.xMax - WindowRect.width));
+            float clampedY = Mathf.Clamp(WindowRect.y, bounds.yMin, Mathf.Max(bounds.yMin, bounds.yMax - WindowRect.height));
             WindowRect = new Rect(clampedX, clampedY, WindowRect.width, WindowRect.height);
             _logicalX = clampedX / scale;
             _logicalY = clampedY / scale;
@@ -953,7 +954,7 @@ public static class ConsoleWindow
         _scrollbarDragging = false;
     }
 
-    private static void HandleGlobalDragAndResize(Event e)
+    private static void HandleGlobalDragAndResize(Event e, Rect bounds)
     {
         bool anyActive = _isDraggingWindow || _isResizing || _scrollbarDragging || _isSelectingLog;
         if (!anyActive) return;
@@ -977,8 +978,8 @@ public static class ConsoleWindow
 
         if (_isDraggingWindow && (e.type == EventType.MouseDrag || e.type == EventType.Repaint))
         {
-            float newX = Mathf.Clamp(e.mousePosition.x - _dragOffset.x, 0f, Mathf.Max(0f, ClientConfig.NativeWidth - WindowRect.width));
-            float newY = Mathf.Clamp(e.mousePosition.y - _dragOffset.y, 0f, Mathf.Max(0f, ClientConfig.NativeHeight - WindowRect.height));
+            float newX = Mathf.Clamp(e.mousePosition.x - _dragOffset.x, bounds.xMin, Mathf.Max(bounds.xMin, bounds.xMax - WindowRect.width));
+            float newY = Mathf.Clamp(e.mousePosition.y - _dragOffset.y, bounds.yMin, Mathf.Max(bounds.yMin, bounds.yMax - WindowRect.height));
             _logicalX = newX / scale;
             _logicalY = newY / scale;
             WindowRect = new Rect(newX, newY, WindowRect.width, WindowRect.height);
@@ -987,12 +988,36 @@ public static class ConsoleWindow
         if (_isResizing && (e.type == EventType.MouseDrag || e.type == EventType.Repaint))
         {
             Vector2 delta = e.mousePosition - _resizeStartMouse;
-            float newW = Mathf.Clamp(_resizeStartSize.x + (delta.x / scale), MinWidth, ClientConfig.NativeWidth / scale);
-            float newH = Mathf.Clamp(_resizeStartSize.y + (delta.y / scale), MinHeight, ClientConfig.NativeHeight / scale);
+            float newW = Mathf.Clamp(_resizeStartSize.x + (delta.x / scale), MinWidth, bounds.width / scale);
+            float newH = Mathf.Clamp(_resizeStartSize.y + (delta.y / scale), MinHeight, bounds.height / scale);
             _logicalWidth = newW;
             _logicalHeight = newH;
             WindowRect = new Rect(WindowRect.x, WindowRect.y, newW * scale, newH * scale);
         }
+    }
+
+    /// <summary>
+    /// Computes the full physical screen bounds mapped into the active letterboxed 16:9 <c>GUI.matrix</c> space
+    /// (matches the TRS transform in <c>CoreGUI.OnGUI</c>), allowing wide/tall displays to use edge-to-edge space.
+    /// </summary>
+    private static Rect GetVisibleBounds()
+    {
+        float scaleX = Screen.width / ClientConfig.NativeWidth;
+        float scaleY = Screen.height / ClientConfig.NativeHeight;
+        float uniformScale = Mathf.Min(scaleX, scaleY);
+        if (uniformScale <= 0.0001f)
+        {
+            return new Rect(0f, 0f, ClientConfig.NativeWidth, ClientConfig.NativeHeight);
+        }
+
+        float offsetX = (Screen.width - (ClientConfig.NativeWidth * uniformScale)) * 0.5f;
+        float offsetY = (Screen.height - (ClientConfig.NativeHeight * uniformScale)) * 0.5f;
+        return new Rect(
+            -offsetX / uniformScale,
+            -offsetY / uniformScale,
+            Screen.width / uniformScale,
+            Screen.height / uniformScale
+        );
     }
 
     private static void SubmitInput(bool keepFocus = true)

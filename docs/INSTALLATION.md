@@ -2,6 +2,8 @@
 
 This guide covers how to install **Magnetar Client**, **FULL release packages**, and standalone **Addons** for Plants vs. Zombies Fusion across **MelonLoader**, **BepInEx**, and **Android**.
 
+For the exact per-bundle file list, see [BUNDLES.md](BUNDLES.md).
+
 ---
 
 ## 📦 Release Packages Overview
@@ -11,12 +13,12 @@ When downloading releases from [Releases](https://github.com/Tproplay/Magnetar-C
 | Package | Description | Recommended For |
 |---|---|---|
 | **`MagnetarClient-{version}-Melonloader.zip`** | Base Magnetar Client for MelonLoader (PC). | Users who only want the core client. |
-| **`MagnetarClient-{version}-Melonloader-FULL.zip`** | **All-in-One Pack**: Magnetar Client + Simple Spawner + Assist Bot (Online) + Audio Addon. | Most MelonLoader users. |
+| **`MagnetarClient-{version}-Melonloader-FULL.zip`** | **All-in-One Pack**: Magnetar Client + Audio Addon + Advanced Difficulty + Simple Spawner. | Most MelonLoader users. |
 | **`MagnetarClient-{version}-Bepinex.zip`** | Base Magnetar Client for BepInEx (PC). | Users who only want the core client. |
-| **`MagnetarClient-{version}-Bepinex-FULL.zip`** | **All-in-One Pack**: Magnetar Client + Simple Spawner + Assist Bot (Online) + Audio Addon. | Most BepInEx users. |
-| **`MagnetarClient-{version}-Android.zip`** | Base Magnetar Client for Android (PVZRH Launcher). | Android users wanting only core client. |
-| **`MagnetarClient-{version}-Android-FULL.zip`** | **All-in-One Pack**: Magnetar Client + Assist Bot (Online) + Audio Addon. | Android users wanting all addons. |
-| **`MagnetarClient-{version}-Addons.zip`** | Contains standalone packages for **Assist Bot** (all 4 variants) and **Audio Addon**. | Adding or customizing specific addons. |
+| **`MagnetarClient-{version}-Bepinex-FULL.zip`** | **All-in-One Pack**: Magnetar Client + Audio Addon + Advanced Difficulty + Simple Spawner. | Most BepInEx users. |
+| **`MagnetarClient-{version}-Android.rhp`** | Base Magnetar Client for Android (PVZRH Launcher). | Android users wanting only the core client. |
+| **`MagnetarClient-{version}-Android-FULL.rhp`** | **All-in-One Pack**: Magnetar Client + Audio Addon + Advanced Difficulty + Simple Spawner. | Android users wanting all addons. |
+| **`MagnetarClient-{version}-Addons.zip`** | Standalone archive containing **Audio Addon**, **Advanced Difficulty**, and **Simple Spawner** (MelonLoader & BepInEx). | Adding or updating individual addons. |
 
 ---
 
@@ -27,8 +29,8 @@ When downloading releases from [Releases](https://github.com/Tproplay/Magnetar-C
 ### Option A: Installing the FULL Pack (Recommended)
 1. Download `MagnetarClient-{version}-Melonloader-FULL.zip`.
 2. Extract the archive into your root game directory (`[Your Game Folder]\`):
-   - `Mods` folder contents merge into `[Game Folder]\Mods` (includes Magnetar Client, Magnetar Data, Simple Spawner, and Assist Bot).
-   - `UserLibs` folder contents merge into `[Game Folder]\UserLibs` (includes DiscordRPC, Newtonsoft.Json, and Machine Learning libraries).
+   - `Mods` folder contents merge into `[Game Folder]\Mods` (includes Magnetar Client, Magnetar Data, Audio Addon, Advanced Difficulty, AudioImportLib, and Simple Spawner).
+   - `UserLibs` folder contents merge into `[Game Folder]\UserLibs` (includes DiscordRPC and Newtonsoft.Json).
 3. Launch `PlantsVsZombiesRH.exe`.
 
 ### Option B: Installing the Base Client Only
@@ -47,18 +49,17 @@ When downloading releases from [Releases](https://github.com/Tproplay/Magnetar-C
 ├── Mods/
 │   ├── Magnetar Data/
 │   │   ├── Addons/
-│   │   │   ├── Assist Bot.dll   <-- (Included in FULL pack)
-│   │   │   └── AudioAddon.dll   <-- (Included in FULL pack)
+│   │   │   ├── AdvancedDifficulty.dll        <-- (Included in FULL pack)
+│   │   │   └── AudioAddon.dll                <-- (Included in FULL pack)
 │   │   ├── Magnetar Translation/
 │   │   ├── Resources/
 │   │   └── Themes/
-│   ├── AudioImportLib.dll       <-- (Included in FULL pack)
-│   ├── Magnetar Client.dll
-│   └── SimpleSpawner.Melonloader.dll <-- (Included in FULL pack)
+│   ├── AudioImportLib.dll                    <-- (Included in FULL pack)
+│   ├── MagnetarClient-{version}-Melonloader.dll
+│   └── SimpleSpawner-{ss_version}-Melonloader.dll <-- (Included in FULL pack)
 ├── UserLibs/
 │   ├── DiscordRPC.dll
-│   ├── Newtonsoft.Json.dll
-│   └── Microsoft.ML*.dll        <-- (Included in FULL pack)
+│   └── Newtonsoft.Json.dll
 ├── PlantsVsZombiesRH.exe
 └── version.dll
 ```
@@ -73,7 +74,7 @@ When downloading releases from [Releases](https://github.com/Tproplay/Magnetar-C
 1. Download `MagnetarClient-{version}-Bepinex-FULL.zip`.
 2. Extract the archive into your root game directory (`[Your Game Folder]\`):
    - `BepInEx\plugins` contents merge into `[Game Folder]\BepInEx\plugins`.
-   - `BepInEx\core` contents merge into `[Game Folder]\BepInEx\core` (includes Newtonsoft.Json and Machine Learning libraries).
+   - `BepInEx\core` contents merge into `[Game Folder]\BepInEx\core` (includes Newtonsoft.Json).
 3. Launch `PlantsVsZombiesRH.exe`.
 
 ### Option B: Installing the Base Client Only
@@ -88,20 +89,19 @@ When downloading releases from [Releases](https://github.com/Tproplay/Magnetar-C
 [Game Directory]/
 ├── BepInEx/
 │   ├── core/
-│   │   ├── Newtonsoft.Json.dll
-│   │   └── Microsoft.ML*.dll        <-- (Included in FULL pack)
+│   │   └── Newtonsoft.Json.dll
 │   └── plugins/
 │       ├── Magnetar Data/
 │       │   ├── Addons/
-│       │   │   ├── Assist Bot.dll   <-- (Included in FULL pack)
-│       │   │   └── AudioAddon.dll   <-- (Included in FULL pack)
+│       │   │   ├── AdvancedDifficulty.dll    <-- (Included in FULL pack)
+│       │   │   └── AudioAddon.dll            <-- (Included in FULL pack)
 │       │   ├── Magnetar Translation/
 │       │   ├── Resources/
 │       │   └── Themes/
 │       ├── DiscordRPC.dll
-│       ├── Magnetar Client.dll
+│       ├── MagnetarClient-{version}-Bepinex.dll
 │       ├── SherkeyXD.BepInEx-Sounds-Loader.dll <-- (Included in FULL pack)
-│       └── SimpleSpawner.Bepinex.dll <-- (Included in FULL pack)
+│       └── SimpleSpawner-{ss_version}-Bepinex.dll <-- (Included in FULL pack)
 ├── PlantsVsZombiesRH.exe
 └── winhttp.dll
 ```
@@ -112,57 +112,64 @@ When downloading releases from [Releases](https://github.com/Tproplay/Magnetar-C
 
 1. Download and install the [latest PVZRH Android Launcher](https://github.com/ModPVZRH/PVZRH.Android.Launcher/releases).
 2. Open the launcher once to create default directories, then close it.
-3. Download `MagnetarClient-{version}-Android-FULL.zip` (or `MagnetarClient-{version}-Android.zip`).
+3. Download `MagnetarClient-{version}-Android-FULL.rhp` (or `MagnetarClient-{version}-Android.rhp`).
 4. Re-open the PVZRH Launcher.
 5. Tap the **Modpacks** tab (the 2nd icon at the bottom of the screen).
 6. Tap the **Curled Page icon** in the top-right corner.
-7. Select the downloaded `.zip` file to import it.
+7. Select the downloaded `.rhp` file to import it.
+
+#### Android Package Structure
+```text
+plugins/
+├── Magnetar Data/
+│   ├── Addons/
+│   │   ├── AdvancedDifficulty.dll            <-- (Included in FULL pack)
+│   │   └── AudioAddon.dll                    <-- (Included in FULL pack)
+│   ├── Magnetar Translation/
+│   ├── Resources/
+│   └── Themes/
+├── MagnetarClient-{version}-Android.dll
+├── SherkeyXD.BepInEx-Sounds-Loader.dll       <-- (Included in FULL pack)
+└── SimpleSpawner-{ss_version}-Bepinex.dll    <-- (Included in FULL pack)
+core/
+└── Newtonsoft.Json.dll
+icon.png
+modpack.json
+```
 
 ---
 
 ## 🧩 Addons Installation Guide
 
-If you downloaded `MagnetarClient-{version}-Addons.zip`, extract it to access the individual addon packages:
+If you downloaded `MagnetarClient-{version}-Addons.zip`, extract it to access the individual addon folders:
 
-### 1. 🤖 Assist Bot
-
-Assist Bot has 4 package variants inside `Assist Bot/`:
-
-| Variant | Type | Description |
-|---|---|---|
-| `MagnetarClient.AssistBot-{version}-Melonloader-Online.zip` | MelonLoader | Connects to server to sync latest prediction models and upload telemetry. |
-| `MagnetarClient.AssistBot-{version}-Melonloader-Offline.zip` | MelonLoader | Includes offline pre-trained `buff_model.zip`. Never requires internet connection. |
-| `MagnetarClient.AssistBot-{version}-BepInEx-Online.zip` | BepInEx | Connects to server to sync latest prediction models and upload telemetry. |
-| `MagnetarClient.AssistBot-{version}-BepInEx-Offline.zip` | BepInEx | Includes offline pre-trained `buff_model.zip`. Never requires internet connection. |
-
-#### Installation Steps:
-* **For MelonLoader:**
-  1. Extract the selected zip into your game directory.
-  2. `Assist Bot.dll` goes into `Mods/Magnetar Data/Addons/Assist Bot.dll`.
-  3. Machine learning libraries (`Microsoft.ML*.dll` and `System.Numerics.Tensors.dll`) go into `UserLibs/`.
-  4. *(Offline variant only)* `buff_model.zip` is placed in `Mods/Magnetar Data/Addons/ML/buff_model.zip`.
-
-* **For BepInEx:**
-  1. Extract the selected zip into your game directory.
-  2. `Assist Bot.dll` goes into `BepInEx/plugins/Magnetar Data/Addons/Assist Bot.dll`.
-  3. Machine learning libraries (`Microsoft.ML*.dll` and `System.Numerics.Tensors.dll`) go into `BepInEx/core/`.
-  4. *(Offline variant only)* `buff_model.zip` is placed in `BepInEx/plugins/Magnetar Data/Addons/ML/buff_model.zip`.
-
----
-
-### 2. 🎵 Audio Addon
+### 1. 🎵 Audio Addon
 
 Audio Addon replaces and customizes game music and sound effects on the fly. Audio bundles and sound packs are downloaded dynamically by the mod at runtime.
 
 Located inside `Audio Addon/` in `MagnetarClient-{version}-Addons.zip`:
 
 * **For MelonLoader (`Audio Addon/Melonloader/`):**
-  1. Copy `Mods/AudioImportLib.dll` into your game's `Mods/` folder.
-  2. Copy `Addons/AudioAddon.dll` into `Mods/Magnetar Data/Addons/AudioAddon.dll`.
+  1. Copy `Mods/AudioImportLib.dll` into `[Game Folder]/Mods/`.
+  2. Copy `Addons/AudioAddon.dll` into `[Game Folder]/Mods/Magnetar Data/Addons/`.
 
 * **For BepInEx (`Audio Addon/BepInEx/`):**
-  1. Copy `plugins/SherkeyXD.BepInEx-Sounds-Loader.dll` into your game's `BepInEx/plugins/` folder.
-  2. Copy `Addons/AudioAddon.dll` into `BepInEx/plugins/Magnetar Data/Addons/AudioAddon.dll`.
+  1. Copy `plugins/SherkeyXD.BepInEx-Sounds-Loader.dll` into `[Game Folder]/BepInEx/plugins/`.
+  2. Copy `Addons/AudioAddon.dll` into `[Game Folder]/BepInEx/plugins/Magnetar Data/Addons/`.
+
+---
+
+### 2. 🔥 Advanced Difficulty
+
+Allows modifying max game difficulty limits and configuring custom difficulty presets (zombie speed, spawn multiplier, wave intervals, insta-kill thresholds, hypnosis resistance, and more).
+
+Located inside `Advanced Difficulty/` in `MagnetarClient-{version}-Addons.zip`:
+
+* **For MelonLoader (`Advanced Difficulty/Melonloader/`):**
+  1. Copy `Addons/AdvancedDifficulty.dll` into `[Game Folder]/Mods/Magnetar Data/Addons/`.
+
+* **For BepInEx (`Advanced Difficulty/BepInEx/`):**
+  1. Copy `Addons/AdvancedDifficulty.dll` into `[Game Folder]/BepInEx/plugins/Magnetar Data/Addons/`.
 
 ---
 
@@ -170,10 +177,12 @@ Located inside `Audio Addon/` in `MagnetarClient-{version}-Addons.zip`:
 
 A standalone plant and zombie spawner, wave modifier, and custom testing companion developed at [**https://github.com/Tproplay/Simple-Spawner**](https://github.com/Tproplay/Simple-Spawner).
 
-* **MelonLoader:** Place `SimpleSpawner.Melonloader.dll` into `[Game Folder]/Mods/`.
-* **BepInEx:** Place `SimpleSpawner.Bepinex.dll` into `[Game Folder]/BepInEx/plugins/`.
+Located inside `Simple Spawner/` in `MagnetarClient-{version}-Addons.zip`:
 
-*(Note: Simple Spawner is already included out-of-the-box in the PC `FULL` releases for convenience).*
+* **MelonLoader:** Copy `Simple Spawner/Melonloader/Mods/SimpleSpawner-{ss_version}-Melonloader.dll` into `[Game Folder]/Mods/`.
+* **BepInEx:** Copy `Simple Spawner/BepInEx/plugins/SimpleSpawner-{ss_version}-Bepinex.dll` into `[Game Folder]/BepInEx/plugins/`.
+
+*(Simple Spawner is already included in all `FULL` releases.)*
 
 ---
 

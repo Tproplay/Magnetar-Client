@@ -56,7 +56,7 @@ public class DimBackground : Module
             { ModeDim, "Dim" },
             { ModeBlur, "Blur" },
             { ModeBoth, "Both" }
-        }, ModeBlur)
+        }, ModeDim)
         {
             Tooltip = "Choose whether the background is dimmed, blurred, or both",
             OnSelectionChanged = (_) => UpdateSettingVisibility()

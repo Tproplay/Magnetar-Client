@@ -110,6 +110,7 @@ public class Main
         AddonManager.InitModules();
         AddonManager.InitHUDElements();
         AddonManager.InitServices();
+        AddonManager.InitConsoleCommands();
 
         // 3. Run unified pipeline across all registered services
         ServiceRegistry.InitializeAll();

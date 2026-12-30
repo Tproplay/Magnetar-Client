@@ -195,44 +195,12 @@ public static class LockUI
     }
 
     /// <summary>
-    /// Blocks EventSystem raycast queries at the single funnel across all canvases (including NewPVZ)
+    /// Blocks all EventSystem UI/pointer/touch processing across all canvases (including NewPVZ and nested canvases)
     /// while keeping EventSystem.current non-null so game scripts don't hit NullReferenceException.
+    /// Uses a parameterless override to avoid ARM64 Il2CppInterop trampoline issues with List&lt;RaycastResult&gt;.
     /// </summary>
-    [HarmonyPatch(typeof(EventSystem), nameof(EventSystem.RaycastAll))]
-    static class BlockEventSystemRaycastAllPatch
-    {
-        [HarmonyPrefix]
-        static bool Prefix(Il2CppSystem.Collections.Generic.List<RaycastResult> raycastResults)
-        {
-            if (!IsInputBlocked) return true;
-            raycastResults?.Clear();
-            return false;
-        }
-    }
-
-    /// <summary>
-    /// Blocks EventSystem UI raycasts across all canvases (including NewPVZ and nested canvases)
-    /// while keeping EventSystem.current non-null so game scripts don't hit NullReferenceException.
-    /// </summary>
-    [HarmonyPatch(typeof(GraphicRaycaster), nameof(GraphicRaycaster.Raycast),
-        new[] { typeof(PointerEventData), typeof(Il2CppSystem.Collections.Generic.List<RaycastResult>) })]
-    static class BlockGraphicRaycasterPatch
-    {
-        [HarmonyPrefix]
-        static bool Prefix() => !IsInputBlocked;
-    }
-
-    [HarmonyPatch(typeof(PhysicsRaycaster), nameof(PhysicsRaycaster.Raycast),
-        new[] { typeof(PointerEventData), typeof(Il2CppSystem.Collections.Generic.List<RaycastResult>) })]
-    static class BlockPhysicsRaycasterPatch
-    {
-        [HarmonyPrefix]
-        static bool Prefix() => !IsInputBlocked;
-    }
-
-    [HarmonyPatch(typeof(Physics2DRaycaster), nameof(Physics2DRaycaster.Raycast),
-        new[] { typeof(PointerEventData), typeof(Il2CppSystem.Collections.Generic.List<RaycastResult>) })]
-    static class BlockPhysics2DRaycasterPatch
+    [HarmonyPatch(typeof(StandaloneInputModule), nameof(StandaloneInputModule.Process))]
+    static class BlockStandaloneInputModulePatch
     {
         [HarmonyPrefix]
         static bool Prefix() => !IsInputBlocked;

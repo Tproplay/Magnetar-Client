@@ -14,6 +14,7 @@ public sealed class UpdateHelpCommand : IConsoleCommand
     public CommandNode Build()
     {
         return CommandNode.Literal("update")
+            .AllowInMode(FilterRuleState.ParallelUniverseRuleId)
             .Describe("open GitHub releases page")
             .Executes(_ => HelpLinkOpener.Open(Url, "releases"));
     }

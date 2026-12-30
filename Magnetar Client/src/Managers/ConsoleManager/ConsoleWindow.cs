@@ -112,6 +112,7 @@ public static class ConsoleWindow
 
         _scopedRoot = CommandNode.Literal("root")
             .Then(CommandNode.Literal("console")
+                .AllowInMode(FilterRuleState.ParallelUniverseRuleId)
                 .Describe("floating console window")
                 .Then(CommandNode.Literal("clear")
                     .Describe("clear console output")

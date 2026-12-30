@@ -16,6 +16,7 @@ public sealed class ClientConfigCommand : IConsoleCommand
     public CommandNode Build()
     {
         return CommandNode.Literal("client-config")
+            .AllowInMode(FilterRuleState.ParallelUniverseRuleId)
             .Describe("manage client configuration")
             .Then(CommandNode.Literal("allmodulesoff")
                 .Describe("disable all active modules")

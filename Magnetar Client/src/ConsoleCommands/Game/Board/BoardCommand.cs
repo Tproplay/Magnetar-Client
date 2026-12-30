@@ -10,6 +10,7 @@ public sealed partial class BoardCommand : IConsoleCommand
     public CommandNode Build()
     {
         var commandNode = CommandNode.Literal("board")
+            .AllowInMode(FilterRuleState.ParallelUniverseRuleId)
             .Describe("modify various board stats");
         BuildResource(commandNode);
         return commandNode;

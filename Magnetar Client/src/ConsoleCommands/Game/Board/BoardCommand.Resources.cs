@@ -9,7 +9,8 @@ public sealed partial class BoardCommand : IConsoleCommand
     {
         return commandNode
             .Then(BuildResourceNode("sun"))
-            .Then(BuildResourceNode("money"));
+            .Then(BuildResourceNode("money")
+                .BlockInMode(FilterRuleState.ParallelUniverseRuleId));
     }
 
     private static CommandNode BuildResourceNode(string resource)

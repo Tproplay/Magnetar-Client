@@ -1,4 +1,5 @@
 using HarmonyLib;
+using Magnetar_Client.UI;
 using Magnetar_Client.UI.Setting;
 using System.Collections.Generic;
 using System.Linq;
@@ -844,7 +845,7 @@ public class CustomKeybind : Module
         [HarmonyPrefix]
         public static bool InputGetKeyDown(KeyCode key, ref bool __result)
         {
-            if (isResolvingKeyDown || ClientConfig.InGUI) return true;
+            if (isResolvingKeyDown || ClientConfig.InGUI || LockUI.BlockKeys) return true;
 
             if (PuToolBlockKeys)
             {

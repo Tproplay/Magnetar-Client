@@ -21,6 +21,7 @@ public static class ConsoleAutocompleteDrawer
     private static List<ConsoleSuggestion> _suggestions = new();
     private static string _lastQuery;
     private static CommandNode _lastExtraRoot;
+    private static int _lastFilterVersion = -1;
     private static float _scrollY;
     private static Action<ConsoleSuggestion> _onAccept;
     private static bool _scrollbarDragging;
@@ -58,10 +59,12 @@ public static class ConsoleAutocompleteDrawer
             return;
         }
 
-        if (query != _lastQuery || !ReferenceEquals(extraRoot, _lastExtraRoot))
+        int filterVersion = CommandFilterRegistry.FilterVersion;
+        if (query != _lastQuery || !ReferenceEquals(extraRoot, _lastExtraRoot) || filterVersion != _lastFilterVersion)
         {
             _lastQuery = query;
             _lastExtraRoot = extraRoot;
+            _lastFilterVersion = filterVersion;
             _suggestions = ConsoleCommandRegistry.GetSuggestions(query, extraPrefix, extraRoot);
             _scrollY = 0f;
             SelectedIndex = _suggestions.Count > 0 ? 0 : -1;

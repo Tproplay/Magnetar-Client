@@ -24,6 +24,7 @@ public sealed class ClientProfileCommand : IConsoleCommand
     public CommandNode Build()
     {
         return CommandNode.Literal("client-profile")
+            .AllowInMode(FilterRuleState.ParallelUniverseRuleId)
             .Describe(() => $"current: {ProfileManager.CurrentProfile}")
             .Then(CommandNode.Literal("save")
                 .Describe("save current profile")

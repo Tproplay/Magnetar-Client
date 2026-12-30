@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
 using Magnetar_Client.Api;
+using Magnetar_Client.Core.ConsoleManager_;
+using Magnetar_Client.UI.WindowDrawing;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -18,6 +20,14 @@ namespace Magnetar_Client.UI;
 /// </summary>
 public static class LockUI
 {
+    /// <summary>
+    /// True when game keyboard input should be suppressed (menu open, client text field focused, or key capture active).
+    /// </summary>
+    public static bool ShouldBlockKeys =>
+        ClientConfig.InGUI
+        || DrawSetting.IsTextFieldFocused()
+        || ConsoleKeyCapture.IsSuppressingTextInput;
+
     /// <summary>
     /// Block Input.GetKeyDown
     /// </summary>

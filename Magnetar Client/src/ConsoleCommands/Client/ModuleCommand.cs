@@ -23,6 +23,7 @@ public sealed class ModuleCommand : IConsoleCommand
     public CommandNode Build()
     {
         return CommandNode.Literal("m")
+            .AllowInMode(FilterRuleState.ParallelUniverseRuleId)
             .Describe("set module state or configure settings")
             .Then(CommandNode.Arg<string>("module")
                 .Suggest(GetModuleSuggestions)

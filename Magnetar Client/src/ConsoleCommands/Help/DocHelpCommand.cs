@@ -14,6 +14,7 @@ public sealed class DocHelpCommand : IConsoleCommand
     public CommandNode Build()
     {
         return CommandNode.Literal("doc")
+            .AllowInMode(FilterRuleState.ParallelUniverseRuleId)
             .Describe("open documentation page")
             .Executes(_ => HelpLinkOpener.Open(Url, "docs"));
     }

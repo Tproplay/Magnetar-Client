@@ -32,46 +32,55 @@ public enum ModuleFilterEffect
 
 /// <summary>
 /// Represents a named module visibility/restriction rule registered in <see cref="ModuleFilterRegistry"/>.
+/// Thin facade over <see cref="FilterRule{TItem}"/> for backwards compatibility.
 /// </summary>
 public sealed class ModuleFilterRule
 {
-    public string Id { get; }
-    public ModuleFilterMode Mode { get; }
-    public ModuleFilterEffect Effect { get; }
-    public bool Active { get; internal set; }
+    private readonly FilterRule<Module> _inner;
 
-    internal readonly HashSet<Type> Types = new();
-    internal readonly HashSet<Module> Instances = new();
+    public string Id => _inner.Id;
+    public ModuleFilterMode Mode => (ModuleFilterMode)_inner.Mode;
+    public ModuleFilterEffect Effect => (ModuleFilterEffect)_inner.Effect;
+    public bool Active => _inner.Active;
 
-    internal ModuleFilterRule(string id, ModuleFilterMode mode, ModuleFilterEffect effect)
+    internal ModuleFilterRule(FilterRule<Module> inner)
     {
-        Id = id;
-        Mode = mode;
-        Effect = effect;
+        _inner = inner;
     }
 
-    public bool Matches(Module mod)
-    {
-        if (mod == null) return false;
-        return Instances.Contains(mod) || Types.Contains(mod.GetType());
-    }
+    public bool Matches(Module mod) => _inner.Matches(mod);
 }
 
 /// <summary>
 /// String-keyed rule registry for hiding and/or suppressing modules across client modes and addons.
+/// Backed by <see cref="FilterRegistryBase{TItem}"/> and <see cref="FilterRuleState"/>.
 /// </summary>
 public static class ModuleFilterRegistry
 {
-    public const string VanillaRuleId = "vanilla";
-    public const string ParallelUniverseRuleId = "parallel_universe";
+    public const string VanillaRuleId = FilterRuleState.VanillaRuleId;
+    public const string ParallelUniverseRuleId = FilterRuleState.ParallelUniverseRuleId;
 
-    private static readonly Dictionary<string, ModuleFilterRule> _rules = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly FilterRegistryBase<Module> _store = new();
+    private static readonly Dictionary<string, ModuleFilterRule> _ruleFacades = new(StringComparer.OrdinalIgnoreCase);
     private static readonly HashSet<string> _suppressedModuleNames = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     /// Monotonically incremented whenever a rule's active state or membership changes.
     /// </summary>
-    public static int FilterVersion { get; private set; }
+    public static int FilterVersion => _store.FilterVersion;
+
+    static ModuleFilterRegistry()
+    {
+        FilterRuleState.OnRuleActiveChanged += (ruleId, isActive) =>
+        {
+            if (!_store.TryGetRule(ruleId, out _)) return;
+
+            ReconcileSuppressedModules();
+            RefreshAllModuleSettingVisibility();
+            CategoryWindowDrawer.InvalidateModuleCache();
+            SettingsWindowDrawer.InvalidateTargetWidths();
+        };
+    }
 
     /// <summary>
     /// Registers a filter rule by string ID, or returns the existing rule if already registered.
@@ -81,122 +90,67 @@ public static class ModuleFilterRegistry
         ModuleFilterMode mode = ModuleFilterMode.AllowList,
         ModuleFilterEffect effect = ModuleFilterEffect.HideAndDisable)
     {
-        if (string.IsNullOrWhiteSpace(id))
-            throw new ArgumentException("Rule ID cannot be null or empty.", nameof(id));
-
-        string key = id.Trim();
-        if (_rules.TryGetValue(key, out var existing))
-            return existing;
-
-        var rule = new ModuleFilterRule(key, mode, effect);
-        _rules[key] = rule;
-        return rule;
+        var inner = _store.RegisterRule(id, (RuleFilterMode)mode, (RuleFilterEffect)effect);
+        if (!_ruleFacades.TryGetValue(inner.Id, out var facade))
+        {
+            facade = new ModuleFilterRule(inner);
+            _ruleFacades[inner.Id] = facade;
+        }
+        return facade;
     }
 
     public static bool TryGetRule(string id, out ModuleFilterRule rule)
     {
-        if (string.IsNullOrWhiteSpace(id))
+        if (!_store.TryGetRule(id, out var inner))
         {
             rule = null;
             return false;
         }
-        return _rules.TryGetValue(id.Trim(), out rule);
+
+        if (!_ruleFacades.TryGetValue(inner.Id, out rule))
+        {
+            rule = new ModuleFilterRule(inner);
+            _ruleFacades[inner.Id] = rule;
+        }
+        return true;
     }
 
-    public static bool IsRuleActive(string id)
-        => TryGetRule(id, out var rule) && rule.Active;
+    public static bool IsRuleActive(string id) => FilterRuleState.IsActive(id);
 
     /// <summary>
     /// Registers a module instance into an AllowList rule (auto-creating the rule if not yet registered).
     /// </summary>
-    public static void Allow(string ruleId, Module mod)
-    {
-        if (mod == null) return;
-        var rule = RegisterRule(ruleId, ModuleFilterMode.AllowList, ModuleFilterEffect.HideAndDisable);
-        if (rule.Instances.Add(mod))
-        {
-            FilterVersion++;
-        }
-    }
+    public static void Allow(string ruleId, Module mod) => _store.Allow(ruleId, mod);
 
     /// <summary>
     /// Registers a module type into an AllowList rule (auto-creating the rule if not yet registered).
     /// </summary>
-    public static void Allow<T>(string ruleId) where T : Module
-    {
-        var rule = RegisterRule(ruleId, ModuleFilterMode.AllowList, ModuleFilterEffect.HideAndDisable);
-        if (rule.Types.Add(typeof(T)))
-        {
-            FilterVersion++;
-        }
-    }
+    public static void Allow<T>(string ruleId) where T : Module => _store.AllowType(ruleId, typeof(T));
 
     /// <summary>
     /// Registers a module instance into a BlockList rule (auto-creating the rule if not yet registered).
     /// </summary>
-    public static void Block(string ruleId, Module mod)
-    {
-        if (mod == null) return;
-        var rule = RegisterRule(ruleId, ModuleFilterMode.BlockList, ModuleFilterEffect.HideAndDisable);
-        if (rule.Instances.Add(mod))
-        {
-            FilterVersion++;
-        }
-    }
+    public static void Block(string ruleId, Module mod) => _store.Block(ruleId, mod);
 
     /// <summary>
     /// Registers a module type into a BlockList rule (auto-creating the rule if not yet registered).
     /// </summary>
-    public static void Block<T>(string ruleId) where T : Module
-    {
-        var rule = RegisterRule(ruleId, ModuleFilterMode.BlockList, ModuleFilterEffect.HideAndDisable);
-        if (rule.Types.Add(typeof(T)))
-        {
-            FilterVersion++;
-        }
-    }
+    public static void Block<T>(string ruleId) where T : Module => _store.BlockType(ruleId, typeof(T));
 
     /// <summary>
     /// Returns true if the module should be visible in the module list UI.
     /// </summary>
-    public static bool IsVisible(Module mod) => CheckRules(mod, requireDisableEffect: false);
+    public static bool IsVisible(Module mod) => _store.IsVisible(mod);
 
     /// <summary>
     /// Returns true if the module is allowed to be enabled/toggled/configured under all active rules.
     /// </summary>
-    public static bool IsAllowed(Module mod) => CheckRules(mod, requireDisableEffect: true);
-
-    private static bool CheckRules(Module mod, bool requireDisableEffect)
-    {
-        if (mod == null) return false;
-
-        foreach (var rule in _rules.Values)
-        {
-            if (!rule.Active) continue;
-            if (requireDisableEffect && rule.Effect != ModuleFilterEffect.HideAndDisable) continue;
-
-            bool inSet = rule.Matches(mod);
-            if (rule.Mode == ModuleFilterMode.AllowList && !inSet) return false;
-            if (rule.Mode == ModuleFilterMode.BlockList && inSet) return false;
-        }
-
-        return true;
-    }
+    public static bool IsAllowed(Module mod) => _store.IsAllowed(mod);
 
     /// <summary>
     /// Activates or deactivates a registered rule, reconciling suppressed modules and invalidating UI caches.
     /// </summary>
-    public static void SetRuleActive(string ruleId, bool active)
-    {
-        if (!TryGetRule(ruleId, out var rule) || rule.Active == active) return;
-
-        rule.Active = active;
-        FilterVersion++;
-        ReconcileSuppressedModules();
-        RefreshAllModuleSettingVisibility();
-        CategoryWindowDrawer.InvalidateModuleCache();
-        SettingsWindowDrawer.InvalidateTargetWidths();
-    }
+    public static void SetRuleActive(string ruleId, bool active) => _store.SetRuleActive(ruleId, active);
 
     /// <summary>
     /// Invokes <see cref="Module.UpdateSettingVisibility"/> on every registered module.

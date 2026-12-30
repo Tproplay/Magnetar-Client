@@ -4,6 +4,7 @@ using System.Linq;
 using UnityEngine;
 using Magnetar_Client.Api;
 using Magnetar_Client.Core;
+using Magnetar_Client.UI;
 using Magnetar_Client.UI.Setting;
 using Magnetar_Client.Utils;
 using System.Text.RegularExpressions;
@@ -377,27 +378,27 @@ public abstract class Module
     public static bool GetKeyComboDown(BindSetting bind, bool ignoreGUI = false)
     {
         if (bind == null) return false;
-        if (!ignoreGUI && ClientConfig.InGUI) return false;
+        if (!ignoreGUI && LockUI.ShouldBlockKeys) return false;
         return bind.VirtualDown || GetKeyComboDown(bind.BindKeys, ignoreGUI);
     }
 
     public static bool GetKeyCombo(BindSetting bind, bool ignoreGUI = false)
     {
         if (bind == null) return false;
-        if (!ignoreGUI && ClientConfig.InGUI) return false;
+        if (!ignoreGUI && LockUI.ShouldBlockKeys) return false;
         return bind.VirtualHeld || GetKeyCombo(bind.BindKeys, ignoreGUI);
     }
 
     public static bool GetKeyComboUp(BindSetting bind, bool ignoreGUI = false)
     {
         if (bind == null) return false;
-        if (!ignoreGUI && ClientConfig.InGUI) return false;
+        if (!ignoreGUI && LockUI.ShouldBlockKeys) return false;
         return bind.VirtualUp || GetKeyComboUp(bind.BindKeys, ignoreGUI);
     }
 
     public static bool GetKeyComboDown(List<KeyCode> keyCodes, bool ignoreGUI = false)
     {
-        if (!ignoreGUI && ClientConfig.InGUI) return false;
+        if (!ignoreGUI && LockUI.ShouldBlockKeys) return false;
         if (BindSetting.IsListVirtuallyDown(keyCodes)) return true;
         if (keyCodes == null || keyCodes.Count == 0) return false;
 
@@ -416,7 +417,7 @@ public abstract class Module
 
     public static bool GetKeyCombo(List<KeyCode> keyCodes, bool ignoreGUI = false)
     {
-        if (!ignoreGUI && ClientConfig.InGUI) return false;
+        if (!ignoreGUI && LockUI.ShouldBlockKeys) return false;
         if (BindSetting.IsListVirtuallyHeld(keyCodes)) return true;
         if (keyCodes == null || keyCodes.Count == 0) return false;
 
@@ -432,7 +433,7 @@ public abstract class Module
 
     public static bool GetKeyComboUp(List<KeyCode> keyCodes, bool ignoreGUI = false)
     {
-        if (!ignoreGUI && ClientConfig.InGUI) return false;
+        if (!ignoreGUI && LockUI.ShouldBlockKeys) return false;
         if (BindSetting.IsListVirtuallyUp(keyCodes)) return true;
         if (keyCodes == null || keyCodes.Count == 0) return false;
 

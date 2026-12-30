@@ -90,6 +90,7 @@ public static class ConsoleCommandRegistry
         }
 
         CommandNode rootNode = command.Build();
+        rootNode?.SetOwnerCommandType(command.GetType());
         RegisterNode(command.Prefix, rootNode);
     }
 
@@ -179,6 +180,7 @@ public static class ConsoleCommandRegistry
 
         // Walk the tree using completed tokens, capturing parsed argument values into context.
         CommandNode current = bucket.Root;
+        var walkedChain = new List<CommandNode>(completedCount + 1);
         for (int i = 0; i < completedCount; i++)
         {
             CommandNode next = MatchChild(current, context.Args[i], context, out _);
@@ -212,6 +214,13 @@ public static class ConsoleCommandRegistry
                 }
                 return results;
             }
+
+            if (!next.IsArg)
+            {
+                walkedChain.Add(next);
+                if (!CommandFilterRegistry.IsVisible(walkedChain, context.Prefix))
+                    return results;
+            }
             current = next;
         }
 
@@ -227,6 +236,7 @@ public static class ConsoleCommandRegistry
         for (int i = 0; i < current.LiteralNodes.Count; i++)
         {
             CommandNode child = current.LiteralNodes[i];
+            if (!IsChildVisible(walkedChain, child, context.Prefix)) continue;
             AddLiteralMatch(context, atRoot, child, child.Name, currentWord, seen, literalPrefix, literalSub);
 
             if (string.IsNullOrEmpty(currentWord) || child.Aliases == null) continue;
@@ -242,6 +252,7 @@ public static class ConsoleCommandRegistry
             for (int i = 0; i < extraRoot.LiteralNodes.Count; i++)
             {
                 CommandNode child = extraRoot.LiteralNodes[i];
+                if (!IsChildVisible(walkedChain, child, context.Prefix)) continue;
                 AddLiteralMatch(context, true, child, child.Name, currentWord, seen, literalPrefix, literalSub);
 
                 if (string.IsNullOrEmpty(currentWord) || child.Aliases == null) continue;
@@ -328,6 +339,7 @@ public static class ConsoleCommandRegistry
         try
         {
             CommandNode current = bucket.Root;
+            var walkedChain = new List<CommandNode>(context.Args.Length);
             for (int i = 0; i < context.Args.Length; i++)
             {
                 string token = context.Args[i];
@@ -379,6 +391,17 @@ public static class ConsoleCommandRegistry
                     return false;
                 }
 
+                if (!next.IsArg)
+                {
+                    walkedChain.Add(next);
+                    if (!CommandFilterRegistry.IsAllowed(walkedChain, context.Prefix))
+                    {
+                        string blockedPath = BuildBasePath(context.Prefix, context.Args, i + 1);
+                        EmitWarning($"command not available in current mode: {blockedPath}");
+                        return false;
+                    }
+                }
+
                 current = next;
             }
 
@@ -409,6 +432,19 @@ public static class ConsoleCommandRegistry
             OnCommandOutput?.Invoke($"error: {ex.Message}");
             OnCommandFeedback?.Invoke(ConsoleOutputKind.Warning, $"error: {ex.Message}");
             return false;
+        }
+    }
+
+    private static bool IsChildVisible(List<CommandNode> walkedChain, CommandNode child, char prefix)
+    {
+        walkedChain.Add(child);
+        try
+        {
+            return CommandFilterRegistry.IsVisible(walkedChain, prefix);
+        }
+        finally
+        {
+            walkedChain.RemoveAt(walkedChain.Count - 1);
         }
     }
 

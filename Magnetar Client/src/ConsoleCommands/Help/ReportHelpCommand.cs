@@ -14,6 +14,7 @@ public sealed class ReportHelpCommand : IConsoleCommand
     public CommandNode Build()
     {
         return CommandNode.Literal("report")
+            .AllowInMode(FilterRuleState.ParallelUniverseRuleId)
             .Describe("open GitHub issues page")
             .Executes(_ => HelpLinkOpener.Open(Url, "issues"));
     }

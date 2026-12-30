@@ -14,6 +14,7 @@ public sealed class DiscordHelpCommand : IConsoleCommand
     public CommandNode Build()
     {
         return CommandNode.Literal("discord")
+            .AllowInMode(FilterRuleState.ParallelUniverseRuleId)
             .Describe("open Discord invite")
             .Executes(_ => HelpLinkOpener.Open(Url, "Discord"));
     }

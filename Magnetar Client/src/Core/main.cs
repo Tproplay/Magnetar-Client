@@ -228,7 +228,7 @@ public class Main
         }
         #endregion
 
-        if (ClientConfig.InGUI) LockUI.BlockKeys = true;
+        LockUI.BlockKeys = LockUI.ShouldBlockKeys;
     }
 
     internal void OnGUI()
@@ -304,7 +304,7 @@ public class Main
             GUI.matrix = originalMatrix;
         }
 
-        if (ClientConfig.InGUI) LockUI.BlockKeys = true;
+        LockUI.BlockKeys = LockUI.ShouldBlockKeys;
     }
 
     internal void OnApplicationQuit()

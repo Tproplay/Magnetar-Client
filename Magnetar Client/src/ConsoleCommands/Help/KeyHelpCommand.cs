@@ -14,6 +14,7 @@ public sealed class KeyHelpCommand : IConsoleCommand
     public CommandNode Build()
     {
         return CommandNode.Literal("key")
+            .AllowInMode(FilterRuleState.ParallelUniverseRuleId)
             .Describe("press a key or combo to print its KeyCode name")
             .Executes(_ =>
             {

@@ -26,6 +26,7 @@ public sealed class CommandNode
     public Func<ConsoleCommandContext, IEnumerable<ConsoleSuggestion>> SuggestionsProvider { get; private set; }
     public Func<ConsoleCommandContext, string[], string> TailHandler { get; private set; }
     public Func<ConsoleCommandContext, string[], IEnumerable<ConsoleSuggestion>> TailSuggestionsProvider { get; private set; }
+    internal Type OwnerCommandType { get; private set; }
 
     private readonly CommandArgParser _customParser;
     private readonly Func<object, string> _validator;
@@ -185,6 +186,41 @@ public sealed class CommandNode
     {
         TailSuggestionsProvider = provider;
         return this;
+    }
+
+    /// <summary>
+    /// Registers this command node (and its descendants by inheritance) as allowed in the specified filter rule IDs
+    /// (e.g. <see cref="FilterRuleState.ParallelUniverseRuleId"/>).
+    /// </summary>
+    public CommandNode AllowInMode(params string[] ruleIds)
+    {
+        if (ruleIds == null) return this;
+        for (int i = 0; i < ruleIds.Length; i++)
+        {
+            if (!string.IsNullOrWhiteSpace(ruleIds[i]))
+                CommandFilterRegistry.Allow(ruleIds[i], this);
+        }
+        return this;
+    }
+
+    /// <summary>
+    /// Registers this command node as blocked in the specified filter rule IDs.
+    /// Overrides ancestor allowlist inheritance when applied to a child node.
+    /// </summary>
+    public CommandNode BlockInMode(params string[] ruleIds)
+    {
+        if (ruleIds == null) return this;
+        for (int i = 0; i < ruleIds.Length; i++)
+        {
+            if (!string.IsNullOrWhiteSpace(ruleIds[i]))
+                CommandFilterRegistry.Block(ruleIds[i], this);
+        }
+        return this;
+    }
+
+    internal void SetOwnerCommandType(Type commandType)
+    {
+        OwnerCommandType = commandType;
     }
 
     /// <summary>

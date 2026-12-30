@@ -211,7 +211,8 @@ jobs:
           }
 
           Compress-Archive -Path "$stageAndroid/*" -DestinationPath "MagnetarClient-Android.zip" -Force
-          Write-Host "Packaged MagnetarClient-Android.zip"
+          Move-Item -Path "MagnetarClient-Android.zip" -Destination "MagnetarClient-Android.rhp" -Force
+          Write-Host "Packaged MagnetarClient-Android.rhp"
 
           # ----------------------------------------------------------
           # 2. MelonLoader FULL
@@ -299,7 +300,7 @@ jobs:
 
             - **MelonLoader:** Extract `MagnetarClient-MelonLoader.zip` into your game folder (`Mods/Magnetar Client.dll` + `Mods/Magnetar Data/` + `UserLibs/`). Or put `Launch_Game.bat` next to `PlantsVsZombiesRH.exe` and drop the zip beside it.
             - **BepInEx:** Extract `MagnetarClient-BepInEx.zip` into your game folder (`BepInEx/plugins/` + `BepInEx/core/`).
-            - **Android:** Import `MagnetarClient-Android.zip` in your Android mod loader.
+            - **Android:** Import `MagnetarClient-Android.rhp` in your Android mod loader.
 
             ## Bugs
 
@@ -307,7 +308,7 @@ jobs:
           prerelease: true
           make_latest: false
           files: |
-            MagnetarClient-Android.zip
+            MagnetarClient-Android.rhp
             MagnetarClient-MelonLoader.zip
             MagnetarClient-BepInEx.zip
             nightly-build.txt

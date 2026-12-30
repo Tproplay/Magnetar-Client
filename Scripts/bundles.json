@@ -1,0 +1,213 @@
+{
+  "client": {
+    "project": "Magnetar Client/Magnetar Client.csproj",
+    "source_dll": "Magnetar Client.dll",
+    "dll_name_format": "MagnetarClient-{version}-{platform}.dll",
+    "xml_output": "Magnetar.Client.xml",
+    "configurations": {
+      "melonloader": "Release_Melon",
+      "bepinex": "Release_bepinex",
+      "android": "Release_android"
+    }
+  },
+  "addons": [
+    {
+      "id": "audio_addon",
+      "name": "Audio Addon",
+      "project": "Addons/Audio Addon/Project/AudioAddon.csproj",
+      "configurations": {
+        "melonloader": "MelonLoader",
+        "bepinex": "BepInEx"
+      },
+      "files": {
+        "melonloader": [
+          { "src": "AudioAddon.dll", "dest": "Mods/Magnetar Data/Addons/AudioAddon.dll", "addons_dest": "Audio Addon/Melonloader/Addons/AudioAddon.dll" },
+          { "src": "AudioImportLib.dll", "dest": "Mods/AudioImportLib.dll", "addons_dest": "Audio Addon/Melonloader/Mods/AudioImportLib.dll" }
+        ],
+        "bepinex": [
+          { "src": "AudioAddon.dll", "dest": "BepInEx/plugins/Magnetar Data/Addons/AudioAddon.dll", "addons_dest": "Audio Addon/BepInEx/Addons/AudioAddon.dll" },
+          { "src": "SherkeyXD.BepInEx-Sounds-Loader.dll", "dest": "BepInEx/plugins/SherkeyXD.BepInEx-Sounds-Loader.dll", "addons_dest": "Audio Addon/BepInEx/plugins/SherkeyXD.BepInEx-Sounds-Loader.dll" }
+        ],
+        "android": [
+          { "src": "AudioAddon.dll", "dest": "plugins/Magnetar Data/Addons/AudioAddon.dll", "source_loader": "bepinex" },
+          { "src": "SherkeyXD.BepInEx-Sounds-Loader.dll", "dest": "plugins/SherkeyXD.BepInEx-Sounds-Loader.dll", "source_loader": "bepinex" }
+        ]
+      }
+    },
+    {
+      "id": "advanced_difficulty",
+      "name": "Advanced Difficulty",
+      "project": "Addons/Advanced Difficulty/Project/AdvancedDifficulty.csproj",
+      "configurations": {
+        "melonloader": "MelonLoader",
+        "bepinex": "BepInEx"
+      },
+      "files": {
+        "melonloader": [
+          { "src": "AdvancedDifficulty.dll", "dest": "Mods/Magnetar Data/Addons/AdvancedDifficulty.dll", "addons_dest": "Advanced Difficulty/Melonloader/Addons/AdvancedDifficulty.dll" }
+        ],
+        "bepinex": [
+          { "src": "AdvancedDifficulty.dll", "dest": "BepInEx/plugins/Magnetar Data/Addons/AdvancedDifficulty.dll", "addons_dest": "Advanced Difficulty/BepInEx/Addons/AdvancedDifficulty.dll" }
+        ],
+        "android": [
+          { "src": "AdvancedDifficulty.dll", "dest": "plugins/Magnetar Data/Addons/AdvancedDifficulty.dll", "source_loader": "bepinex" }
+        ]
+      }
+    }
+  ],
+  "external_addons": [
+    {
+      "id": "simple_spawner",
+      "name": "Simple Spawner",
+      "github_repo": "Tproplay/Simple-Spawner",
+      "assets": {
+        "melonloader": {
+          "match_substring": "melonloader",
+          "dest": "Mods/{asset_name}",
+          "addons_dest": "Simple Spawner/Melonloader/Mods/{asset_name}"
+        },
+        "bepinex": {
+          "match_substring": "bepinex",
+          "dest": "BepInEx/plugins/{asset_name}",
+          "addons_dest": "Simple Spawner/BepInEx/plugins/{asset_name}"
+        },
+        "android": {
+          "match_substring": "bepinex",
+          "dest": "plugins/{asset_name}",
+          "source_loader": "bepinex"
+        }
+      }
+    }
+  ],
+  "bundles": [
+    {
+      "id": "melonloader",
+      "label": "PC MelonLoader",
+      "filename": "MagnetarClient-{version}-Melonloader.zip",
+      "loader": "melonloader",
+      "platform": "Melonloader",
+      "data_platform": "pc",
+      "data_prefix": "Mods",
+      "client_dest": "Mods/{client_dll}",
+      "extra_assets": [
+        { "src": "Builds/Assets/Melonloader/How to install.txt", "dest": "How to install.txt" }
+      ],
+      "client_libs": [
+        { "src": "DiscordRPC.dll", "dest": "UserLibs/DiscordRPC.dll", "required": true },
+        { "src": "Newtonsoft.Json.dll", "dest": "UserLibs/Newtonsoft.Json.dll", "required": false }
+      ],
+      "addons": [],
+      "external_addons": [],
+      "include_in_table": true
+    },
+    {
+      "id": "melonloader_full",
+      "label": "PC MelonLoader (Full)",
+      "filename": "MagnetarClient-{version}-Melonloader-FULL.zip",
+      "loader": "melonloader",
+      "platform": "Melonloader",
+      "data_platform": "pc",
+      "data_prefix": "Mods",
+      "client_dest": "Mods/{client_dll}",
+      "extra_assets": [
+        { "src": "Builds/Assets/Melonloader/How to install.txt", "dest": "How to install.txt" }
+      ],
+      "client_libs": [
+        { "src": "DiscordRPC.dll", "dest": "UserLibs/DiscordRPC.dll", "required": true },
+        { "src": "Newtonsoft.Json.dll", "dest": "UserLibs/Newtonsoft.Json.dll", "required": false }
+      ],
+      "addons": ["audio_addon", "advanced_difficulty"],
+      "external_addons": ["simple_spawner"],
+      "include_in_table": true
+    },
+    {
+      "id": "bepinex",
+      "label": "PC BepInEx",
+      "filename": "MagnetarClient-{version}-Bepinex.zip",
+      "loader": "bepinex",
+      "platform": "Bepinex",
+      "data_platform": "pc",
+      "data_prefix": "BepInEx/plugins",
+      "client_dest": "BepInEx/plugins/{client_dll}",
+      "extra_assets": [
+        { "src": "Builds/Assets/Bepinex/How to install.txt", "dest": "How to install.txt" }
+      ],
+      "client_libs": [
+        { "src": "DiscordRPC.dll", "dest": "BepInEx/plugins/DiscordRPC.dll", "required": true },
+        { "src": "Newtonsoft.Json.dll", "dest": "BepInEx/core/Newtonsoft.Json.dll", "required": false }
+      ],
+      "addons": [],
+      "external_addons": [],
+      "include_in_table": true
+    },
+    {
+      "id": "bepinex_full",
+      "label": "PC BepInEx (Full)",
+      "filename": "MagnetarClient-{version}-Bepinex-FULL.zip",
+      "loader": "bepinex",
+      "platform": "Bepinex",
+      "data_platform": "pc",
+      "data_prefix": "BepInEx/plugins",
+      "client_dest": "BepInEx/plugins/{client_dll}",
+      "extra_assets": [
+        { "src": "Builds/Assets/Bepinex/How to install.txt", "dest": "How to install.txt" }
+      ],
+      "client_libs": [
+        { "src": "DiscordRPC.dll", "dest": "BepInEx/plugins/DiscordRPC.dll", "required": true },
+        { "src": "Newtonsoft.Json.dll", "dest": "BepInEx/core/Newtonsoft.Json.dll", "required": false }
+      ],
+      "addons": ["audio_addon", "advanced_difficulty"],
+      "external_addons": ["simple_spawner"],
+      "include_in_table": true
+    },
+    {
+      "id": "android",
+      "label": "Android",
+      "filename": "MagnetarClient-{version}-Android.rhp",
+      "loader": "android",
+      "platform": "Android",
+      "data_platform": "android",
+      "data_prefix": "plugins",
+      "client_dest": "plugins/{client_dll}",
+      "extra_assets": [
+        { "src": "Builds/Assets/Android/icon.png", "dest": "icon.png" },
+        { "src": "Builds/Assets/Android/modpack.json", "dest": "modpack.json" }
+      ],
+      "client_libs": [
+        { "src": "Newtonsoft.Json.dll", "dest": "core/Newtonsoft.Json.dll", "required": false }
+      ],
+      "addons": [],
+      "external_addons": [],
+      "include_in_table": true
+    },
+    {
+      "id": "android_full",
+      "label": "Android (Full)",
+      "filename": "MagnetarClient-{version}-Android-FULL.rhp",
+      "loader": "android",
+      "platform": "Android",
+      "data_platform": "android",
+      "data_prefix": "plugins",
+      "client_dest": "plugins/{client_dll}",
+      "extra_assets": [
+        { "src": "Builds/Assets/Android/icon.png", "dest": "icon.png" },
+        { "src": "Builds/Assets/Android/modpack.json", "dest": "modpack.json" }
+      ],
+      "client_libs": [
+        { "src": "Newtonsoft.Json.dll", "dest": "core/Newtonsoft.Json.dll", "required": false }
+      ],
+      "addons": ["audio_addon", "advanced_difficulty"],
+      "external_addons": ["simple_spawner"],
+      "include_in_table": true
+    },
+    {
+      "id": "addons",
+      "label": "Addons Bundle",
+      "filename": "MagnetarClient-{version}-Addons.zip",
+      "kind": "addons_only",
+      "addons": ["audio_addon", "advanced_difficulty"],
+      "external_addons": ["simple_spawner"],
+      "include_in_table": true
+    }
+  ]
+}

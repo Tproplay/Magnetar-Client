@@ -1,35 +1,46 @@
 #!/usr/bin/env python3
 """
 Automated Build and Packaging Script for Magnetar Client and Addons.
-Produces release archives in Builds/Outputs/ matching release specifications.
+Reads bundle definitions from Scripts/bundles.json (single source of truth).
+Produces release archives and manifest.json in Builds/Outputs/.
+
+Usage:
+  python Scripts/build_and_pack.py
+  python Scripts/build_and_pack.py --clean
+  python Scripts/build_and_pack.py --skip-build
+  python Scripts/build_and_pack.py --simple-spawner-version v4.2.1
+  python Scripts/build_and_pack.py --write-docs
 """
 
+import argparse
+import hashlib
+import json
 import os
 import re
-import sys
 import shutil
-import zipfile
-import urllib.request
 import subprocess
+import sys
+import urllib.error
+import urllib.request
+import zipfile
 from pathlib import Path
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 # Paths
 SCRIPT_DIR = Path(__file__).resolve().parent
 ROOT_DIR = SCRIPT_DIR.parent
 BUILDS_DIR = ROOT_DIR / "Builds"
 OUTPUTS_DIR = BUILDS_DIR / "Outputs"
-ASSETS_DIR = BUILDS_DIR / "Assets"
-
-MAGNETAR_PROJ = ROOT_DIR / "Magnetar Client" / "Magnetar Client.csproj"
-ASSIST_BOT_PROJ = ROOT_DIR / "Addons" / "Assist Bot" / "Project" / "Assist Bot.csproj"
-AUDIO_ADDON_PROJ = ROOT_DIR / "Addons" / "Audio Addon" / "Project" / "AudioAddon.csproj"
-SIMPLE_SPAWNER_PROJ = ROOT_DIR.parent / "SimpleSpawner" / "SimpleSpawner.csproj"
-
-MODEL_URL = "https://magnetar-client.onrender.com/aiaddon/api/model/download"
-MODEL_CACHE_DIR = BUILDS_DIR / ".cache"
-MODEL_CACHE_FILE = MODEL_CACHE_DIR / "buff_model.zip"
-
-SIMPLE_SPAWNER_DEFAULT_DIR = ROOT_DIR.parent / "SimpleSpawner" / "bin"
+CACHE_DIR = BUILDS_DIR / ".cache"
+BUNDLES_CONFIG_PATH = SCRIPT_DIR / "bundles.json"
+BUNDLES_DOC_PATH = ROOT_DIR / "docs" / "BUNDLES.md"
+MANIFEST_PATH = OUTPUTS_DIR / "manifest.json"
+MAGNETAR_INFO_PATH = ROOT_DIR / "Magnetar Client" / "src" / "Config" / "MagnetarInfo.cs"
+REFERENCES_CLIENT_DLL = ROOT_DIR / "References" / "Magnetar Client.dll"
 
 
 def log(msg: str):
@@ -40,105 +51,210 @@ def log_err(msg: str):
     print(f"[ERROR] {msg}", file=sys.stderr)
 
 
-def get_magnetar_version() -> str:
-    info_file = ROOT_DIR / "Magnetar Client" / "src" / "Config" / "MagnetarInfo.cs"
-    if not info_file.exists():
-        raise FileNotFoundError(f"MagnetarInfo.cs not found at {info_file}")
-    content = info_file.read_text(encoding="utf-8")
-    m = re.search(r'public\s+const\s+string\s+Version\s*=\s*"([^"]+)";', content)
-    if not m:
+def load_config() -> dict:
+    if not BUNDLES_CONFIG_PATH.exists():
+        raise FileNotFoundError(f"Bundle manifest not found: {BUNDLES_CONFIG_PATH}")
+    return json.loads(BUNDLES_CONFIG_PATH.read_text(encoding="utf-8"))
+
+
+def get_magnetar_info() -> tuple[str, str]:
+    """Return (version, supported_game_version) from MagnetarInfo.cs."""
+    if not MAGNETAR_INFO_PATH.exists():
+        raise FileNotFoundError(f"MagnetarInfo.cs not found at {MAGNETAR_INFO_PATH}")
+    content = MAGNETAR_INFO_PATH.read_text(encoding="utf-8")
+    vm = re.search(r'public\s+const\s+string\s+Version\s*=\s*"([^"]+)";', content)
+    if not vm:
         raise ValueError("Could not extract Version from MagnetarInfo.cs")
-    return m.group(1).strip()
+    gm = re.search(r'public\s+const\s+string\s+SupportedGameVersion\s*=\s*"([^"]+)";', content)
+    game_version = gm.group(1).strip() if gm else "unknown"
+    return vm.group(1).strip(), game_version
 
 
-def run_command(cmd, cwd=ROOT_DIR):
+def sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def run_command(cmd: list[str], cwd: Path = ROOT_DIR):
     log(f"Running: {' '.join(str(c) for c in cmd)}")
     res = subprocess.run(cmd, cwd=cwd)
     if res.returncode != 0:
-        raise RuntimeError(f"Command failed with exit code {res.returncode}: {' '.join(str(c) for c in cmd)}")
+        raise RuntimeError(f"Command failed (exit {res.returncode}): {' '.join(str(c) for c in cmd)}")
 
 
-def build_all_projects(skip_build: bool = False):
+def build_all_projects(config: dict, skip_build: bool = False):
     if skip_build:
         log("Skipping build stage (--skip-build).")
         return
 
-    log("==========================================")
-    log("Building Magnetar Client Configurations")
-    log("==========================================")
-    for cfg in ["Release_Melon", "Release_bepinex", "Android"]:
-        log(f"Building Magnetar Client [{cfg}]...")
-        run_command(["dotnet", "build", str(MAGNETAR_PROJ), "-c", cfg, "/p:PostBuildEvent=", "--nologo", "-v:q"])
+    client_cfg = config["client"]
+    client_proj = ROOT_DIR / client_cfg["project"]
+    client_cfgs = client_cfg["configurations"]
 
     log("==========================================")
-    log("Building Audio Addon Configurations")
+    log("Building Magnetar Client Release Configs")
     log("==========================================")
-    for cfg in ["MelonLoader", "BepInEx"]:
-        log(f"Building Audio Addon [{cfg}]...")
-        run_command(["dotnet", "build", str(AUDIO_ADDON_PROJ), "-c", cfg, "--nologo", "-v:q"])
+    for loader, cfg_name in client_cfgs.items():
+        log(f"Building Magnetar Client [{loader} -> {cfg_name}]...")
+        run_command([
+            "dotnet", "build", str(client_proj),
+            "-c", cfg_name,
+            "/p:PostBuildEvent=",
+            "-p:GenerateAssemblyInfo=false",
+            "--nologo",
+            "-v:q",
+        ])
 
+    addons = config.get("addons", [])
+    if not addons:
+        return
 
-def ensure_buff_model() -> Path:
-    """Download buff_model.zip or retrieve from cache / existing staging."""
-    MODEL_CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    if MODEL_CACHE_FILE.exists() and MODEL_CACHE_FILE.stat().st_size > 0:
-        log(f"Using cached buff_model: {MODEL_CACHE_FILE} ({MODEL_CACHE_FILE.stat().st_size} bytes)")
-    
-    # Try downloading fresh model
-    log(f"Attempting download of latest buff_model from {MODEL_URL}...")
+    # Save original References/Magnetar Client.dll so local working tree stays clean
+    original_ref_bytes = REFERENCES_CLIENT_DLL.read_bytes() if REFERENCES_CLIENT_DLL.exists() else None
     try:
-        req = urllib.request.Request(MODEL_URL, headers={"User-Agent": "MagnetarBuildPipeline/1.0"})
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            data = resp.read()
-            if len(data) > 0:
-                MODEL_CACHE_FILE.write_bytes(data)
-                log(f"Downloaded and cached buff_model.zip ({len(data)} bytes).")
-                return MODEL_CACHE_FILE
-    except Exception as e:
-        log(f"Online download failed ({e}). Checking local fallback sources...")
+        for loader in ("melonloader", "bepinex"):
+            client_bin = ROOT_DIR / "Magnetar Client" / "bin" / client_cfgs[loader] / client_cfg["source_dll"]
+            if not client_bin.exists():
+                raise FileNotFoundError(f"Built client DLL not found: {client_bin}")
+            REFERENCES_CLIENT_DLL.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(client_bin, REFERENCES_CLIENT_DLL)
+            log(f"Synced References/Magnetar Client.dll from {client_cfgs[loader]}")
 
-    if MODEL_CACHE_FILE.exists() and MODEL_CACHE_FILE.stat().st_size > 0:
-        return MODEL_CACHE_FILE
+            log("==========================================")
+            log(f"Building Addons [{loader}]")
+            log("==========================================")
+            for addon in addons:
+                addon_cfg = addon["configurations"].get(loader)
+                if not addon_cfg:
+                    continue
+                addon_proj = ROOT_DIR / addon["project"]
+                log(f"Building {addon['name']} [{addon_cfg}]...")
+                run_command([
+                    "dotnet", "build", str(addon_proj),
+                    "-c", addon_cfg,
+                    "--nologo",
+                    "-v:q",
+                ])
+    finally:
+        if original_ref_bytes is not None:
+            REFERENCES_CLIENT_DLL.write_bytes(original_ref_bytes)
+            log("Restored original References/Magnetar Client.dll")
 
-    raise FileNotFoundError("buff_model.zip could not be downloaded and no cached model was found in Builds/.cache/.")
+
+def github_request_json(url: str) -> dict:
+    headers = {
+        "User-Agent": "MagnetarBuildPipeline/2.0",
+        "Accept": "application/vnd.github+json",
+    }
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    req = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        return json.loads(resp.read().decode("utf-8"))
 
 
-def get_simple_spawner_dll(loader: str) -> Path:
-    """Download SimpleSpawner dll from the latest GitHub release into Builds/.cache/."""
-    import json
-    MODEL_CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    loader_key = "melonloader" if "melon" in loader.lower() else "bepinex"
-    cached_dll = MODEL_CACHE_DIR / f"SimpleSpawner.{loader_key}.dll"
+def download_binary(url: str, dest: Path):
+    headers = {"User-Agent": "MagnetarBuildPipeline/2.0"}
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    req = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        dest.write_bytes(resp.read())
 
-    api_url = "https://api.github.com/repos/Tproplay/Simple-Spawner/releases/latest"
-    log(f"Fetching latest SimpleSpawner ({loader_key}) from {api_url}...")
-    try:
-        req = urllib.request.Request(api_url, headers={"User-Agent": "MagnetarBuildPipeline/1.0"})
-        with urllib.request.urlopen(req, timeout=15) as resp:
-            release_data = json.loads(resp.read().decode("utf-8"))
-        for asset in release_data.get("assets", []):
-            name = asset.get("name", "")
-            if loader_key in name.lower() and name.lower().endswith(".dll"):
-                dl_url = asset["browser_download_url"]
-                log(f"Downloading {name}...")
-                dl_req = urllib.request.Request(dl_url, headers={"User-Agent": "MagnetarBuildPipeline/1.0"})
-                with urllib.request.urlopen(dl_req, timeout=30) as dl_resp:
-                    cached_dll.write_bytes(dl_resp.read())
-                return cached_dll
-    except Exception as e:
-        log(f"SimpleSpawner download failed ({e}). Checking cache...")
 
-    if cached_dll.exists() and cached_dll.stat().st_size > 0:
-        log(f"Using cached SimpleSpawner DLL: {cached_dll}")
-        return cached_dll
+def resolve_external_addon_assets(ext: dict, requested_version: str) -> tuple[str, dict[str, Path]]:
+    """
+    Download external addon DLLs from GitHub Releases (latest or specified version/tag).
+    Stores downloads in Builds/.cache/<id>/<tag>/<asset_name> so versions never collide.
+    Returns (resolved_tag, {asset_loader_key: local_path}).
+    """
+    repo = ext["github_repo"]
+    ext_id = ext["id"]
+    req_ver = (requested_version or "latest").strip()
+    is_latest = req_ver.lower() == "latest"
 
-    raise FileNotFoundError(f"Could not download or find cached SimpleSpawner DLL for {loader}.")
+    candidate_urls = []
+    if is_latest:
+        candidate_urls.append(f"https://api.github.com/repos/{repo}/releases/latest")
+    else:
+        tag = req_ver if req_ver.startswith("v") else f"v{req_ver}"
+        candidate_urls.append(f"https://api.github.com/repos/{repo}/releases/tags/{tag}")
+        if tag != req_ver:
+            candidate_urls.append(f"https://api.github.com/repos/{repo}/releases/tags/{req_ver}")
+
+    release_data = None
+    last_err = None
+    for api_url in candidate_urls:
+        log(f"Fetching {ext['name']} release metadata from {api_url}...")
+        try:
+            release_data = github_request_json(api_url)
+            break
+        except urllib.error.HTTPError as e:
+            last_err = e
+            if e.code == 404:
+                continue
+            break
+        except Exception as e:
+            last_err = e
+            break
+
+    if release_data is None:
+        # Only allow offline cache fallback for an exact pinned tag that already exists locally
+        if not is_latest:
+            for tag_try in (req_ver, req_ver if req_ver.startswith("v") else f"v{req_ver}"):
+                tag_dir = CACHE_DIR / ext_id / tag_try
+                if tag_dir.exists():
+                    found = {}
+                    for loader_key, spec in ext["assets"].items():
+                        substr = spec["match_substring"].lower()
+                        matches = [p for p in tag_dir.glob("*.dll") if substr in p.name.lower()]
+                        if matches:
+                            found[loader_key] = matches[0]
+                    if len(found) == len(ext["assets"]):
+                        log(f"Using cached {ext['name']} ({tag_try}) from {tag_dir}")
+                        return tag_try, found
+        raise RuntimeError(
+            f"Failed to fetch {ext['name']} release '{req_ver}' from {repo}: {last_err}"
+        )
+
+    tag = release_data.get("tag_name") or req_ver
+    tag_dir = CACHE_DIR / ext_id / tag
+    tag_dir.mkdir(parents=True, exist_ok=True)
+    log(f"Resolved {ext['name']} version: {tag}")
+
+    assets_list = release_data.get("assets", [])
+    resolved: dict[str, Path] = {}
+    for loader_key, spec in ext["assets"].items():
+        substr = spec["match_substring"].lower()
+        match = next(
+            (a for a in assets_list if substr in a.get("name", "").lower() and a.get("name", "").lower().endswith(".dll")),
+            None,
+        )
+        if not match:
+            raise FileNotFoundError(
+                f"Release {tag} of {repo} has no DLL asset matching '{substr}' (available: {[a.get('name') for a in assets_list]})"
+            )
+        asset_name = match["name"]
+        local_path = tag_dir / asset_name
+        if not local_path.exists() or local_path.stat().st_size == 0:
+            log(f"Downloading {asset_name} ({tag})...")
+            download_binary(match["browser_download_url"], local_path)
+        else:
+            log(f"Using cached {asset_name} ({tag})")
+        resolved[loader_key] = local_path
+
+    return tag, resolved
 
 
 def add_magnetar_data(zf: zipfile.ZipFile, prefix: str, target_platform: str):
     """
     Add Magnetar Data files to archive under prefix.
-    target_platform: 'pc' (for MelonLoader & BepInEx) or 'android'.
+    target_platform: 'pc' or 'android'.
     """
     source_dir = ROOT_DIR / "Magnetar Client" / "Magnetar Data"
     if not source_dir.exists():
@@ -147,17 +263,14 @@ def add_magnetar_data(zf: zipfile.ZipFile, prefix: str, target_platform: str):
         raise FileNotFoundError(f"Source Magnetar Data not found at {source_dir}")
 
     for root, dirs, files in os.walk(source_dir):
-        # Always omit any Addons folder that might accidentally reside inside Magnetar Data source
         if "Addons" in dirs:
             dirs.remove("Addons")
 
         rel_root = Path(root).relative_to(source_dir)
-
         for f in files:
             source_file = Path(root) / f
             rel_file_path = rel_root / f
 
-            # Handle platform-specific asset bundles inside Resources
             if rel_root.parts and rel_root.parts[0].lower() == "resources":
                 if target_platform == "pc":
                     if f == "magnetar_ui_android":
@@ -166,7 +279,7 @@ def add_magnetar_data(zf: zipfile.ZipFile, prefix: str, target_platform: str):
                         arc_file = rel_root / "magnetar_ui"
                     else:
                         arc_file = rel_file_path
-                else:  # android
+                else:
                     if f == "magnetar_ui_pc":
                         continue
                     elif f == "magnetar_ui_android":
@@ -180,214 +293,303 @@ def add_magnetar_data(zf: zipfile.ZipFile, prefix: str, target_platform: str):
             zf.write(source_file, arcname)
 
 
-def get_assist_bot_ml_dlls(bin_dir: Path) -> list[Path]:
-    """Get the exact 8 ML and Tensor assemblies required by Assist Bot."""
-    required_names = [
-        "Microsoft.ML.Core.dll",
-        "Microsoft.ML.CpuMath.dll",
-        "Microsoft.ML.Data.dll",
-        "Microsoft.ML.DataView.dll",
-        "Microsoft.ML.dll",
-        "Microsoft.ML.StandardTrainers.dll",
-        "Microsoft.ML.Transforms.dll",
-        "System.Numerics.Tensors.dll",
-    ]
-    dlls = []
-    for name in required_names:
-        p = bin_dir / name
-        if p.exists():
-            dlls.append(p)
+def get_addon_bin_dir(addon: dict, loader: str) -> Path:
+    return (ROOT_DIR / addon["project"]).parent / "bin" / addon["configurations"][loader]
+
+
+def package_bundle(
+    bundle: dict,
+    config: dict,
+    version: str,
+    external_files: dict[str, dict[str, Path]],
+) -> Path:
+    filename = bundle["filename"].format(version=version)
+    out_path = OUTPUTS_DIR / filename
+    addons_by_id = {a["id"]: a for a in config.get("addons", [])}
+    ext_by_id = {e["id"]: e for e in config.get("external_addons", [])}
+
+    with zipfile.ZipFile(out_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        if bundle.get("kind") == "addons_only":
+            for addon_id in bundle.get("addons", []):
+                addon = addons_by_id[addon_id]
+                for loader_key in ("melonloader", "bepinex"):
+                    bin_dir = get_addon_bin_dir(addon, loader_key)
+                    for entry in addon["files"].get(loader_key, []):
+                        addons_dest = entry.get("addons_dest")
+                        if not addons_dest:
+                            continue
+                        src_path = bin_dir / entry["src"]
+                        if not src_path.exists():
+                            raise FileNotFoundError(f"Addon file missing: {src_path}")
+                        zf.write(src_path, addons_dest)
+
+            for ext_id in bundle.get("external_addons", []):
+                ext = ext_by_id[ext_id]
+                for loader_key in ("melonloader", "bepinex"):
+                    spec = ext["assets"][loader_key]
+                    addons_dest = spec.get("addons_dest")
+                    if not addons_dest:
+                        continue
+                    src_path = external_files[ext_id][loader_key]
+                    zf.write(src_path, addons_dest.format(asset_name=src_path.name))
         else:
-            log_err(f"Warning: Expected Assist Bot dependency '{name}' not found in {bin_dir}")
-    return dlls
+            loader = bundle["loader"]
+            platform = bundle["platform"]
+            client_cfg = config["client"]
+            client_bin_dir = ROOT_DIR / "Magnetar Client" / "bin" / client_cfg["configurations"][loader]
+            client_src_dll = client_bin_dir / client_cfg["source_dll"]
+            if not client_src_dll.exists():
+                raise FileNotFoundError(f"Client DLL missing: {client_src_dll}")
+
+            renamed_dll = client_cfg["dll_name_format"].format(version=version, platform=platform)
+
+            # Extra static assets (How to install.txt, icon.png, modpack.json, ...)
+            for asset in bundle.get("extra_assets", []):
+                asset_path = ROOT_DIR / asset["src"]
+                if asset_path.exists():
+                    zf.write(asset_path, asset["dest"])
+                else:
+                    log_err(f"Warning: Extra asset not found: {asset_path}")
+
+            # Renamed Magnetar Client DLL
+            zf.write(client_src_dll, bundle["client_dest"].format(client_dll=renamed_dll))
+
+            # Client dependency libs (DiscordRPC, Newtonsoft.Json, ...)
+            for lib in bundle.get("client_libs", []):
+                lib_path = client_bin_dir / lib["src"]
+                if lib_path.exists():
+                    zf.write(lib_path, lib["dest"])
+                elif lib.get("required", True):
+                    raise FileNotFoundError(f"Required library missing: {lib_path}")
+
+            # Magnetar Data
+            add_magnetar_data(zf, prefix=bundle["data_prefix"], target_platform=bundle["data_platform"])
+
+            # Built Addons
+            for addon_id in bundle.get("addons", []):
+                addon = addons_by_id[addon_id]
+                for entry in addon["files"].get(loader, []):
+                    src_loader = entry.get("source_loader", loader)
+                    bin_dir = get_addon_bin_dir(addon, src_loader)
+                    src_path = bin_dir / entry["src"]
+                    if not src_path.exists():
+                        raise FileNotFoundError(f"Addon file missing: {src_path}")
+                    zf.write(src_path, entry["dest"])
+
+            # External Addons (Simple Spawner)
+            for ext_id in bundle.get("external_addons", []):
+                ext = ext_by_id[ext_id]
+                spec = ext["assets"][loader]
+                src_loader = spec.get("source_loader", loader)
+                src_path = external_files[ext_id][src_loader]
+                zf.write(src_path, spec["dest"].format(asset_name=src_path.name))
+
+    log(f"Created: {out_path.name} ({out_path.stat().st_size / (1024 * 1024):.2f} MB)")
+    return out_path
 
 
-def package_melonloader(version: str):
-    log("Packaging MelonLoader archives...")
-    bin_melon = ROOT_DIR / "Magnetar Client" / "bin" / "Release_Melon"
-    install_txt = ASSETS_DIR / "Melonloader" / "How to install.txt"
-    spawner_dll = get_simple_spawner_dll("Melonloader")
-
-    client_zip = OUTPUTS_DIR / f"MagnetarClient-{version}-Melonloader.zip"
-    full_zip = OUTPUTS_DIR / f"MagnetarClient-{version}-Melonloader-FULL.zip"
-
-    # Base MelonLoader
-    with zipfile.ZipFile(client_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        if install_txt.exists():
-            zf.write(install_txt, "How to install.txt")
-        zf.write(bin_melon / "Magnetar Client.dll", "Mods/Magnetar Client.dll")
-        add_magnetar_data(zf, prefix="Mods", target_platform="pc")
-        zf.write(bin_melon / "DiscordRPC.dll", "UserLibs/DiscordRPC.dll")
-        if (bin_melon / "Newtonsoft.Json.dll").exists():
-            zf.write(bin_melon / "Newtonsoft.Json.dll", "UserLibs/Newtonsoft.Json.dll")
-
-    log(f"Created: {client_zip.name}")
-
-    # FULL MelonLoader
-    with zipfile.ZipFile(full_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        if install_txt.exists():
-            zf.write(install_txt, "How to install.txt")
-        zf.write(bin_melon / "Magnetar Client.dll", "Mods/Magnetar Client.dll")
-        zf.write(spawner_dll, f"Mods/{spawner_dll.name}")
-        add_magnetar_data(zf, prefix="Mods", target_platform="pc")
-        # Addons
-        audio_melon_bin = ROOT_DIR / "Addons" / "Audio Addon" / "Project" / "bin" / "MelonLoader"
-        zf.write(audio_melon_bin / "AudioAddon.dll", "Mods/Magnetar Data/Addons/AudioAddon.dll")
-        zf.write(audio_melon_bin / "AudioImportLib.dll", "Mods/AudioImportLib.dll")
-
-        zf.write(bin_melon / "DiscordRPC.dll", "UserLibs/DiscordRPC.dll")
-        if (bin_melon / "Newtonsoft.Json.dll").exists():
-            zf.write(bin_melon / "Newtonsoft.Json.dll", "UserLibs/Newtonsoft.Json.dll")
-
-    log(f"Created: {full_zip.name}")
-
-
-def package_bepinex(version: str):
-    log("Packaging BepInEx archives...")
-    bin_bep = ROOT_DIR / "Magnetar Client" / "bin" / "Release_bepinex"
-    install_txt = ASSETS_DIR / "Bepinex" / "How to install.txt"
-    spawner_dll = get_simple_spawner_dll("Bepinex")
-
-    client_zip = OUTPUTS_DIR / f"MagnetarClient-{version}-Bepinex.zip"
-    full_zip = OUTPUTS_DIR / f"MagnetarClient-{version}-Bepinex-FULL.zip"
-
-    # Base BepInEx
-    with zipfile.ZipFile(client_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        if install_txt.exists():
-            zf.write(install_txt, "How to install.txt")
-        zf.write(bin_bep / "Magnetar Client.dll", "BepInEx/plugins/Magnetar Client.dll")
-        zf.write(bin_bep / "DiscordRPC.dll", "BepInEx/plugins/DiscordRPC.dll")
-        add_magnetar_data(zf, prefix="BepInEx/plugins", target_platform="pc")
-        if (bin_bep / "Newtonsoft.Json.dll").exists():
-            zf.write(bin_bep / "Newtonsoft.Json.dll", "BepInEx/core/Newtonsoft.Json.dll")
-
-    log(f"Created: {client_zip.name}")
-
-    # FULL BepInEx
-    with zipfile.ZipFile(full_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        if install_txt.exists():
-            zf.write(install_txt, "How to install.txt")
-        zf.write(bin_bep / "Magnetar Client.dll", "BepInEx/plugins/Magnetar Client.dll")
-        zf.write(bin_bep / "DiscordRPC.dll", "BepInEx/plugins/DiscordRPC.dll")
-        zf.write(spawner_dll, f"BepInEx/plugins/{spawner_dll.name}")
-        add_magnetar_data(zf, prefix="BepInEx/plugins", target_platform="pc")
-        # Addons
-        audio_bep_bin = ROOT_DIR / "Addons" / "Audio Addon" / "Project" / "bin" / "BepInEx"
-        zf.write(audio_bep_bin / "AudioAddon.dll", "BepInEx/plugins/Magnetar Data/Addons/AudioAddon.dll")
-        zf.write(audio_bep_bin / "SherkeyXD.BepInEx-Sounds-Loader.dll", "BepInEx/plugins/SherkeyXD.BepInEx-Sounds-Loader.dll")
-
-        if (bin_bep / "Newtonsoft.Json.dll").exists():
-            zf.write(bin_bep / "Newtonsoft.Json.dll", "BepInEx/core/Newtonsoft.Json.dll")
-
-    log(f"Created: {full_zip.name}")
-
-
-def package_android(version: str):
-    log("Packaging Android archives...")
-    bin_android = ROOT_DIR / "Magnetar Client" / "bin" / "Android"
-    icon_png = ASSETS_DIR / "Android" / "icon.png"
-    modpack_json = ASSETS_DIR / "Android" / "modpack.json"
-
-    client_zip = OUTPUTS_DIR / f"MagnetarClient-{version}-Android.zip"
-    full_zip = OUTPUTS_DIR / f"MagnetarClient-{version}-Android-FULL.zip"
-
-    # Base Android
-    with zipfile.ZipFile(client_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        if icon_png.exists():
-            zf.write(icon_png, "icon.png")
-        if modpack_json.exists():
-            zf.write(modpack_json, "modpack.json")
-        zf.write(bin_android / "Magnetar Client.dll", "plugins/Magnetar Client.dll")
-        add_magnetar_data(zf, prefix="plugins", target_platform="android")
-        if (bin_android / "Newtonsoft.Json.dll").exists():
-            zf.write(bin_android / "Newtonsoft.Json.dll", "core/Newtonsoft.Json.dll")
-
-    log(f"Created: {client_zip.name}")
-
-    # FULL Android (Client + AudioAddon, NO SimpleSpawner)
-    with zipfile.ZipFile(full_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        if icon_png.exists():
-            zf.write(icon_png, "icon.png")
-        if modpack_json.exists():
-            zf.write(modpack_json, "modpack.json")
-        zf.write(bin_android / "Magnetar Client.dll", "plugins/Magnetar Client.dll")
-        add_magnetar_data(zf, prefix="plugins", target_platform="android")
-        # Addons
-        audio_bep_bin = ROOT_DIR / "Addons" / "Audio Addon" / "Project" / "bin" / "BepInEx"
-        zf.write(audio_bep_bin / "AudioAddon.dll", "plugins/Magnetar Data/Addons/AudioAddon.dll")
-        zf.write(audio_bep_bin / "SherkeyXD.BepInEx-Sounds-Loader.dll", "plugins/SherkeyXD.BepInEx-Sounds-Loader.dll")
-
-        if (bin_android / "Newtonsoft.Json.dll").exists():
-            zf.write(bin_android / "Newtonsoft.Json.dll", "core/Newtonsoft.Json.dll")
-
-    log(f"Created: {full_zip.name}")
-
-
-def package_addons(version: str):
-    log("Packaging Addons archive...")
-    audio_addon_root = ROOT_DIR / "Addons" / "Audio Addon" / "Project" / "bin"
-
-    # Master Addons Zip (Audio Addon only while Assist Bot is disabled)
-    addons_zip = OUTPUTS_DIR / f"MagnetarClient-{version}-Addons.zip"
-    with zipfile.ZipFile(addons_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        # Audio Addon MelonLoader
-        audio_melon_bin = audio_addon_root / "MelonLoader"
-        zf.write(audio_melon_bin / "AudioAddon.dll", "Audio Addon/Melonloader/Addons/AudioAddon.dll")
-        zf.write(audio_melon_bin / "AudioImportLib.dll", "Audio Addon/Melonloader/Mods/AudioImportLib.dll")
-
-        # Audio Addon BepInEx
-        audio_bep_bin = audio_addon_root / "BepInEx"
-        zf.write(audio_bep_bin / "AudioAddon.dll", "Audio Addon/BepInEx/Addons/AudioAddon.dll")
-        zf.write(audio_bep_bin / "SherkeyXD.BepInEx-Sounds-Loader.dll", "Audio Addon/BepInEx/plugins/SherkeyXD.BepInEx-Sounds-Loader.dll")
-
-    log(f"Created: {addons_zip.name}")
-
-
-def copy_client_xml():
-    log("Copying Magnetar.Client.xml...")
-    # Look for Magnetar Client.xml in build output
+def copy_client_xml(config: dict) -> Path:
+    client_cfg = config["client"]
     candidates = [
-        ROOT_DIR / "Magnetar Client" / "bin" / "Release_Melon" / "Magnetar Client.xml",
-        ROOT_DIR / "Magnetar Client" / "bin" / "Release_bepinex" / "Magnetar Client.xml",
-        ROOT_DIR / "Magnetar Client" / "bin" / "Android" / "Magnetar Client.xml",
-        ROOT_DIR / "References" / "Magnetar Client.xml",
-    ]
+        ROOT_DIR / "Magnetar Client" / "bin" / cfg / "Magnetar Client.xml"
+        for cfg in client_cfg["configurations"].values()
+    ] + [ROOT_DIR / "References" / "Magnetar Client.xml"]
+
     src_xml = next((c for c in candidates if c.exists()), None)
     if not src_xml:
-        raise FileNotFoundError("Could not find source Magnetar Client.xml in any build output.")
+        raise FileNotFoundError("Could not find Magnetar Client.xml in any build output.")
 
-    dest_xml = OUTPUTS_DIR / "Magnetar.Client.xml"
+    dest_xml = OUTPUTS_DIR / client_cfg["xml_output"]
     shutil.copy2(src_xml, dest_xml)
-    log(f"Copied {src_xml.name} -> {dest_xml}")
+    log(f"Copied {src_xml.name} -> {dest_xml.name}")
+    return dest_xml
+
+
+def generate_bundles_doc(config: dict, version: str):
+    """Generate docs/BUNDLES.md directly from Scripts/bundles.json."""
+    client_cfg = config["client"]
+    addons_by_id = {a["id"]: a for a in config.get("addons", [])}
+    ext_by_id = {e["id"]: e for e in config.get("external_addons", [])}
+
+    lines = [
+        "# Release Bundles Specification",
+        "",
+        "> Auto-generated from [`Scripts/bundles.json`](../Scripts/bundles.json) via `python Scripts/build_and_pack.py --write-docs`. Do not edit manually.",
+        "",
+        "## Client Build Configurations & Naming",
+        "",
+        f"- **Packaged Client DLL Format:** `{client_cfg['dll_name_format']}`",
+        f"- **XML Documentation Output:** `{client_cfg['xml_output']}` (GitHub Release only)",
+        "",
+        "| Loader | `.csproj` Configuration | Example DLL Name |",
+        "| :--- | :--- | :--- |",
+    ]
+    for loader, cfg_name in client_cfg["configurations"].items():
+        platform_map = {"melonloader": "Melonloader", "bepinex": "Bepinex", "android": "Android"}
+        example_dll = client_cfg["dll_name_format"].format(version=version, platform=platform_map.get(loader, loader))
+        lines.append(f"| **{loader}** | `{cfg_name}` | `{example_dll}` |")
+
+    lines += [
+        "",
+        "## Bundle Matrix",
+        "",
+        "| Bundle | File Pattern | Platform / Extension | Included Addons |",
+        "| :--- | :--- | :--- | :--- |",
+    ]
+    for b in config["bundles"]:
+        addon_names = [addons_by_id[a]["name"] for a in b.get("addons", [])]
+        addon_names += [ext_by_id[e]["name"] for e in b.get("external_addons", [])]
+        addons_str = ", ".join(addon_names) if addon_names else "None (Client only)"
+        ext_type = Path(b["filename"]).suffix
+        plat = b.get("platform", "MelonLoader + BepInEx")
+        lines.append(f"| **{b['label']}** | `{b['filename']}` | {plat} (`{ext_type}`) | {addons_str} |")
+
+    lines += ["", "## Detailed Bundle Contents", ""]
+    for b in config["bundles"]:
+        lines.append(f"### {b['label']} (`{b['filename']}`)")
+        lines.append("")
+        if b.get("kind") == "addons_only":
+            lines.append("Standalone addon archive containing both **MelonLoader** and **BepInEx** builds:")
+            lines.append("")
+            for addon_id in b.get("addons", []):
+                addon = addons_by_id[addon_id]
+                for loader_key in ("melonloader", "bepinex"):
+                    for entry in addon["files"].get(loader_key, []):
+                        if entry.get("addons_dest"):
+                            lines.append(f"- `{entry['addons_dest']}` ({addon['name']}, {loader_key})")
+            for ext_id in b.get("external_addons", []):
+                ext = ext_by_id[ext_id]
+                for loader_key in ("melonloader", "bepinex"):
+                    spec = ext["assets"][loader_key]
+                    if spec.get("addons_dest"):
+                        lines.append(f"- `{spec['addons_dest']}` ({ext['name']} from `{ext['github_repo']}`, {loader_key})")
+        else:
+            loader = b["loader"]
+            dll_name = client_cfg["dll_name_format"].format(version="{version}", platform=b["platform"])
+            for asset in b.get("extra_assets", []):
+                lines.append(f"- `{asset['dest']}` (from `{asset['src']}`)")
+            lines.append(f"- `{b['client_dest'].format(client_dll=dll_name)}` (renamed from `{client_cfg['source_dll']}`)")
+            for lib in b.get("client_libs", []):
+                req = "" if lib.get("required", True) else " *(if present)*"
+                lines.append(f"- `{lib['dest']}` (`{lib['src']}`){req}")
+            bundle_name = "magnetar_ui_pc" if b["data_platform"] == "pc" else "magnetar_ui_android"
+            lines.append(f"- `{b['data_prefix']}/Magnetar Data/...` (uses `{bundle_name}` renamed to `magnetar_ui`)")
+            for addon_id in b.get("addons", []):
+                addon = addons_by_id[addon_id]
+                for entry in addon["files"].get(loader, []):
+                    src_loader = entry.get("source_loader", loader)
+                    note = f" *(uses {src_loader} build)*" if src_loader != loader else ""
+                    lines.append(f"- `{entry['dest']}` ({addon['name']}){note}")
+            for ext_id in b.get("external_addons", []):
+                ext = ext_by_id[ext_id]
+                spec = ext["assets"][loader]
+                src_loader = spec.get("source_loader", loader)
+                note = f" *(uses {src_loader} build)*" if src_loader != loader else ""
+                lines.append(f"- `{spec['dest']}` ({ext['name']} from `{ext['github_repo']}`){note}")
+        lines.append("")
+
+    lines += [
+        "## External Addon Versions",
+        "",
+        "External addons are downloaded from GitHub Releases during the build:",
+        "",
+    ]
+    for ext in config.get("external_addons", []):
+        lines.append(f"- **{ext['name']}**: https://github.com/{ext['github_repo']}/releases (`--simple-spawner-version latest` or specific tag such as `v4.2.1`)")
+    lines.append("")
+
+    BUNDLES_DOC_PATH.parent.mkdir(parents=True, exist_ok=True)
+    BUNDLES_DOC_PATH.write_text("\n".join(lines), encoding="utf-8")
+    log(f"Generated bundle documentation: {BUNDLES_DOC_PATH}")
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(description="Build and package Magnetar Client release bundles.")
+    parser.add_argument("--skip-build", action="store_true", help="Skip dotnet build steps and only repack.")
+    parser.add_argument("--clean", action="store_true", help="Remove existing files in Builds/Outputs/ before packing.")
+    parser.add_argument(
+        "--simple-spawner-version",
+        default=os.environ.get("SIMPLE_SPAWNER_VERSION", "latest"),
+        help="Simple Spawner release tag (e.g. v4.2.1) or 'latest'.",
+    )
+    parser.add_argument("--write-docs", action="store_true", help="Regenerate docs/BUNDLES.md from Scripts/bundles.json.")
+    return parser.parse_args()
 
 
 def main():
-    skip_build = "--skip-build" in sys.argv
-    version = get_magnetar_version()
-    log(f"=====================================================")
-    log(f" Magnetar Client & Addons Build and Release Pipeline")
-    log(f" Target Version: {version}")
-    log(f" Output Directory: {OUTPUTS_DIR}")
-    log(f"=====================================================")
+    args = parse_args()
+    config = load_config()
+    version, game_version = get_magnetar_info()
 
+    if args.write_docs:
+        generate_bundles_doc(config, version)
+        if not (args.clean or args.skip_build or len(sys.argv) > 2):
+            return
+
+    log("=====================================================")
+    log(" Magnetar Client & Addons Build and Release Pipeline")
+    log(f" Target Version:         {version}")
+    log(f" Supported Game Version: {game_version}")
+    log(f" Simple Spawner Version: {args.simple_spawner_version}")
+    log(f" Output Directory:       {OUTPUTS_DIR}")
+    log("=====================================================")
+
+    if args.clean and OUTPUTS_DIR.exists():
+        log("Cleaning Builds/Outputs/...")
+        shutil.rmtree(OUTPUTS_DIR)
     OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
 
-    # 1. Build projects
-    build_all_projects(skip_build=skip_build)
+    # 1. Build Magnetar Client + Addons
+    build_all_projects(config, skip_build=args.skip_build)
 
-    # 2. Create packages
-    package_melonloader(version)
-    package_bepinex(version)
-    package_android(version)
-    package_addons(version)
-    copy_client_xml()
+    # 2. Download external addons (Simple Spawner)
+    external_versions: dict[str, str] = {}
+    external_files: dict[str, dict[str, Path]] = {}
+    for ext in config.get("external_addons", []):
+        req_ver = args.simple_spawner_version if ext["id"] == "simple_spawner" else "latest"
+        tag, files_map = resolve_external_addon_assets(ext, req_ver)
+        external_versions[ext["id"]] = tag
+        external_files[ext["id"]] = files_map
+
+    # 3. Package all bundles
+    artifacts_meta = []
+    for bundle in config["bundles"]:
+        out_path = package_bundle(bundle, config, version, external_files)
+        artifacts_meta.append({
+            "id": bundle["id"],
+            "label": bundle["label"],
+            "filename": out_path.name,
+            "size_bytes": out_path.stat().st_size,
+            "sha256": sha256(out_path),
+            "include_in_table": bool(bundle.get("include_in_table", True)),
+        })
+
+    # 4. Copy XML doc
+    xml_path = copy_client_xml(config)
+    artifacts_meta.append({
+        "id": "xml",
+        "label": "XML Docs",
+        "filename": xml_path.name,
+        "size_bytes": xml_path.stat().st_size,
+        "sha256": sha256(xml_path),
+        "include_in_table": False,
+    })
+
+    # 5. Write build manifest for release.py & CI
+    manifest = {
+        "version": version,
+        "game_version": game_version,
+        "external_addons": external_versions,
+        "artifacts": artifacts_meta,
+    }
+    MANIFEST_PATH.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    log(f"Wrote build manifest: {MANIFEST_PATH}")
 
     log("=====================================================")
     log(" Build and Packaging Completed Successfully!")
-    log(" Outputs generated:")
-    for item in sorted(OUTPUTS_DIR.iterdir()):
-        size_mb = item.stat().st_size / (1024 * 1024)
-        log(f"  * {item.name:42} ({size_mb:.2f} MB)")
+    for item in artifacts_meta:
+        size_mb = item["size_bytes"] / (1024 * 1024)
+        log(f"  * {item['filename']:44} ({size_mb:.2f} MB)")
     log("=====================================================")
 
 

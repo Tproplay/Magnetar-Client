@@ -1,0 +1,165 @@
+name: Release Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      simple_spawner_version:
+        description: "Simple Spawner release tag (e.g. v4.2.1) or 'latest'"
+        required: false
+        default: "latest"
+        type: string
+      dry_run:
+        description: "Build & pack everything, preview release steps without tagging/uploading"
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build, Tag & Draft Release
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            6.0.x
+            10.0.x
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Read Version Metadata
+        id: meta
+        shell: pwsh
+        run: |
+          $infoPath = "Magnetar Client/src/Config/MagnetarInfo.cs"
+          $content = Get-Content $infoPath -Raw
+
+          if ($content -match 'public const string Version = "(?<ver>[^"]+)";') {
+              $ver = $Matches['ver'].Trim()
+          } else {
+              throw "Could not extract Version from $infoPath"
+          }
+
+          if ($content -match 'public const string SupportedGameVersion = "(?<gv>[^"]+)";') {
+              $gameVer = $Matches['gv'].Trim()
+          } else {
+              $gameVer = "unknown"
+          }
+
+          $tag = "v$ver"
+          Write-Host "Version:      $ver"
+          Write-Host "Tag:          $tag"
+          Write-Host "Game Version: $gameVer"
+
+          "version=$ver" >> $env:GITHUB_OUTPUT
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          "game_version=$gameVer" >> $env:GITHUB_OUTPUT
+
+      - name: Create & Push Release Tag
+        shell: pwsh
+        run: |
+          $tag = "${{ steps.meta.outputs.tag }}"
+          $dryRun = "${{ inputs.dry_run }}" -eq "true"
+
+          git fetch --tags origin
+          $existingSha = git rev-list -n 1 "refs/tags/$tag" 2>$null
+          if ($LASTEXITCODE -eq 0 -and $existingSha) {
+              if ($existingSha.Trim() -eq "${{ github.sha }}") {
+                  Write-Host "Tag $tag already exists at current commit (${{ github.sha }}). Continuing."
+                  exit 0
+              }
+              throw "Tag $tag already exists at commit $existingSha (current HEAD is ${{ github.sha }}). Bump Version in MagnetarInfo.cs or delete the old tag first."
+          }
+
+          if ($dryRun) {
+              Write-Host "[DRY RUN] Would create and push git tag $tag at ${{ github.sha }}"
+              exit 0
+          }
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a $tag -m "Magnetar Client $tag"
+          git push origin $tag
+          Write-Host "Created and pushed tag $tag"
+
+      - name: Build & Package All Bundles
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SIMPLE_SPAWNER_VERSION: ${{ inputs.simple_spawner_version || 'latest' }}
+        run: |
+          python Scripts/build_and_pack.py --clean --simple-spawner-version "$env:SIMPLE_SPAWNER_VERSION"
+
+      - name: Read Resolved Simple Spawner Version
+        id: ext
+        shell: pwsh
+        run: |
+          $manifest = Get-Content "Builds/Outputs/manifest.json" -Raw | ConvertFrom-Json
+          $ssVer = $manifest.external_addons.simple_spawner
+          if (-not $ssVer) { $ssVer = "unknown" }
+          Write-Host "Simple Spawner version bundled: $ssVer"
+          "simple_spawner_version=$ssVer" >> $env:GITHUB_OUTPUT
+
+      - name: Upload Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: MagnetarClient-v${{ steps.meta.outputs.version }}-Release
+          path: Builds/Outputs/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Create/Update Draft GitHub Release & Upload Assets
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $argsList = @("Scripts/release.py", "--target", "${{ github.sha }}")
+          if ("${{ inputs.dry_run }}" -eq "true") {
+              $argsList += "--dry-run"
+          }
+          python @argsList
+
+      - name: Add Job Summary
+        if: always()
+        shell: pwsh
+        run: |
+          $summaryLines = @(
+              "## Release Build Summary",
+              "| Key | Value |",
+              "| :--- | :--- |",
+              "| **Version** | ``${{ steps.meta.outputs.version }}`` |",
+              "| **Tag** | ``${{ steps.meta.outputs.tag }}`` |",
+              "| **Game Version** | ``${{ steps.meta.outputs.game_version }}`` |",
+              "| **Simple Spawner** | ``${{ steps.ext.outputs.simple_spawner_version }}`` |",
+              "| **Dry Run** | ``${{ inputs.dry_run }}`` |",
+              "| **Draft Release** | https://github.com/${{ github.repository }}/releases |"
+          )
+          if (Test-Path "Builds/Outputs/manifest.json") {
+              $manifest = Get-Content "Builds/Outputs/manifest.json" -Raw | ConvertFrom-Json
+              $summaryLines += ""
+              $summaryLines += "### Artifacts"
+              $summaryLines += "| File | Size | SHA-256 |"
+              $summaryLines += "| :--- | :--- | :--- |"
+              foreach ($a in $manifest.artifacts) {
+                  $mb = [math]::Round($a.size_bytes / 1MB, 2)
+                  $summaryLines += "| ``$($a.filename)`` | $mb MB | ``$($a.sha256)`` |"
+              }
+          }
+          Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value ($summaryLines -join "`n")

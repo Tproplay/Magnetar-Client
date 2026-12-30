@@ -461,33 +461,46 @@ public static class ConsoleManager
         string currentText = context.GetText() ?? "";
         string placeholder = context.GetPlaceholder?.Invoke() ?? "";
         string updatedText = DrawManualTextField(tfRect, currentText, placeholder);
+        bool submittedFromMobile = ConsumeTextFieldSubmit(controlId);
 
-        if (updatedText == currentText) return;
-
-        if (_isBrowsingHistory)
+        if (updatedText != currentText)
         {
-            ResetHistoryNavigation();
+            if (_isBrowsingHistory)
+            {
+                ResetHistoryNavigation();
+            }
+
+            // Typing a registered command prefix overrides search contexts without modifying saved queries.
+            if (!_isCommandModeOverride &&
+                !ReferenceEquals(context, _consoleContext) &&
+                ConsoleCommandRegistry.StartsWithPrefix(updatedText))
+            {
+                CommandText = updatedText;
+                _isCommandModeOverride = true;
+                _currentContext = _consoleContext;
+                ActiveContextId = ContextConsole;
+                SetTextFieldCursor(CommandText.Length);
+                if (!submittedFromMobile)
+                {
+                    ConsoleAutocompleteDrawer.UpdateSuggestions(CommandText, IsOpen);
+                    return;
+                }
+                context = _consoleContext;
+            }
+            else
+            {
+                context.SetText?.Invoke(updatedText);
+
+                if (!submittedFromMobile && ReferenceEquals(context, _consoleContext))
+                {
+                    ConsoleAutocompleteDrawer.UpdateSuggestions(CommandText, IsOpen && ConsoleCommandRegistry.StartsWithPrefix(CommandText));
+                }
+            }
         }
 
-        // Typing a registered command prefix overrides search contexts without modifying saved queries.
-        if (!_isCommandModeOverride &&
-            !ReferenceEquals(context, _consoleContext) &&
-            ConsoleCommandRegistry.StartsWithPrefix(updatedText))
+        if (submittedFromMobile)
         {
-            CommandText = updatedText;
-            _isCommandModeOverride = true;
-            _currentContext = _consoleContext;
-            ActiveContextId = ContextConsole;
-            SetTextFieldCursor(CommandText.Length);
-            ConsoleAutocompleteDrawer.UpdateSuggestions(CommandText, IsOpen);
-            return;
-        }
-
-        context.SetText?.Invoke(updatedText);
-
-        if (ReferenceEquals(context, _consoleContext))
-        {
-            ConsoleAutocompleteDrawer.UpdateSuggestions(CommandText, IsOpen && ConsoleCommandRegistry.StartsWithPrefix(CommandText));
+            SubmitActiveContext(context);
         }
     }
 

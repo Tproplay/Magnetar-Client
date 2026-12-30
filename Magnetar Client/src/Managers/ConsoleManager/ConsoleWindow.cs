@@ -565,6 +565,7 @@ public static class ConsoleWindow
         if (isInteractive)
         {
             string updatedText = DrawManualTextField(tfRect, _inputText, "Type a command...");
+            bool submittedFromMobile = ConsumeTextFieldSubmit(controlId);
             if (IsInputFocused && HasLogSelection)
             {
                 ClearLogSelection();
@@ -577,7 +578,15 @@ public static class ConsoleWindow
                 }
 
                 _inputText = updatedText;
-                ConsoleAutocompleteDrawer.UpdateSuggestions(_inputText, ConsoleCommandRegistry.StartsWithPrefix(_inputText), '.', _scopedRoot);
+                if (!submittedFromMobile)
+                {
+                    ConsoleAutocompleteDrawer.UpdateSuggestions(_inputText, ConsoleCommandRegistry.StartsWithPrefix(_inputText), '.', _scopedRoot);
+                }
+            }
+            if (submittedFromMobile)
+            {
+                SubmitInput(keepFocus: false);
+                return;
             }
         }
         else
@@ -986,7 +995,7 @@ public static class ConsoleWindow
         }
     }
 
-    private static void SubmitInput()
+    private static void SubmitInput(bool keepFocus = true)
     {
         string trimmed = _inputText?.Trim() ?? "";
         _inputText = "";
@@ -1009,8 +1018,8 @@ public static class ConsoleWindow
             }
         }
 
-        // Keep input focused for rapid command entry.
-        _requestFocus = true;
+        // Keep input focused for rapid command entry on desktop; let Android keyboard stay dismissed.
+        _requestFocus = keepFocus;
         SetTextFieldCursor(0);
     }
 

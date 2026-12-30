@@ -12,6 +12,7 @@ public static partial class DrawSetting
 {
     private static int cursorIndex;
     private static int selectIndex;
+    private static int _lastSubmittedFieldId = -1;
 
     /// <summary>
     /// Moves the active manual text field cursor and selection to <paramref name="index"/>.
@@ -20,6 +21,17 @@ public static partial class DrawSetting
     {
         cursorIndex = Mathf.Max(0, index);
         selectIndex = cursorIndex;
+    }
+
+    /// <summary>
+    /// Returns true once when the specified manual text field was confirmed via the mobile soft keyboard's
+    /// OK/Done action, consuming the flag.
+    /// </summary>
+    public static bool ConsumeTextFieldSubmit(int controlId)
+    {
+        if (_lastSubmittedFieldId != controlId) return false;
+        _lastSubmittedFieldId = -1;
+        return true;
     }
     private static float scrollOffset;
     private static float lastClickTime = -1f;
@@ -266,6 +278,7 @@ public static partial class DrawSetting
         {
             if (_activeMobileKeyboardId != controlId || _mobileKeyboard == null)
             {
+                _lastSubmittedFieldId = -1;
                 _mobileKeyboard = TouchScreenKeyboard.Open(text, TouchScreenKeyboardType.Default);
                 _activeMobileKeyboardId = controlId;
             }
@@ -275,10 +288,15 @@ public static partial class DrawSetting
                 cursorIndex = text.Length;
                 selectIndex = cursorIndex;
 
-                if (_mobileKeyboard.status == TouchScreenKeyboard.Status.Done ||
-                    _mobileKeyboard.status == TouchScreenKeyboard.Status.Canceled ||
+                var status = _mobileKeyboard.status;
+                if (status == TouchScreenKeyboard.Status.Done ||
+                    status == TouchScreenKeyboard.Status.Canceled ||
                     !_mobileKeyboard.active)
                 {
+                    if (status == TouchScreenKeyboard.Status.Done)
+                    {
+                        _lastSubmittedFieldId = controlId;
+                    }
                     ActiveTextFieldId = -1;
                     if (ReferenceEquals(ActiveTextSetting, ownerSetting))
                     {

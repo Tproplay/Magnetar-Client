@@ -246,6 +246,14 @@ public class Main
             float offsetX = (Screen.width - (ClientConfig.NativeWidth * uniformScale)) * 0.5f;
             float offsetY = (Screen.height - (ClientConfig.NativeHeight * uniformScale)) * 0.5f;
 
+#if ANDROID
+            if (Event.current != null && Event.current.type == EventType.Layout)
+            {
+                DrawSetting.UpdateKeyboardShift();
+            }
+            offsetY -= DrawSetting.KeyboardShiftY;
+#endif
+
             GUI.matrix = Matrix4x4.TRS(
                 new Vector3(offsetX, offsetY, 0),
                 Quaternion.identity,

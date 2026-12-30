@@ -72,8 +72,60 @@ public static partial class DrawSetting
     private static int lastHistoryFieldId = -1;
 
 #if ANDROID
+    private const float FallbackKeyboardHeightRatio = 0.45f;
+    private const float KeyboardShiftSpeedPxPerSec = 1800f;
+    private const float MaxKeyboardShiftRatio = 0.75f;
+
     private static TouchScreenKeyboard _mobileKeyboard = null;
     private static int _activeMobileKeyboardId = -1;
+    private static float _currentKeyboardShiftY = 0f;
+    private static float _targetKeyboardShiftY = 0f;
+    private static int _keyboardShiftSeenFrame = -1;
+
+    /// <summary>
+    /// Current vertical pixel offset applied to shift the GUI upward so the Android on-screen keyboard does not cover the active text field.
+    /// </summary>
+    public static float KeyboardShiftY => _currentKeyboardShiftY;
+
+    internal static void UpdateKeyboardShift()
+    {
+        bool active = _mobileKeyboard != null && _mobileKeyboard.active && (Time.frameCount - _keyboardShiftSeenFrame) <= 2;
+        if (!active)
+        {
+            _targetKeyboardShiftY = 0f;
+        }
+
+        if (Mathf.Approximately(_currentKeyboardShiftY, _targetKeyboardShiftY))
+        {
+            _currentKeyboardShiftY = _targetKeyboardShiftY;
+            return;
+        }
+
+        float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+        float maxStep = Mathf.Max(Screen.height * 2.5f, KeyboardShiftSpeedPxPerSec) * dt;
+        _currentKeyboardShiftY = Mathf.MoveTowards(_currentKeyboardShiftY, _targetKeyboardShiftY, maxStep);
+    }
+
+    private static void RecordActiveTextFieldBounds(Rect rect)
+    {
+        if (_mobileKeyboard == null || !_mobileKeyboard.active) return;
+        if (Event.current == null || Event.current.type != EventType.Repaint) return;
+
+        Vector2 screenBottom = GUIUtility.GUIToScreenPoint(new Vector2(rect.x, rect.yMax));
+        float unshiftedBottomY = screenBottom.y + _currentKeyboardShiftY;
+
+        float keyboardHeight = TouchScreenKeyboard.area.height;
+        if (keyboardHeight <= 1f || keyboardHeight >= Screen.height * 0.9f)
+        {
+            keyboardHeight = Screen.height * FallbackKeyboardHeightRatio;
+        }
+
+        float padding = Mathf.Max(16f, Screen.height * 0.03f);
+        float keyboardTopY = Screen.height - keyboardHeight;
+        float rawShift = Mathf.Max(0f, (unshiftedBottomY + padding) - keyboardTopY);
+        _targetKeyboardShiftY = Mathf.Min(rawShift, Screen.height * MaxKeyboardShiftRatio);
+        _keyboardShiftSeenFrame = Time.frameCount;
+    }
 #endif
 
     /// <summary>
@@ -234,6 +286,11 @@ public static partial class DrawSetting
                     }
                     _activeMobileKeyboardId = -1;
                     _mobileKeyboard = null;
+                    _targetKeyboardShiftY = 0f;
+                }
+                else
+                {
+                    RecordActiveTextFieldBounds(rect);
                 }
             }
         }
@@ -242,6 +299,7 @@ public static partial class DrawSetting
             _mobileKeyboard.active = false;
             _mobileKeyboard = null;
             _activeMobileKeyboardId = -1;
+            _targetKeyboardShiftY = 0f;
         }
 #endif
 

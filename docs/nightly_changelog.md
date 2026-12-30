@@ -23,4 +23,5 @@
 - Fixed `Internal CLR error` that may occur sometimes when opening the game
 - Fixed a bug where `Zombie Glove` custom keybind won't work
 - Fixed `Change Map` button being disabled while the module `Change Map` was active
-- Fixed a bug where Android Keyboard covered the textfield 
+- Fixed a bug where Android Keyboard covered the textfield
+- Changed Android File format to rhp to make it get discovered by the launcher

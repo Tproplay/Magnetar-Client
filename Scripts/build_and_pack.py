@@ -267,7 +267,8 @@ def pack_language_dir_to_bytes(lang_dir: Path) -> bytes:
 def add_magnetar_data(zf: zipfile.ZipFile, prefix: str, target_platform: str):
     """
     Add Magnetar Data files to archive under prefix.
-    Translation language subdirectories under 'Magnetar Translation/' are packed into '<lang>.lang' zip archives.
+    Only the 'English' translation folder under 'Magnetar Translation/' is packed into
+    'English.lang'; other languages are distributed separately.
     target_platform: 'pc' or 'android'.
     """
     source_dir = ROOT_DIR / "Magnetar Client" / "Magnetar Data"
@@ -282,26 +283,25 @@ def add_magnetar_data(zf: zipfile.ZipFile, prefix: str, target_platform: str):
 
         rel_root = Path(root).relative_to(source_dir)
 
-        # Pack each language folder under "Magnetar Translation/" into a single "<lang>.lang" zip archive
+        # Only pack the "English" translation folder into "English.lang"
         if len(rel_root.parts) == 1 and rel_root.parts[0].lower() == "magnetar translation":
-            packed_names: set[str] = set()
-            for d in sorted(dirs):
-                lang_dir = Path(root) / d
-                lang_bytes = pack_language_dir_to_bytes(lang_dir)
-                arcname = (Path(prefix) / "Magnetar Data" / rel_root / f"{d}.lang").as_posix()
+            english_dir = next((Path(root) / d for d in dirs if d.lower() == "english"), None)
+            if english_dir is not None:
+                lang_bytes = pack_language_dir_to_bytes(english_dir)
+                arcname = (Path(prefix) / "Magnetar Data" / rel_root / "English.lang").as_posix()
                 zf.writestr(arcname, lang_bytes)
-                packed_names.add(f"{d}.lang".lower())
-                log(f"Packed translation folder '{d}' -> {arcname} ({len(lang_bytes) / 1024:.1f} KB)")
+                log(f"Packed English translation -> {arcname} ({len(lang_bytes) / 1024:.1f} KB)")
+            else:
+                # Fallback if a pre-packed English.lang already exists locally
+                english_lang = next((Path(root) / f for f in files if f.lower() == "english.lang"), None)
+                if english_lang is not None:
+                    arcname = (Path(prefix) / "Magnetar Data" / rel_root / "English.lang").as_posix()
+                    zf.write(english_lang, arcname)
+                    log(f"Copied pre-packed English.lang -> {arcname}")
+                else:
+                    log_err(f"Warning: English translation folder/archive not found in {root}")
 
             dirs.clear()
-
-            # Include any pre-existing top-level files (skip .lang files we just generated)
-            for f in files:
-                if f.lower() in packed_names:
-                    continue
-                source_file = Path(root) / f
-                arcname = (Path(prefix) / "Magnetar Data" / rel_root / f).as_posix()
-                zf.write(source_file, arcname)
             continue
 
         for f in files:

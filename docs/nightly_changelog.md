@@ -17,6 +17,7 @@
 - Added Hidden Module Category
 - Added "Lock TimeScale" in `Time Scale` module
 - Made load button in `Quick Setup` get disabled while the module is not active
+- Use lang file for translations
 
 ## Bugfixes
 
@@ -25,4 +26,4 @@
 - Fixed `Change Map` button being disabled while the module `Change Map` was active
 - Fixed a bug where Android Keyboard covered the textfield
 - Changed Android File format to rhp to make it get discovered by the launcher
-- Fixed click bleed
+- Fixed click bleeds

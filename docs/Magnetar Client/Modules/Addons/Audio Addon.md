@@ -11,44 +11,44 @@
 Allows you to change ingame's music.
 
 - **Adventure Stages** (`Category`)
-- **Day** (`SingleSelect`)
-- **Night** (`SingleSelect`)
-- **Pool** (`SingleSelect`)
-- **Fog** (`SingleSelect`)
-- **Roof** (`SingleSelect`)
-- **Snow** (`SingleSelect`)
-- **RoofPool** (`SingleSelect`)
-- **NightSnow** (`SingleSelect`)
+- **Day** (`SingleSelect`) — Select the replacement music track for Day.
+- **Night** (`SingleSelect`) — Select the replacement music track for Night.
+- **Pool** (`SingleSelect`) — Select the replacement music track for Pool.
+- **Fog** (`SingleSelect`) — Select the replacement music track for Fog.
+- **Roof** (`SingleSelect`) — Select the replacement music track for Roof.
+- **Snow** (`SingleSelect`) — Select the replacement music track for Snow.
+- **RoofPool** (`SingleSelect`) — Select the replacement music track for RoofPool.
+- **NightSnow** (`SingleSelect`) — Select the replacement music track for NightSnow.
 - **Dynamic Drums** (`Category`)
-- **Day_drum** (`SingleSelect`)
-- **Night_drum** (`SingleSelect`)
-- **Pool_drum** (`SingleSelect`)
-- **Fog_drum** (`SingleSelect`)
-- **Roof_drum** (`SingleSelect`)
-- **Snow_drum** (`SingleSelect`)
-- **RoofPool_drum** (`SingleSelect`)
-- **NightSnow_drum** (`SingleSelect`)
+- **Day_drum** (`SingleSelect`) — Select the dynamic drum layer replacement for Day (plays during intense waves).
+- **Night_drum** (`SingleSelect`) — Select the dynamic drum layer replacement for Night (plays during intense waves).
+- **Pool_drum** (`SingleSelect`) — Select the dynamic drum layer replacement for Pool (plays during intense waves).
+- **Fog_drum** (`SingleSelect`) — Select the dynamic drum layer replacement for Fog (plays during intense waves).
+- **Roof_drum** (`SingleSelect`) — Select the dynamic drum layer replacement for Roof (plays during intense waves).
+- **Snow_drum** (`SingleSelect`) — Select the dynamic drum layer replacement for Snow (plays during intense waves).
+- **RoofPool_drum** (`SingleSelect`) — Select the dynamic drum layer replacement for RoofPool (plays during intense waves).
+- **NightSnow_drum** (`SingleSelect`) — Select the dynamic drum layer replacement for NightSnow (plays during intense waves).
 - **Bosses & Combat** (`Category`)
-- **UltimateBattle** (`SingleSelect`)
-- **Boss** (`SingleSelect`)
-- **Boss2** (`SingleSelect`)
-- **Snow_boss** (`SingleSelect`)
-- **HorseBoss** (`SingleSelect`)
-- **SeaBoss** (`SingleSelect`)
-- **BossJacksonDriver** (`SingleSelect`)
+- **UltimateBattle** (`SingleSelect`) — Select the replacement music track for UltimateBattle.
+- **Boss** (`SingleSelect`) — Select the replacement music track for Boss.
+- **Boss2** (`SingleSelect`) — Select the replacement music track for Boss2.
+- **Snow_boss** (`SingleSelect`) — Select the replacement music track for Snow_boss.
+- **HorseBoss** (`SingleSelect`) — Select the replacement music track for HorseBoss.
+- **SeaBoss** (`SingleSelect`) — Select the replacement music track for SeaBoss.
+- **BossJacksonDriver** (`SingleSelect`) — Select the replacement music track for BossJacksonDriver.
 - **Menu & Mini-games** (`Category`)
-- **MainMenu** (`SingleSelect`)
-- **SelectCard** (`SingleSelect`)
-- **Roof_pre** (`SingleSelect`)
-- **Loon** (`SingleSelect`)
-- **IZ** (`SingleSelect`)
-- **Garden** (`SingleSelect`)
+- **MainMenu** (`SingleSelect`) — Select the replacement music track for MainMenu.
+- **SelectCard** (`SingleSelect`) — Select the replacement music track for SelectCard.
+- **Roof_pre** (`SingleSelect`) — Select the replacement music track for Roof_pre.
+- **Loon** (`SingleSelect`) — Select the replacement music track for Loon.
+- **IZ** (`SingleSelect`) — Select the replacement music track for IZ.
+- **Garden** (`SingleSelect`) — Select the replacement music track for Garden.
 - **Parallel Universe** (`Category`)
-- **PU: MainMenu** (`SingleSelect`)
-- **PU: SelectCard** (`SingleSelect`)
-- **PU: Day** (`SingleSelect`)
-- **PU: UltimateBattle** (`SingleSelect`)
-- **PU: Loon** (`SingleSelect`)
+- **PU: MainMenu** (`SingleSelect`) — Select the replacement music track for Parallel Universe MainMenu.
+- **PU: SelectCard** (`SingleSelect`) — Select the replacement music track for Parallel Universe SelectCard.
+- **PU: Day** (`SingleSelect`) — Select the replacement music track for Parallel Universe Day.
+- **PU: UltimateBattle** (`SingleSelect`) — Select the replacement music track for Parallel Universe UltimateBattle.
+- **PU: Loon** (`SingleSelect`) — Select the replacement music track for Parallel Universe Loon.
 
 ## Custom Sfx
 
@@ -56,8 +56,8 @@ Allows you to change ingame's music.
 Allows you to change game's sound effects.
 
 - **General** (`Category`)
-- **SFX Overrides** (`Section`)
-  - **Enabled** (`Bool`)
-  - **Sound** (`SingleSelect`)
-  - **Replacement** (`SingleSelect<String>`)
+- **SFX Overrides** (`Section`) — Configure custom sound effect overrides for in-game sounds.
+  - **Enabled** (`Bool`) — Enable or disable this sound effect override.
+  - **Sound** (`SingleSelect`) — Select the in-game sound effect to replace.
+  - **Replacement** (`SingleSelect<String>`) — Select the custom audio clip to play instead.
 

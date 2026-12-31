@@ -142,11 +142,16 @@ Removes all the selected Grid Item(s) while the module is active.
 - **Grid Items** (`MultiSelect`) — Selects which grid item types to remove and block from spawning
 - **Extra** (`Category`)
 - **Auto Turn Off** (`Bool`) — Automatically turns off the module after 0.3s
-- **Debug Mode** (`Bool`) — Logs grid item removal details to the console
 
 ## No Lose
 
 'Please turn off that' - sincerely ZomBoss
+
+_No settings._
+
+## No Trophy
+
+Destroys existing trophies and prevents them from spawning.
 
 _No settings._
 

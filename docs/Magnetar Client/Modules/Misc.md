@@ -26,14 +26,6 @@ Allows you to set a custom amount of currency.
 - **The Gods Coins** (`Int`) — Sets your current Gods Coins amount in The Gods Almanac
 - **Harvest Mode Money** (`Int`) — Sets your current money amount in Harvest mode
 
-## Debug Mode (for devs)
-
-Logs debug info onto the console.
-
-- **General** (`Category`)
-- **elements** (`MultiSelect`) — Select which debug events and data dumps to log to the console
-- **Time between Logs** (`Float`) — Interval in seconds between periodic debug log outputs
-
 ## Dim Background
 
 Dims or blurs the background while the module window is open.
@@ -70,12 +62,29 @@ Save/load a custom setup loadout.
 - **Load Setup From Clipboard** (`Button`) — Decodes and places a setup from your clipboard onto the lawn
 - **Delete Selected Setup** (`Button`) — Permanently deletes the currently selected saved setup
 
+## Quick zombie setup
+
+Save/load a custom zombie setup loadout.
+
+- **Save** (`Category`)
+- **Name** (`String`) — Name to assign when saving or copying the current zombie setup
+- **Save Current Setup** (`Button`) — Saves all zombies currently on the lawn under the entered name
+- **Copy Current Setup Code** (`Button`) — Copies the encoded setup of the current zombies to your clipboard
+- **Load** (`Category`)
+- **Clear Zombies Before Load** (`Bool`) — If On, kills all existing zombies on the lawn before loading a setup
+- **Ignore Terrain** (`Bool`) — If On, passes ignoreTerrain = true when spawning zombies
+- **Setup** (`MultiSelect`) — Select a saved zombie setup to load or delete
+- **Load Selected Setup** (`Button`) — Spawns all zombies from the selected saved setup onto the lawn
+- **Load Setup From Clipboard** (`Button`) — Decodes and spawns a zombie setup from your clipboard onto the lawn
+- **Delete Selected Setup** (`Button`) — Permanently deletes the currently selected saved zombie setup
+
 ## Time Scale
 
 Changes the Time scale of Unity Engine,allowing you to slow down or speed up the game.
 
 - **General** (`Category`)
 - **Time Scale (Engine)** (`Float`) — Displays and adjusts the current Unity engine time scale
+- **Lock TimeScale** (`Bool`) — Prevents the game from overriding the current target time scale while active
 - **Buttons** (`Category`)
 - **Preferences** (`Section`) — Configure custom speed presets and their toggle keybinds
   - **Speed setting** (`Float`) — Target game speed applied when pressing this preset's keybind

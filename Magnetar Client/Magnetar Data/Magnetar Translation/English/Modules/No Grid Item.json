@@ -3,10 +3,37 @@
   "Description": "Removes all the selected Grid Item(s) while the module is active.",
   "Search Hints": "nogriditem removegriditem griditemremover cleargriditems deletegriditems nogriditems nogriditemmod nogriditemfix nograve noladder noiceblock noscarypot nograves noladders noiceblocks noscarypots anti-grave anti-ladder anti-iceblock anti-pot removegraves removeladders removeiceblocks removescarypots graveclearer ladderclearer iceblockclearer potclearer nogriditemm nogrditem nogrititem nogriditme nogriditemz removegridobjects deletegridobjects",
   "settings": {
-    "General": "General",
-    "Grid Items": "Grid Items",
-    "Extra": "Extra",
-    "Auto Turn Off": "Auto Turn Off",
-    "Debug Mode": "Debug Mode"
+    "General": {
+      "name": "General"
+    },
+    "Grid Items": {
+      "name": "Grid Items",
+      "tooltip": "Selects which grid item types to remove and block from spawning",
+      "options": {
+        "CraterDay": "CraterDay",
+        "CraterNight": "CraterNight",
+        "Ladder": "Ladder",
+        "ScaryPot": "ScaryPot",
+        "ScaryPot_plant": "ScaryPot_plant",
+        "ScaryPot_zombie": "ScaryPot_zombie",
+        "Grave": "Grave",
+        "IceBlock": "IceBlock",
+        "ScaryPot_hypnoZombie": "ScaryPot_hypnoZombie",
+        "ScaryPot_obsidian": "ScaryPot_obsidian",
+        "ScaryPot_gold": "ScaryPot_gold",
+        "ScaryPot_red": "ScaryPot_red"
+      }
+    },
+    "Extra": {
+      "name": "Extra"
+    },
+    "Auto Turn Off": {
+      "name": "Auto Turn Off",
+      "tooltip": "Automatically turns off the module after 0.3s"
+    },
+    "Debug Mode": {
+      "name": "Debug Mode",
+      "tooltip": "Logs grid item removal details to the console"
+    }
   }
 }

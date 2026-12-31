@@ -3,14 +3,40 @@
   "Description": "Gives you unlimited sun.",
   "Search Hints": "unlimited sun infinite sun snu sum ifnite finite sunulimited sun limitless sun unrestricted sun endless sun sunmultiplier solarmultiplier Money Hack Money Cheat sunboost sunbonus sunpowerup sonmultiplier sunmultiplyer sunmultipliar sunmultipier sunmultyplier sunmulltiplier sunmultaplier lightmultiplier raymultiplier sunfactor sunamplifier sunintensifier sunenhancer solmultiplier sunx2",
   "settings": {
-    "Unlimited Sun": "Unlimited Sun",
-    "Sun Amount": "Sun Amount",
-    "Preserve Original": "Preserve Original",
-    "Sun Multiplier": "Sun Multiplier",
-    "Multiplier": "Multiplier",
-    "Extra": "Extra",
-    "Custom Automatic sun drop cd": "Custom Automatic sun drop cd",
-    "Automatic sun drop cd": "Automatic sun drop cd",
-    "Allow Sun drop anywhere": "Allow Sun drop anywhere"
+    "Unlimited Sun": {
+      "name": "Unlimited Sun",
+      "tooltip": "Overrides the sun value each frame with the amount specified below"
+    },
+    "Sun Amount": {
+      "name": "Sun Amount",
+      "tooltip": "Target sun amount to lock when Unlimited Sun is enabled"
+    },
+    "Preserve Original": {
+      "name": "Preserve Original",
+      "tooltip": "If true, restores the sun amount to what it was before enabling"
+    },
+    "Sun Multiplier": {
+      "name": "Sun Multiplier",
+      "tooltip": "Multiplies sun gained while this option is enabled"
+    },
+    "Multiplier": {
+      "name": "Multiplier",
+      "tooltip": "Multiplier applied to sun gained when Sun Multiplier is enabled"
+    },
+    "Extra": {
+      "name": "Extra"
+    },
+    "Custom Automatic sun drop cd": {
+      "name": "Custom Automatic sun drop cd",
+      "tooltip": "Overrides the automatic falling sun cooldown with the value below"
+    },
+    "Automatic sun drop cd": {
+      "name": "Automatic sun drop cd",
+      "tooltip": "Maximum cooldown in seconds between automatic falling sun drops"
+    },
+    "Allow Sun drop anywhere": {
+      "name": "Allow Sun drop anywhere",
+      "tooltip": "Forces falling sun to drop even in levels where auto sun is normally disabled"
+    }
   }
 }

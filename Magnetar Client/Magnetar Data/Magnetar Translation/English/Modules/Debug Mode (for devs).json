@@ -3,8 +3,32 @@
   "Description": "Logs debug info onto the console.",
   "Search Hints": "debugmode debuginfo consolelog loginfo debuglog debugconsole logger debugshow debugdata logs debugtools debugconsolelog devlog devmode debugprint systemlog debugdump printdebug debugmonitor showlogs debugmessages debugview debugactive loggingmode debugtrace debugpanel infolog",
   "settings": {
-    "General": "General",
-    "elements": "elements",
-    "Time between Logs": "Time between Logs"
+    "General": {
+      "name": "General"
+    },
+    "elements": {
+      "name": "elements",
+      "tooltip": "Select which debug events and data dumps to log to the console",
+      "options": {
+        "GameStatus": "GameStatus",
+        "BoardTag": "BoardTag",
+        "ZombieList": "ZombieList",
+        "PlantList": "PlantList",
+        "Sound Played": "Sound Played",
+        "Zombie Animations (single use)": "Zombie Animations (single use)",
+        "Plant die reason": "Plant die reason",
+        "Zombie die reason": "Zombie die reason",
+        "Cheat keys (single use)": "Cheat keys (single use)",
+        "Particle effect emitted": "Particle effect emitted",
+        "All recipes (single use)": "All recipes (single use)",
+        "CreatePlant.SetPlant logs": "CreatePlant.SetPlant logs",
+        "All Nodes info (single use)": "All Nodes info (single use)",
+        "Level info (single use)": "Level info (single use)"
+      }
+    },
+    "Time between Logs": {
+      "name": "Time between Logs",
+      "tooltip": "Interval in seconds between periodic debug log outputs"
+    }
   }
 }

@@ -3,7 +3,18 @@
   "Description": "Allows you to modify the BoardTag of the current level.",
   "Search Hints": "customboardtags boardtag boardtagger boardtagmod leveltags boardtageditor boardtagmodifier customtags leveltagger boardtagchanger tagmanager tageditor leveltagmod tagmodifier boardproperties tagoverride boardconfig levelproperties tagselector boardtagsettings boardtagcheat",
   "settings": {
-    "General": "General",
-    "Tags": "Tags"
+    "General": {
+      "name": "General"
+    },
+    "Tags": {
+      "name": "Tags",
+      "tooltip": "Displays the tags of the current Level, click on any tag to activate/deactive it.",
+      "options": {
+        "No Board Instance is active!": "No Board Instance is active!"
+      }
+    }
+  },
+  "Translations": {
+    "No Board Instance is active!": "No Board Instance is active!"
   }
 }

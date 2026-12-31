@@ -1,13 +1,82 @@
 {
   "Name": "Kill All Zombies",
   "Description": "Kills the selected zombie(s) while the module is active.",
-  "Search Hints": "killallzombies killzombies zombiekiller removezombies deletezombies zombieremoval zombieslayer destroyzombies exterminatezombies zombieexterminator zombieclear clearzombies wipezombies zombiewipe zombiedeath deathzombies killallzombie killalzoombies kilallzombies killallzombiees killallzombis zombiedestructor zombiedestroyer zombiedeleter zombiesmasher zombiepurger zombieexecutioner zombieelimination zombieterminator zombieender zombieeraser zombievanisher",
+  "Search Hints": "killallzombies killzombies zombiekiller removezombies deletezombies zombieremoval zombieslayer destroyzombies exterminatezombies zombieexterminator zombieclear clearzombies wipezombies zombiewipe zombiedeath deathzombies killallzombie killalzoombies kilallzombies killallzombiees killallzombis zombiedestructor zombiedestroyer zombiedeleter zombiesmasher zombiepurger zombieexecutioner zombieelimination zombieterminator zombieender zombieeraser zombievanisher killzone",
   "settings": {
-    "General": "General",
-    "Entities": "Entities",
-    "Hypnotized Entities": "Hypnotized Entities",
-    "PU Entities": "PU Entities",
-    "Extra": "Extra",
-    "Auto Turn Off": "Auto Turn Off"
+    "General": {
+      "name": "General"
+    },
+    "Entities": {
+      "name": "Entities",
+      "tooltip": "Zombies to kill in global mode"
+    },
+    "Hypnotized Entities": {
+      "name": "Hypnotized Entities",
+      "tooltip": "Hypnotized zombies to kill in global mode"
+    },
+    "PU Entities": {
+      "name": "PU Entities",
+      "tooltip": "Parallel Universe zombies to kill in global mode"
+    },
+    "Extra": {
+      "name": "Extra"
+    },
+    "Auto Turn Off": {
+      "name": "Auto Turn Off",
+      "tooltip": "Automatically turns off the module after 0.3s in global mode"
+    },
+    "Kill Mode": {
+      "name": "Kill Mode",
+      "tooltip": "Choose whether zombies are killed globally, inside zones, or both",
+      "options": {
+        "Global": "Global",
+        "Kill Zones": "Kill Zones",
+        "Both": "Both"
+      }
+    },
+    "Kill Zones": {
+      "name": "Kill Zones",
+      "tooltip": "Custom zones that kill matching zombies when they enter",
+      "children": {
+        "Shape": {
+          "name": "Shape",
+          "tooltip": "Selects the 2D world-space shape used for this zone",
+          "options": {
+            "Box": "Box",
+            "Polygon": "Polygon",
+            "Line": "Line",
+            "PolyLine": "PolyLine"
+          }
+        },
+        "Box": {
+          "name": "Box",
+          "tooltip": "Defines the rectangular bounds of this zone in world space"
+        },
+        "Polygon": {
+          "name": "Polygon",
+          "tooltip": "Defines the polygon vertices of this zone in world space"
+        },
+        "Line": {
+          "name": "Line",
+          "tooltip": "Defines the line segment of this zone in world space"
+        },
+        "PolyLine": {
+          "name": "PolyLine",
+          "tooltip": "Defines the multi-segment polyline of this zone in world space"
+        },
+        "Line Thickness": {
+          "name": "Line Thickness",
+          "tooltip": "Hit radius around the line or polyline in world units"
+        },
+        "Entities": {
+          "name": "Entities",
+          "tooltip": "Selects which standard entities are affected by this zone"
+        },
+        "PU Entities": {
+          "name": "PU Entities",
+          "tooltip": "Selects which Parallel Universe entities are affected by this zone"
+        }
+      }
+    }
   }
 }

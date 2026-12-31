@@ -3,10 +3,23 @@
   "Description": "Modifies the Ingame Hammer's Cooldown.",
   "Search Hints": "nohammercd hammercooldown customhammercd hammercd zerohammercd nohammercoolndown hammercooldownreset fasthammer instanthammer hammerbuff hammercdmod hammercdchanger hammercdremover hammercolldown hammercooldon hammercooldwn hamrcd hammercooldoun hammercdtimer hammercdreducion hammercooldownreduction hammerfast hammerready hammerunlimited hammerinfinite hammerinterval hammerperiod hammerspeed hammerspam hammerfrequency",
   "settings": {
-    "General": "General",
-    "Custom Hammer Cooldown": "Custom Hammer Cooldown",
-    "Extra": "Extra",
-    "Preserve Original": "Preserve Original",
-    "Reset CD on Enable": "Reset CD on Enable"
+    "General": {
+      "name": "General"
+    },
+    "Custom Hammer Cooldown": {
+      "name": "Custom Hammer Cooldown",
+      "tooltip": "Sets the hammer's cooldown duration in seconds"
+    },
+    "Extra": {
+      "name": "Extra"
+    },
+    "Preserve Original": {
+      "name": "Preserve Original",
+      "tooltip": "Restores the hammer's original cooldown when the module is disabled"
+    },
+    "Reset CD on Enable": {
+      "name": "Reset CD on Enable",
+      "tooltip": "Immediately resets the hammer's current cooldown when enabling the module"
+    }
   }
 }

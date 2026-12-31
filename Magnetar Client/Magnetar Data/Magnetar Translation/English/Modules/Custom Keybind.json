@@ -3,65 +3,231 @@
   "Description": "Allows you to customize all ingame keybinds.",
   "Search Hints": "customkeybind keybinds hotkeys keybindings setkeys changekeys keymap keymapping keysettings customkeys keybindmanager bindkeys keyconfig keyrebind keyboardlayout keybindcustomizer keybindmod rebind keys customkey keyremapping settingskey binds bind rhythm movement wasd shovel hammer pause bag",
   "settings": {
-    "In Game": "In Game",
-    "Pick up Shovel": "Pick up Shovel",
-    "Pick up Glove": "Pick up Glove",
-    "Pick up Hammer": "Pick up Hammer",
-    "Pick up Wheel Barrow": "Pick up Wheel Barrow",
-    "Zombie Glove": "Zombie Glove",
-    "Coffee Bean": "Coffee Bean",
-    "Rotate Plant (TD)": "Rotate Plant (TD)",
-    "Open Bag / Inventory": "Open Bag / Inventory",
-    "Pause / Resume Game": "Pause / Resume Game",
-    "Cancel / Back / Menu": "Cancel / Back / Menu",
-    "Game Features": "Game Features",
-    "Show Bullet Damage": "Show Bullet Damage",
-    "Toggle RA2 Sound": "Toggle RA2 Sound",
-    "Toggle Slow Mode": "Toggle Slow Mode",
-    "Show Plant HP": "Show Plant HP",
-    "Show Zombie HP": "Show Zombie HP",
-    "Toggle UI": "Toggle UI",
-    "Movement & Controls": "Movement & Controls",
-    "Move Up": "Move Up",
-    "Move Left": "Move Left",
-    "Move Down": "Move Down",
-    "Move Right": "Move Right",
-    "Seed Slot": "Seed Slot",
-    "Choices & Buff Selection": "Choices & Buff Selection",
-    "These keybinds are used for quickly picking buff choices.": "These keybinds are used for quickly picking buff choices.",
-    "Choice Option 1": "Choice Option 1",
-    "Choice Option 2": "Choice Option 2",
-    "Choice Option 3": "Choice Option 3",
-    "Choice Option 4": "Choice Option 4",
-    "Choice Option 5": "Choice Option 5",
-    "Choice Confirm": "Choice Confirm",
-    "Rhythm Game": "Rhythm Game",
-    "Rhythm Track 1": "Rhythm Track 1",
-    "Rhythm Track 2": "Rhythm Track 2",
-    "Rhythm Track 3": "Rhythm Track 3",
-    "Rhythm Track 4": "Rhythm Track 4",
-    "Editor Step Forward": "Editor Step Forward",
-    "Editor Step Backward": "Editor Step Backward",
-    "Editor Delete Note": "Editor Delete Note",
-    "Gods Evolved": "Gods Evolved",
-    "Auto Aim": "Auto Aim",
-    "Toggle Lucky Display": "Toggle Lucky Display",
-    "PvP": "PvP",
-    "PvP Speed Up": "PvP Speed Up",
-    "PvP Speed Down": "PvP Speed Down",
-    "PvP P1 Action": "PvP P1 Action",
-    "PvP P2 Action": "PvP P2 Action",
-    "PvP Switch Cards 1": "PvP Switch Cards 1",
-    "PvP Switch Cards 2": "PvP Switch Cards 2",
-    "PvP Confirm": "PvP Confirm",
-    "Almanac & Data": "Almanac & Data",
-    "Look Mix (In Almanac)": "Look Mix (In Almanac)",
-    "Check Plant Almanac": "Check Plant Almanac",
-    "Look Plant Data": "Look Plant Data",
-    "Application": "Application",
-    "Fullscreen": "Fullscreen",
-    "Small Window": "Small Window",
-    "Debug Mode": "Debug Mode"
+    "In Game": {
+      "name": "In Game"
+    },
+    "Pick up Shovel": {
+      "name": "Pick up Shovel",
+      "tooltip": "Keybind to pick up or put down the shovel"
+    },
+    "Pick up Glove": {
+      "name": "Pick up Glove",
+      "tooltip": "Keybind to pick up or put down the glove"
+    },
+    "Pick up Hammer": {
+      "name": "Pick up Hammer",
+      "tooltip": "Keybind to pick up or put down the hammer"
+    },
+    "Pick up Wheel Barrow": {
+      "name": "Pick up Wheel Barrow",
+      "tooltip": "Keybind to pick up or put down the wheel barrow"
+    },
+    "Zombie Glove": {
+      "name": "Zombie Glove",
+      "tooltip": "Keybind to use the zombie glove"
+    },
+    "Coffee Bean": {
+      "name": "Coffee Bean",
+      "tooltip": "Keybind to use the gold coffee bean"
+    },
+    "Rotate Plant (TD)": {
+      "name": "Rotate Plant (TD)",
+      "tooltip": "Keybind to rotate plants in Tower Defense mode"
+    },
+    "Open Bag / Inventory": {
+      "name": "Open Bag / Inventory",
+      "tooltip": "Keybind to open the bag or inventory"
+    },
+    "Pause / Resume Game": {
+      "name": "Pause / Resume Game",
+      "tooltip": "Keybind to pause or resume the game"
+    },
+    "Cancel / Back / Menu": {
+      "name": "Cancel / Back / Menu",
+      "tooltip": "Keybind to cancel an action or close the current menu"
+    },
+    "Game Features": {
+      "name": "Game Features"
+    },
+    "Show Bullet Damage": {
+      "name": "Show Bullet Damage",
+      "tooltip": "Keybind to toggle displaying bullet damage values"
+    },
+    "Toggle RA2 Sound": {
+      "name": "Toggle RA2 Sound",
+      "tooltip": "Keybind to toggle Red Alert 2 sound effects"
+    },
+    "Toggle Slow Mode": {
+      "name": "Toggle Slow Mode",
+      "tooltip": "Keybind to toggle slow motion mode"
+    },
+    "Show Plant HP": {
+      "name": "Show Plant HP",
+      "tooltip": "Keybind to toggle displaying plant health"
+    },
+    "Show Zombie HP": {
+      "name": "Show Zombie HP",
+      "tooltip": "Keybind to toggle displaying zombie health"
+    },
+    "Toggle UI": {
+      "name": "Toggle UI",
+      "tooltip": "Keybind to hide or show the in-game UI"
+    },
+    "Movement & Controls": {
+      "name": "Movement & Controls"
+    },
+    "Move Up": {
+      "name": "Move Up",
+      "tooltip": "Keybind to move controlled plants upward"
+    },
+    "Move Left": {
+      "name": "Move Left",
+      "tooltip": "Keybind to move controlled plants to the left"
+    },
+    "Move Down": {
+      "name": "Move Down",
+      "tooltip": "Keybind to move controlled plants downward"
+    },
+    "Move Right": {
+      "name": "Move Right",
+      "tooltip": "Keybind to move controlled plants to the right"
+    },
+    "Seed Slot": {
+      "name": "Seed Slot"
+    },
+    "Choices & Buff Selection": {
+      "name": "Choices & Buff Selection"
+    },
+    "These keybinds are used for quickly picking buff choices.": {
+      "name": "These keybinds are used for quickly picking buff choices."
+    },
+    "Choice Option 1": {
+      "name": "Choice Option 1",
+      "tooltip": "Keybind to select buff choice option 1"
+    },
+    "Choice Option 2": {
+      "name": "Choice Option 2",
+      "tooltip": "Keybind to select buff choice option 2"
+    },
+    "Choice Option 3": {
+      "name": "Choice Option 3",
+      "tooltip": "Keybind to select buff choice option 3"
+    },
+    "Choice Option 4": {
+      "name": "Choice Option 4",
+      "tooltip": "Keybind to select buff choice option 4"
+    },
+    "Choice Option 5": {
+      "name": "Choice Option 5",
+      "tooltip": "Keybind to select buff choice option 5"
+    },
+    "Choice Confirm": {
+      "name": "Choice Confirm",
+      "tooltip": "Keybind to confirm the selected buff choice"
+    },
+    "Rhythm Game": {
+      "name": "Rhythm Game"
+    },
+    "Rhythm Track 1": {
+      "name": "Rhythm Track 1",
+      "tooltip": "Keybind for rhythm game track 1"
+    },
+    "Rhythm Track 2": {
+      "name": "Rhythm Track 2",
+      "tooltip": "Keybind for rhythm game track 2"
+    },
+    "Rhythm Track 3": {
+      "name": "Rhythm Track 3",
+      "tooltip": "Keybind for rhythm game track 3"
+    },
+    "Rhythm Track 4": {
+      "name": "Rhythm Track 4",
+      "tooltip": "Keybind for rhythm game track 4"
+    },
+    "Editor Step Forward": {
+      "name": "Editor Step Forward",
+      "tooltip": "Keybind to step forward in the rhythm game editor"
+    },
+    "Editor Step Backward": {
+      "name": "Editor Step Backward",
+      "tooltip": "Keybind to step backward in the rhythm game editor"
+    },
+    "Editor Delete Note": {
+      "name": "Editor Delete Note",
+      "tooltip": "Keybind to delete a note in the rhythm game editor"
+    },
+    "Gods Evolved": {
+      "name": "Gods Evolved"
+    },
+    "Auto Aim": {
+      "name": "Auto Aim",
+      "tooltip": "Keybind to hold for auto-aim in Gods Evolved mode"
+    },
+    "Toggle Lucky Display": {
+      "name": "Toggle Lucky Display",
+      "tooltip": "Keybind to toggle the lucky display in Gods Evolved mode"
+    },
+    "PvP": {
+      "name": "PvP"
+    },
+    "PvP Speed Up": {
+      "name": "PvP Speed Up",
+      "tooltip": "Keybind to increase game speed in PvP mode"
+    },
+    "PvP Speed Down": {
+      "name": "PvP Speed Down",
+      "tooltip": "Keybind to decrease game speed in PvP mode"
+    },
+    "PvP P1 Action": {
+      "name": "PvP P1 Action",
+      "tooltip": "Keybind for Player 1 action in PvP mode"
+    },
+    "PvP P2 Action": {
+      "name": "PvP P2 Action",
+      "tooltip": "Keybind for Player 2 action in PvP mode"
+    },
+    "PvP Switch Cards 1": {
+      "name": "PvP Switch Cards 1",
+      "tooltip": "Keybind to switch cards for Player 1 in PvP mode"
+    },
+    "PvP Switch Cards 2": {
+      "name": "PvP Switch Cards 2",
+      "tooltip": "Keybind to switch cards for Player 2 in PvP mode"
+    },
+    "PvP Confirm": {
+      "name": "PvP Confirm",
+      "tooltip": "Keybind to confirm selection in PvP mode"
+    },
+    "Almanac & Data": {
+      "name": "Almanac & Data"
+    },
+    "Look Mix (In Almanac)": {
+      "name": "Look Mix (In Almanac)",
+      "tooltip": "Keybind to view fusion recipes in the Almanac"
+    },
+    "Check Plant Almanac": {
+      "name": "Check Plant Almanac",
+      "tooltip": "Keybind to open the plant Almanac"
+    },
+    "Look Plant Data": {
+      "name": "Look Plant Data",
+      "tooltip": "Keybind to inspect detailed plant data"
+    },
+    "Application": {
+      "name": "Application"
+    },
+    "Fullscreen": {
+      "name": "Fullscreen",
+      "tooltip": "Keybind to toggle fullscreen mode"
+    },
+    "Small Window": {
+      "name": "Small Window",
+      "tooltip": "Keybind to resize the window to 1280x720"
+    },
+    "Debug Mode": {
+      "name": "Debug Mode",
+      "tooltip": "Logs keybind synchronization errors to the console"
+    }
   },
   "RegexTranslations": {
     "Seed Slot (\\d+)": "Seed Slot {1}"

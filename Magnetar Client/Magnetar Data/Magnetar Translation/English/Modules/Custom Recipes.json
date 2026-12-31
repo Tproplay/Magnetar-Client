@@ -3,11 +3,31 @@
   "Description": "Allows you to add custom recipes (also visible in NEF).",
   "Search Hints": "customrecipes recipemaker recipeeditor customcrafting recipeconfig fusionrecipes recipebook nefrecipes recipecustomizer customfusion recipeadd recipemanager craftingsystem recipeoverride recipelist customcraft recipebuilder recipetags recipegenerator recipecheat",
   "settings": {
-    "Recipes": "Recipes",
-    "Custom Recipes": "Custom Recipes",
-    "Recipe Type": "Recipe Type",
-    "PU Recipes": "PU Recipes",
-    "PU Custom Recipes": "PU Custom Recipes"
+    "Recipes": {
+      "name": "Recipes"
+    },
+    "Custom Recipes": {
+      "name": "Custom Recipes",
+      "tooltip": "Manage custom fusion, MixBomb, and PineFurnace recipes",
+      "children": {
+        "Recipe Type": {
+          "name": "Recipe Type",
+          "tooltip": "Choose whether this recipe is a standard fusion, MixBomb, or PineFurnace recipe",
+          "options": {
+            "Standard (2-Plant)": "Standard (2-Plant)",
+            "MixBomb (3-Plant)": "MixBomb (3-Plant)",
+            "PineFurnace Absorption": "PineFurnace Absorption"
+          }
+        }
+      }
+    },
+    "PU Recipes": {
+      "name": "PU Recipes"
+    },
+    "PU Custom Recipes": {
+      "name": "PU Custom Recipes",
+      "tooltip": "Manage custom Parallel Universe plant fusion recipes"
+    }
   },
   "Translations": {
     "Standard (2-Plant)": "Standard (2-Plant)",

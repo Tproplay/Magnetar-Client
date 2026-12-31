@@ -3,12 +3,37 @@
   "Description": "Spawns a meteor on the lawn",
   "Search Hints": "spawnmeteor meteorfall meteorshower meteorstrike meteorspawn lawnmeteor meteordrop spacehazard impactmeteor meteorcheat meteorshowermod meteorimpact summonmeteor fallingstar meteorite meteorsmash skyhazard",
   "settings": {
-    "General": "General",
-    "Preferences": "Preferences",
-    "Meteor Type": "Meteor Type",
-    "Keybind": "Keybind",
-    "Count of Meteors": "Count of Meteors",
-    "Delay between each meteor": "Delay between each meteor"
+    "General": {
+      "name": "General"
+    },
+    "Preferences": {
+      "name": "Preferences",
+      "tooltip": "Configure meteor types, keybinds, counts, and spawn delays",
+      "children": {
+        "Meteor Type": {
+          "name": "Meteor Type",
+          "tooltip": "Select which type of meteorite to spawn",
+          "options": {
+            "Passive Meteorite": "Passive Meteorite",
+            "Active Meteorite": "Active Meteorite",
+            "Ultimate Meteorite": "Ultimate Meteorite",
+            "Ultimate Meteorite (skin)": "Ultimate Meteorite (skin)"
+          }
+        },
+        "Keybind": {
+          "name": "Keybind",
+          "tooltip": "Key combination to spawn the configured meteors"
+        },
+        "Count of Meteors": {
+          "name": "Count of Meteors",
+          "tooltip": "Number of meteors to spawn per key press"
+        },
+        "Delay between each meteor": {
+          "name": "Delay between each meteor",
+          "tooltip": "Delay in seconds between consecutive meteor spawns"
+        }
+      }
+    }
   },
   "Translations": {
     "Passive Meteorite": "Passive Meteorite",

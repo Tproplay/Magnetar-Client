@@ -3,9 +3,66 @@
   "Description": "Allows you to change the background of the level.\nThis only changes the background map and won't change lanes.",
   "Search Hints": "changemap mapchanger levelbackground backgroundchanger mapselector levelmap backgroundswitcher mapswap custommap backgroundmod mapmod stagechanger leveltheme backgroundpicker mapoverride stagetheme levelchanger mapeditor environmentchanger backgroundmanager",
   "settings": {
-    "General": "General",
-    "Map": "Map",
-    "Change Map Now": "Change Map Now",
-    "Click": "Click"
+    "General": {
+      "name": "General"
+    },
+    "Map": {
+      "name": "Map",
+      "tooltip": "Select the map change to",
+      "options": {
+        "Day": "Day",
+        "Night": "Night",
+        "Pool": "Pool",
+        "NightPool": "NightPool",
+        "Roof": "Roof",
+        "NightRoof": "NightRoof",
+        "Day_6": "Day_6",
+        "Night_6": "Night_6",
+        "SuperDay": "SuperDay",
+        "SuperPool": "SuperPool",
+        "Travel_roof": "Travel_roof",
+        "Test_green": "Test_green",
+        "Travel_roof_dusk": "Travel_roof_dusk",
+        "Travel_roof_night": "Travel_roof_night",
+        "MidDay": "MidDay",
+        "BilliardBallDay": "BilliardBallDay",
+        "BilliardBallMidDay": "BilliardBallMidDay",
+        "PVPScaryPot": "PVPScaryPot",
+        "Snow": "Snow",
+        "Chess": "Chess",
+        "Snow_6": "Snow_6",
+        "ReversalPool": "ReversalPool",
+        "BigPool": "BigPool",
+        "Roof_Pool": "Roof_Pool",
+        "River": "River",
+        "IZDay": "IZDay",
+        "SnowPool": "SnowPool",
+        "LongMap": "LongMap",
+        "TreasureBeach": "TreasureBeach",
+        "MidMap": "MidMap",
+        "LavaBeach": "LavaBeach",
+        "NormalBeach": "NormalBeach",
+        "SnowPool_night": "SnowPool_night",
+        "RoofPool_dusk": "RoofPool_dusk",
+        "RoofPool_night": "RoofPool_night",
+        "Day_bubble": "Day_bubble",
+        "AutoChess": "AutoChess",
+        "LavaPool": "LavaPool",
+        "PVPRandom": "PVPRandom",
+        "LongMap_rhy": "LongMap_rhy",
+        "NightSnow": "NightSnow",
+        "ShootingDay": "ShootingDay",
+        "NightWinter": "NightWinter",
+        "Desert": "Desert",
+        "ClassicTowerLawn": "ClassicTowerLawn",
+        "ClassicTowerLawn2": "ClassicTowerLawn2",
+        "Swamp": "Swamp"
+      }
+    },
+    "Change Map Now": {
+      "name": "Change Map Now",
+      "tooltip": "Changes the current lawn's map to the selected map in above option",
+      "buttonText": "Click"
+    }
   }
 }

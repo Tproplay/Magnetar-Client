@@ -3,17 +3,47 @@
   "Description": "Save/load a custom setup loadout.",
   "Search Hints": "quicksetup loadout setupmanager savebuild loadbuild setup presetmanager quickload quicksave plantsetup configuration buildmanager setuploader loadouts quick-setup customsetup setupsaver presetload",
   "settings": {
-    "Save": "Save",
-    "Name": "Name",
-    "Save Current Setup": "Save Current Setup",
-    "Copy Current Setup Code": "Copy Current Setup Code",
-    "Load": "Load",
-    "Clear Lawn Before Load": "Clear Lawn Before Load",
-    "Setup": "Setup",
-    "Load Selected Setup": "Load Selected Setup",
-    "Load Setup From Clipboard": "Load Setup From Clipboard",
-    "Delete Selected Setup": "Delete Selected Setup",
-    "<color=red>Delete</color>": "<color=red>Delete</color>"
+    "Save": {
+      "name": "Save"
+    },
+    "Name": {
+      "name": "Name",
+      "tooltip": "Name to assign when saving or copying the current lawn setup"
+    },
+    "Save Current Setup": {
+      "name": "Save Current Setup",
+      "tooltip": "Saves all plants currently on the lawn under the entered name",
+      "buttonText": "Save"
+    },
+    "Copy Current Setup Code": {
+      "name": "Copy Current Setup Code",
+      "tooltip": "Copies the encoded setup of the current lawn to your clipboard"
+    },
+    "Load": {
+      "name": "Load"
+    },
+    "Clear Lawn Before Load": {
+      "name": "Clear Lawn Before Load",
+      "tooltip": "If On, removes all existing plants from the lawn before loading a setup"
+    },
+    "Setup": {
+      "name": "Setup",
+      "tooltip": "Select a saved setup to load or delete"
+    },
+    "Load Selected Setup": {
+      "name": "Load Selected Setup",
+      "tooltip": "Places all plants from the selected saved setup onto the lawn",
+      "buttonText": "Load"
+    },
+    "Load Setup From Clipboard": {
+      "name": "Load Setup From Clipboard",
+      "tooltip": "Decodes and places a setup from your clipboard onto the lawn"
+    },
+    "Delete Selected Setup": {
+      "name": "Delete Selected Setup",
+      "tooltip": "Permanently deletes the currently selected saved setup",
+      "buttonText": "<color=red>Delete</color>"
+    }
   },
   "Translations": {
     "Copy To Clipboard": "Copy To Clipboard",

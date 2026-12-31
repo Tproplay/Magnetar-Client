@@ -3,56 +3,161 @@
   "Description": "A <color=red>Simple Spawner</color> mod for Pvz Fusion.",
   "Search Hints": "simplespawner spawnmod pvzfusion spawner unitspawner spawnzombies spawnplants",
   "settings": {
-    "Entities": "Entities",
-    "Select Plant": "Select Plant",
-    "Select Zombie": "Select Zombie",
-    "Select Plant (PU)": "Select Plant (PU)",
-    "Select Zombie (PU)": "Select Zombie (PU)",
-    "General": "General",
-    "Spawn Plant": "Spawn Plant",
-    "Spawn Zombie": "Spawn Zombie",
-    "Freeze/Unfreeze Time": "Freeze/Unfreeze Time",
-    "Delete All Plants": "Delete All Plants",
-    "Delete All Zombies": "Delete All Zombies",
-    "Zombies": "Zombies",
-    "Spawn Hypnotized Zombie": "Spawn Hypnotized Zombie",
-    "Spawn Zomboss 1": "Spawn Zomboss 1",
-    "Spawn Zomboss 2": "Spawn Zomboss 2",
-    "Spawn Hypno Zomboss 1": "Spawn Hypno Zomboss 1",
-    "Spawn Hypno Zomboss 2": "Spawn Hypno Zomboss 2",
-    "Pots": "Pots",
-    "Spawn Plant Pot": "Spawn Plant Pot",
-    "Spawn Zombie Pot": "Spawn Zombie Pot",
-    "Spawn Hypno Zombie Pot": "Spawn Hypno Zombie Pot",
-    "Spawn Zomboss 1 Pot": "Spawn Zomboss 1 Pot",
-    "Spawn Zomboss 2 Pot": "Spawn Zomboss 2 Pot",
-    "Spawn Hypno Zomboss 1 Pot": "Spawn Hypno Zomboss 1 Pot",
-    "Spawn Hypno Zomboss 2 Pot": "Spawn Hypno Zomboss 2 Pot",
-    "Pets": "Pets",
-    "Spawn Pet Gargantuar": "Spawn Pet Gargantuar",
-    "Spawn Pet Football": "Spawn Pet Football",
-    "Spawn Pet Drown": "Spawn Pet Drown",
-    "Spawn Pet Jackbox": "Spawn Pet Jackbox",
-    "Spawn Pet Snow Boss": "Spawn Pet Snow Boss",
-    "Spawn Pet Horse": "Spawn Pet Horse",
-    "Spawn Pet Imp": "Spawn Pet Imp",
-    "Spawn Pet Kirov": "Spawn Pet Kirov",
-    "Spawn Pet Paper": "Spawn Pet Paper",
-    "Cards": "Cards",
-    "Card Max Uses": "Card Max Uses",
-    "Spawn Plant Card": "Spawn Plant Card",
-    "Spawn Zombie Card": "Spawn Zombie Card",
-    "Spawn Zomboss 1 Card": "Spawn Zomboss 1 Card",
-    "Spawn Zomboss 2 Card": "Spawn Zomboss 2 Card",
-    "Items": "Items",
-    "Spawn Fertilizer": "Spawn Fertilizer",
-    "Spawn Bucket": "Spawn Bucket",
-    "Spawn Helmet": "Spawn Helmet",
-    "Spawn Jackbox": "Spawn Jackbox",
-    "Spawn Pickaxe": "Spawn Pickaxe",
-    "Spawn Machine": "Spawn Machine",
-    "Spawn Super Machine": "Spawn Super Machine",
-    "Spawn Portal Heart": "Spawn Portal Heart",
-    "Spawn Sprout Pot Prize": "Spawn Sprout Pot Prize"
+    "Entities": {
+      "name": "Entities"
+    },
+    "Select Plant": {
+      "name": "Select Plant"
+    },
+    "Select Zombie": {
+      "name": "Select Zombie"
+    },
+    "Select Plant (PU)": {
+      "name": "Select Plant (PU)"
+    },
+    "Select Zombie (PU)": {
+      "name": "Select Zombie (PU)"
+    },
+    "General": {
+      "name": "General"
+    },
+    "Spawn Plant": {
+      "name": "Spawn Plant"
+    },
+    "Spawn Zombie": {
+      "name": "Spawn Zombie"
+    },
+    "Freeze/Unfreeze Time": {
+      "name": "Freeze/Unfreeze Time"
+    },
+    "Delete All Plants": {
+      "name": "Delete All Plants"
+    },
+    "Delete All Zombies": {
+      "name": "Delete All Zombies"
+    },
+    "Zombies": {
+      "name": "Zombies"
+    },
+    "Spawn Hypnotized Zombie": {
+      "name": "Spawn Hypnotized Zombie"
+    },
+    "Spawn Zomboss 1": {
+      "name": "Spawn Zomboss 1"
+    },
+    "Spawn Zomboss 2": {
+      "name": "Spawn Zomboss 2"
+    },
+    "Spawn Hypno Zomboss 1": {
+      "name": "Spawn Hypno Zomboss 1"
+    },
+    "Spawn Hypno Zomboss 2": {
+      "name": "Spawn Hypno Zomboss 2"
+    },
+    "Pots": {
+      "name": "Pots"
+    },
+    "Spawn Plant Pot": {
+      "name": "Spawn Plant Pot"
+    },
+    "Spawn Zombie Pot": {
+      "name": "Spawn Zombie Pot"
+    },
+    "Spawn Hypno Zombie Pot": {
+      "name": "Spawn Hypno Zombie Pot"
+    },
+    "Spawn Zomboss 1 Pot": {
+      "name": "Spawn Zomboss 1 Pot"
+    },
+    "Spawn Zomboss 2 Pot": {
+      "name": "Spawn Zomboss 2 Pot"
+    },
+    "Spawn Hypno Zomboss 1 Pot": {
+      "name": "Spawn Hypno Zomboss 1 Pot"
+    },
+    "Spawn Hypno Zomboss 2 Pot": {
+      "name": "Spawn Hypno Zomboss 2 Pot"
+    },
+    "Pets": {
+      "name": "Pets"
+    },
+    "Spawn Pet Gargantuar": {
+      "name": "Spawn Pet Gargantuar"
+    },
+    "Spawn Pet Football": {
+      "name": "Spawn Pet Football"
+    },
+    "Spawn Pet Drown": {
+      "name": "Spawn Pet Drown"
+    },
+    "Spawn Pet Jackbox": {
+      "name": "Spawn Pet Jackbox"
+    },
+    "Spawn Pet Snow Boss": {
+      "name": "Spawn Pet Snow Boss"
+    },
+    "Spawn Pet Horse": {
+      "name": "Spawn Pet Horse"
+    },
+    "Spawn Pet Imp": {
+      "name": "Spawn Pet Imp"
+    },
+    "Spawn Pet Kirov": {
+      "name": "Spawn Pet Kirov"
+    },
+    "Spawn Pet Paper": {
+      "name": "Spawn Pet Paper"
+    },
+    "Cards": {
+      "name": "Cards"
+    },
+    "Card Max Uses": {
+      "name": "Card Max Uses"
+    },
+    "Spawn Plant Card": {
+      "name": "Spawn Plant Card"
+    },
+    "Spawn Zombie Card": {
+      "name": "Spawn Zombie Card"
+    },
+    "Spawn Zomboss 1 Card": {
+      "name": "Spawn Zomboss 1 Card"
+    },
+    "Spawn Zomboss 2 Card": {
+      "name": "Spawn Zomboss 2 Card"
+    },
+    "Items": {
+      "name": "Items"
+    },
+    "Spawn Fertilizer": {
+      "name": "Spawn Fertilizer"
+    },
+    "Spawn Bucket": {
+      "name": "Spawn Bucket"
+    },
+    "Spawn Helmet": {
+      "name": "Spawn Helmet"
+    },
+    "Spawn Jackbox": {
+      "name": "Spawn Jackbox"
+    },
+    "Spawn Pickaxe": {
+      "name": "Spawn Pickaxe"
+    },
+    "Spawn Machine": {
+      "name": "Spawn Machine"
+    },
+    "Spawn Super Machine": {
+      "name": "Spawn Super Machine"
+    },
+    "Spawn Portal Heart": {
+      "name": "Spawn Portal Heart"
+    },
+    "Spawn Sprout Pot Prize": {
+      "name": "Spawn Sprout Pot Prize"
+    },
+    "Vase Type": {
+      "name": "Vase Type"
+    }
   }
 }

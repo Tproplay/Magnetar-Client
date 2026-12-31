@@ -3,21 +3,65 @@
   "Description": "Allows you to spawn a Pumpkin Chest with a preset of plants inside, or drop seed cards containing custom inventories.",
   "Search Hints": "chestpreset plantchest pumpkinchest presetchest chestspawner chestconfig chestgenerator presetspawner chestmanager presetloader chestlooter plantpreset chestcustomizer rewardchest presetitems chestbuilder chestinventory chestspawn chestrewards chestcontent presetmanager",
   "settings": {
-    "Target Chest": "Target Chest",
-    "Target Mode": "Target Mode",
-    "Target Pumpkin Chest": "Target Pumpkin Chest",
-    "Save": "Save",
-    "Preset Name": "Preset Name",
-    "Save Current Chest": "Save Current Chest",
-    "Load": "Load",
-    "Selected Preset": "Selected Preset",
-    "Spawn Preset Card": "Spawn Preset Card",
-    "Drop Card": "Drop Card",
-    "Delete Selected Preset": "Delete Selected Preset",
-    "Delete": "Delete",
-    "Refresh Presets": "Refresh Presets",
-    "Refresh": "Refresh",
-    "Open Presets Folder": "Open Presets Folder",
-    "Open": "Open"
+    "Target Chest": {
+      "name": "Target Chest"
+    },
+    "Target Mode": {
+      "name": "Target Mode",
+      "tooltip": "Choose which Pumpkin Chest or Ender Chest to target",
+      "options": {
+        "Selected Pumpkin Chest": "Selected Pumpkin Chest",
+        "Global Ender Chest": "Global Ender Chest",
+        "All Placed Pumpkin Chests": "All Placed Pumpkin Chests"
+      }
+    },
+    "Target Pumpkin Chest": {
+      "name": "Target Pumpkin Chest",
+      "tooltip": "Pick a specific placed Pumpkin Chest on the lawn to target"
+    },
+    "Save": {
+      "name": "Save"
+    },
+    "Preset Name": {
+      "name": "Preset Name",
+      "tooltip": "Name for the preset file when saving a chest"
+    },
+    "Save Current Chest": {
+      "name": "Save Current Chest",
+      "tooltip": "Save the target chest's current contents as a preset file",
+      "buttonText": "Save"
+    },
+    "Load": {
+      "name": "Load"
+    },
+    "Selected Preset": {
+      "name": "Selected Preset",
+      "tooltip": "Select a saved chest preset to load or manage",
+      "options": {
+        "All_Stars_Defense": "All_Stars_Defense",
+        "Mushroom_Brigade": "Mushroom_Brigade",
+        "Starter_Kit": "Starter_Kit"
+      }
+    },
+    "Spawn Preset Card": {
+      "name": "Spawn Preset Card",
+      "tooltip": "Drop a Pumpkin Chest seed card pre-loaded with the selected preset",
+      "buttonText": "Drop Card"
+    },
+    "Delete Selected Preset": {
+      "name": "Delete Selected Preset",
+      "tooltip": "Delete the currently selected preset file",
+      "buttonText": "Delete"
+    },
+    "Refresh Presets": {
+      "name": "Refresh Presets",
+      "tooltip": "Reload the list of available preset files from disk",
+      "buttonText": "Refresh"
+    },
+    "Open Presets Folder": {
+      "name": "Open Presets Folder",
+      "tooltip": "Open the chest presets folder in File Explorer",
+      "buttonText": "Open"
+    }
   }
 }

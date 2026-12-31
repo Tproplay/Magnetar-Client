@@ -1,0 +1,61 @@
+{
+  "Name": "Quick zombie setup",
+  "Description": "Save/load a custom zombie setup loadout.",
+  "Search Hints": "quickzombiesetup zombiesetup zombieloadout setupmanager savebuild loadbuild setup presetmanager quickload quicksave spawnsetup configuration buildmanager setuploader loadouts quick-zombie-setup customsetup setupsaver presetload",
+  "settings": {
+    "Save": {
+      "name": "Save"
+    },
+    "Name": {
+      "name": "Name",
+      "tooltip": "Name to assign when saving or copying the current zombie setup"
+    },
+    "Save Current Setup": {
+      "name": "Save Current Setup",
+      "tooltip": "Saves all zombies currently on the lawn under the entered name",
+      "buttonText": "Save"
+    },
+    "Copy Current Setup Code": {
+      "name": "Copy Current Setup Code",
+      "tooltip": "Copies the encoded setup of the current zombies to your clipboard"
+    },
+    "Load": {
+      "name": "Load"
+    },
+    "Clear Zombies Before Load": {
+      "name": "Clear Zombies Before Load",
+      "tooltip": "If On, kills all existing zombies on the lawn before loading a setup"
+    },
+    "Ignore Terrain": {
+      "name": "Ignore Terrain",
+      "tooltip": "If On, passes ignoreTerrain = true when spawning zombies"
+    },
+    "Setup": {
+      "name": "Setup",
+      "tooltip": "Select a saved zombie setup to load or delete",
+      "options": {
+        "Snow": "Snow"
+      }
+    },
+    "Load Selected Setup": {
+      "name": "Load Selected Setup",
+      "tooltip": "Spawns all zombies from the selected saved setup onto the lawn",
+      "buttonText": "Load"
+    },
+    "Load Setup From Clipboard": {
+      "name": "Load Setup From Clipboard",
+      "tooltip": "Decodes and spawns a zombie setup from your clipboard onto the lawn"
+    },
+    "Delete Selected Setup": {
+      "name": "Delete Selected Setup",
+      "tooltip": "Permanently deletes the currently selected saved zombie setup",
+      "buttonText": "<color=red>Delete</color>"
+    }
+  },
+  "Translations": {
+    "Copy To Clipboard": "Copy To Clipboard",
+    "Copied!": "Copied!",
+    "Load From Clipboard": "Load From Clipboard",
+    "Loaded!": "Loaded!"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "Name": "Docs Exporter",
+  "Description": "Exports Markdown module docs per category and per addon to Magnetar Data/Docs/Modules/.",
+  "Search Hints": "docs documentation markdown export dump dev developer modules wiki",
+  "settings": {
+    "Include Addons": {
+      "name": "Include Addons",
+      "tooltip": "Export a separate Markdown file for each loaded addon under Addons/."
+    },
+    "Open Folder After Export": {
+      "name": "Open Folder After Export",
+      "tooltip": "Open Magnetar Data/Docs/Modules/ in File Explorer after exporting."
+    },
+    "Export Docs": {
+      "name": "Export Docs",
+      "tooltip": "Generate Markdown docs for all registered modules and settings.",
+      "buttonText": "Export"
+    }
+  }
+}

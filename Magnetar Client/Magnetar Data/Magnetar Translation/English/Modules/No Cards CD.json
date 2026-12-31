@@ -3,10 +3,24 @@
   "Description": "Modifies the Ingame SeedSlot Cards's Cooldown.",
   "Search Hints": "nocardscd cardscooldown customcardscd cardscd zerocardscd nocardcoolndown cardcooldownreset fastcards instantcards cardbuff cardcdmod cardcdchanger cardcdremover cardcolldown cardcooldon cardcooldwn cardcd cardcooldoun cardcdtimer cardcdreducion cardcooldownreduction cardfast cardready cardunlimited cardinfinite cardinterval cardperiod cardspeed cardspam cardfrequency",
   "settings": {
-    "General": "General",
-    "Cards": "Cards",
-    "Duplicate Cards": "Duplicate Cards",
-    "PU Cards": "PU Cards",
-    "Custom CD Multiplier": "Custom CD Multiplier"
+    "General": {
+      "name": "General"
+    },
+    "Cards": {
+      "name": "Cards",
+      "tooltip": "Selects which standard plant cards have their cooldown modified"
+    },
+    "Duplicate Cards": {
+      "name": "Duplicate Cards",
+      "tooltip": "Selects which duplicate/extra plant cards have their cooldown modified"
+    },
+    "PU Cards": {
+      "name": "PU Cards",
+      "tooltip": "Selects which Parallel Universe plant cards have their cooldown modified"
+    },
+    "Custom CD Multiplier": {
+      "name": "Custom CD Multiplier",
+      "tooltip": "Divides selected card cooldowns by this multiplier"
+    }
   }
 }

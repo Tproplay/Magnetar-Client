@@ -3,15 +3,48 @@
   "Description": "Changes the Time scale.",
   "Search Hints": "timescale slowmo slowmotion slow-mo speedmultiplier gamespeed timespeed slowmoion slowmoshun slowmow slomo slomotion slomow timesclae timescael timescal timesclae speedfactor timescaleup timescaleslow timescalebot speedcontrol fastforward speedchange bullettime speedup speeddown velocitycontrol timingmultiplier timefactor",
   "settings": {
-    "General": "General",
-    "Time Scale (Engine)": "Time Scale (Engine)",
-    "Buttons": "Buttons",
-    "Preferences": "Preferences",
-    "Speed setting": "Speed setting",
-    "Control button": "Control button",
-    "Extra": "Extra",
-    "Reset on double click": "Reset on double click",
-    "Disable on game paused": "Disable on game paused",
-    "Re-enable after pause": "Re-enable after pause"
+    "General": {
+      "name": "General"
+    },
+    "Time Scale (Engine)": {
+      "name": "Time Scale (Engine)",
+      "tooltip": "Displays and adjusts the current Unity engine time scale"
+    },
+    "Buttons": {
+      "name": "Buttons"
+    },
+    "Preferences": {
+      "name": "Preferences",
+      "tooltip": "Configure custom speed presets and their toggle keybinds",
+      "children": {
+        "Speed setting": {
+          "name": "Speed setting",
+          "tooltip": "Target game speed applied when pressing this preset's keybind"
+        },
+        "Control button": {
+          "name": "Control button",
+          "tooltip": "Keybind to toggle this custom speed preset"
+        }
+      }
+    },
+    "Extra": {
+      "name": "Extra"
+    },
+    "Reset on double click": {
+      "name": "Reset on double click",
+      "tooltip": "Resets game speed to 1x when pressing the active speed preset's keybind again"
+    },
+    "Disable on game paused": {
+      "name": "Disable on game paused",
+      "tooltip": "Prevents keybinds from changing time scale while the game is paused"
+    },
+    "Re-enable after pause": {
+      "name": "Re-enable after pause",
+      "tooltip": "Restores the target game speed after unpausing the game"
+    },
+    "Lock TimeScale": {
+      "name": "Lock TimeScale",
+      "tooltip": "Prevents the game from overriding the current target time scale while active"
+    }
   }
 }

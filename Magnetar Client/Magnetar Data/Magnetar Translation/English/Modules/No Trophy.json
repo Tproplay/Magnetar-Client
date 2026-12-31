@@ -1,0 +1,6 @@
+{
+  "Name": "No Trophy",
+  "Description": "Destroys existing trophies and prevents them from spawning.",
+  "Search Hints": "notrophy removetrophy destroytrophy blocktrophy hidetrophy trophyremover notrophies trophyblocker preventtrophy cleartrophy disabletrophy trophyfix trophysuppression trophykiller cupremover levelendtrophy notrophyreward trophycleaner trophyhider",
+  "settings": {}
+}

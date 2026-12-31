@@ -3,7 +3,16 @@
   "Description": "Collects the selected item(s) if they apprear in the game.",
   "Search Hints": "collectgiftbox giftboxcollector gitbox giftboxcollect getgiftbox giftboxpicker autocollectgiftbox giftboxes giftboxs giftboxget gitboxcollect giftboxget giftboxer giftbox-collect giftbix giftvox giftboxe giftbx collectgift giftboxauto gift-box giftcollect boxcollect giftboxhunter giftboxgrabber giftboxgrab giftgraber giftgrab giftbux",
   "settings": {
-    "General": "General",
-    "Items": "Items"
+    "General": {
+      "name": "General"
+    },
+    "Items": {
+      "name": "Items",
+      "tooltip": "Select which items to automatically collect when they appear",
+      "options": {
+        "Gift Box": "Gift Box",
+        "Trophy": "Trophy"
+      }
+    }
   }
 }

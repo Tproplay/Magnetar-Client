@@ -1,12 +1,27 @@
 {
-    "Name": "Hack Điểm Số",
-    "Description": "Cấp cho bạn số lượng điểm số vô hạn trong các màn chơi.",
-    "Search Hints": "vô hạn điểm hack điểm số điểm vô tận nhân hệ số điểm tăng điểm số điểm cao kỷ lục điểm số vô hạn buff điểm",
-    "settings": {
-        "Unlimited Points": "Điểm Số Vô Hạn",
-        "Points Amount": "Số Lượng Điểm Số",
-        "Preserve Original": "Giữ Nguyên Chỉ Số Gốc",
-        "Points Multiplier": "Hệ Số Nhân Điểm Số",
-        "Multiplier": "Hệ Số Nhân"
+  "Name": "Hack Điểm Số",
+  "Description": "Cấp cho bạn số lượng điểm số vô hạn trong các màn chơi.",
+  "Search Hints": "vô hạn điểm hack điểm số điểm vô tận nhân hệ số điểm tăng điểm số điểm cao kỷ lục điểm số vô hạn buff điểm",
+  "settings": {
+    "Unlimited Points": {
+      "name": "Điểm Số Vô Hạn",
+      "tooltip": "Overrides the Points Value each frame with the Amount specified below"
+    },
+    "Points Amount": {
+      "name": "Số Lượng Điểm Số",
+      "tooltip": "Target points amount to lock when Unlimited Points is enabled"
+    },
+    "Preserve Original": {
+      "name": "Giữ Nguyên Chỉ Số Gốc",
+      "tooltip": "If true, restores the points amount to what it was before enabling"
+    },
+    "Points Multiplier": {
+      "name": "Hệ Số Nhân Điểm Số",
+      "tooltip": "Multiplies points gained while this option is enabled"
+    },
+    "Multiplier": {
+      "name": "Hệ Số Nhân",
+      "tooltip": "Multiplier applied to points gained when Points Multiplier is enabled"
     }
+  }
 }

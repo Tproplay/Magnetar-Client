@@ -3,11 +3,50 @@
   "Description": "Muestra el estatus de juego en discord.",
   "Search Hints": "discordrpc discordrichpresence discordpresence discordactivity discordstatus discordintegration rpcstatus richpresence discordconnect discordlink discordinfo discorddisplay rpcpresence discordrp discordstat discordlive discordsync discordgame discordapi discrodrpc discordrcp discordrps discordrich discordpresance discordpresense discordconection discordintigration rpcbot rpcclient rpcactive",
   "settings": {
-    "General": "General",
-    "Switch Speed (s)": "Switch Speed (s)",
-    "In Game": "In Game",
-    "Line 1": "Line 1",
-    "Line 2": "Line 2",
-    "Iteration Mode": "Iteration Mode"
+    "General": {
+      "name": "General"
+    },
+    "Switch Speed (s)": {
+      "name": "Switch Speed (s)",
+      "tooltip": "How often the Discord Rich Presence text rotates"
+    },
+    "In Game": {
+      "name": "In Game"
+    },
+    "Line 1": {
+      "name": "Line 1",
+      "tooltip": "Lines of text to cycle through on the first Discord status line while in-game"
+    },
+    "Iteration Mode": {
+      "name": "Iteration Mode",
+      "tooltip": "Whether Line 1 entries cycle sequentially or in random order",
+      "options": {
+        "Sequential": "Sequential",
+        "Random": "Random"
+      }
+    },
+    "Line 2": {
+      "name": "Line 2",
+      "tooltip": "Lines of text to cycle through on the second Discord status line while in-game"
+    }
+  },
+  "Translations": {
+    "Browsing Magnetar's GUI": "Browsing Magnetar's GUI",
+    "Looking at the Main Menu": "Looking at the Main Menu",
+    "Checking out the almanac": "Checking out the almanac",
+    "Viewing plants in the almanac": "Viewing plants in the almanac",
+    "Viewing zombies in the almanac": "Viewing zombies in the almanac",
+    "Started a level": "Started a level",
+    "Picking Seeds": "Picking Seeds",
+    "Roaming in the Garden": "Roaming in the Garden",
+    "Growing Seeds": "Growing Seeds",
+    "Waterning plants": "Waterning plants",
+    "Sequential": "Sequential",
+    "Random": "Random",
+    "Made By Tproplay": "Made By Tproplay"
+  },
+  "RegexTranslations": {
+    "^Playing:\\s*(.*)$": "Playing: {1}",
+    "^Pvz Fusion v(.*)$": "Pvz Fusion v{1}"
   }
 }

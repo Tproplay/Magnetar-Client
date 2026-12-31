@@ -3,15 +3,48 @@
   "Description": "Cambia la escala de tiempo.",
   "Search Hints": "timescale slowmo slowmotion slow-mo speedmultiplier gamespeed timespeed slowmoion slowmoshun slowmow slomo slomotion slomow timesclae timescael timescal timesclae speedfactor timescaleup timescaleslow timescalebot speedcontrol fastforward speedchange bullettime speedup speeddown velocitycontrol timingmultiplier timefactor",
   "settings": {
-    "General": "General",
-    "Time Scale (Engine)": "Tiempo en escala (Motor)",
-    "Buttons": "Botones",
-    "Preferences": "Preferencias",
-    "Speed setting": "Configuración de velocidad",
-    "Control button": "Botón de control",
-    "Extra": "Extra",
-    "Reset on double click": "Reiniciar en doble click",
-    "Disable on game paused": "Apagar cuando se pausa",
-    "Re-enable after pause": "Volver a encender cuando se pausa"
+    "General": {
+      "name": "General"
+    },
+    "Time Scale (Engine)": {
+      "name": "Tiempo en escala (Motor)",
+      "tooltip": "Displays and adjusts the current Unity engine time scale"
+    },
+    "Buttons": {
+      "name": "Botones"
+    },
+    "Preferences": {
+      "name": "Preferencias",
+      "tooltip": "Configure custom speed presets and their toggle keybinds",
+      "children": {
+        "Speed setting": {
+          "name": "Speed setting",
+          "tooltip": "Target game speed applied when pressing this preset's keybind"
+        },
+        "Control button": {
+          "name": "Control button",
+          "tooltip": "Keybind to toggle this custom speed preset"
+        }
+      }
+    },
+    "Extra": {
+      "name": "Extra"
+    },
+    "Reset on double click": {
+      "name": "Reiniciar en doble click",
+      "tooltip": "Resets game speed to 1x when pressing the active speed preset's keybind again"
+    },
+    "Disable on game paused": {
+      "name": "Apagar cuando se pausa",
+      "tooltip": "Prevents keybinds from changing time scale while the game is paused"
+    },
+    "Re-enable after pause": {
+      "name": "Volver a encender cuando se pausa",
+      "tooltip": "Restores the target game speed after unpausing the game"
+    },
+    "Lock TimeScale": {
+      "name": "Lock TimeScale",
+      "tooltip": "Prevents the game from overriding the current target time scale while active"
+    }
   }
 }

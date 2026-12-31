@@ -3,8 +3,16 @@
   "Description": "Te permite controlar cualquier planta usando las teclas WASD.\nPulsa la tecla Control para controlar la planta en la posición del ratón.\nVuelve a pulsar la tecla Control para eliminar la planta del control..",
   "Search Hints": "control wasdplant wasdcontrol moveplant plantcontrol plantmovement wasd controller plantwasd controlmod plantmover moveplants plantsteer wasdmove driveplant pilotplant steerplant wasdmovement plantdrive plantpilot manualcontrol plantcontrolmod movementmod movementhack wasdmode plantcontrolmode move",
   "settings": {
-    "General": "General",
-    "Control Key": "Boton Control",
-    "Single Plant mode": "Modo de planta singular"
+    "General": {
+      "name": "General"
+    },
+    "Control Key": {
+      "name": "Boton Control",
+      "tooltip": "Keybind to take or release control of the plant under the mouse cursor"
+    },
+    "Single Plant mode": {
+      "name": "Modo de planta singular",
+      "tooltip": "Automatically selects the first available plant to control when none is selected"
+    }
   }
 }

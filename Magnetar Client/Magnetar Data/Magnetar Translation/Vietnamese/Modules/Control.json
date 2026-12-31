@@ -1,10 +1,18 @@
 {
-    "Name": "Điều Khiển Cây",
-    "Description": "Cho phép bạn tự do điều khiển bất kỳ cây trồng nào bằng các phím WASD. Nhấn <color=yellow>Phím Điều Khiển</color> để bắt đầu điều khiển cây tại vị trí con trỏ chuột. Nhấn <color=yellow>Phím Điều Khiển</color> một lần nữa để hủy quyền kiểm soát.",
-    "Search Hints": "điều khiển cây phím wasd di chuyển cây lái cây di chuyển bằng phím",
-    "settings": {
-        "General": "Cài Đặt Chung",
-        "Control Key": "Phím Điều Khiển",
-        "Single Plant mode": "Chế độ một Cây duy nhất"
+  "Name": "Điều Khiển Cây",
+  "Description": "Cho phép bạn tự do điều khiển bất kỳ cây trồng nào bằng các phím WASD. Nhấn <color=yellow>Phím Điều Khiển</color> để bắt đầu điều khiển cây tại vị trí con trỏ chuột. Nhấn <color=yellow>Phím Điều Khiển</color> một lần nữa để hủy quyền kiểm soát.",
+  "Search Hints": "điều khiển cây phím wasd di chuyển cây lái cây di chuyển bằng phím",
+  "settings": {
+    "General": {
+      "name": "Cài Đặt Chung"
+    },
+    "Control Key": {
+      "name": "Phím Điều Khiển",
+      "tooltip": "Keybind to take or release control of the plant under the mouse cursor"
+    },
+    "Single Plant mode": {
+      "name": "Chế độ một Cây duy nhất",
+      "tooltip": "Automatically selects the first available plant to control when none is selected"
     }
+  }
 }

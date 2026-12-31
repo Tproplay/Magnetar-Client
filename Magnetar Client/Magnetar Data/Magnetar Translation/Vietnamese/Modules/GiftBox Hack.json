@@ -1,16 +1,25 @@
 {
-    "Name": "Hack Hộp Quà",
-    "Description": "Tùy chỉnh loại Cây Trồng sẽ được tạo ra khi mở Hộp Quà.",
-    "Search Hints": "hack hộp quà rơi hộp quà mở hộp quà chỉnh tỷ lệ hộp quà",
-    "settings": {
-        "Giftbox": "Hộp Quà",
-        "Modify Normal Giftbox": "Chỉnh Sửa Hộp Quà Thường",
-        "Allowed Plants": "Cây Trồng Được Cho Phép",
-        "Snow Giftbox": "Hộp Quà Tuyết",
-        "Modify Snow Giftbox": "Chỉnh Sửa Hộp Quà Tuyết",
-        "Always drop ultimate present": "Luôn rơi Hộp Quà Tối Thượng",
-        "Always drop silver present": "Luôn rơi Hộp Quà Bạc",
-        "Always drop normal present": "Luôn rơi Hộp Quà Thường",
-        "Always drop diamond present": "Luôn rơi Hộp Quà Kim Cương"
+  "Name": "Hack Hộp Quà",
+  "Description": "Tùy chỉnh loại Cây Trồng sẽ được tạo ra khi mở Hộp Quà.",
+  "Search Hints": "hack hộp quà rơi hộp quà mở hộp quà chỉnh tỷ lệ hộp quà",
+  "settings": {
+    "Giftbox": {
+      "name": "Hộp Quà"
+    },
+    "Modify Normal Giftbox": {
+      "name": "Chỉnh Sửa Hộp Quà Thường",
+      "tooltip": "Replace the random plant spawned by normal GiftBoxes with your selected pool"
+    },
+    "Allowed Plants": {
+      "name": "Cây Trồng Được Cho Phép",
+      "tooltip": "Select which plants can spawn from normal GiftBoxes"
+    },
+    "Snow Giftbox": {
+      "name": "Hộp Quà Tuyết"
+    },
+    "Modify Snow Giftbox": {
+      "name": "Chỉnh Sửa Hộp Quà Tuyết",
+      "tooltip": "Replace the random plant spawned by Snow GiftBoxes with your selected pool"
     }
+  }
 }

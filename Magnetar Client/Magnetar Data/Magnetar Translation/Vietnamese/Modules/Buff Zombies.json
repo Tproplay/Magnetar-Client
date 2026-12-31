@@ -1,10 +1,83 @@
 {
-    "Name": "Tăng Sức Mạnh Zombie",
-    "Description": "Gia tăng chỉ số sức mạnh cho các Zombie được chọn khi tính năng này đang hoạt động.",
-    "Search Hints": "buff zombie zombie mạnh hơn tăng máu zombie tăng hp zombie zombie trâu bò zombie siêu khỏe cường hóa zombie tăng sức mạnh quái",
-    "settings": {
-        "General": "Cài Đặt Chung",
-        "Entities": "Thực Thể",
-        "Hp Multiply": "Hệ Số Nhân Máu"
+  "Name": "Tăng Sức Mạnh Zombie",
+  "Description": "Gia tăng chỉ số sức mạnh cho các Zombie được chọn khi tính năng này đang hoạt động.",
+  "Search Hints": "buff zombie zombie mạnh hơn tăng máu zombie tăng hp zombie zombie trâu bò zombie siêu khỏe cường hóa zombie tăng sức mạnh quái",
+  "settings": {
+    "General": {
+      "name": "Cài Đặt Chung"
+    },
+    "Entities": {
+      "name": "Thực Thể",
+      "tooltip": "Zombies that receive the health buff in global mode"
+    },
+    "PU Entities": {
+      "name": "PU Entities",
+      "tooltip": "Parallel Universe zombies that receive the health buff in global mode"
+    },
+    "Hp Multiply": {
+      "name": "Hệ Số Nhân Máu",
+      "tooltip": "Multiplier applied to selected zombies' health and armor in global mode"
+    },
+    "Trigger Mode": {
+      "name": "Trigger Mode",
+      "tooltip": "Choose whether zombies are buffed globally, inside zones, or both",
+      "options": {
+        "Global": "Global",
+        "Trigger Zone": "Trigger Zone",
+        "Both": "Both"
+      }
+    },
+    "Trigger Zones": {
+      "name": "Trigger Zones",
+      "tooltip": "Custom zones that buff matching zombies when they enter",
+      "children": {
+        "Shape": {
+          "name": "Shape",
+          "tooltip": "Selects the 2D world-space shape used for this zone",
+          "options": {
+            "Box": "Box",
+            "Polygon": "Polygon",
+            "Line": "Line",
+            "PolyLine": "PolyLine"
+          }
+        },
+        "Box": {
+          "name": "Box",
+          "tooltip": "Defines the rectangular bounds of this zone in world space"
+        },
+        "Polygon": {
+          "name": "Polygon",
+          "tooltip": "Defines the polygon vertices of this zone in world space"
+        },
+        "Line": {
+          "name": "Line",
+          "tooltip": "Defines the line segment of this zone in world space"
+        },
+        "PolyLine": {
+          "name": "PolyLine",
+          "tooltip": "Defines the multi-segment polyline of this zone in world space"
+        },
+        "Line Thickness": {
+          "name": "Line Thickness",
+          "tooltip": "Hit radius around the line or polyline in world units"
+        },
+        "Entities": {
+          "name": "Entities",
+          "tooltip": "Selects which standard entities are affected by this zone"
+        },
+        "PU Entities": {
+          "name": "PU Entities",
+          "tooltip": "Selects which Parallel Universe entities are affected by this zone"
+        },
+        "Permanent": {
+          "name": "Permanent",
+          "tooltip": "Keeps the zone effect permanently on entities even after they leave"
+        },
+        "Hp Multiply": {
+          "name": "Hp Multiply",
+          "tooltip": "Multiplier applied to matching zombies' health and armor in this zone"
+        }
+      }
     }
+  }
 }

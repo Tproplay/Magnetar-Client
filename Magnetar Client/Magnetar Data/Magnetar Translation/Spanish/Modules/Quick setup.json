@@ -3,13 +3,52 @@
   "Description": "Salva y accede a grupos de plantas pre-plantadas personalizadas.",
   "Search Hints": "quicksetup loadout setupmanager savebuild loadbuild setup presetmanager quickload quicksave plantsetup configuration buildmanager setuploader loadouts quick-setup customsetup setupsaver presetload",
   "settings": {
-    "Save": "Salvar",
-    "Name": "Nombre",
-    "Save Current Setup": "Salvar selección actual",
-    "Load": "Cargar",
-    "Clear Lawn Before Load": "Limpiar el cesped antes de cargar",
-    "Setup": "Selección",
-    "Load Selected Setup": "Cargar selección seleccionada",
-    "Delete Selected Setup": "Eliminar selección seleccionada"
+    "Save": {
+      "name": "Salvar"
+    },
+    "Name": {
+      "name": "Nombre",
+      "tooltip": "Name to assign when saving or copying the current lawn setup"
+    },
+    "Save Current Setup": {
+      "name": "Salvar selección actual",
+      "tooltip": "Saves all plants currently on the lawn under the entered name",
+      "buttonText": "Save"
+    },
+    "Copy Current Setup Code": {
+      "name": "Copy Current Setup Code",
+      "tooltip": "Copies the encoded setup of the current lawn to your clipboard"
+    },
+    "Load": {
+      "name": "Cargar"
+    },
+    "Clear Lawn Before Load": {
+      "name": "Limpiar el cesped antes de cargar",
+      "tooltip": "If On, removes all existing plants from the lawn before loading a setup"
+    },
+    "Setup": {
+      "name": "Selección",
+      "tooltip": "Select a saved setup to load or delete"
+    },
+    "Load Selected Setup": {
+      "name": "Cargar selección seleccionada",
+      "tooltip": "Places all plants from the selected saved setup onto the lawn",
+      "buttonText": "Load"
+    },
+    "Load Setup From Clipboard": {
+      "name": "Load Setup From Clipboard",
+      "tooltip": "Decodes and places a setup from your clipboard onto the lawn"
+    },
+    "Delete Selected Setup": {
+      "name": "Eliminar selección seleccionada",
+      "tooltip": "Permanently deletes the currently selected saved setup",
+      "buttonText": "<color=red>Delete</color>"
+    }
+  },
+  "Translations": {
+    "Copy To Clipboard": "Copy To Clipboard",
+    "Copied!": "Copied!",
+    "Load From Clipboard": "Load From Clipboard",
+    "Loaded!": "Loaded!"
   }
 }

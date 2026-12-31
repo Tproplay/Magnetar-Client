@@ -1,16 +1,40 @@
 {
-    "Name": "Hack Đợt Zombie",
-    "Description": "Cho phép bạn thay đổi logic xuất hiện của các đợt Zombie.",
-    "Search Hints": "hack wave chỉnh đợt zombie đợt quái wave editor tạm dừng wave",
-    "settings": {
-        "Cooldown": "Thời Gian Hồi",
-        "Custom Wave Cooldown": "Hồi Chiêu Đợt Tấn Công Tùy Chỉnh",
-        "Wave Cooldown": "Thời Gian Chờ Giữa Các Đợt",
-        "Freeze Wave Timer": "Đóng Băng Thời Gian Đợt Tấn Công",
-        "Spawn Rate": "Tốc Độ Xuất Hiện",
-        "Zombies count multiplier": "Hệ Số Nhân Số Lượng Zombie",
-        "Spawn Delay": "Thời Gian Trễ Xuất Hiện",
-        "Extra": "Mở Rộng",
-        "Total Clearance Mode": "Chế Độ Quét Sạch Hoàn Toàn"
+  "Name": "Hack Đợt Zombie",
+  "Description": "Cho phép bạn thay đổi logic xuất hiện của các đợt Zombie.",
+  "Search Hints": "hack wave chỉnh đợt zombie đợt quái wave editor tạm dừng wave",
+  "settings": {
+    "Cooldown": {
+      "name": "Thời Gian Hồi"
+    },
+    "Custom Wave Cooldown": {
+      "name": "Hồi Chiêu Đợt Tấn Công Tùy Chỉnh",
+      "tooltip": "Cap the time until the next wave to the configured cooldown"
+    },
+    "Wave Cooldown": {
+      "name": "Thời Gian Chờ Giữa Các Đợt",
+      "tooltip": "Maximum wait time in seconds before the next wave spawns"
+    },
+    "Freeze Wave Timer": {
+      "name": "Đóng Băng Thời Gian Đợt Tấn Công",
+      "tooltip": "Freeze the wave countdown timer so new waves do not advance"
+    },
+    "Spawn Rate": {
+      "name": "Tốc Độ Xuất Hiện"
+    },
+    "Zombies count multiplier": {
+      "name": "Hệ Số Nhân Số Lượng Zombie",
+      "tooltip": "Number of times each wave's zombie spawn is repeated"
+    },
+    "Spawn Delay": {
+      "name": "Thời Gian Trễ Xuất Hiện",
+      "tooltip": "Delay in seconds between repeated wave spawns"
+    },
+    "Extra": {
+      "name": "Mở Rộng"
+    },
+    "Total Clearance Mode": {
+      "name": "Chế Độ Quét Sạch Hoàn Toàn",
+      "tooltip": "Keep wave spawn health threshold at zero to trigger waves immediately"
     }
+  }
 }

@@ -3,7 +3,12 @@
   "Description": "Permite que no haya cráteres mientras esté encendido.",
   "Search Hints": "nocraters removecraters craterremoval deletecraters nocrater craterless clearcraters craterclear anti-crater craterfix nocratermod craterblocker nocraeters nocraetors nocratars nocreaters nocreators nocratres nocraterss cratereraser craterslayer cratereraser craterterminator groundfix repairground smoothground cratergone craterhide hidecraters craterdisappear cratercancel craterbypass craternull",
   "settings": {
-    "Extra": "Extra",
-    "Auto Turn Off": "Apagar automaticamente"
+    "Extra": {
+      "name": "Extra"
+    },
+    "Auto Turn Off": {
+      "name": "Apagar automaticamente",
+      "tooltip": "Automatically turns off the module after 0.3s"
+    }
   }
 }

@@ -3,8 +3,72 @@
   "Description": "Hipnotiza los zombis seleccionados cuando el modulo esté encendido.",
   "Search Hints": "hypnotizeallzombies hypnozombies zombieshypnotize hypnotisezombies charmzombies zombiecharm mindcontrolzombies zombiesmindcontrol allyzombies zombiealliance brainwashzombies turnzombies hypnotizezombie hypnozombie hipnotizezombies hipnozombies hypnatizezombies hypnotiseallzombies hypnotisedzombies hypnoallzombies zombiehypnotizer zombiehypnosis zombiespell zombieconvert convertzombies friendlyzombies zombiebrainwash zombiemind hypnotiseallzombie",
   "settings": {
-    "General": "General",
-    "Entities": "Entidades",
-    "Auto Turn Off": "Apagar automaticamente"
+    "General": {
+      "name": "General"
+    },
+    "Entities": {
+      "name": "Entidades",
+      "tooltip": "Zombies to hypnotize in global mode"
+    },
+    "Auto Turn Off": {
+      "name": "Apagar automaticamente",
+      "tooltip": "Automatically turns off the module after 0.3s in global mode"
+    },
+    "Trigger Mode": {
+      "name": "Trigger Mode",
+      "tooltip": "Choose whether zombies are hypnotized globally, inside zones, or both",
+      "options": {
+        "Global": "Global",
+        "Trigger Zone": "Trigger Zone",
+        "Both": "Both"
+      }
+    },
+    "Trigger Zones": {
+      "name": "Trigger Zones",
+      "tooltip": "Custom zones that hypnotize matching zombies when they enter",
+      "children": {
+        "Shape": {
+          "name": "Shape",
+          "tooltip": "Selects the 2D world-space shape used for this zone",
+          "options": {
+            "Box": "Box",
+            "Polygon": "Polygon",
+            "Line": "Line",
+            "PolyLine": "PolyLine"
+          }
+        },
+        "Box": {
+          "name": "Box",
+          "tooltip": "Defines the rectangular bounds of this zone in world space"
+        },
+        "Polygon": {
+          "name": "Polygon",
+          "tooltip": "Defines the polygon vertices of this zone in world space"
+        },
+        "Line": {
+          "name": "Line",
+          "tooltip": "Defines the line segment of this zone in world space"
+        },
+        "PolyLine": {
+          "name": "PolyLine",
+          "tooltip": "Defines the multi-segment polyline of this zone in world space"
+        },
+        "Line Thickness": {
+          "name": "Line Thickness",
+          "tooltip": "Hit radius around the line or polyline in world units"
+        },
+        "Entities": {
+          "name": "Entities",
+          "tooltip": "Selects which standard entities are affected by this zone"
+        },
+        "PU Entities": {
+          "name": "PU Entities",
+          "tooltip": "Selects which Parallel Universe entities are affected by this zone"
+        }
+      }
+    },
+    "Extra": {
+      "name": "Extra"
+    }
   }
 }

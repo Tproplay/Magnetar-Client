@@ -3,18 +3,363 @@
   "Description": "Utilidades para facilitar Los Dioses Evolucionados.",
   "Search Hints": "godsevolvedutil godsevolved helper utility cheats mod godsevolvedhackgodsevolvedmod trainer easetools assistant godsevolvedcheats godsevolvedtrainer utilitymod mods helpertools gameutils godsevolvedhelper godsevolvedutilities qualityoflife qol devutils godsevolvedassist",
   "settings": {
-    "General": "General",
-    "Shield value": "Valor de escudo",
-    "Revive CD": "CD de resucitación",
-    "Quality Weight": "Calidad",
-    "The weight values are synced to level": "Valor de utilidades sincronizadas con el nivel",
-    "Lock Weight Values": "Bloquear valor de utilidades",
-    "Default Quality Weight": "valor de utilidades por default",
-    "Silver Quality Weight": "valor de utilidades plateado",
-    "Gold Quality Weight": "valor de utilidades dorado",
-    "Diamond Quality Weight": "valor de utilidades diamante",
-    "Curse Quality Weight": "valor de utilidades malditos",
-    "Iridescent Quality Weight": "valor de utilidades irisados",
-    "Random Quality Weight": "valor de utilidades azar"
+    "Quality Weight": {
+      "name": "Calidad"
+    },
+    "Default Quality Weight": {
+      "name": "valor de utilidades por default",
+      "tooltip": "Spawn weight for Default quality buffs"
+    },
+    "Silver Quality Weight": {
+      "name": "valor de utilidades plateado",
+      "tooltip": "Spawn weight for Silver quality buffs"
+    },
+    "Gold Quality Weight": {
+      "name": "valor de utilidades dorado",
+      "tooltip": "Spawn weight for Gold quality buffs"
+    },
+    "Diamond Quality Weight": {
+      "name": "valor de utilidades diamante",
+      "tooltip": "Spawn weight for Diamond quality buffs"
+    },
+    "Prismatic Quality Weight": {
+      "name": "Prismatic Quality Weight",
+      "tooltip": "Spawn weight for Prismatic quality buffs"
+    },
+    "Curse Quality Weight": {
+      "name": "valor de utilidades malditos",
+      "tooltip": "Spawn weight for Curse quality buffs"
+    },
+    "Random Quality Weight": {
+      "name": "valor de utilidades azar",
+      "tooltip": "Spawn weight for Random quality buffs"
+    },
+    "Multipliers": {
+      "name": "Multipliers"
+    },
+    "Base Damage Multiplier": {
+      "name": "Base Damage Multiplier",
+      "tooltip": "Base damage multiplier for Gods Evolved"
+    },
+    "Damage Multiplier 1": {
+      "name": "Damage Multiplier 1",
+      "tooltip": "Damage multiplier for stage 1"
+    },
+    "Damage Multiplier 2": {
+      "name": "Damage Multiplier 2",
+      "tooltip": "Damage multiplier for stage 2"
+    },
+    "Damage Multiplier 3": {
+      "name": "Damage Multiplier 3",
+      "tooltip": "Damage multiplier for stage 3"
+    },
+    "Base Health Multiplier": {
+      "name": "Base Health Multiplier",
+      "tooltip": "Base zombie health multiplier for Gods Evolved"
+    },
+    "Health Multiplier 1": {
+      "name": "Health Multiplier 1",
+      "tooltip": "Zombie health multiplier for stage 1"
+    },
+    "Health Multiplier 2": {
+      "name": "Health Multiplier 2",
+      "tooltip": "Zombie health multiplier for stage 2"
+    },
+    "Health Multiplier 3": {
+      "name": "Health Multiplier 3",
+      "tooltip": "Zombie health multiplier for stage 3"
+    },
+    "Base Speed Multiplier": {
+      "name": "Base Speed Multiplier",
+      "tooltip": "Base zombie speed multiplier for Gods Evolved"
+    },
+    "Speed Multiplier 1": {
+      "name": "Speed Multiplier 1",
+      "tooltip": "Zombie speed multiplier for stage 1"
+    },
+    "Speed Multiplier 2": {
+      "name": "Speed Multiplier 2",
+      "tooltip": "Zombie speed multiplier for stage 2"
+    },
+    "Speed Multiplier 3": {
+      "name": "Speed Multiplier 3",
+      "tooltip": "Zombie speed multiplier for stage 3"
+    },
+    "Combat & Stats": {
+      "name": "Combat & Stats"
+    },
+    "Uncrushable": {
+      "name": "Uncrushable",
+      "tooltip": "Makes the player immune to crushing damage"
+    },
+    "Shield Health": {
+      "name": "Shield Health",
+      "tooltip": "Current shield health value"
+    },
+    "Revive CD": {
+      "name": "CD de resucitación",
+      "tooltip": "Cooldown in seconds before reviving"
+    },
+    "Max Plant Count": {
+      "name": "Max Plant Count",
+      "tooltip": "Maximum number of plants allowed on the board"
+    },
+    "Debuff Point": {
+      "name": "Debuff Point",
+      "tooltip": "Current debuff point total"
+    },
+    "Refresh Count": {
+      "name": "Refresh Count",
+      "tooltip": "Remaining buff refresh count"
+    },
+    "Lucky & Pity": {
+      "name": "Lucky & Pity"
+    },
+    "Lucky": {
+      "name": "Lucky",
+      "tooltip": "Current luck value affecting buff quality rolls"
+    },
+    "Lucky Multiplier": {
+      "name": "Lucky Multiplier",
+      "tooltip": "Multiplier applied to luck gains"
+    },
+    "Max Luck Points": {
+      "name": "Max Luck Points",
+      "tooltip": "Maximum possible luck points"
+    },
+    "Min Luck Points": {
+      "name": "Min Luck Points",
+      "tooltip": "Minimum possible luck points"
+    },
+    "Show Luck Point": {
+      "name": "Show Luck Point",
+      "tooltip": "Displays the current luck points on screen"
+    },
+    "Pity Threshold": {
+      "name": "Pity Threshold",
+      "tooltip": "Number of rolls before pity triggers"
+    },
+    "Pity Enabled": {
+      "name": "Pity Enabled",
+      "tooltip": "Enables the pity system for buff quality rolls"
+    },
+    "Super Qualitative": {
+      "name": "Super Qualitative",
+      "tooltip": "Enables Super Qualitative buff rolls"
+    },
+    "Level & Modes": {
+      "name": "Level & Modes"
+    },
+    "Random Zombie Type": {
+      "name": "Random Zombie Type",
+      "tooltip": "Selects the random zombie spawn mode",
+      "options": {
+        "Default": "Default",
+        "Machine": "Machine",
+        "Animal": "Animal",
+        "Pea": "Pea",
+        "Snow": "Snow",
+        "Air": "Air"
+      }
+    },
+    "Scene 1": {
+      "name": "Scene 1",
+      "tooltip": "Selects the map scene for stage 1",
+      "options": {
+        "Day": "Day",
+        "Night": "Night",
+        "Pool": "Pool",
+        "NightPool": "NightPool",
+        "Roof": "Roof",
+        "NightRoof": "NightRoof",
+        "Day_6": "Day_6",
+        "Night_6": "Night_6",
+        "SuperDay": "SuperDay",
+        "SuperPool": "SuperPool",
+        "Travel_roof": "Travel_roof",
+        "Test_green": "Test_green",
+        "Travel_roof_dusk": "Travel_roof_dusk",
+        "Travel_roof_night": "Travel_roof_night",
+        "MidDay": "MidDay",
+        "BilliardBallDay": "BilliardBallDay",
+        "BilliardBallMidDay": "BilliardBallMidDay",
+        "PVPScaryPot": "PVPScaryPot",
+        "Snow": "Snow",
+        "Chess": "Chess",
+        "Snow_6": "Snow_6",
+        "ReversalPool": "ReversalPool",
+        "BigPool": "BigPool",
+        "Roof_Pool": "Roof_Pool",
+        "River": "River",
+        "IZDay": "IZDay",
+        "SnowPool": "SnowPool",
+        "LongMap": "LongMap",
+        "TreasureBeach": "TreasureBeach",
+        "MidMap": "MidMap",
+        "LavaBeach": "LavaBeach",
+        "NormalBeach": "NormalBeach",
+        "SnowPool_night": "SnowPool_night",
+        "RoofPool_dusk": "RoofPool_dusk",
+        "RoofPool_night": "RoofPool_night",
+        "Day_bubble": "Day_bubble",
+        "AutoChess": "AutoChess",
+        "LavaPool": "LavaPool",
+        "PVPRandom": "PVPRandom",
+        "LongMap_rhy": "LongMap_rhy",
+        "NightSnow": "NightSnow",
+        "ShootingDay": "ShootingDay",
+        "NightWinter": "NightWinter",
+        "Desert": "Desert",
+        "ClassicTowerLawn": "ClassicTowerLawn",
+        "ClassicTowerLawn2": "ClassicTowerLawn2",
+        "Swamp": "Swamp"
+      }
+    },
+    "Scene 2": {
+      "name": "Scene 2",
+      "tooltip": "Selects the map scene for stage 2",
+      "options": {
+        "Day": "Day",
+        "Night": "Night",
+        "Pool": "Pool",
+        "NightPool": "NightPool",
+        "Roof": "Roof",
+        "NightRoof": "NightRoof",
+        "Day_6": "Day_6",
+        "Night_6": "Night_6",
+        "SuperDay": "SuperDay",
+        "SuperPool": "SuperPool",
+        "Travel_roof": "Travel_roof",
+        "Test_green": "Test_green",
+        "Travel_roof_dusk": "Travel_roof_dusk",
+        "Travel_roof_night": "Travel_roof_night",
+        "MidDay": "MidDay",
+        "BilliardBallDay": "BilliardBallDay",
+        "BilliardBallMidDay": "BilliardBallMidDay",
+        "PVPScaryPot": "PVPScaryPot",
+        "Snow": "Snow",
+        "Chess": "Chess",
+        "Snow_6": "Snow_6",
+        "ReversalPool": "ReversalPool",
+        "BigPool": "BigPool",
+        "Roof_Pool": "Roof_Pool",
+        "River": "River",
+        "IZDay": "IZDay",
+        "SnowPool": "SnowPool",
+        "LongMap": "LongMap",
+        "TreasureBeach": "TreasureBeach",
+        "MidMap": "MidMap",
+        "LavaBeach": "LavaBeach",
+        "NormalBeach": "NormalBeach",
+        "SnowPool_night": "SnowPool_night",
+        "RoofPool_dusk": "RoofPool_dusk",
+        "RoofPool_night": "RoofPool_night",
+        "Day_bubble": "Day_bubble",
+        "AutoChess": "AutoChess",
+        "LavaPool": "LavaPool",
+        "PVPRandom": "PVPRandom",
+        "LongMap_rhy": "LongMap_rhy",
+        "NightSnow": "NightSnow",
+        "ShootingDay": "ShootingDay",
+        "NightWinter": "NightWinter",
+        "Desert": "Desert",
+        "ClassicTowerLawn": "ClassicTowerLawn",
+        "ClassicTowerLawn2": "ClassicTowerLawn2",
+        "Swamp": "Swamp"
+      }
+    },
+    "Scene 3": {
+      "name": "Scene 3",
+      "tooltip": "Selects the map scene for stage 3",
+      "options": {
+        "Day": "Day",
+        "Night": "Night",
+        "Pool": "Pool",
+        "NightPool": "NightPool",
+        "Roof": "Roof",
+        "NightRoof": "NightRoof",
+        "Day_6": "Day_6",
+        "Night_6": "Night_6",
+        "SuperDay": "SuperDay",
+        "SuperPool": "SuperPool",
+        "Travel_roof": "Travel_roof",
+        "Test_green": "Test_green",
+        "Travel_roof_dusk": "Travel_roof_dusk",
+        "Travel_roof_night": "Travel_roof_night",
+        "MidDay": "MidDay",
+        "BilliardBallDay": "BilliardBallDay",
+        "BilliardBallMidDay": "BilliardBallMidDay",
+        "PVPScaryPot": "PVPScaryPot",
+        "Snow": "Snow",
+        "Chess": "Chess",
+        "Snow_6": "Snow_6",
+        "ReversalPool": "ReversalPool",
+        "BigPool": "BigPool",
+        "Roof_Pool": "Roof_Pool",
+        "River": "River",
+        "IZDay": "IZDay",
+        "SnowPool": "SnowPool",
+        "LongMap": "LongMap",
+        "TreasureBeach": "TreasureBeach",
+        "MidMap": "MidMap",
+        "LavaBeach": "LavaBeach",
+        "NormalBeach": "NormalBeach",
+        "SnowPool_night": "SnowPool_night",
+        "RoofPool_dusk": "RoofPool_dusk",
+        "RoofPool_night": "RoofPool_night",
+        "Day_bubble": "Day_bubble",
+        "AutoChess": "AutoChess",
+        "LavaPool": "LavaPool",
+        "PVPRandom": "PVPRandom",
+        "LongMap_rhy": "LongMap_rhy",
+        "NightSnow": "NightSnow",
+        "ShootingDay": "ShootingDay",
+        "NightWinter": "NightWinter",
+        "Desert": "Desert",
+        "ClassicTowerLawn": "ClassicTowerLawn",
+        "ClassicTowerLawn2": "ClassicTowerLawn2",
+        "Swamp": "Swamp"
+      }
+    },
+    "Max Stage": {
+      "name": "Max Stage",
+      "tooltip": "Maximum number of stages in the run"
+    },
+    "Current Stage": {
+      "name": "Current Stage",
+      "tooltip": "Current stage number"
+    },
+    "Difficulty": {
+      "name": "Difficulty",
+      "tooltip": "Current difficulty level"
+    },
+    "Endless Mode": {
+      "name": "Endless Mode",
+      "tooltip": "Enables endless mode"
+    },
+    "Continuous Move": {
+      "name": "Continuous Move",
+      "tooltip": "Enables continuous movement"
+    },
+    "Can Tab": {
+      "name": "Can Tab",
+      "tooltip": "Allows switching tabs during gameplay"
+    },
+    "Cheat Hard": {
+      "name": "Cheat Hard",
+      "tooltip": "Enables hard cheat mode"
+    },
+    "Hell Mode": {
+      "name": "Hell Mode",
+      "tooltip": "Enables Hell Mode difficulty"
+    },
+    "Super Upgrade": {
+      "name": "Super Upgrade",
+      "tooltip": "Enables Super Upgrade mode"
+    },
+    "God Coin Rewards": {
+      "name": "God Coin Rewards",
+      "tooltip": "Total God Coin rewards awarded"
+    }
   }
 }

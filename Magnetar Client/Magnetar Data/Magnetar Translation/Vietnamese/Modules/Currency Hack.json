@@ -1,10 +1,18 @@
 {
-    "Name": "Hack Tiền Tệ",
-    "Description": "Cho phép tùy chỉnh số lượng các loại tiền tệ trong game.",
-    "Search Hints": "hack tiền hack xu xu thần tiến hóa tiền chế độ thu hoạch hack tiền tệ",
-    "settings": {
-        "General": "Cài Đặt Chung",
-        "The Gods Coins": "Tiền Thần Tiến Hóa",
-        "Harvest Mode Money": "Tiền Chế Độ Thu Hoạch"
+  "Name": "Hack Tiền Tệ",
+  "Description": "Cho phép tùy chỉnh số lượng các loại tiền tệ trong game.",
+  "Search Hints": "hack tiền hack xu xu thần tiến hóa tiền chế độ thu hoạch hack tiền tệ",
+  "settings": {
+    "General": {
+      "name": "Cài Đặt Chung"
+    },
+    "The Gods Coins": {
+      "name": "Tiền Thần Tiến Hóa",
+      "tooltip": "Sets your current Gods Coins amount in The Gods Almanac"
+    },
+    "Harvest Mode Money": {
+      "name": "Tiền Chế Độ Thu Hoạch",
+      "tooltip": "Sets your current money amount in Harvest mode"
     }
+  }
 }

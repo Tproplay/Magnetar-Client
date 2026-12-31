@@ -1,6 +1,27 @@
 {
-    "Name": "Làm Tối Cảnh Nền",
-    "Description": "Làm tối mờ cảnh nền phía sau khi cửa sổ menu tính năng này đang mở.",
-    "Search Hints": "làm tối nền làm mờ nền nền trong suốt làm tối background giảm độ sáng nền nền tối phông nền tối mờ phông nền",
-    "settings": {}
+  "Name": "Làm Tối Cảnh Nền",
+  "Description": "Làm tối mờ cảnh nền phía sau khi cửa sổ menu tính năng này đang mở.",
+  "Search Hints": "làm tối nền làm mờ nền nền trong suốt làm tối background giảm độ sáng nền nền tối phông nền tối mờ phông nền",
+  "settings": {
+    "General": {
+      "name": "General"
+    },
+    "Mode": {
+      "name": "Mode",
+      "tooltip": "Choose whether the background is dimmed, blurred, or both",
+      "options": {
+        "Dim": "Dim",
+        "Blur": "Blur",
+        "Both": "Both"
+      }
+    },
+    "Blur FPS": {
+      "name": "Blur FPS",
+      "tooltip": "Refresh rate of the live background blur in FPS (0 = capture once on menu open)"
+    },
+    "Dim Opacity": {
+      "name": "Dim Opacity",
+      "tooltip": "Opacity of the dark dim overlay when Mode is set to Both"
+    }
+  }
 }

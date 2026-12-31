@@ -1,18 +1,40 @@
 {
-    "Name": "Tự động đặt cây",
-    "Description": "Cho phép bạn đặt phiên bản bóng ma của cây trồng cái mà sẽ được thay thế bằng cây trồng thực tế theo thời gian. Sử dụng Chuột Phải để xóa Cây Bóng Ma",
-    "Search Hints": "tựđộngtrồng câybóngma trồngcâybóngma tựđộngtrồng câybóngma sinhbóngma tựđộngtrồngcâybóngma xâybóngma bộđặtbóngma vịtríbóngma câybóngma bộtựđộngtrồng modcâybóngma trồngcâybóngma tựđộngđiền hạtgiốngbóngma pháttriểnbóngma xâybóngma câybóngma modtựđộngtrồng tựđộngbóngma bóngma hạtgiốngbóngma bộđếmthờigianbóngma sinhbóngma bộđặtbóngma đặtbóngma côngcụtrồngcâybóngma",
-    "settings": {
-        "General": "Cài Đặt Chung",
-        "Render Ghost Plant": "Hiển Thị Đồ Họa Cây Bóng Ma",
-        "Ghost Opacity": "Độ Mờ Của Bóng Ma",
-        "Multi Plant": "Trồng Nhiều Cây",
-        "Use Extra Plant": "Sử Dụng Cây Thêm",
-        "Planting Order": "Thứ Tự Trồng Cây"
+  "Name": "Tự động đặt cây",
+  "Description": "Cho phép bạn đặt phiên bản bóng ma của cây trồng cái mà sẽ được thay thế bằng cây trồng thực tế theo thời gian. Sử dụng Chuột Phải để xóa Cây Bóng Ma",
+  "Search Hints": "tựđộngtrồng câybóngma trồngcâybóngma tựđộngtrồng câybóngma sinhbóngma tựđộngtrồngcâybóngma xâybóngma bộđặtbóngma vịtríbóngma câybóngma bộtựđộngtrồng modcâybóngma trồngcâybóngma tựđộngđiền hạtgiốngbóngma pháttriểnbóngma xâybóngma câybóngma modtựđộngtrồng tựđộngbóngma bóngma hạtgiốngbóngma bộđếmthờigianbóngma sinhbóngma bộđặtbóngma đặtbóngma côngcụtrồngcâybóngma",
+  "settings": {
+    "General": {
+      "name": "Cài Đặt Chung"
     },
-    "Translations": {
-        "First": "Đầu Tiên",
-        "Last": "Cuối Cùng",
-        "Random": "Ngẫu Nhiên"
+    "Render Ghost Plant": {
+      "name": "Hiển Thị Đồ Họa Cây Bóng Ma",
+      "tooltip": "Shows a transparent preview of queued ghost plants on the lawn"
+    },
+    "Ghost Opacity": {
+      "name": "Độ Mờ Của Bóng Ma",
+      "tooltip": "Controls the transparency of rendered ghost plant previews"
+    },
+    "Multi Plant": {
+      "name": "Trồng Nhiều Cây",
+      "tooltip": "Keeps the seed card selected after placing a ghost plant"
+    },
+    "Use Extra Plant": {
+      "name": "Sử Dụng Cây Thêm",
+      "tooltip": "Allows duplicate/extra seed cards to be used when auto-planting ghosts"
+    },
+    "Planting Order": {
+      "name": "Thứ Tự Trồng Cây",
+      "tooltip": "Determines the order in which queued ghost plants are placed",
+      "options": {
+        "First": "First",
+        "Last": "Last",
+        "Random": "Random"
+      }
     }
+  },
+  "Translations": {
+    "First": "Đầu Tiên",
+    "Last": "Cuối Cùng",
+    "Random": "Ngẫu Nhiên"
+  }
 }

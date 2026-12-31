@@ -1,19 +1,44 @@
 {
-    "Name": "Triệu Hồi Thiên Thạch",
-    "Description": "Thả thiên thạch rơi xuống sân cỏ.",
-    "Search Hints": "triệu hồi thiên thạch mưa thiên thạch sao băng rơi thiên thạch tàn phá",
-    "settings": {
-        "General": "Cài Đặt Chung",
-        "Preferences": "Tùy Chọn",
-        "Meteor Type": "Loại Thiên Thạch",
-        "Keybind": "Phím Tắt",
-        "Count of Meteors": "Số Lượng Thiên Thạch",
-        "Delay between each meteor": "Độ Trễ Giữa Mỗi Lần Rơi"
+  "Name": "Triệu Hồi Thiên Thạch",
+  "Description": "Thả thiên thạch rơi xuống sân cỏ.",
+  "Search Hints": "triệu hồi thiên thạch mưa thiên thạch sao băng rơi thiên thạch tàn phá",
+  "settings": {
+    "General": {
+      "name": "Cài Đặt Chung"
     },
-    "Translations": {
-        "Passive Meteorite": "Thiên Thạch Bị Động",
-        "Active Meteorite": "Thiên Thạch Chủ Động",
-        "Ultimate Meteorite": "Thiên Thạch Tối Thượng",
-        "Ultimate Meteorite (skin)": "Thiên Thạch Tối Thượng (Trang Phục)"
+    "Preferences": {
+      "name": "Tùy Chọn",
+      "tooltip": "Configure meteor types, keybinds, counts, and spawn delays",
+      "children": {
+        "Meteor Type": {
+          "name": "Meteor Type",
+          "tooltip": "Select which type of meteorite to spawn",
+          "options": {
+            "Passive Meteorite": "Passive Meteorite",
+            "Active Meteorite": "Active Meteorite",
+            "Ultimate Meteorite": "Ultimate Meteorite",
+            "Ultimate Meteorite (skin)": "Ultimate Meteorite (skin)"
+          }
+        },
+        "Keybind": {
+          "name": "Keybind",
+          "tooltip": "Key combination to spawn the configured meteors"
+        },
+        "Count of Meteors": {
+          "name": "Count of Meteors",
+          "tooltip": "Number of meteors to spawn per key press"
+        },
+        "Delay between each meteor": {
+          "name": "Delay between each meteor",
+          "tooltip": "Delay in seconds between consecutive meteor spawns"
+        }
+      }
     }
+  },
+  "Translations": {
+    "Passive Meteorite": "Thiên Thạch Bị Động",
+    "Active Meteorite": "Thiên Thạch Chủ Động",
+    "Ultimate Meteorite": "Thiên Thạch Tối Thượng",
+    "Ultimate Meteorite (skin)": "Thiên Thạch Tối Thượng (Trang Phục)"
+  }
 }

@@ -1,0 +1,96 @@
+{
+  "Name": "Kill All Bullets",
+  "Description": "Kills the selected bullet(s) globally or inside custom Kill Zones while the module is active.",
+  "Search Hints": "killallbullets killbullets bulletkiller removebullets deletebullets bulletremoval bulletslayer destroybullets exterminatebullets bulletexterminator bulletclear clearbullets wipebullets bulletwipe bulletdeath deathbullets killprojectiles destroyprojectiles clearprojectiles removeprojectiles killzone zombiebullet",
+  "settings": {
+    "General": {
+      "name": "General"
+    },
+    "Kill Mode": {
+      "name": "Kill Mode",
+      "tooltip": "Selects whether bullets are killed globally, in Kill Zones, or both",
+      "options": {
+        "Global": "Global",
+        "Kill Zones": "Kill Zones",
+        "Both": "Both"
+      }
+    },
+    "Team Filter": {
+      "name": "Team Filter",
+      "tooltip": "Filters which team's bullets are killed in Global mode",
+      "options": {
+        "All": "All",
+        "Plant": "Plant",
+        "Zombie": "Zombie"
+      }
+    },
+    "Entities": {
+      "name": "Entities",
+      "tooltip": "Selects which standard bullet types are killed in Global mode"
+    },
+    "PU Entities": {
+      "name": "PU Entities",
+      "tooltip": "Selects which Parallel Universe bullet types are killed in Global mode"
+    },
+    "Kill Zones": {
+      "name": "Kill Zones",
+      "tooltip": "Configures custom world-space zones that destroy matching bullets",
+      "children": {
+        "Shape": {
+          "name": "Shape",
+          "tooltip": "Selects the 2D world-space shape used for this zone",
+          "options": {
+            "Box": "Box",
+            "Polygon": "Polygon",
+            "Line": "Line",
+            "PolyLine": "PolyLine"
+          }
+        },
+        "Box": {
+          "name": "Box",
+          "tooltip": "Defines the rectangular bounds of this zone in world space"
+        },
+        "Polygon": {
+          "name": "Polygon",
+          "tooltip": "Defines the polygon vertices of this zone in world space"
+        },
+        "Line": {
+          "name": "Line",
+          "tooltip": "Defines the line segment of this zone in world space"
+        },
+        "PolyLine": {
+          "name": "PolyLine",
+          "tooltip": "Defines the multi-segment polyline of this zone in world space"
+        },
+        "Line Thickness": {
+          "name": "Line Thickness",
+          "tooltip": "Hit radius around the line or polyline in world units"
+        },
+        "Entities": {
+          "name": "Entities",
+          "tooltip": "Selects which standard entities are affected by this zone"
+        },
+        "PU Entities": {
+          "name": "PU Entities",
+          "tooltip": "Selects which Parallel Universe entities are affected by this zone"
+        },
+        "Team Filter": {
+          "name": "Team Filter",
+          "tooltip": "Filters which team's bullets are killed inside this zone",
+          "options": {
+            "All": "All",
+            "Plant": "Plant",
+            "Zombie": "Zombie"
+          }
+        }
+      }
+    },
+    "Extra": {
+      "name": "Extra"
+    },
+    "Auto Turn Off": {
+      "name": "Auto Turn Off",
+      "tooltip": "Automatically turns off the module after 0.3s in Global mode"
+    }
+  }
+}

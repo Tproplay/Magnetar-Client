@@ -1,0 +1,90 @@
+{
+  "Name": "Cooldown Display",
+  "Description": "Displays the remaining cooldown on tools and cards.",
+  "Search Hints": "cddisplay cooldown displaycooldown cooldowntimer cooldownoverlay timerdisplay cooldownhud cooldowntracker cardcooldown toolcooldown cooldowndisplayer abilitycooldown cooldowncounter cooldownmonitor cooldownshow cooldownstatus cooldownview skillcooldown cooldownindicator",
+  "settings": {
+    "General": {
+      "name": "General"
+    },
+    "Show on Cards": {
+      "name": "Show on Cards",
+      "tooltip": "Displays remaining cooldown timers on seed cards"
+    },
+    "Show on Hammer": {
+      "name": "Show on Hammer",
+      "tooltip": "Displays remaining cooldown timer on the hammer tool"
+    },
+    "Show on Glove": {
+      "name": "Show on Glove",
+      "tooltip": "Displays remaining cooldown timer on the glove tool"
+    },
+    "Show on Wheel Barrow": {
+      "name": "Show on Wheel Barrow",
+      "tooltip": "Displays remaining cooldown timer on the wheelbarrow tool"
+    },
+    "Show on I-Zombie Cards": {
+      "name": "Show on I-Zombie Cards",
+      "tooltip": "Displays remaining cooldown timers on I-Zombie cards"
+    },
+    "Format": {
+      "name": "Format"
+    },
+    "Display Format": {
+      "name": "Display Format",
+      "tooltip": "Sets the text template used to format cooldown timers"
+    },
+    "Speed-Adjusted Time": {
+      "name": "Speed-Adjusted Time",
+      "tooltip": "Adjusts displayed cooldown time based on active recharge speed buffs"
+    },
+    "Decimal Places": {
+      "name": "Decimal Places",
+      "tooltip": "Sets the number of decimal places shown in cooldown timers"
+    },
+    "Appearance": {
+      "name": "Appearance"
+    },
+    "Card Style": {
+      "name": "Card Style",
+      "tooltip": "Customizes the text color, font size, and outline of card cooldowns",
+      "children": {
+        "Text Color": {
+          "name": "Text Color"
+        },
+        "Font Size": {
+          "name": "Font Size"
+        },
+        "Text Outline": {
+          "name": "Text Outline"
+        },
+        "Outline Color": {
+          "name": "Outline Color"
+        },
+        "Outline Width": {
+          "name": "Outline Width"
+        }
+      }
+    },
+    "Tool Style": {
+      "name": "Tool Style",
+      "tooltip": "Customizes the text color, font size, and outline of tool cooldowns",
+      "children": {
+        "Text Color": {
+          "name": "Text Color"
+        },
+        "Font Size": {
+          "name": "Font Size"
+        },
+        "Text Outline": {
+          "name": "Text Outline"
+        },
+        "Outline Color": {
+          "name": "Outline Color"
+        },
+        "Outline Width": {
+          "name": "Outline Width"
+        }
+      }
+    }
+  }
+}

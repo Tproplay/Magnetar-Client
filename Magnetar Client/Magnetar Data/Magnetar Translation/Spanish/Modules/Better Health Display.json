@@ -3,16 +3,53 @@
   "Description": "Resume las largas exposiciones de vida a una versión más corta.",
   "Search Hints": "healthdisplay healthtext healthshow hpdisplay hptext betterhealth clearhealth shorthealth healthform shorthp clearhp healthconverter texthp hpconverter shorttext healthui hpui hpvisual healthvisual betterhp displayhealth healthshortener hp-display health-display texthp health-txt hptxt healthtxt",
   "settings": {
-    "General": "General",
-    "Combine HP and Shield": "Combinar HP y escudo",
-    "Plants": "Plantas",
-    "Whitelist Plants": "Plantas en lista blanca",
-    "Show Max Health": "mostrar vida max.",
-    "Zombies": "Zombis",
-    "Whitelist Zombies": "Zombis en lista blanca",
-    "Extra": "Extra",
-    "Auto Enable Plant Hp": "encender automaticamente HP de planta",
-    "Auto Enable Zombie Hp": "encender automaticamente HP de zombi",
-    "Show Star icon on Controlled Plant": "Mostrar Estrella en planta controlada"
+    "General": {
+      "name": "General"
+    },
+    "Combine HP and Shield": {
+      "name": "Combinar HP y escudo",
+      "tooltip": "Combines base health, armor, and shield into a single number instead of showing them separately"
+    },
+    "Plants": {
+      "name": "Plantas"
+    },
+    "Whitelist Plants": {
+      "name": "Plantas en lista blanca",
+      "tooltip": "Selects which plants display health text"
+    },
+    "Whitelist PU Plants": {
+      "name": "Whitelist PU Plants",
+      "tooltip": "Selects which Parallel Universe plants display health text"
+    },
+    "Show Max Health": {
+      "name": "mostrar vida max.",
+      "tooltip": "Displays maximum health alongside current health"
+    },
+    "Zombies": {
+      "name": "Zombis"
+    },
+    "Whitelist Zombies": {
+      "name": "Zombis en lista blanca",
+      "tooltip": "Selects which zombies display health text"
+    },
+    "Whitelist PU Zombies": {
+      "name": "Whitelist PU Zombies",
+      "tooltip": "Selects which Parallel Universe zombies display health text"
+    },
+    "Extra": {
+      "name": "Extra"
+    },
+    "Auto Enable Plant Hp": {
+      "name": "encender automaticamente HP de planta",
+      "tooltip": "Automatically enables plant health display when entering a board"
+    },
+    "Auto Enable Zombie Hp": {
+      "name": "encender automaticamente HP de zombi",
+      "tooltip": "Automatically enables zombie health display when entering a board"
+    },
+    "Show Star icon on Controlled Plant": {
+      "name": "Mostrar Estrella en planta controlada",
+      "tooltip": "Displays a yellow star icon above the currently controlled plant"
+    }
   }
 }

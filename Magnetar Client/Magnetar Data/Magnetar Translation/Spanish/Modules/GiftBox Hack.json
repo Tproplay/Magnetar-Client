@@ -3,10 +3,23 @@
   "Description": "modifica lo que viene en las cajas de regalo.",
   "Search Hints": "giftboxhack giftboxmod giftboxeditor giftboxcustomizer plantgiftbox giftboxgift giftboxsettings giftboxinject giftboxoverride giftboxswap giftboxmanager giftboxpool giftboxrandomizer giftboxchange giftboxfix giftboxcheat giftboxselect giftboxspawn giftboxedit giftboxmodify",
   "settings": {
-    "Giftbox": "Caja de regalo",
-    "Modify Normal Giftbox": "Modificar caja de regalo común",
-    "Allowed Plants": "Plantas permitidas",
-    "Snow Giftbox": "caja de regalo de nieve",
-    "Modify Snow Giftbox": "Modificar caja de regalo de nieve"
+    "Giftbox": {
+      "name": "Caja de regalo"
+    },
+    "Modify Normal Giftbox": {
+      "name": "Modificar caja de regalo común",
+      "tooltip": "Replace the random plant spawned by normal GiftBoxes with your selected pool"
+    },
+    "Allowed Plants": {
+      "name": "Plantas permitidas",
+      "tooltip": "Select which plants can spawn from normal GiftBoxes"
+    },
+    "Snow Giftbox": {
+      "name": "caja de regalo de nieve"
+    },
+    "Modify Snow Giftbox": {
+      "name": "Modificar caja de regalo de nieve",
+      "tooltip": "Replace the random plant spawned by Snow GiftBoxes with your selected pool"
+    }
   }
 }

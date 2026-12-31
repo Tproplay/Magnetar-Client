@@ -1,13 +1,29 @@
 {
-    "Name": "Chọn Lại Cây Trồng",
-    "Description": "Cho phép bạn chọn lại danh sách cây trồng ngay giữa trận đấu.",
-    "Search Hints": "chọn lại cây chọn lại thẻ cây đổi cây đổi cây giữa trận hoán đổi cây đặt lại túi hạt giống chọn lại hạt giống menu chọn cây giữa trận đổi danh sách cây reset cây trồng",
-    "settings": {
-        "General": "Cài Đặt Chung",
-        "Force Show Repick button": "Bắt Buộc Hiện Nút Chọn Lại",
-        "Card Groups": "Nhóm Thẻ Bài",
-        "Allow all plant cards": "Cho Phép Tất Cả Thẻ Cây Trồng",
-        "Debug Mode": "Chế Độ Gỡ Lỗi",
-        "Allow Odyssey plant cards": "Cho Phép Chọn Thẻ Cây Odyssey"
+  "Name": "Chọn Lại Cây Trồng",
+  "Description": "Cho phép bạn chọn lại danh sách cây trồng ngay giữa trận đấu.",
+  "Search Hints": "chọn lại cây chọn lại thẻ cây đổi cây đổi cây giữa trận hoán đổi cây đặt lại túi hạt giống chọn lại hạt giống menu chọn cây giữa trận đổi danh sách cây reset cây trồng",
+  "settings": {
+    "General": {
+      "name": "Cài Đặt Chung"
+    },
+    "Force Show Repick button": {
+      "name": "Bắt Buộc Hiện Nút Chọn Lại",
+      "tooltip": "Forces the mid-game repick plants button to stay visible"
+    },
+    "Card Groups": {
+      "name": "Nhóm Thẻ Bài"
+    },
+    "Allow all plant cards": {
+      "name": "Cho Phép Tất Cả Thẻ Cây Trồng",
+      "tooltip": "Adds an All Cards tab to the seed selection menu"
+    },
+    "Allow Odyssey plant cards": {
+      "name": "Cho Phép Chọn Thẻ Cây Odyssey",
+      "tooltip": "Adds an Odyssey Cards tab and unlocks Odyssey plants"
+    },
+    "Debug Mode": {
+      "name": "Chế Độ Gỡ Lỗi",
+      "tooltip": "Logs repick button and state debug messages to the console"
     }
+  }
 }

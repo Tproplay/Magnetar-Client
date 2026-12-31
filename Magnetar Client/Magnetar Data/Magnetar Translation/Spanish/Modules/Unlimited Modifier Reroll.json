@@ -3,8 +3,19 @@
   "Description": "Permite Reroll (repeticiones) limitadas",
   "Search Hints": "unlimitedmodifierreroll modifierreroll infinite reroll buffs rerollbuffs buffreroll rerollmods modreroll modreroller unlimitedreroll infinitereoll rerollunlimited randombuff rerollability rerolloptions buffmod rerollcheat betterbuffs buffrandomizer freeroll endlessreroll modchange rerollpower rerollstats rerollfix modifierchange rerollanybuff infinitestats modrerollcheat",
   "settings": {
-    "General": "General",
-    "Reroll Count": "Conteo de Reroll",
-    "Preserve Original Count": "Preservar el conteo original"
+    "General": {
+      "name": "General"
+    },
+    "Reroll Count": {
+      "name": "Conteo de Reroll",
+      "tooltip": "Number of modifier rerolls to maintain"
+    },
+    "Preserve Original Count": {
+      "name": "Preservar el conteo original",
+      "tooltip": "If true, restores the original reroll count when disabling"
+    },
+    "Debug Mode": {
+      "name": "Debug Mode"
+    }
   }
 }

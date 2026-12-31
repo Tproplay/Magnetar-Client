@@ -3,10 +3,88 @@
   "Description": "Hace que las plantas disparen múltiples rondas de balas.",
   "Search Hints": "homingbullets homingrounds trackingbullets targetingsystem trackingrounds smartbullets seekerbullets seekershells seekerprojectiles bullettracking homingmod homingplugin homingattack hommingbullets hommingrounds hominbullets homingbulits homingbullits targetbullets targettingbullets autobullets guidedbullets guidedrounds missilebullets curvebullets magneticbullets stickybullets lockonbullets lockonrounds precisionbullets",
   "settings": {
-    "General": "General",
-    "Bullet multiplier": "Multiplicador de balas",
-    "Projectiles": "Proyectiles",
-    "Bullet Spawn": "Invocar bala",
-    "Vertical Spread (unit)": "Expandir verticalmente (unidad)"
+    "General": {
+      "name": "General"
+    },
+    "Bullet multiplier": {
+      "name": "Multiplicador de balas",
+      "tooltip": "Number of projectiles fired per shot"
+    },
+    "Projectiles": {
+      "name": "Proyectiles",
+      "tooltip": "Select which bullet types fire in a volley"
+    },
+    "PU Projectiles": {
+      "name": "PU Projectiles",
+      "tooltip": "Select which Parallel Universe bullet types fire in a volley"
+    },
+    "Bullet Spawn": {
+      "name": "Invocar bala"
+    },
+    "Vertical Spread (unit)": {
+      "name": "Expandir verticalmente (unidad)",
+      "tooltip": "Vertical spacing in world units between projectiles in a volley"
+    },
+    "Trigger Mode": {
+      "name": "Trigger Mode",
+      "tooltip": "Choose whether volley firing applies globally, only inside trigger zones, or both",
+      "options": {
+        "Global": "Global",
+        "Trigger Zone": "Trigger Zone",
+        "Both": "Both"
+      }
+    },
+    "Trigger Zones": {
+      "name": "Trigger Zones",
+      "tooltip": "Manage spatial trigger zones with per-zone volley multiplier and spread",
+      "children": {
+        "Shape": {
+          "name": "Shape",
+          "tooltip": "Selects the 2D world-space shape used for this zone",
+          "options": {
+            "Box": "Box",
+            "Polygon": "Polygon",
+            "Line": "Line",
+            "PolyLine": "PolyLine"
+          }
+        },
+        "Box": {
+          "name": "Box",
+          "tooltip": "Defines the rectangular bounds of this zone in world space"
+        },
+        "Polygon": {
+          "name": "Polygon",
+          "tooltip": "Defines the polygon vertices of this zone in world space"
+        },
+        "Line": {
+          "name": "Line",
+          "tooltip": "Defines the line segment of this zone in world space"
+        },
+        "PolyLine": {
+          "name": "PolyLine",
+          "tooltip": "Defines the multi-segment polyline of this zone in world space"
+        },
+        "Line Thickness": {
+          "name": "Line Thickness",
+          "tooltip": "Hit radius around the line or polyline in world units"
+        },
+        "Entities": {
+          "name": "Entities",
+          "tooltip": "Selects which standard entities are affected by this zone"
+        },
+        "PU Entities": {
+          "name": "PU Entities",
+          "tooltip": "Selects which Parallel Universe entities are affected by this zone"
+        },
+        "Bullet multiplier": {
+          "name": "Bullet multiplier",
+          "tooltip": "Number of projectiles fired per shot inside this zone"
+        },
+        "Vertical Spread (unit)": {
+          "name": "Vertical Spread (unit)",
+          "tooltip": "Vertical spacing in world units between volley projectiles in this zone"
+        }
+      }
+    }
   }
 }

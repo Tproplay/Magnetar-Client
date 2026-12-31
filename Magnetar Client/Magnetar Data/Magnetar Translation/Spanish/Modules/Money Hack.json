@@ -3,10 +3,28 @@
   "Description": "¿Será suficiente para un taco?.",
   "Search Hints": "unlimited money infinite money mny mney ifnite finiteulimited limitless unrestricted endless moneymultiplier cashmultiplier moneyboost moneybonus moneyincrease moneymultiplyer monymultiplier moenymultiplier moneymultipier moneymultaplier moneymulltiplier moneymultipyler wealthmultiplier richesmultiplier coinmultiplier dollarmultiplier currencymultiplier moneyfactor moneyx2 cashboost",
   "settings": {
-    "Unlimited Money": "Monedas ilimitadas",
-    "Money Amount": "Cantidad de monedas",
-    "Preserve Original": "Preservar Original",
-    "Money Multiplier": "Multiplicador de monedas",
-    "Multiplier": "Multiplicador"
+    "Unlimited Money": {
+      "name": "Monedas ilimitadas",
+      "tooltip": "Overrides the Money Value each frame with the Amount specified below"
+    },
+    "Money Amount": {
+      "name": "Cantidad de monedas"
+    },
+    "Preserve Original": {
+      "name": "Preservar Original",
+      "tooltip": "If true, sets the money amount back to what it was before enabling the module"
+    },
+    "Money Multiplier": {
+      "name": "Multiplicador de monedas",
+      "tooltip": "Multiplies the money gained while this option is enabled"
+    },
+    "Multiplier": {
+      "name": "Multiplicador",
+      "tooltip": "Multiplier applied to the money gained when Money Multiplier is enabled"
+    },
+    "Unlimited Money Amount": {
+      "name": "Unlimited Money Amount",
+      "tooltip": "Target money amount to lock when Unlimited Money is enabled"
+    }
   }
 }

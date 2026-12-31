@@ -3,47 +3,161 @@
   "Description": "es un Mod para <color=red>Cliente Magnetar,</color> un Mod del Mod para PVZ Fusion, con lo que invocas lo que quieras.",
   "Search Hints": "simplespawner spawnmod pvzfusion spawner unitspawner spawnzombies spawnplants",
   "settings": {
-    "Entities": "Entidades",
-    "Select Plant": "Seleccionar Planta",
-    "Select Zombie": "Seleccionar Zombi",
-    "General": "General",
-    "Spawn Plant": "Invocar Planta",
-    "Spawn Zombie": "Invocar Zombi",
-    "Freeze/Unfreeze Time": "Congelar/Descongelar Tiempo",
-    "Delete All Plants": "Eliminar todas las plantas",
-    "Delete All Zombies": "Eliminar todos los zombis",
-    "Zombies": "Zombis",
-    "Spawn Hypnotized Zombie": "Invocar zombi hipnotizado",
-    "Spawn Zomboss 1": "Invocar Zomboss 1",
-    "Spawn Zomboss 2": "Invocar Zomboss 2",
-    "Spawn Hypno Zomboss 1": "Invocar Zomboss Hipnotizado 1",
-    "Spawn Hypno Zomboss 2": "Invocar Zomboss Hipnotizado 2",
-    "Pots": "Jarrones",
-    "Spawn Plant Pot": "Invocar jarrón planta",
-    "Spawn Zombie Pot": "Invocar jarrón zombi",
-    "Spawn Hypno Zombie Pot": "Invocar jarrón zombi hipnotizado",
-    "Spawn Zomboss 1 Pot": "Invocar jarrón zomboss 1",
-    "Spawn Zomboss 2 Pot": "Invocar jarrón zomboss 2",
-    "Spawn Hypno Zomboss 1 Pot": "Invocar jarrón zomboss hipnotizado 1",
-    "Spawn Hypno Zomboss 2 Pot": "Invocar jarrón zomboss hipnotizado 2",
-    "Pets": "Mascotas",
-    "Spawn Pet Gargantuar": "Invocar Mascota Zombistein",
-    "Spawn Pet Football": "Invocar Mascota Deportista",
-    "Spawn Pet Drown": "Invocar Mascota Tridente",
-    "Spawn Pet Jackbox": "Invocar Mascota Cajita",
-    "Spawn Pet Snow Boss": "Invocar Mascota Cyborg de nieve",
-    "Spawn Pet Horse": "Invocar Mascota Caballería",
-    "Spawn Pet Imp": "Invocar Mascota Zombidito",
-    "Spawn Pet Kirov": "Invocar Mascota Kírov",
-    "Items": "Items",
-    "Spawn Fertilizer": "Invocar fertilizante",
-    "Spawn Bucket": "Invocar cubeta",
-    "Spawn Helmet": "Invocar casco",
-    "Spawn Jackbox": "Invocar cajita",
-    "Spawn Pickaxe": "Invocar pico",
-    "Spawn Machine": "Invocar partemecha",
-    "Spawn Super Machine": "Invocar partegigamecha",
-    "Spawn Portal Heart": "Invocar parteportal",
-    "Spawn Sprout Pot Prize": "Invocar premio brote"
+    "Entities": {
+      "name": "Entidades"
+    },
+    "Select Plant": {
+      "name": "Seleccionar Planta"
+    },
+    "Select Zombie": {
+      "name": "Seleccionar Zombi"
+    },
+    "Select Plant (PU)": {
+      "name": "Select Plant (PU)"
+    },
+    "Select Zombie (PU)": {
+      "name": "Select Zombie (PU)"
+    },
+    "General": {
+      "name": "General"
+    },
+    "Spawn Plant": {
+      "name": "Invocar Planta"
+    },
+    "Spawn Zombie": {
+      "name": "Invocar Zombi"
+    },
+    "Freeze/Unfreeze Time": {
+      "name": "Congelar/Descongelar Tiempo"
+    },
+    "Delete All Plants": {
+      "name": "Eliminar todas las plantas"
+    },
+    "Delete All Zombies": {
+      "name": "Eliminar todos los zombis"
+    },
+    "Zombies": {
+      "name": "Zombis"
+    },
+    "Spawn Hypnotized Zombie": {
+      "name": "Invocar zombi hipnotizado"
+    },
+    "Spawn Zomboss 1": {
+      "name": "Invocar Zomboss 1"
+    },
+    "Spawn Zomboss 2": {
+      "name": "Invocar Zomboss 2"
+    },
+    "Spawn Hypno Zomboss 1": {
+      "name": "Invocar Zomboss Hipnotizado 1"
+    },
+    "Spawn Hypno Zomboss 2": {
+      "name": "Invocar Zomboss Hipnotizado 2"
+    },
+    "Pots": {
+      "name": "Jarrones"
+    },
+    "Spawn Plant Pot": {
+      "name": "Invocar jarrón planta"
+    },
+    "Spawn Zombie Pot": {
+      "name": "Invocar jarrón zombi"
+    },
+    "Spawn Hypno Zombie Pot": {
+      "name": "Invocar jarrón zombi hipnotizado"
+    },
+    "Spawn Zomboss 1 Pot": {
+      "name": "Invocar jarrón zomboss 1"
+    },
+    "Spawn Zomboss 2 Pot": {
+      "name": "Invocar jarrón zomboss 2"
+    },
+    "Spawn Hypno Zomboss 1 Pot": {
+      "name": "Invocar jarrón zomboss hipnotizado 1"
+    },
+    "Spawn Hypno Zomboss 2 Pot": {
+      "name": "Invocar jarrón zomboss hipnotizado 2"
+    },
+    "Pets": {
+      "name": "Mascotas"
+    },
+    "Spawn Pet Gargantuar": {
+      "name": "Invocar Mascota Zombistein"
+    },
+    "Spawn Pet Football": {
+      "name": "Invocar Mascota Deportista"
+    },
+    "Spawn Pet Drown": {
+      "name": "Invocar Mascota Tridente"
+    },
+    "Spawn Pet Jackbox": {
+      "name": "Invocar Mascota Cajita"
+    },
+    "Spawn Pet Snow Boss": {
+      "name": "Invocar Mascota Cyborg de nieve"
+    },
+    "Spawn Pet Horse": {
+      "name": "Invocar Mascota Caballería"
+    },
+    "Spawn Pet Imp": {
+      "name": "Invocar Mascota Zombidito"
+    },
+    "Spawn Pet Kirov": {
+      "name": "Invocar Mascota Kírov"
+    },
+    "Spawn Pet Paper": {
+      "name": "Spawn Pet Paper"
+    },
+    "Cards": {
+      "name": "Cards"
+    },
+    "Card Max Uses": {
+      "name": "Card Max Uses"
+    },
+    "Spawn Plant Card": {
+      "name": "Spawn Plant Card"
+    },
+    "Spawn Zombie Card": {
+      "name": "Spawn Zombie Card"
+    },
+    "Spawn Zomboss 1 Card": {
+      "name": "Spawn Zomboss 1 Card"
+    },
+    "Spawn Zomboss 2 Card": {
+      "name": "Spawn Zomboss 2 Card"
+    },
+    "Items": {
+      "name": "Items"
+    },
+    "Spawn Fertilizer": {
+      "name": "Invocar fertilizante"
+    },
+    "Spawn Bucket": {
+      "name": "Invocar cubeta"
+    },
+    "Spawn Helmet": {
+      "name": "Invocar casco"
+    },
+    "Spawn Jackbox": {
+      "name": "Invocar cajita"
+    },
+    "Spawn Pickaxe": {
+      "name": "Invocar pico"
+    },
+    "Spawn Machine": {
+      "name": "Invocar partemecha"
+    },
+    "Spawn Super Machine": {
+      "name": "Invocar partegigamecha"
+    },
+    "Spawn Portal Heart": {
+      "name": "Invocar parteportal"
+    },
+    "Spawn Sprout Pot Prize": {
+      "name": "Invocar premio brote"
+    },
+    "Vase Type": {
+      "name": "Vase Type"
+    }
   }
 }

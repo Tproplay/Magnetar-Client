@@ -1,12 +1,25 @@
 {
-    "Name": "Búa không hồi chiêu",
-    "Description": "Búa Không Hồi Chiêu",
-    "Search Hints": "búa không hồi chiêu hồi chiêu búa thời gian hồi búa đập búa liên tục xóa hồi chiêu búa búa tức thì búa thần tốc búa vô hạn",
-    "settings": {
-        "General": "Cài Đặt Chung",
-        "Custom Hammer Cooldown": "Thời Gian Hồi Búa Tùy Chỉnh",
-        "Extra": "Mở Rộng",
-        "Preserve Original": "Giữ Nguyên Chỉ Số Gốc",
-        "Reset CD on Enable": "Đặt Lại Hồi Chiêu Khi Bật Tính Năng"
+  "Name": "Búa không hồi chiêu",
+  "Description": "Búa Không Hồi Chiêu",
+  "Search Hints": "búa không hồi chiêu hồi chiêu búa thời gian hồi búa đập búa liên tục xóa hồi chiêu búa búa tức thì búa thần tốc búa vô hạn",
+  "settings": {
+    "General": {
+      "name": "Cài Đặt Chung"
+    },
+    "Custom Hammer Cooldown": {
+      "name": "Thời Gian Hồi Búa Tùy Chỉnh",
+      "tooltip": "Sets the hammer's cooldown duration in seconds"
+    },
+    "Extra": {
+      "name": "Mở Rộng"
+    },
+    "Preserve Original": {
+      "name": "Giữ Nguyên Chỉ Số Gốc",
+      "tooltip": "Restores the hammer's original cooldown when the module is disabled"
+    },
+    "Reset CD on Enable": {
+      "name": "Đặt Lại Hồi Chiêu Khi Bật Tính Năng",
+      "tooltip": "Immediately resets the hammer's current cooldown when enabling the module"
     }
+  }
 }

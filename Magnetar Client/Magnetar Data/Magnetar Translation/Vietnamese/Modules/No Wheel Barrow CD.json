@@ -1,12 +1,25 @@
 {
-    "Name": "Xe Cút Kít Không Hồi Chiêu",
-    "Description": "Thiết lập thời gian hồi chiêu tùy chỉnh cho vật phẩm Xe Cút Kít (Xe rùa chuyển cây) trong game.",
-    "Search Hints": "không hồi chiêu xe cút kít xe rùa không cd xe một bánh",
-    "settings": {
-        "General": "Cài Đặt Chung",
-        "Custom Wheel Barrow Cooldown": "Thời Gian Hồi Xe Cút Kít Tùy Chỉnh",
-        "Extra": "Mở Rộng",
-        "Preserve Original": "Giữ Nguyên Chỉ Số Gốc",
-        "Reset CD on Enable": "Đặt Lại Hồi Chiêu Khi Bật Tính Năng"
+  "Name": "Xe Cút Kít Không Hồi Chiêu",
+  "Description": "Thiết lập thời gian hồi chiêu tùy chỉnh cho vật phẩm Xe Cút Kít (Xe rùa chuyển cây) trong game.",
+  "Search Hints": "không hồi chiêu xe cút kít xe rùa không cd xe một bánh",
+  "settings": {
+    "General": {
+      "name": "Cài Đặt Chung"
+    },
+    "Custom Wheel Barrow Cooldown": {
+      "name": "Thời Gian Hồi Xe Cút Kít Tùy Chỉnh",
+      "tooltip": "Sets the wheel barrow's cooldown duration in seconds"
+    },
+    "Extra": {
+      "name": "Mở Rộng"
+    },
+    "Preserve Original": {
+      "name": "Giữ Nguyên Chỉ Số Gốc",
+      "tooltip": "Restores the wheel barrow's original cooldown when the module is disabled"
+    },
+    "Reset CD on Enable": {
+      "name": "Đặt Lại Hồi Chiêu Khi Bật Tính Năng",
+      "tooltip": "Immediately resets the wheel barrow's current cooldown when enabling the module"
     }
+  }
 }

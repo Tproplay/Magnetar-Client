@@ -1,4 +1,5 @@
 {
-    "(\\d+) selected": "đã chọn {0}",
-    "Section #(\\d+)": "Phần #{1}"
+  "(\\d+) selected": "đã chọn {0}",
+  "Section #(\\d+)": "Phần #{1}",
+  "Trigger Zone #(\\d+)": "Trigger Zone #{1}"
 }

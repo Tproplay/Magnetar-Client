@@ -1,13 +1,26 @@
 {
-    "Name": "Gom Cụm Gộp Máu Zombie",
-    "Description": "Duy trì FPS ổn định bằng cách gộp lượng máu của các Zombie giống nhau đứng gần lại làm một khi số lượng quái vượt quá giới hạn. *Lưu ý: Có thể làm lỗi bộ đếm sát thương.*",
-    "Search Hints": "gom cụm zombie gộp zombie tối ưu fps gộp máu zombie kết hợp zombie gộp quái zombie chồng lên nhau giới hạn zombie gộp hp zombie fusion",
-    "settings": {
-        "General": "Cài Đặt Chung",
-        "Max Zombies": "Số Lượng Zombie Tối Đa",
-        "Apply Speed Reduction": "Áp Dụng Giảm Tốc Độ",
-        "Add % of Hp": "Cộng Thêm % Lượng Máu",
-        "Extra": "Mở Rộng",
-        "Visual Scale": "Tỷ Lệ Hiển Thị Kích Thước"
+  "Name": "Gom Cụm Gộp Máu Zombie",
+  "Description": "Duy trì FPS ổn định bằng cách gộp lượng máu của các Zombie giống nhau đứng gần lại làm một khi số lượng quái vượt quá giới hạn. *Lưu ý: Có thể làm lỗi bộ đếm sát thương.*",
+  "Search Hints": "gom cụm zombie gộp zombie tối ưu fps gộp máu zombie kết hợp zombie gộp quái zombie chồng lên nhau giới hạn zombie gộp hp zombie fusion",
+  "settings": {
+    "General": {
+      "name": "Cài Đặt Chung"
+    },
+    "Max Zombies": {
+      "name": "Số Lượng Zombie Tối Đa",
+      "tooltip": "Maximum number of zombies allowed before adjacent ones start merging"
+    },
+    "Health Transfer %": {
+      "name": "Health Transfer %",
+      "tooltip": "Percentage of the merged zombie's health and armor added to the survivor"
+    },
+    "Speed Multiplier": {
+      "name": "Speed Multiplier",
+      "tooltip": "Speed multiplier applied to the surviving zombie after each merge"
+    },
+    "Visual Scale Increase": {
+      "name": "Visual Scale Increase",
+      "tooltip": "Size increase added to the surviving zombie after each merge"
     }
+  }
 }

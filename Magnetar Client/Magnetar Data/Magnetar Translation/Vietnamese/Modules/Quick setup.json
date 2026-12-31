@@ -1,28 +1,54 @@
 {
-    "Name": "Thiết lập nhanh",
-    "Description": "Lưu/tải bộ thiết lập tùy chỉnh.",
-    "Search Hints": "thietlapnhanh bo-thiet-lap quanlythietlap luubuild taibuild thietlap caidatsan quickload quicksave thietlapcayphongthu cauhinh quanlybuild caitdat caidatnhanh customsetup luuthietlap",
-    "settings": {
-        "Save": "Lưu",
-        "Name": "Tên",
-        "Save Current Setup": "Lưu thiết lập hiện tại",
-        "Load": "Tải",
-        "Clear Lawn Before Load": "Dọn sạch sân trước khi tải",
-        "Setup": "Thiết lập",
-        "Load Selected Setup": "Tải thiết lập đã chọn",
-        "Delete Selected Setup": "Xóa thiết lập đã chọn",
-        "Copy Current Setup Code": "Sao Chép Mã Đội Hình Hiện Tại",
-        "Load Setup From Clipboard": "Tải Đội Hình Từ Khay Nhớ Tạm",
-        "<color=red>Delete</color>": "<color=red>Xóa</color>"
+  "Name": "Thiết lập nhanh",
+  "Description": "Lưu/tải bộ thiết lập tùy chỉnh.",
+  "Search Hints": "thietlapnhanh bo-thiet-lap quanlythietlap luubuild taibuild thietlap caidatsan quickload quicksave thietlapcayphongthu cauhinh quanlybuild caitdat caidatnhanh customsetup luuthietlap",
+  "settings": {
+    "Save": {
+      "name": "Lưu"
     },
-    "Translations": {
-        "Copy To Clipboard": "Sao Chép Vào Khay Nhớ Tạm",
-        "Copied!": "Đã Sao Chép!",
-        "Load From Clipboard": "Tải Từ Khay Nhớ Tạm",
-        "Loaded!": "Đã Tải!",
-        "Click": "Nhấp Vào Đây",
-        "Delete": "Xóa",
-        "Back to Tree": "Quay Lại Cây Trí Tuệ",
-        "Fusions requiring": "Các công thức hợp nhất cần:"
+    "Name": {
+      "name": "Tên",
+      "tooltip": "Name to assign when saving or copying the current lawn setup"
+    },
+    "Save Current Setup": {
+      "name": "Lưu thiết lập hiện tại",
+      "tooltip": "Saves all plants currently on the lawn under the entered name",
+      "buttonText": "Save"
+    },
+    "Copy Current Setup Code": {
+      "name": "Sao Chép Mã Đội Hình Hiện Tại",
+      "tooltip": "Copies the encoded setup of the current lawn to your clipboard"
+    },
+    "Load": {
+      "name": "Tải"
+    },
+    "Clear Lawn Before Load": {
+      "name": "Dọn sạch sân trước khi tải",
+      "tooltip": "If On, removes all existing plants from the lawn before loading a setup"
+    },
+    "Setup": {
+      "name": "Thiết lập",
+      "tooltip": "Select a saved setup to load or delete"
+    },
+    "Load Selected Setup": {
+      "name": "Tải thiết lập đã chọn",
+      "tooltip": "Places all plants from the selected saved setup onto the lawn",
+      "buttonText": "Load"
+    },
+    "Load Setup From Clipboard": {
+      "name": "Tải Đội Hình Từ Khay Nhớ Tạm",
+      "tooltip": "Decodes and places a setup from your clipboard onto the lawn"
+    },
+    "Delete Selected Setup": {
+      "name": "Xóa thiết lập đã chọn",
+      "tooltip": "Permanently deletes the currently selected saved setup",
+      "buttonText": "<color=red>Delete</color>"
     }
+  },
+  "Translations": {
+    "Copy To Clipboard": "Sao Chép Vào Khay Nhớ Tạm",
+    "Copied!": "Đã Sao Chép!",
+    "Load From Clipboard": "Tải Từ Khay Nhớ Tạm",
+    "Loaded!": "Đã Tải!"
+  }
 }

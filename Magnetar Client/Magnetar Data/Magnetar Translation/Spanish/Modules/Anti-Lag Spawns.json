@@ -3,8 +3,20 @@
   "Description": "Escalona la aparición masiva de zombis a lo largo del tiempo para evitar picos de latencia..",
   "Search Hints": "antilag antilagspawns lagspawn fixlag lagfix countersmasher stagger spawns staggerzombies staggeredspawns massspawn lagspike nolag spawnerlag zombielag lagprevent performanceboost spawnfix breakcounter counterbreak zombiecounter smoothspawn logicbreak massspawnfix antilagmod lagspawns antispawnlag laglessspawns",
   "settings": {
-    "General": "General",
-    "Frames Between Spawns": "Fotogramas entre apariciones",
-    "Unaffected Entities": "entidades sin afectar"
+    "General": {
+      "name": "General"
+    },
+    "Frames Between Spawns": {
+      "name": "Fotogramas entre apariciones",
+      "tooltip": "Number of frames to wait before activating each queued zombie"
+    },
+    "Unaffected Entities": {
+      "name": "entidades sin afectar",
+      "tooltip": "Zombies that spawn immediately without being queued"
+    },
+    "PU Unaffected Entities": {
+      "name": "PU Unaffected Entities",
+      "tooltip": "Parallel Universe zombies that spawn immediately without being queued"
+    }
   }
 }

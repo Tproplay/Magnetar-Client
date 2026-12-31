@@ -3,8 +3,30 @@
   "Description": "Como en Formen Arr!, pero al revez.",
   "Search Hints": "columnshovel shovelcolumn columnremove massshovel shovelall removecolumn identicalshovel multi-shovel shovelidentical columnclear clearsameplants removeallshovel columncleanup shovelplants shovelmod columnshovelmod clearcolumn multi-remove shovelrow rowshovel clearsamecolumn plantshovel column-shovel shovelidenticalplants massremove shovelgroup shovelmulti shovelsync colshovel",
   "settings": {
-    "General": "General",
-    "Mode": "Modo",
-    "Only Similar Plants": "solo plantas similares"
+    "General": {
+      "name": "General"
+    },
+    "Mode": {
+      "name": "Modo",
+      "tooltip": "Selects the pattern used to shovel multiple plants at once",
+      "options": {
+        "Column": "Column",
+        "Row": "Row",
+        "Rook": "Rook",
+        "3x3": "3x3",
+        "Full Lawn": "Full Lawn"
+      }
+    },
+    "Only Similar Plants": {
+      "name": "solo plantas similares",
+      "tooltip": "Only shovels plants of the same type as the targeted plant"
+    }
+  },
+  "Translations": {
+    "Column": "Column",
+    "Row": "Row",
+    "Rook": "Rook",
+    "3x3": "3x3",
+    "Full Lawn": "Full Lawn"
   }
 }

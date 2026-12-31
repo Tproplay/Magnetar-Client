@@ -1,9 +1,71 @@
 {
-    "Name": "Bắn Liên Tục Không Ngừng",
-    "Description": "Ép các cây trồng liên tục tấn công/bắn đạn ngay cả khi không có Zombie trên làn đường.",
-    "Search Hints": "bắn liên tục bắn không ngừng xả đạn liên tục tự động bắn sấy đạn spam đạn bắn vô hạn loop bắn xả đạn điên cuồng luôn luôn bắn",
-    "settings": {
-        "General": "Cài Đặt Chung",
-        "Entities": "Thực Thể"
+  "Name": "Bắn Liên Tục Không Ngừng",
+  "Description": "Ép các cây trồng liên tục tấn công/bắn đạn ngay cả khi không có Zombie trên làn đường.",
+  "Search Hints": "bắn liên tục bắn không ngừng xả đạn liên tục tự động bắn sấy đạn spam đạn bắn vô hạn loop bắn xả đạn điên cuồng luôn luôn bắn",
+  "settings": {
+    "General": {
+      "name": "Cài Đặt Chung"
+    },
+    "Entities": {
+      "name": "Thực Thể",
+      "tooltip": "Select which plants shoot continuously"
+    },
+    "PU Entities": {
+      "name": "PU Entities",
+      "tooltip": "Select which Parallel Universe plants shoot continuously"
+    },
+    "Trigger Mode": {
+      "name": "Trigger Mode",
+      "tooltip": "Choose whether continuous shooting applies globally, only inside trigger zones, or both",
+      "options": {
+        "Global": "Global",
+        "Trigger Zone": "Trigger Zone",
+        "Both": "Both"
+      }
+    },
+    "Trigger Zones": {
+      "name": "Trigger Zones",
+      "tooltip": "Manage spatial trigger zones where selected plants shoot continuously",
+      "children": {
+        "Shape": {
+          "name": "Shape",
+          "tooltip": "Selects the 2D world-space shape used for this zone",
+          "options": {
+            "Box": "Box",
+            "Polygon": "Polygon",
+            "Line": "Line",
+            "PolyLine": "PolyLine"
+          }
+        },
+        "Box": {
+          "name": "Box",
+          "tooltip": "Defines the rectangular bounds of this zone in world space"
+        },
+        "Polygon": {
+          "name": "Polygon",
+          "tooltip": "Defines the polygon vertices of this zone in world space"
+        },
+        "Line": {
+          "name": "Line",
+          "tooltip": "Defines the line segment of this zone in world space"
+        },
+        "PolyLine": {
+          "name": "PolyLine",
+          "tooltip": "Defines the multi-segment polyline of this zone in world space"
+        },
+        "Line Thickness": {
+          "name": "Line Thickness",
+          "tooltip": "Hit radius around the line or polyline in world units"
+        },
+        "Entities": {
+          "name": "Entities",
+          "tooltip": "Selects which standard entities are affected by this zone"
+        },
+        "PU Entities": {
+          "name": "PU Entities",
+          "tooltip": "Selects which Parallel Universe entities are affected by this zone"
+        }
+      }
     }
+  }
 }

@@ -1,10 +1,34 @@
 {
-    "Name": "Chế Độ Gỡ Lỗi (Cho Nhà Phát Triển)",
-    "Description": "Ghi lại các thông tin gỡ lỗi vào bảng điều khiển console.",
-    "Search Hints": "chế độ debug thông tin gỡ lỗi log console nhật ký lỗi nhật ký hệ thống công cụ dev chế độ dev in debug theo dõi hệ thống hiển thị nhật ký",
-    "settings": {
-        "General": "Cài Đặt Chung",
-        "elements": "Các Thành Phần",
-        "Time between Logs": "Thời Gian Giữa Các Lần Log"
+  "Name": "Chế Độ Gỡ Lỗi (Cho Nhà Phát Triển)",
+  "Description": "Ghi lại các thông tin gỡ lỗi vào bảng điều khiển console.",
+  "Search Hints": "chế độ debug thông tin gỡ lỗi log console nhật ký lỗi nhật ký hệ thống công cụ dev chế độ dev in debug theo dõi hệ thống hiển thị nhật ký",
+  "settings": {
+    "General": {
+      "name": "Cài Đặt Chung"
+    },
+    "elements": {
+      "name": "Các Thành Phần",
+      "tooltip": "Select which debug events and data dumps to log to the console",
+      "options": {
+        "GameStatus": "GameStatus",
+        "BoardTag": "BoardTag",
+        "ZombieList": "ZombieList",
+        "PlantList": "PlantList",
+        "Sound Played": "Sound Played",
+        "Zombie Animations (single use)": "Zombie Animations (single use)",
+        "Plant die reason": "Plant die reason",
+        "Zombie die reason": "Zombie die reason",
+        "Cheat keys (single use)": "Cheat keys (single use)",
+        "Particle effect emitted": "Particle effect emitted",
+        "All recipes (single use)": "All recipes (single use)",
+        "CreatePlant.SetPlant logs": "CreatePlant.SetPlant logs",
+        "All Nodes info (single use)": "All Nodes info (single use)",
+        "Level info (single use)": "Level info (single use)"
+      }
+    },
+    "Time between Logs": {
+      "name": "Thời Gian Giữa Các Lần Log",
+      "tooltip": "Interval in seconds between periodic debug log outputs"
     }
+  }
 }

@@ -3,10 +3,28 @@
   "Description": "Dave will become rich with this one.",
   "Search Hints": "unlimited money infinite money mny mney ifnite finiteulimited limitless unrestricted endless moneymultiplier cashmultiplier moneyboost moneybonus moneyincrease moneymultiplyer monymultiplier moenymultiplier moneymultipier moneymultaplier moneymulltiplier moneymultipyler wealthmultiplier richesmultiplier coinmultiplier dollarmultiplier currencymultiplier moneyfactor moneyx2 cashboost",
   "settings": {
-    "Unlimited Money": "Unlimited Money",
-    "Money Amount": "Money Amount",
-    "Preserve Original": "Preserve Original",
-    "Money Multiplier": "Money Multiplier",
-    "Multiplier": "Multiplier"
+    "Unlimited Money": {
+      "name": "Unlimited Money",
+      "tooltip": "Overrides the Money Value each frame with the Amount specified below"
+    },
+    "Money Amount": {
+      "name": "Money Amount"
+    },
+    "Preserve Original": {
+      "name": "Preserve Original",
+      "tooltip": "If true, sets the money amount back to what it was before enabling the module"
+    },
+    "Money Multiplier": {
+      "name": "Money Multiplier",
+      "tooltip": "Multiplies the money gained while this option is enabled"
+    },
+    "Multiplier": {
+      "name": "Multiplier",
+      "tooltip": "Multiplier applied to the money gained when Money Multiplier is enabled"
+    },
+    "Unlimited Money Amount": {
+      "name": "Unlimited Money Amount",
+      "tooltip": "Target money amount to lock when Unlimited Money is enabled"
+    }
   }
 }

@@ -1,17 +1,50 @@
 {
-    "Name": "Tốc Độ Thời Gian",
-    "Description": "Thay đổi tỷ lệ thời gian hệ thống (Tăng tốc/Tua nhanh hoặc làm chậm game).",
-    "Search Hints": "tốc độ game tua nhanh game làm chậm game quay chậm tăng tốc độ game nhân tốc độ điều khiển thời gian tua thời gian",
-    "settings": {
-        "General": "Cài Đặt Chung",
-        "Time Scale (Engine)": "Tỷ Lệ Thời Gian Hệ Thống",
-        "Buttons": "Các Nút Bấm",
-        "Extra": "Mở Rộng",
-        "Reset on double click": "Đặt lại khi nhấp đúp",
-        "Disable on game paused": "Vô hiệu hóa khi tạm dừng game",
-        "Re-enable after pause": "Bật lại sau khi hết tạm dừng",
-        "Preferences": "Tùy Chọn",
-        "Speed setting": "Cài Đặt Tốc Độ",
-        "Control button": "Nút Điều Khiển"
+  "Name": "Tốc Độ Thời Gian",
+  "Description": "Thay đổi tỷ lệ thời gian hệ thống (Tăng tốc/Tua nhanh hoặc làm chậm game).",
+  "Search Hints": "tốc độ game tua nhanh game làm chậm game quay chậm tăng tốc độ game nhân tốc độ điều khiển thời gian tua thời gian",
+  "settings": {
+    "General": {
+      "name": "Cài Đặt Chung"
+    },
+    "Time Scale (Engine)": {
+      "name": "Tỷ Lệ Thời Gian Hệ Thống",
+      "tooltip": "Displays and adjusts the current Unity engine time scale"
+    },
+    "Buttons": {
+      "name": "Các Nút Bấm"
+    },
+    "Preferences": {
+      "name": "Tùy Chọn",
+      "tooltip": "Configure custom speed presets and their toggle keybinds",
+      "children": {
+        "Speed setting": {
+          "name": "Speed setting",
+          "tooltip": "Target game speed applied when pressing this preset's keybind"
+        },
+        "Control button": {
+          "name": "Control button",
+          "tooltip": "Keybind to toggle this custom speed preset"
+        }
+      }
+    },
+    "Extra": {
+      "name": "Mở Rộng"
+    },
+    "Reset on double click": {
+      "name": "Đặt lại khi nhấp đúp",
+      "tooltip": "Resets game speed to 1x when pressing the active speed preset's keybind again"
+    },
+    "Disable on game paused": {
+      "name": "Vô hiệu hóa khi tạm dừng game",
+      "tooltip": "Prevents keybinds from changing time scale while the game is paused"
+    },
+    "Re-enable after pause": {
+      "name": "Bật lại sau khi hết tạm dừng",
+      "tooltip": "Restores the target game speed after unpausing the game"
+    },
+    "Lock TimeScale": {
+      "name": "Lock TimeScale",
+      "tooltip": "Prevents the game from overriding the current target time scale while active"
     }
+  }
 }

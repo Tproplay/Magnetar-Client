@@ -1,4 +1,4 @@
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 #endif
 using UnityEngine;
@@ -41,7 +41,10 @@ public class AntiLagSpawns : Module
 
         CreateCategory("General");
 
-        FrameDelaySetting = new IntSetting("Frames Between Spawns", 1, 10, 1);
+        FrameDelaySetting = new IntSetting("Frames Between Spawns", 1, 10, 1)
+        {
+            Tooltip = "Number of frames to wait before activating each queued zombie"
+        };
         AddSettings(FrameDelaySetting);
 
         UnaffectedZombies = new EntitySelectSetting("Unaffected Entities", EntitySelectSetting.Zombie)
@@ -54,6 +57,7 @@ public class AntiLagSpawns : Module
                 (int)ZombieType.ObsidianImpZombie,
             },
             Blacklist = Banned.ZombieTypeBanned,
+            Tooltip = "Zombies that spawn immediately without being queued",
         };
 
         UnaffectedZombies.SetCurrentAsDefault();
@@ -61,6 +65,7 @@ public class AntiLagSpawns : Module
         PuUnaffectedZombies = new EntitySelectSetting("PU Unaffected Entities", EntitySelectSetting.PuZombie)
         {
             CustomNames = TranslateEnum(typeof(PuZombieType)),
+            Tooltip = "Parallel Universe zombies that spawn immediately without being queued",
         };
         PuUnaffectedZombies.SetCurrentAsDefault();
 
@@ -71,6 +76,13 @@ public class AntiLagSpawns : Module
         GameData.Actions.OnPuBoardDied += ResetPuQueue;
 
         EndCategory();
+    }
+
+    public override void UpdateSettingVisibility()
+    {
+        bool inPu = Api.ModuleFilterRegistry.IsRuleActive(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
+        UnaffectedZombies.IsVisible = !inPu;
+        PuUnaffectedZombies.IsVisible = inPu;
     }
 
     private static void ResetPuQueue()

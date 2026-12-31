@@ -1,4 +1,4 @@
-﻿#if BEPINEX || RELEASE_BEPINEX
+#if BEPINEX
 using System;
 using BepInEx;
 using BepInEx.Unity.IL2CPP;

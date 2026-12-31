@@ -4,6 +4,7 @@ using static Magnetar_Client.Utils.Translator;
 using System.Collections.Generic;
 using UnityEngine;
 using Magnetar_Client.Core;
+using Magnetar_Client.Core.ConsoleManager_;
 
 namespace Magnetar_Client.UI.WindowDrawing;
 
@@ -11,6 +12,27 @@ public static partial class DrawSetting
 {
     private static int cursorIndex;
     private static int selectIndex;
+    private static int _lastSubmittedFieldId = -1;
+
+    /// <summary>
+    /// Moves the active manual text field cursor and selection to <paramref name="index"/>.
+    /// </summary>
+    public static void SetTextFieldCursor(int index)
+    {
+        cursorIndex = Mathf.Max(0, index);
+        selectIndex = cursorIndex;
+    }
+
+    /// <summary>
+    /// Returns true once when the specified manual text field was confirmed via the mobile soft keyboard's
+    /// OK/Done action, consuming the flag.
+    /// </summary>
+    public static bool ConsumeTextFieldSubmit(int controlId)
+    {
+        if (_lastSubmittedFieldId != controlId) return false;
+        _lastSubmittedFieldId = -1;
+        return true;
+    }
     private static float scrollOffset;
     private static float lastClickTime = -1f;
     private static int lastClickIndex = -1;
@@ -62,40 +84,61 @@ public static partial class DrawSetting
     private static int lastHistoryFieldId = -1;
 
 #if ANDROID
+    private const float FallbackKeyboardHeightRatio = 0.45f;
+    private const float KeyboardShiftSpeedPxPerSec = 1800f;
+    private const float MaxKeyboardShiftRatio = 0.75f;
+
     private static TouchScreenKeyboard _mobileKeyboard = null;
     private static int _activeMobileKeyboardId = -1;
-#endif
+    private static float _currentKeyboardShiftY = 0f;
+    private static float _targetKeyboardShiftY = 0f;
+    private static int _keyboardShiftSeenFrame = -1;
 
     /// <summary>
-    /// Renders a string setting control with a label and editable text input box.
+    /// Current vertical pixel offset applied to shift the GUI upward so the Android on-screen keyboard does not cover the active text field.
     /// </summary>
-    /// <param name="strSet">The <see cref="StringSetting"/> to draw and handle.</param>
-    /// <param name="y">The vertical drawing coordinate reference.</param>
-    /// <param name="width">The total available width for the control.</param>
-    public static void HandleStringSetting(StringSetting strSet, ref float y, float width)
+    public static float KeyboardShiftY => _currentKeyboardShiftY;
+
+    internal static void UpdateKeyboardShift()
     {
-        bool prevGUIEnabled = GUI.enabled;
-        if (strSet != null && strSet.IsDisabled) GUI.enabled = false;
-        try
+        bool active = _mobileKeyboard != null && _mobileKeyboard.active && (Time.frameCount - _keyboardShiftSeenFrame) <= 2;
+        if (!active)
         {
-            float elemH = ClientConfig.elementHeight;
-            string translatedName = strSet.DisplayName;
-
-            float controlW = Mathf.Min(ClientConfig.SettingWidth * 1.25f, width * 0.55f);
-            float gap = GUIManager.S(8f);
-            float labelW = Mathf.Max(width * 0.38f, width - (ClientConfig.indent * 2f) - controlW - gap);
-
-            Rect labelRect = new(ClientConfig.indent, y, labelW, elemH);
-            Rect inputRect = new(width - ClientConfig.indent - controlW, y, controlW, elemH);
-
-            GUI.Label(labelRect, translatedName, ThemeManager.SettingLabelStyle);
-            strSet.Value = DrawManualTextField(inputRect, strSet.Value, "", strSet.AutocompleteVars, strSet);
+            _targetKeyboardShiftY = 0f;
         }
-        finally
+
+        if (Mathf.Approximately(_currentKeyboardShiftY, _targetKeyboardShiftY))
         {
-            GUI.enabled = prevGUIEnabled;
+            _currentKeyboardShiftY = _targetKeyboardShiftY;
+            return;
         }
+
+        float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+        float maxStep = Mathf.Max(Screen.height * 2.5f, KeyboardShiftSpeedPxPerSec) * dt;
+        _currentKeyboardShiftY = Mathf.MoveTowards(_currentKeyboardShiftY, _targetKeyboardShiftY, maxStep);
     }
+
+    private static void RecordActiveTextFieldBounds(Rect rect)
+    {
+        if (_mobileKeyboard == null || !_mobileKeyboard.active) return;
+        if (Event.current == null || Event.current.type != EventType.Repaint) return;
+
+        Vector2 screenBottom = GUIUtility.GUIToScreenPoint(new Vector2(rect.x, rect.yMax));
+        float unshiftedBottomY = screenBottom.y + _currentKeyboardShiftY;
+
+        float keyboardHeight = TouchScreenKeyboard.area.height;
+        if (keyboardHeight <= 1f || keyboardHeight >= Screen.height * 0.9f)
+        {
+            keyboardHeight = Screen.height * FallbackKeyboardHeightRatio;
+        }
+
+        float padding = Mathf.Max(16f, Screen.height * 0.03f);
+        float keyboardTopY = Screen.height - keyboardHeight;
+        float rawShift = Mathf.Max(0f, (unshiftedBottomY + padding) - keyboardTopY);
+        _targetKeyboardShiftY = Mathf.Min(rawShift, Screen.height * MaxKeyboardShiftRatio);
+        _keyboardShiftSeenFrame = Time.frameCount;
+    }
+#endif
 
     /// <summary>
     /// Wraps text inside brackets (including brackets) with rich text color tags using <see cref="ThemeManager.RichTextColor"/>.
@@ -235,6 +278,7 @@ public static partial class DrawSetting
         {
             if (_activeMobileKeyboardId != controlId || _mobileKeyboard == null)
             {
+                _lastSubmittedFieldId = -1;
                 _mobileKeyboard = TouchScreenKeyboard.Open(text, TouchScreenKeyboardType.Default);
                 _activeMobileKeyboardId = controlId;
             }
@@ -244,10 +288,15 @@ public static partial class DrawSetting
                 cursorIndex = text.Length;
                 selectIndex = cursorIndex;
 
-                if (_mobileKeyboard.status == TouchScreenKeyboard.Status.Done ||
-                    _mobileKeyboard.status == TouchScreenKeyboard.Status.Canceled ||
+                var status = _mobileKeyboard.status;
+                if (status == TouchScreenKeyboard.Status.Done ||
+                    status == TouchScreenKeyboard.Status.Canceled ||
                     !_mobileKeyboard.active)
                 {
+                    if (status == TouchScreenKeyboard.Status.Done)
+                    {
+                        _lastSubmittedFieldId = controlId;
+                    }
                     ActiveTextFieldId = -1;
                     if (ReferenceEquals(ActiveTextSetting, ownerSetting))
                     {
@@ -255,6 +304,11 @@ public static partial class DrawSetting
                     }
                     _activeMobileKeyboardId = -1;
                     _mobileKeyboard = null;
+                    _targetKeyboardShiftY = 0f;
+                }
+                else
+                {
+                    RecordActiveTextFieldBounds(rect);
                 }
             }
         }
@@ -263,6 +317,7 @@ public static partial class DrawSetting
             _mobileKeyboard.active = false;
             _mobileKeyboard = null;
             _activeMobileKeyboardId = -1;
+            _targetKeyboardShiftY = 0f;
         }
 #endif
 
@@ -555,7 +610,7 @@ public static partial class DrawSetting
         }
 
 #if !ANDROID
-        if (ActiveTextFieldId == controlId && e.type == EventType.KeyDown)
+        if (ActiveTextFieldId == controlId && e.type == EventType.KeyDown && !ConsoleKeyCapture.IsSuppressingTextInput)
         {
             char c = e.character;
             KeyCode k = e.keyCode;

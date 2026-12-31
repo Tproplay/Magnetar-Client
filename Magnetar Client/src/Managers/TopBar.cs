@@ -154,6 +154,7 @@ public static class TopBar
         float startX = Mathf.Round((ClientConfig.NativeWidth / 2f) - (scaledTotalWidth / 2f));
 
         Rect barArea = new(startX, 0, scaledTotalWidth, scaledHeight);
+        LockUI.TrackWindowRect(barArea);
 
         if (barArea.Contains(Event.current.mousePosition))
         {

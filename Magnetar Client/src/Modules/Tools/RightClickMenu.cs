@@ -1,9 +1,9 @@
 using UnityEngine;
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 using Il2CppCore.RightMenu;
-#elif BEPINEX || RELEASE_BEPINEX
+#elif BEPINEX
 using Core.RightMenu;
 #endif
 

@@ -3,9 +3,24 @@
   "Description": "Es hora De-De-De-De-Del DUELO! las cartas no tienen más demora mientras el modulo esté encendido.",
   "Search Hints": "nocardscd cardscooldown customcardscd cardscd zerocardscd nocardcoolndown cardcooldownreset fastcards instantcards cardbuff cardcdmod cardcdchanger cardcdremover cardcolldown cardcooldon cardcooldwn cardcd cardcooldoun cardcdtimer cardcdreducion cardcooldownreduction cardfast cardready cardunlimited cardinfinite cardinterval cardperiod cardspeed cardspam cardfrequency",
   "settings": {
-    "General": "General",
-    "Cards": "Cartas",
-    "Duplicate Cards": "Duplicar cartas",
-    "Custom CD Multiplier": "personalizar CD de cartas "
+    "General": {
+      "name": "General"
+    },
+    "Cards": {
+      "name": "Cartas",
+      "tooltip": "Selects which standard plant cards have their cooldown modified"
+    },
+    "Duplicate Cards": {
+      "name": "Duplicar cartas",
+      "tooltip": "Selects which duplicate/extra plant cards have their cooldown modified"
+    },
+    "PU Cards": {
+      "name": "PU Cards",
+      "tooltip": "Selects which Parallel Universe plant cards have their cooldown modified"
+    },
+    "Custom CD Multiplier": {
+      "name": "personalizar CD de cartas ",
+      "tooltip": "Divides selected card cooldowns by this multiplier"
+    }
   }
 }

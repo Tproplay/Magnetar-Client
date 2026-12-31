@@ -3,14 +3,38 @@
   "Description": "Permite modificar la funciión de aparición de orda.",
   "Search Hints": "wavehack wavemod wavespawn wavemodify wavespawnlogic spawnlogic waveeditor wavemanager customwaves waveconfig wavespawnrate wavecontrol wavespawnsettings modifyspawn wavespawncontrol wavecheat wavespawner wavechanger wavesize wavemanager wavebypass waveflow dontsendzombies pause zombiespause wavepause pausewave removewave",
   "settings": {
-    "Cooldown": "Cooldown",
-    "Custom Wave Cooldown": "Cooldown de orda personalizable",
-    "Wave Cooldown": "Cooldown de orda",
-    "Freeze Wave Timer": "Parar el temporizador de orda",
-    "Spawn Rate": "Tasa de aparición",
-    "Zombies count multiplier": "Multiplicador de conteo de zombis",
-    "Spawn Delay": "demora de aparición",
-    "Extra": "Extra",
-    "Total Clearance Mode": "Modo de despejado"
+    "Cooldown": {
+      "name": "Cooldown"
+    },
+    "Custom Wave Cooldown": {
+      "name": "Cooldown de orda personalizable",
+      "tooltip": "Cap the time until the next wave to the configured cooldown"
+    },
+    "Wave Cooldown": {
+      "name": "Cooldown de orda",
+      "tooltip": "Maximum wait time in seconds before the next wave spawns"
+    },
+    "Freeze Wave Timer": {
+      "name": "Parar el temporizador de orda",
+      "tooltip": "Freeze the wave countdown timer so new waves do not advance"
+    },
+    "Spawn Rate": {
+      "name": "Tasa de aparición"
+    },
+    "Zombies count multiplier": {
+      "name": "Multiplicador de conteo de zombis",
+      "tooltip": "Number of times each wave's zombie spawn is repeated"
+    },
+    "Spawn Delay": {
+      "name": "demora de aparición",
+      "tooltip": "Delay in seconds between repeated wave spawns"
+    },
+    "Extra": {
+      "name": "Extra"
+    },
+    "Total Clearance Mode": {
+      "name": "Modo de despejado",
+      "tooltip": "Keep wave spawn health threshold at zero to trigger waves immediately"
+    }
   }
 }

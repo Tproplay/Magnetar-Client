@@ -24,6 +24,7 @@ internal sealed class ParallelUniverseWatcher : IInitializable
             ModuleFilterEffect.HideAndDisable);
 
         SyncWithScene(SceneManager.GetActiveScene());
+        ModuleFilterRegistry.RefreshAllModuleSettingVisibility();
     }
 
     internal static void SyncWithScene(Scene scene)

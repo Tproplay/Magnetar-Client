@@ -1,0 +1,53 @@
+{
+  "Name": "Custom Recipes",
+  "Description": "Allows you to add custom recipes (also visible in NEF).",
+  "Search Hints": "customrecipes recipemaker recipeeditor customcrafting recipeconfig fusionrecipes recipebook nefrecipes recipecustomizer customfusion recipeadd recipemanager craftingsystem recipeoverride recipelist customcraft recipebuilder recipetags recipegenerator recipecheat",
+  "settings": {
+    "Recipes": {
+      "name": "Recipes"
+    },
+    "Custom Recipes": {
+      "name": "Custom Recipes",
+      "tooltip": "Manage custom fusion, MixBomb, and PineFurnace recipes",
+      "children": {
+        "Recipe Type": {
+          "name": "Recipe Type",
+          "tooltip": "Choose whether this recipe is a standard fusion, MixBomb, or PineFurnace recipe",
+          "options": {
+            "Standard (2-Plant)": "Standard (2-Plant)",
+            "MixBomb (3-Plant)": "MixBomb (3-Plant)",
+            "PineFurnace Absorption": "PineFurnace Absorption"
+          }
+        }
+      }
+    },
+    "PU Recipes": {
+      "name": "PU Recipes"
+    },
+    "PU Custom Recipes": {
+      "name": "PU Custom Recipes",
+      "tooltip": "Manage custom Parallel Universe plant fusion recipes"
+    }
+  },
+  "Translations": {
+    "Standard (2-Plant)": "Standard (2-Plant)",
+    "MixBomb (3-Plant)": "MixBomb (3-Plant)",
+    "PineFurnace Absorption": "PineFurnace Absorption",
+    "Plant A": "Plant A",
+    "Base Plant": "Base Plant",
+    "Plant B": "Plant B",
+    "Used Plant": "Used Plant",
+    "Left Plant": "Left Plant",
+    "Middle Plant": "Middle Plant",
+    "Right Plant": "Right Plant",
+    "Ingredient Plant": "Ingredient Plant",
+    "Result Plant": "Result Plant",
+    "Result Card": "Result Card",
+    "Bidirectional": "Bidirectional",
+    "2P": "2P",
+    "2P Ordered": "2P Ordered",
+    "MixBomb": "MixBomb",
+    "Furnace": "Furnace",
+    "Recipe": "Recipe"
+  }
+}

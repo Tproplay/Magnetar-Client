@@ -1,10 +1,18 @@
 {
-    "Name": "Làm Sạch Thời Tiết",
-    "Description": "Xóa tan sương mù và tuyết rơi trên sân.",
-    "Search Hints": "thời tiết trong xanh xóa sương mù xóa tuyết thời tiết trong suốt tắt sương mù",
-    "settings": {
-        "General": "Cài Đặt Chung",
-        "Clear Fog": "Xóa Sương Mù",
-        "Clear SnowFall": "Xóa Tuyết Rơi"
+  "Name": "Làm Sạch Thời Tiết",
+  "Description": "Xóa tan sương mù và tuyết rơi trên sân.",
+  "Search Hints": "thời tiết trong xanh xóa sương mù xóa tuyết thời tiết trong suốt tắt sương mù",
+  "settings": {
+    "General": {
+      "name": "Cài Đặt Chung"
+    },
+    "Clear Fog": {
+      "name": "Xóa Sương Mù",
+      "tooltip": "Hides fog renderers on the lawn"
+    },
+    "Clear SnowFall": {
+      "name": "Xóa Tuyết Rơi",
+      "tooltip": "Disables falling snow particle effects"
     }
+  }
 }

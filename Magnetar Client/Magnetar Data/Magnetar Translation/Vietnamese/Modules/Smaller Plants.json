@@ -1,13 +1,103 @@
 {
-    "Name": "Thu Nhỏ Cây",
-    "Description": "Thay đổi kích thước và thu nhỏ các cây trồng đã chọn.",
-    "Search Hints": "thu nhỏ cây kích thước cây làm nhỏ cây cây mini thu phóng cây",
-    "settings": {
-        "General": "Cài Đặt Chung",
-        "Scale multiplier": "Hệ Số Thu Phóng",
-        "Entities": "Các Thực Thể",
-        "Advanced": "Nâng Cao",
-        "Modifications done here are preferred over Global modifications": "Cài đặt tại đây sẽ được ưu tiên hơn cài đặt toàn cục",
-        "Individual Plant": "Từng Cây Riêng Biệt"
+  "Name": "Thu Nhỏ Cây",
+  "Description": "Thay đổi kích thước và thu nhỏ các cây trồng đã chọn.",
+  "Search Hints": "thu nhỏ cây kích thước cây làm nhỏ cây cây mini thu phóng cây",
+  "settings": {
+    "General": {
+      "name": "Cài Đặt Chung"
+    },
+    "Scale multiplier": {
+      "name": "Hệ Số Thu Phóng",
+      "tooltip": "Scale multiplier applied to selected plants"
+    },
+    "Entities": {
+      "name": "Các Thực Thể",
+      "tooltip": "Select which plants are resized globally"
+    },
+    "PU Entities": {
+      "name": "PU Entities",
+      "tooltip": "Select which Parallel Universe plants are resized globally"
+    },
+    "Advanced": {
+      "name": "Nâng Cao"
+    },
+    "Modifications done here are preferred over Global modifications": {
+      "name": "Cài đặt tại đây sẽ được ưu tiên hơn cài đặt toàn cục"
+    },
+    "Individual Plant": {
+      "name": "Từng Cây Riêng Biệt",
+      "tooltip": "Define per-plant scale overrides that take priority over global settings",
+      "children": {
+        "Entities": {
+          "name": "Entities",
+          "tooltip": "Select plants that use this custom scale override instead of the global value"
+        },
+        "Scale multiplier": {
+          "name": "Scale multiplier",
+          "tooltip": "Override scale multiplier for the selected plants"
+        }
+      }
+    },
+    "Trigger Mode": {
+      "name": "Trigger Mode",
+      "tooltip": "Choose whether plant scaling applies globally, only inside trigger zones, or both",
+      "options": {
+        "Global": "Global",
+        "Trigger Zone": "Trigger Zone",
+        "Both": "Both"
+      }
+    },
+    "Trigger Zones": {
+      "name": "Trigger Zones",
+      "tooltip": "Manage spatial trigger zones with per-zone plant scale multipliers",
+      "children": {
+        "Shape": {
+          "name": "Shape",
+          "tooltip": "Selects the 2D world-space shape used for this zone",
+          "options": {
+            "Box": "Box",
+            "Polygon": "Polygon",
+            "Line": "Line",
+            "PolyLine": "PolyLine"
+          }
+        },
+        "Box": {
+          "name": "Box",
+          "tooltip": "Defines the rectangular bounds of this zone in world space"
+        },
+        "Polygon": {
+          "name": "Polygon",
+          "tooltip": "Defines the polygon vertices of this zone in world space"
+        },
+        "Line": {
+          "name": "Line",
+          "tooltip": "Defines the line segment of this zone in world space"
+        },
+        "PolyLine": {
+          "name": "PolyLine",
+          "tooltip": "Defines the multi-segment polyline of this zone in world space"
+        },
+        "Line Thickness": {
+          "name": "Line Thickness",
+          "tooltip": "Hit radius around the line or polyline in world units"
+        },
+        "Entities": {
+          "name": "Entities",
+          "tooltip": "Selects which standard entities are affected by this zone"
+        },
+        "PU Entities": {
+          "name": "PU Entities",
+          "tooltip": "Selects which Parallel Universe entities are affected by this zone"
+        },
+        "Permanent": {
+          "name": "Permanent",
+          "tooltip": "Keeps the zone effect permanently on entities even after they leave"
+        },
+        "Scale multiplier": {
+          "name": "Scale multiplier",
+          "tooltip": "Scale multiplier applied to plants inside this zone"
+        }
+      }
     }
+  }
 }

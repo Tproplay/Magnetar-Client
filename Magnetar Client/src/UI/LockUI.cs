@@ -1,9 +1,15 @@
-﻿using HarmonyLib;
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using HarmonyLib;
 using Magnetar_Client.Api;
+using Magnetar_Client.Core.ConsoleManager_;
+using Magnetar_Client.UI.WindowDrawing;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 #endif
 
@@ -14,6 +20,14 @@ namespace Magnetar_Client.UI;
 /// </summary>
 public static class LockUI
 {
+    /// <summary>
+    /// True when game keyboard input should be suppressed (menu open, client text field focused, or key capture active).
+    /// </summary>
+    public static bool ShouldBlockKeys =>
+        ClientConfig.InGUI
+        || DrawSetting.IsTextFieldFocused()
+        || ConsoleKeyCapture.IsSuppressingTextInput;
+
     /// <summary>
     /// Block Input.GetKeyDown
     /// </summary>
@@ -50,9 +64,125 @@ public static class LockUI
 
             if (GameAPP.canvasUp != null)
                 LockCanvas(GameAPP.canvasUp.GetComponent<Canvas>(), value);
+
+            SetAllRaycastersLocked(value);
         }
     }
     static bool _blockCanvas = false;
+    static readonly List<BaseRaycaster> _disabledRaycasters = new();
+    static List<Rect> _activeScreenRects = new();
+    static List<Rect> _pendingScreenRects = new();
+    static bool _collectingRects;
+
+    /// <summary>
+    /// True when either the whole canvas is locked (e.g. Dim Background) or the pointer/touch is over a tracked GUI window.
+    /// </summary>
+    public static bool IsInputBlocked => BlockCanvas || IsPointerOverTrackedRect();
+
+    /// <summary>
+    /// Begins collecting interactive GUI window rects for the current Repaint pass.
+    /// </summary>
+    public static void BeginGUIRects()
+    {
+        if (Event.current?.type != EventType.Repaint) return;
+        _pendingScreenRects.Clear();
+        _collectingRects = true;
+    }
+
+    /// <summary>
+    /// Registers an interactive window rect (in the caller's current <see cref="GUI.matrix"/> space)
+    /// so pointer and touch input inside it is blocked from bleeding into the game even when Dim Background is off.
+    /// </summary>
+    public static void TrackWindowRect(Rect guiRect)
+    {
+        if (!_collectingRects || guiRect.width <= 0f || guiRect.height <= 0f) return;
+
+        Matrix4x4 matrix = GUI.matrix;
+        Vector3 min = matrix.MultiplyPoint3x4(new Vector3(guiRect.xMin, guiRect.yMin, 0f));
+        Vector3 max = matrix.MultiplyPoint3x4(new Vector3(guiRect.xMax, guiRect.yMax, 0f));
+
+        float xMin = Mathf.Min(min.x, max.x);
+        float yMin = Mathf.Min(min.y, max.y);
+        float xMax = Mathf.Max(min.x, max.x);
+        float yMax = Mathf.Max(min.y, max.y);
+
+        _pendingScreenRects.Add(Rect.MinMaxRect(xMin, yMin, xMax, yMax));
+    }
+
+    /// <summary>
+    /// Publishes the rects collected during this Repaint pass for input blocking checks.
+    /// </summary>
+    public static void EndGUIRects()
+    {
+        if (!_collectingRects) return;
+        _collectingRects = false;
+
+        var temp = _activeScreenRects;
+        _activeScreenRects = _pendingScreenRects;
+        _pendingScreenRects = temp;
+    }
+
+    public static bool IsPointerOverTrackedRect()
+    {
+        int rectCount = _activeScreenRects.Count;
+        if (rectCount == 0) return false;
+
+        float screenH = Screen.height;
+        Vector3 rawMouse = Input.mousePosition;
+        Vector2 mouseGui = new(rawMouse.x, screenH - rawMouse.y);
+
+        for (int i = 0; i < rectCount; i++)
+        {
+            if (_activeScreenRects[i].Contains(mouseGui))
+                return true;
+        }
+
+        int touchCount = Input.touchCount;
+        for (int t = 0; t < touchCount; t++)
+        {
+            Vector2 rawTouch = Input.GetTouch(t).position;
+            Vector2 touchGui = new(rawTouch.x, screenH - rawTouch.y);
+
+            for (int i = 0; i < rectCount; i++)
+            {
+                if (_activeScreenRects[i].Contains(touchGui))
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
+    static void SetAllRaycastersLocked(bool locked)
+    {
+        if (locked)
+        {
+            var raycasters = UnityEngine.Object.FindObjectsOfType<BaseRaycaster>();
+            if (raycasters == null) return;
+
+            for (int i = 0; i < raycasters.Length; i++)
+            {
+                BaseRaycaster raycaster = raycasters[i];
+                if (raycaster != null && raycaster.enabled)
+                {
+                    raycaster.enabled = false;
+                    _disabledRaycasters.Add(raycaster);
+                }
+            }
+        }
+        else
+        {
+            for (int i = 0; i < _disabledRaycasters.Count; i++)
+            {
+                BaseRaycaster raycaster = _disabledRaycasters[i];
+                if (raycaster != null)
+                {
+                    raycaster.enabled = true;
+                }
+            }
+            _disabledRaycasters.Clear();
+        }
+    }
 
     static void LockCanvas(Canvas canvas, bool locked)
     {
@@ -74,10 +204,65 @@ public static class LockUI
         }
     }
 
+    /// <summary>
+    /// Blocks all EventSystem UI/pointer/touch processing across all canvases (including NewPVZ and nested canvases)
+    /// while keeping EventSystem.current non-null so game scripts don't hit NullReferenceException.
+    /// Uses a parameterless override to avoid ARM64 Il2CppInterop trampoline issues with List&lt;RaycastResult&gt;.
+    /// </summary>
+    [HarmonyPatch(typeof(StandaloneInputModule), nameof(StandaloneInputModule.Process))]
+    static class BlockStandaloneInputModulePatch
+    {
+        [HarmonyPrefix]
+        static bool Prefix() => !IsInputBlocked;
+    }
+
+    /// <summary>
+    /// Blocks legacy Collider/Collider2D OnMouse* events (UIButton, UIButton_mainMenu, CardUI, InGameTool, etc.).
+    /// </summary>
+    [HarmonyPatch]
+    static class BlockSendMouseEventsPatch
+    {
+        static MethodBase _target;
+
+        static bool Prepare()
+        {
+            Type type = typeof(Input).Assembly.GetType("UnityEngine.SendMouseEvents");
+            _target = type != null ? AccessTools.Method(type, "DoSendMouseEvents") : null;
+            return _target != null;
+        }
+
+        static MethodBase TargetMethod() => _target;
+
+        [HarmonyPrefix]
+        static bool Prefix() => !IsInputBlocked;
+    }
+
+    /// <summary>
+    /// Blocks Classic in-game board/seedbank/tool input polling while the canvas is locked.
+    /// </summary>
+    [HarmonyPatch(typeof(Mouse), nameof(Mouse.Update))]
+    static class BlockMouseUpdatePatch
+    {
+        [HarmonyPrefix]
+        static bool Prefix() => !IsInputBlocked;
+    }
+
+    /// <summary>
+    /// Blocks Parallel Universe (NewPVZ) in-game board/seedbank/tool input polling while the canvas is locked.
+    /// </summary>
+    [HarmonyPatch(typeof(PuBoardInput), nameof(PuBoardInput.OnUpdate))]
+    static class BlockPuBoardInputPatch
+    {
+        [HarmonyPrefix]
+        static bool Prefix() => !IsInputBlocked;
+    }
+
     static bool _lockCursor;
-    public static bool LockCursorTextureToDefault 
-    { 
-        get => _lockCursor; 
+    static bool _bypassCursorLock;
+
+    public static bool LockCursorTextureToDefault
+    {
+        get => _lockCursor;
         set
         {
             _lockCursor = value;
@@ -88,6 +273,30 @@ public static class LockUI
         }
     }
 
+    /// <summary>
+    /// Applies the game's click cursor even when <see cref="LockCursorTextureToDefault"/> is active.
+    /// </summary>
+    internal static void ForceSetClickCursor()
+    {
+        _bypassCursorLock = true;
+        try
+        {
+            CursorChange.SetClickCursor();
+        }
+        finally
+        {
+            _bypassCursorLock = false;
+        }
+    }
+
+    /// <summary>
+    /// Restores the game's default cursor.
+    /// </summary>
+    internal static void ResetCursorToDefault()
+    {
+        CursorChange.SetDefaultCursor();
+    }
+
     [HarmonyPatch(typeof(CursorChange))]
     static class CursorChangePatch
     {
@@ -95,7 +304,7 @@ public static class LockUI
         [HarmonyPrefix]
         static bool SetClickCursorPrefix()
         {
-            return !LockCursorTextureToDefault;
+            return _bypassCursorLock || !LockCursorTextureToDefault;
         }
     }
 

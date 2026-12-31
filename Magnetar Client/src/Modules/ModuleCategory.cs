@@ -22,6 +22,7 @@ public class ModuleCategory : IEquatable<ModuleCategory>
     public static readonly ModuleCategory Misc = RegisterInternal("Misc", 50);
     public static readonly ModuleCategory Visual = RegisterInternal("Visual", 60);
     public static ModuleCategory Addon => Register("Addon", 70);
+    public static readonly ModuleCategory Hidden = RegisterInternal("Hidden", 80);
 
     // Instance variables
     public int Id { get; }
@@ -60,6 +61,7 @@ public class ModuleCategory : IEquatable<ModuleCategory>
         _ = Zombie;
         _ = Misc;
         _ = Visual;
+        _ = Hidden;
     }
 
     /// <summary>

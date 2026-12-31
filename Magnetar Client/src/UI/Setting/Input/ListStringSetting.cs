@@ -86,7 +86,7 @@ public class ListStringSetting : Setting
         // Label on the left
         float labelW = Mathf.Max(width * 0.35f, GUIManager.S(120f));
         Rect labelRect = new(indent, y, labelW, elemH);
-        GUI.Label(labelRect, DisplayName, ThemeManager.SettingLabelStyle);
+        DrawLabel(labelRect, DisplayName);
 
         // Input fields right column area
         float rightBoxW = width - (indent * 2f) - labelW - gap;

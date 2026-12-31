@@ -1,12 +1,39 @@
 {
-    "Name": "Không Chướng Ngại Vật",
-    "Description": "Loại bỏ tất cả các chướng ngại vật được chọn trên ô đất khi tính năng này đang hoạt động.",
-    "Search Hints": "không vật cản ô đất xóa vật cản ô đất dọn vật cản xóa bia mộ không bia mộ không thang không băng không bình gốm dọn bia mộ dọn thang dọn tảng băng dọn bình ma phá bia mộ gỡ thang đập bình xóa vật thể ô đất",
-    "settings": {
-        "General": "Cài Đặt Chung",
-        "Grid Items": "Các Chướng Ngại Vật",
-        "Extra": "Mở Rộng",
-        "Auto Turn Off": "Tự Động Tắt",
-        "Debug Mode": "Chế Độ Gỡ Lỗi"
+  "Name": "Không Chướng Ngại Vật",
+  "Description": "Loại bỏ tất cả các chướng ngại vật được chọn trên ô đất khi tính năng này đang hoạt động.",
+  "Search Hints": "không vật cản ô đất xóa vật cản ô đất dọn vật cản xóa bia mộ không bia mộ không thang không băng không bình gốm dọn bia mộ dọn thang dọn tảng băng dọn bình ma phá bia mộ gỡ thang đập bình xóa vật thể ô đất",
+  "settings": {
+    "General": {
+      "name": "Cài Đặt Chung"
+    },
+    "Grid Items": {
+      "name": "Các Chướng Ngại Vật",
+      "tooltip": "Selects which grid item types to remove and block from spawning",
+      "options": {
+        "CraterDay": "CraterDay",
+        "CraterNight": "CraterNight",
+        "Ladder": "Ladder",
+        "ScaryPot": "ScaryPot",
+        "ScaryPot_plant": "ScaryPot_plant",
+        "ScaryPot_zombie": "ScaryPot_zombie",
+        "Grave": "Grave",
+        "IceBlock": "IceBlock",
+        "ScaryPot_hypnoZombie": "ScaryPot_hypnoZombie",
+        "ScaryPot_obsidian": "ScaryPot_obsidian",
+        "ScaryPot_gold": "ScaryPot_gold",
+        "ScaryPot_red": "ScaryPot_red"
+      }
+    },
+    "Extra": {
+      "name": "Mở Rộng"
+    },
+    "Auto Turn Off": {
+      "name": "Tự Động Tắt",
+      "tooltip": "Automatically turns off the module after 0.3s"
+    },
+    "Debug Mode": {
+      "name": "Chế Độ Gỡ Lỗi",
+      "tooltip": "Logs grid item removal details to the console"
     }
+  }
 }

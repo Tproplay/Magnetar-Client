@@ -153,6 +153,18 @@ public static class SaveLoadData
         if (setting is IntSetting i) return i.Value;
         if (setting is Vector2Setting v2) return new float[] { v2.Value.x, v2.Value.y };
         if (setting is Vector3Setting v3) return new float[] { v3.Value.x, v3.Value.y, v3.Value.z };
+        if (setting is WorldPointSetting wp) return SerializeWorldShape(wp, new float[] { wp.Value.x, wp.Value.y });
+        if (setting is WorldLineSetting wl) return SerializeWorldShape(wl, new float[] { wl.Value.Start.x, wl.Value.Start.y, wl.Value.End.x, wl.Value.End.y });
+        if (setting is WorldBoxSetting wb) return SerializeWorldShape(wb, new float[] { wb.Value.Center.x, wb.Value.Center.y, wb.Value.Size.x, wb.Value.Size.y });
+        if (setting is WorldPointListSetting wpl)
+        {
+            var pts = new List<float[]>(wpl.Value?.Count ?? 0);
+            if (wpl.Value != null)
+            {
+                foreach (var p in wpl.Value) pts.Add(new float[] { p.x, p.y });
+            }
+            return SerializeWorldShape(wpl, pts);
+        }
         if (setting is StyleSetting style)
         {
             var dict = new Dictionary<string, object>();
@@ -170,40 +182,93 @@ public static class SaveLoadData
         }
         if (setting is SectionSetting sec)
         {
-            var secList = new List<Dictionary<string, object>>();
-            foreach (var section in sec.Sections)
-            {
-                var sDict = new Dictionary<string, object>();
-                var seenSectionKeys = new HashSet<string>();
-                foreach (var child in section.ChildSettings)
-                {
-                    if (child == null || string.IsNullOrEmpty(child.Name)) continue;
-                    string childKey = child.SaveKey;
-                    if (seenSectionKeys.Contains(childKey))
-                    {
-                        int counter = 2;
-                        string uniqueKey = $"{childKey} {counter}";
-                        while (seenSectionKeys.Contains(uniqueKey))
-                        {
-                            counter++;
-                            uniqueKey = $"{childKey} {counter}";
-                        }
-                        childKey = uniqueKey;
-                    }
-                    seenSectionKeys.Add(childKey);
-
-                    object childVal = SerializeSettingValue(child);
-                    if (childVal != null)
-                    {
-                        sDict[childKey] = childVal;
-                    }
-                }
-                secList.Add(sDict);
-            }
-            return secList;
+            return SerializeSectionList(sec);
         }
 
         return null;
+    }
+
+    private static Dictionary<string, object> SerializeWorldShape(ScreenSpaceSetting setting, object valuePayload)
+    {
+        var dict = new Dictionary<string, object>
+        {
+            ["ShowPreview"] = setting.ShowPreview,
+            ["Value"] = valuePayload
+        };
+        if (setting.CustomBorderColor.HasValue)
+        {
+            dict["Color"] = ColorSetting.ColorToHex(setting.CustomBorderColor.Value, true);
+        }
+        return dict;
+    }
+
+    private static string UnwrapWorldShape(ScreenSpaceSetting setting, object rawValue)
+    {
+        string jsonStr = JsonConvert.SerializeObject(rawValue);
+        try
+        {
+            var dict = JsonConvert.DeserializeObject<Dictionary<string, object>>(jsonStr);
+            if (dict != null)
+            {
+                if (dict.TryGetValue("ShowPreview", out object showVal))
+                {
+                    setting.ShowPreview = Convert.ToBoolean(showVal);
+                }
+                if (dict.TryGetValue("Color", out object colorVal) && colorVal != null &&
+                    ColorSetting.TryParseColor(colorVal.ToString(), out Color parsedColor))
+                {
+                    setting.SetCustomColor(parsedColor);
+                }
+                if (dict.TryGetValue("Value", out object valObj))
+                {
+                    return JsonConvert.SerializeObject(valObj);
+                }
+            }
+        }
+        catch
+        {
+        }
+        return jsonStr;
+    }
+
+    private static List<Dictionary<string, object>> SerializeSectionList(SectionSetting sec)
+    {
+        var secList = new List<Dictionary<string, object>>();
+        foreach (var section in sec.Sections)
+        {
+            var sDict = new Dictionary<string, object>();
+            var seenSectionKeys = new HashSet<string>();
+            if (sec is SectionToggleSetting)
+            {
+                sDict["Enabled"] = section.IsEnabled;
+                seenSectionKeys.Add("Enabled");
+            }
+            foreach (var child in section.ChildSettings)
+            {
+                if (child == null || string.IsNullOrEmpty(child.Name)) continue;
+                string childKey = child.SaveKey;
+                if (seenSectionKeys.Contains(childKey))
+                {
+                    int counter = 2;
+                    string uniqueKey = $"{childKey} {counter}";
+                    while (seenSectionKeys.Contains(uniqueKey))
+                    {
+                        counter++;
+                        uniqueKey = $"{childKey} {counter}";
+                    }
+                    childKey = uniqueKey;
+                }
+                seenSectionKeys.Add(childKey);
+
+                object childVal = SerializeSettingValue(child);
+                if (childVal != null)
+                {
+                    sDict[childKey] = childVal;
+                }
+            }
+            secList.Add(sDict);
+        }
+        return secList;
     }
 
     public static void RestoreSettingValue(Setting setting, object rawValue)
@@ -240,6 +305,38 @@ public static class SaveLoadData
                 float[] arr = JsonConvert.DeserializeObject<float[]>(jsonStr);
                 if (arr != null && arr.Length >= 3) v3.Value = new Vector3(arr[0], arr[1], arr[2]);
             }
+            else if (setting is WorldPointSetting wp)
+            {
+                string valJson = UnwrapWorldShape(wp, rawValue);
+                float[] arr = JsonConvert.DeserializeObject<float[]>(valJson);
+                if (arr != null && arr.Length >= 2) wp.Value = new Vector2(arr[0], arr[1]);
+            }
+            else if (setting is WorldLineSetting wl)
+            {
+                string valJson = UnwrapWorldShape(wl, rawValue);
+                float[] arr = JsonConvert.DeserializeObject<float[]>(valJson);
+                if (arr != null && arr.Length >= 4) wl.Value = new WorldLine(new Vector2(arr[0], arr[1]), new Vector2(arr[2], arr[3]));
+            }
+            else if (setting is WorldBoxSetting wb)
+            {
+                string valJson = UnwrapWorldShape(wb, rawValue);
+                float[] arr = JsonConvert.DeserializeObject<float[]>(valJson);
+                if (arr != null && arr.Length >= 4) wb.Value = new WorldBox(new Vector2(arr[0], arr[1]), new Vector2(arr[2], arr[3]));
+            }
+            else if (setting is WorldPointListSetting wpl)
+            {
+                string valJson = UnwrapWorldShape(wpl, rawValue);
+                var rawPts = JsonConvert.DeserializeObject<List<float[]>>(valJson);
+                if (rawPts != null)
+                {
+                    var pts = new List<Vector2>(rawPts.Count);
+                    foreach (var arr in rawPts)
+                    {
+                        if (arr != null && arr.Length >= 2) pts.Add(new Vector2(arr[0], arr[1]));
+                    }
+                    if (pts.Count > 0) wpl.Value = pts;
+                }
+            }
             else if (setting is StyleSetting style)
             {
                 string jsonStr = JsonConvert.SerializeObject(rawValue);
@@ -262,77 +359,108 @@ public static class SaveLoadData
                     style.MarkDirty();
                 }
             }
+            else if (setting is SectionToggleSetting secToggle)
+            {
+                string jsonStr = JsonConvert.SerializeObject(rawValue);
+                try
+                {
+                    var wrapper = JsonConvert.DeserializeObject<Dictionary<string, object>>(jsonStr);
+                    if (wrapper != null && wrapper.TryGetValue("Sections", out object secsVal))
+                    {
+                        var secData = JsonConvert.DeserializeObject<List<Dictionary<string, object>>>(JsonConvert.SerializeObject(secsVal));
+                        RestoreSectionList(secToggle, secData);
+                        return;
+                    }
+                }
+                catch
+                {
+                }
+
+                var listData = JsonConvert.DeserializeObject<List<Dictionary<string, object>>>(jsonStr);
+                RestoreSectionList(secToggle, listData);
+            }
             else if (setting is SectionSetting sec)
             {
                 string jsonStr = JsonConvert.SerializeObject(rawValue);
                 var secData = JsonConvert.DeserializeObject<List<Dictionary<string, object>>>(jsonStr);
-                if (secData != null && sec.TemplateFactory != null)
-                {
-                    sec.Sections.Clear();
-                    for (int s = 0; s < secData.Count; s++)
-                    {
-                        var childList = sec.TemplateFactory(s);
-                        if (sec.HasDefaultSnapshots)
-                        {
-                            sec.ApplyDefaultValues(s, childList);
-                        }
-                        foreach (var child in childList)
-                        {
-                            if (child == null || string.IsNullOrEmpty(child.Name)) continue;
-                            string loadKey = child.SaveKey;
-                            object childVal = null;
-                            bool found = false;
-
-                            if (secData[s].TryGetValue(loadKey, out childVal))
-                            {
-                                found = true;
-                            }
-                            else if (!string.IsNullOrEmpty(child.CustomSaveKey) && secData[s].TryGetValue(child.CustomSaveKey, out childVal))
-                            {
-                                found = true;
-                            }
-                            else if (child.FallbackSaveKeys != null && child.FallbackSaveKeys.Count > 0)
-                            {
-                                foreach (var fallback in child.FallbackSaveKeys)
-                                {
-                                    if (!string.IsNullOrEmpty(fallback) && secData[s].TryGetValue(fallback, out childVal))
-                                    {
-                                        found = true;
-                                        break;
-                                    }
-                                }
-                            }
-
-                            if (!found)
-                            {
-                                if (child is CategorySetting && secData[s].TryGetValue(child.Name + "_Category", out childVal))
-                                {
-                                    found = true;
-                                }
-                                else if (secData[s].TryGetValue(child.Name, out childVal))
-                                {
-                                    found = true;
-                                }
-                            }
-
-                            if (found)
-                            {
-                                RestoreSettingValue(child, childVal);
-                            }
-                        }
-                        string title = sec.GetDefaultTitle(s)
-                            ?? (sec.TitleFormatter != null ? sec.TitleFormatter(s) : $"Section #{s + 1}");
-                        sec.Sections.Add(new SectionInstance(title, childList));
-                    }
-                    sec.RefreshTitles();
-                    sec.OnSectionsChanged?.Invoke();
-                }
+                RestoreSectionList(sec, secData);
             }
         }
         catch (Exception ex)
         {
             AutoSaveLogger.Error($"Error restoring setting '{setting.Name}': {ex.Message}");
         }
+    }
+
+    private static void RestoreSectionList(SectionSetting sec, List<Dictionary<string, object>> secData)
+    {
+        if (secData == null || sec.TemplateFactory == null) return;
+
+        sec.Sections.Clear();
+        for (int s = 0; s < secData.Count; s++)
+        {
+            var childList = sec.TemplateFactory(s);
+            if (sec.HasDefaultSnapshots)
+            {
+                sec.ApplyDefaultValues(s, childList);
+            }
+            foreach (var child in childList)
+            {
+                if (child == null || string.IsNullOrEmpty(child.Name)) continue;
+                string loadKey = child.SaveKey;
+                object childVal = null;
+                bool found = false;
+
+                if (secData[s].TryGetValue(loadKey, out childVal))
+                {
+                    found = true;
+                }
+                else if (!string.IsNullOrEmpty(child.CustomSaveKey) && secData[s].TryGetValue(child.CustomSaveKey, out childVal))
+                {
+                    found = true;
+                }
+                else if (child.FallbackSaveKeys != null && child.FallbackSaveKeys.Count > 0)
+                {
+                    foreach (var fallback in child.FallbackSaveKeys)
+                    {
+                        if (!string.IsNullOrEmpty(fallback) && secData[s].TryGetValue(fallback, out childVal))
+                        {
+                            found = true;
+                            break;
+                        }
+                    }
+                }
+
+                if (!found)
+                {
+                    if (child is CategorySetting && secData[s].TryGetValue(child.Name + "_Category", out childVal))
+                    {
+                        found = true;
+                    }
+                    else if (secData[s].TryGetValue(child.Name, out childVal))
+                    {
+                        found = true;
+                    }
+                }
+
+                if (found)
+                {
+                    RestoreSettingValue(child, childVal);
+                }
+            }
+            string title = sec.GetDefaultTitle(s)
+                ?? (sec.TitleFormatter != null ? sec.TitleFormatter(s) : $"Section #{s + 1}");
+            var instance = new SectionInstance(title, childList);
+            if (sec is SectionToggleSetting secToggle)
+            {
+                instance.IsEnabled = secData[s].TryGetValue("Enabled", out object enabledVal)
+                    ? Convert.ToBoolean(enabledVal)
+                    : secToggle.DefaultEnabled;
+            }
+            sec.Sections.Add(instance);
+        }
+        sec.RefreshTitles();
+        sec.OnSectionsChanged?.Invoke();
     }
 
     #endregion

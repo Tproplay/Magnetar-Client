@@ -3,10 +3,23 @@
   "Description": "Modifies the Ingame Wheel Barrow's Cooldown.",
   "Search Hints": "nowheelbarrowcd wheelbarrowcooldown wheelbarrowcd wheelbarrowinstant instantwheelbarrow cooldownhack cooldownremove wheelbarrow-cooldown wheelbarrowfix cd-remove wheelbarrowspeed wheelbarrowcooldownfix wheelbarrowinstantcooldown wheelbarrownocd nocd wheelbarrowmod wheelbarrowutility",
   "settings": {
-    "General": "General",
-    "Custom Wheel Barrow Cooldown": "Custom Wheel Barrow Cooldown",
-    "Extra": "Extra",
-    "Preserve Original": "Preserve Original",
-    "Reset CD on Enable": "Reset CD on Enable"
+    "General": {
+      "name": "General"
+    },
+    "Custom Wheel Barrow Cooldown": {
+      "name": "Custom Wheel Barrow Cooldown",
+      "tooltip": "Sets the wheel barrow's cooldown duration in seconds"
+    },
+    "Extra": {
+      "name": "Extra"
+    },
+    "Preserve Original": {
+      "name": "Preserve Original",
+      "tooltip": "Restores the wheel barrow's original cooldown when the module is disabled"
+    },
+    "Reset CD on Enable": {
+      "name": "Reset CD on Enable",
+      "tooltip": "Immediately resets the wheel barrow's current cooldown when enabling the module"
+    }
   }
 }

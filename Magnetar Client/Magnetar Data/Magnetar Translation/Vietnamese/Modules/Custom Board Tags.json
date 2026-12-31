@@ -1,9 +1,20 @@
 {
-    "Name": "Tùy Chỉnh Board Tag",
-    "Description": "Cho phép chỉnh sửa các thẻ BoardTag của màn chơi hiện tại.",
-    "Search Hints": "thẻ màn chơi chỉnh sửa tag thuộc tính màn chơi tùy biến board tag",
-    "settings": {
-        "General": "Cài Đặt Chung",
-        "Tags": "Danh Sách Thẻ"
+  "Name": "Tùy Chỉnh Board Tag",
+  "Description": "Cho phép chỉnh sửa các thẻ BoardTag của màn chơi hiện tại.",
+  "Search Hints": "thẻ màn chơi chỉnh sửa tag thuộc tính màn chơi tùy biến board tag",
+  "settings": {
+    "General": {
+      "name": "Cài Đặt Chung"
+    },
+    "Tags": {
+      "name": "Danh Sách Thẻ",
+      "tooltip": "Displays the tags of the current Level, click on any tag to activate/deactive it.",
+      "options": {
+        "No Board Instance is active!": "No Board Instance is active!"
+      }
     }
+  },
+  "Translations": {
+    "No Board Instance is active!": "No Board Instance is active!"
+  }
 }

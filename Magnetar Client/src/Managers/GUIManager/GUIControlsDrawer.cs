@@ -42,6 +42,7 @@ GUIManager.S(BaseHeight));
         try
         {
             WindowRect = GUI.Window(4000, WindowRect, GuiControlsDelegate, "", windowBgStyle);
+            LockUI.TrackWindowRect(WindowRect);
         }
         finally
         {

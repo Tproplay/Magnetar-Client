@@ -5,9 +5,9 @@ using UnityEngine;
 using Magnetar_Client.Api;
 using Magnetar_Client.Utils;
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
-#elif BEPINEX || RELEASE_BEPINEX
+#elif BEPINEX
 using BepInEx;
 #endif
 
@@ -99,6 +99,12 @@ public static partial class ResourceManager
         }
         catch { }
 
+        if (Api.CustomEntities.CustomEntityRegistry.TryGetTexture(UI.Setting.EntityType.Plant, plantId, out Texture2D customTex))
+        {
+            _textureCache[cacheKey] = customTex;
+            return customTex;
+        }
+
         return null;
     }
 
@@ -134,6 +140,12 @@ public static partial class ResourceManager
             }
         }
         catch { }
+
+        if (Api.CustomEntities.CustomEntityRegistry.TryGetTexture(UI.Setting.EntityType.Zombie, zombieId, out Texture2D customTex))
+        {
+            _textureCache[cacheKey] = customTex;
+            return customTex;
+        }
 
         return null;
     }
@@ -215,6 +227,12 @@ public static partial class ResourceManager
         catch (Exception ex)
         {
             Magnetar_Logger.GUILogger.Error($"Error loading bullet texture {bulletId}: {ex.Message}");
+        }
+
+        if (Api.CustomEntities.CustomEntityRegistry.TryGetTexture(UI.Setting.EntityType.Bullet, bulletId, out Texture2D customTex))
+        {
+            _textureCache[cacheKey] = customTex;
+            return customTex;
         }
 
         return null;

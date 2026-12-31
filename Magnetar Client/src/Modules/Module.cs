@@ -4,12 +4,13 @@ using System.Linq;
 using UnityEngine;
 using Magnetar_Client.Api;
 using Magnetar_Client.Core;
+using Magnetar_Client.UI;
 using Magnetar_Client.UI.Setting;
 using Magnetar_Client.Utils;
 using System.Text.RegularExpressions;
 using Newtonsoft.Json.Linq;
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 #endif
 
@@ -108,6 +109,8 @@ public abstract class Module
                 _showSettings = value;
                 if (_showSettings)
                 {
+                    try { UpdateSettingVisibility(); } catch (Exception ex) { Magnetar_Logger.DebugLogger.Error($"[{Name}] UpdateSettingVisibility error: {ex}"); }
+                    Core.ModuleManager_.SettingsWindowDrawer.InvalidateTargetWidth(this);
                     OnSettingOpened();
                     Api.Actions.Invoke_OnModuleSettingOpened(this);
                 }
@@ -152,6 +155,27 @@ public abstract class Module
     /// Runs once when the module's setting window is opened.
     /// </summary>
     public virtual void OnSettingOpened() { }
+
+    /// <summary>
+    /// Updates <see cref="Setting.IsVisible"/> for this module's settings (e.g. based on active game mode or filter rules).
+    /// Called automatically when filter rules change and before <see cref="OnSettingOpened"/>.
+    /// </summary>
+    public virtual void UpdateSettingVisibility() { }
+
+    /// <summary>
+    /// Sets <see cref="Setting.IsVisible"/> on any <see cref="CategorySetting"/> with the specified name.
+    /// </summary>
+    protected void SetCategoryVisible(string categoryName, bool visible)
+    {
+        if (Settings == null || string.IsNullOrEmpty(categoryName)) return;
+        for (int i = 0; i < Settings.Count; i++)
+        {
+            if (Settings[i] is CategorySetting cat && string.Equals(cat.Name, categoryName, StringComparison.Ordinal))
+            {
+                cat.IsVisible = visible;
+            }
+        }
+    }
 
     /// <summary>
     /// Runs once when the module's setting window is closed.
@@ -317,6 +341,12 @@ public abstract class Module
             }
         }
 
+        var customKind = Api.CustomEntities.CustomEntityRegistry.MapEnumType(enumType);
+        if (customKind.HasValue)
+        {
+            Api.CustomEntities.CustomEntityRegistry.MergeNames(customKind.Value, names, appendId: enumKey);
+        }
+
         return names;
     }
 
@@ -329,9 +359,47 @@ public abstract class Module
     /// </summary>
     public static Dictionary<int, string> TranslateEnum<T>(bool enumKey = true) => TranslateEnum(typeof(T), enumKey);
 
+    /// <summary>
+    /// Translates public instance fields of a struct using the central Translator.
+    /// </summary>
+    public static Dictionary<string, string> TranslateStruct(Type structType)
+    {
+        if (structType == null || !structType.IsValueType || structType.IsEnum)
+            return new Dictionary<string, string>(StringComparer.Ordinal);
+
+        return Translator.TranslateStruct(structType);
+    }
+
+    /// <summary>
+    /// Translates public instance fields of a struct to { FieldName : TranslatedName }.
+    /// </summary>
+    public static Dictionary<string, string> TranslateStruct<T>() => TranslateStruct(typeof(T));
+
+    public static bool GetKeyComboDown(BindSetting bind, bool ignoreGUI = false)
+    {
+        if (bind == null) return false;
+        if (!ignoreGUI && LockUI.ShouldBlockKeys) return false;
+        return bind.VirtualDown || GetKeyComboDown(bind.BindKeys, ignoreGUI);
+    }
+
+    public static bool GetKeyCombo(BindSetting bind, bool ignoreGUI = false)
+    {
+        if (bind == null) return false;
+        if (!ignoreGUI && LockUI.ShouldBlockKeys) return false;
+        return bind.VirtualHeld || GetKeyCombo(bind.BindKeys, ignoreGUI);
+    }
+
+    public static bool GetKeyComboUp(BindSetting bind, bool ignoreGUI = false)
+    {
+        if (bind == null) return false;
+        if (!ignoreGUI && LockUI.ShouldBlockKeys) return false;
+        return bind.VirtualUp || GetKeyComboUp(bind.BindKeys, ignoreGUI);
+    }
+
     public static bool GetKeyComboDown(List<KeyCode> keyCodes, bool ignoreGUI = false)
     {
-        if (!ignoreGUI && ClientConfig.InGUI) return false;
+        if (!ignoreGUI && LockUI.ShouldBlockKeys) return false;
+        if (BindSetting.IsListVirtuallyDown(keyCodes)) return true;
         if (keyCodes == null || keyCodes.Count == 0) return false;
 
         KeyCode triggerKey = keyCodes[keyCodes.Count - 1];
@@ -349,7 +417,8 @@ public abstract class Module
 
     public static bool GetKeyCombo(List<KeyCode> keyCodes, bool ignoreGUI = false)
     {
-        if (!ignoreGUI && ClientConfig.InGUI) return false;
+        if (!ignoreGUI && LockUI.ShouldBlockKeys) return false;
+        if (BindSetting.IsListVirtuallyHeld(keyCodes)) return true;
         if (keyCodes == null || keyCodes.Count == 0) return false;
 
         for (int i = 0; i < keyCodes.Count; i++)
@@ -364,7 +433,8 @@ public abstract class Module
 
     public static bool GetKeyComboUp(List<KeyCode> keyCodes, bool ignoreGUI = false)
     {
-        if (!ignoreGUI && ClientConfig.InGUI) return false;
+        if (!ignoreGUI && LockUI.ShouldBlockKeys) return false;
+        if (BindSetting.IsListVirtuallyUp(keyCodes)) return true;
         if (keyCodes == null || keyCodes.Count == 0) return false;
 
         KeyCode triggerKey = keyCodes[keyCodes.Count - 1];

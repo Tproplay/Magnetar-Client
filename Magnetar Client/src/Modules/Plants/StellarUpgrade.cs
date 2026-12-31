@@ -1,7 +1,7 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using Magnetar_Client.UI.Setting;
 using UnityEngine;
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 #endif
 
@@ -31,7 +31,10 @@ public class StellarUpgrade : Module
 
         CreateCategory("General");
 
-        UpgradeKey = new BindSetting("Upgrade Key", new List<KeyCode> { KeyCode.U });
+        UpgradeKey = new BindSetting("Upgrade Key", new List<KeyCode> { KeyCode.U })
+        {
+            Tooltip = "Keybind to upgrade the hovered plant to its StarBound version"
+        };
 
         AddSettings(UpgradeKey);
         EndCategory();
@@ -41,7 +44,7 @@ public class StellarUpgrade : Module
 
     public override void OnUpdateActive()
     {
-        if (GetKeyComboDown(UpgradeKey.BindKeys))
+        if (GetKeyComboDown(UpgradeKey))
         {
             var cast = Physics2D.Raycast(Mouse.Instance.MousePosition, new Vector2(0, 0));
 

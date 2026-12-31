@@ -3,10 +3,23 @@
   "Description": "Carrearás el mundo y poco más.",
   "Search Hints": "nowheelbarrowcd wheelbarrowcooldown wheelbarrowcd wheelbarrowinstant instantwheelbarrow cooldownhack cooldownremove wheelbarrow-cooldown wheelbarrowfix cd-remove wheelbarrowspeed wheelbarrowcooldownfix wheelbarrowinstantcooldown wheelbarrownocd nocd wheelbarrowmod wheelbarrowutility",
   "settings": {
-    "General": "General",
-    "Custom Wheel Barrow Cooldown": "Demora de Carretilla personalizable",
-    "Extra": "Extra",
-    "Preserve Original": "Preservar Original",
-    "Reset CD on Enable": "Reiniciar CD al encender"
+    "General": {
+      "name": "General"
+    },
+    "Custom Wheel Barrow Cooldown": {
+      "name": "Demora de Carretilla personalizable",
+      "tooltip": "Sets the wheel barrow's cooldown duration in seconds"
+    },
+    "Extra": {
+      "name": "Extra"
+    },
+    "Preserve Original": {
+      "name": "Preservar Original",
+      "tooltip": "Restores the wheel barrow's original cooldown when the module is disabled"
+    },
+    "Reset CD on Enable": {
+      "name": "Reiniciar CD al encender",
+      "tooltip": "Immediately resets the wheel barrow's current cooldown when enabling the module"
+    }
   }
 }

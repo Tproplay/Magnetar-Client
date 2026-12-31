@@ -3,10 +3,25 @@
   "Description": "Comprarás cada modificador.",
   "Search Hints": "unlimited points infinite points pts currency gold ifnite finiteulimited limitless unrestricted endless pointsmultiplier pointmultiplier ptsmultiplier scoremultiplier scoreboost pointsboost pointmultiplyer pointsmultiplyer pointmultipier pointsmultipier pointsmultyplier pointmultyplier scoreincrease pointsbonus pointbonus pointx2 ptsbonus pointsfactor scorefactor",
   "settings": {
-    "Unlimited Points": "Puntos ilimitados",
-    "Points Amount": "Cantidad de puntos",
-    "Preserve Original": "Preservar original",
-    "Points Multiplier": "Multiplicador de puntos",
-    "Multiplier": "Multiplicador"
+    "Unlimited Points": {
+      "name": "Puntos ilimitados",
+      "tooltip": "Overrides the Points Value each frame with the Amount specified below"
+    },
+    "Points Amount": {
+      "name": "Cantidad de puntos",
+      "tooltip": "Target points amount to lock when Unlimited Points is enabled"
+    },
+    "Preserve Original": {
+      "name": "Preservar original",
+      "tooltip": "If true, restores the points amount to what it was before enabling"
+    },
+    "Points Multiplier": {
+      "name": "Multiplicador de puntos",
+      "tooltip": "Multiplies points gained while this option is enabled"
+    },
+    "Multiplier": {
+      "name": "Multiplicador",
+      "tooltip": "Multiplier applied to points gained when Points Multiplier is enabled"
+    }
   }
 }

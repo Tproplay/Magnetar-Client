@@ -1,12 +1,30 @@
 {
-    "Name": "Hack Tiền Vàng",
-    "Description": "Cấp cho bạn số lượng tiền xu/tiền vàng vô hạn.",
-    "Search Hints": "vô hạn tiền hack tiền vàng tiền vàng vô tận nhân tiền tăng tiền xu hack xu tiền bạc vô hạn tăng tiền vàng xu vô hạn",
-    "settings": {
-        "Unlimited Money": "Tiền Vô Hạn",
-        "Money Amount": "Số Lượng Tiền Vàng",
-        "Preserve Original": "Giữ Nguyên Chỉ Số Gốc",
-        "Money Multiplier": "Hệ Số Nhân Tiền Vàng",
-        "Multiplier": "Hệ Số Nhân"
+  "Name": "Hack Tiền Vàng",
+  "Description": "Cấp cho bạn số lượng tiền xu/tiền vàng vô hạn.",
+  "Search Hints": "vô hạn tiền hack tiền vàng tiền vàng vô tận nhân tiền tăng tiền xu hack xu tiền bạc vô hạn tăng tiền vàng xu vô hạn",
+  "settings": {
+    "Unlimited Money": {
+      "name": "Tiền Vô Hạn",
+      "tooltip": "Overrides the Money Value each frame with the Amount specified below"
+    },
+    "Money Amount": {
+      "name": "Số Lượng Tiền Vàng"
+    },
+    "Preserve Original": {
+      "name": "Giữ Nguyên Chỉ Số Gốc",
+      "tooltip": "If true, sets the money amount back to what it was before enabling the module"
+    },
+    "Money Multiplier": {
+      "name": "Hệ Số Nhân Tiền Vàng",
+      "tooltip": "Multiplies the money gained while this option is enabled"
+    },
+    "Multiplier": {
+      "name": "Hệ Số Nhân",
+      "tooltip": "Multiplier applied to the money gained when Money Multiplier is enabled"
+    },
+    "Unlimited Money Amount": {
+      "name": "Unlimited Money Amount",
+      "tooltip": "Target money amount to lock when Unlimited Money is enabled"
     }
+  }
 }

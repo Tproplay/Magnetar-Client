@@ -550,6 +550,9 @@ public partial class CustomMusic : Module
             var setting = new SingleSelectSetting(trackName, _optionsDict, defaultIndex)
             {
                 AllowNone = false,
+                Tooltip = trackName.EndsWith("_drum", StringComparison.OrdinalIgnoreCase)
+                    ? $"Select the dynamic drum layer replacement for {trackName.Substring(0, trackName.Length - 5)} (plays during intense waves)."
+                    : $"Select the replacement music track for {trackName}.",
                 OnSelectionChanged = (newVal) =>
                 {
                     ApplyTrackOverride(track, newVal);

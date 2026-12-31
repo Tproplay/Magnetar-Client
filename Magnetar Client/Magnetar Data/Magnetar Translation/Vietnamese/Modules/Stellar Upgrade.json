@@ -1,9 +1,14 @@
 {
-    "Name": "Nâng Cấp Tinh Tú",
-    "Description": "Cho phép bạn nâng cấp các loại cây cụ thể lên phiên bản Tinh Tú Tinh Tú của chúng.",
-    "Search Hints": "nâng cấp sao cây sao nâng cấp tinh tú nâng cấp hành tinh",
-    "settings": {
-        "General": "Cài Đặt Chung",
-        "Upgrade Key": "Phím Nâng Cấp"
+  "Name": "Nâng Cấp Tinh Tú",
+  "Description": "Cho phép bạn nâng cấp các loại cây cụ thể lên phiên bản Tinh Tú Tinh Tú của chúng.",
+  "Search Hints": "nâng cấp sao cây sao nâng cấp tinh tú nâng cấp hành tinh",
+  "settings": {
+    "General": {
+      "name": "Cài Đặt Chung"
+    },
+    "Upgrade Key": {
+      "name": "Phím Nâng Cấp",
+      "tooltip": "Keybind to upgrade the hovered plant to its StarBound version"
     }
+  }
 }

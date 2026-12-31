@@ -3,8 +3,16 @@
   "Description": "Changes the Bullet Plant(s) shoot.",
   "Search Hints": "changebullets bulletchanger projectilechanger bulletswap projectileswap changebullet switchbullets bulletskins bullettype projectiletype bulletmodifier changeammo ammoswitch bulleteditor bulletcustomizer projectilecustomizer changebulletts changebullits changebullits changebulits projectilemod ammomod bulletvariant projectileskin bulletoverride ammovariant shootchange bulletprojectile bullettransformation bulletreplace",
   "settings": {
-    "General": "General",
-    "Allowed bullets": "Allowed bullets",
-    "PU Allowed bullets": "PU Allowed bullets"
+    "General": {
+      "name": "General"
+    },
+    "Allowed bullets": {
+      "name": "Allowed bullets",
+      "tooltip": "Select which bullet types plants can randomly shoot"
+    },
+    "PU Allowed bullets": {
+      "name": "PU Allowed bullets",
+      "tooltip": "Select which Parallel Universe bullet types plants can randomly shoot"
+    }
   }
 }

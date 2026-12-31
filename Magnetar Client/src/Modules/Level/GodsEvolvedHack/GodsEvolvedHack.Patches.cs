@@ -1,11 +1,11 @@
 using HarmonyLib;
 using UnityEngine;
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 using Il2CppGameLevel.RogueShooting;
 using Il2CppUI;
-#elif BEPINEX || RELEASE_BEPINEX
+#elif BEPINEX
 using GameLevel.RogueShooting;
 using UI;
 #endif

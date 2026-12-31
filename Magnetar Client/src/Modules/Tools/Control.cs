@@ -1,10 +1,10 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using Magnetar_Client.UI.Setting;
 
 using UnityEngine;
 
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 #endif
 
@@ -37,8 +37,14 @@ public class Control : Module
 
         CreateCategory("General");
 
-        ControlKey = new BindSetting("Control Key", new List<KeyCode> { KeyCode.U});
-        SinglePlantMode = new BoolSetting("Single Plant mode", false);
+        ControlKey = new BindSetting("Control Key", new List<KeyCode> { KeyCode.U})
+        {
+            Tooltip = "Keybind to take or release control of the plant under the mouse cursor"
+        };
+        SinglePlantMode = new BoolSetting("Single Plant mode", false)
+        {
+            Tooltip = "Automatically selects the first available plant to control when none is selected"
+        };
 
         AddSettings(ControlKey, SinglePlantMode);
         EndCategory();
@@ -50,7 +56,7 @@ public class Control : Module
     {
         if (GameData.BoardInstanceIsNull) return;
 
-        if (GetKeyComboDown(ControlKey.BindKeys))
+        if (GetKeyComboDown(ControlKey))
         {
             var cast = Physics2D.Raycast(Mouse.Instance.MousePosition, new Vector2(0, 0));
             

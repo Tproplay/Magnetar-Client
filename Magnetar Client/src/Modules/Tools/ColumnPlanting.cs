@@ -8,7 +8,7 @@ using System;
 using Magnetar_Client.Utils;
 
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 #endif
 
@@ -57,7 +57,8 @@ public class MultiPlanting : Module
                 { 2 , "Rook" },
                 { 3 , "3x3" },
                 { 4 , "Full Lawn" },
-            }
+            },
+            Tooltip = "Selects the pattern used to duplicate planted seeds across the lawn"
         };
         AddSettings( Mode );
         EndCategory();

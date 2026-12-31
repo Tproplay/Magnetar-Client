@@ -3,7 +3,26 @@
   "Description": "Formen Arr! pero en todas partes.",
   "Search Hints": "multiplanting columnplanting multiplant columnplant multiplants columnplants multiplantingmod columnplantingmod multiplantingplugin multiplantingtool multiplantinghack multiplantingcheat multiplaning multiplantin multiplantting multiplantting columplanting columnplaning columnplantting columnplanter multiplanter rowplanting gridplanting massplanting batchplanting fastplanting autoplanter plantmultiplier plantcolumn plantrows areaofeffectplanting",
   "settings": {
-    "General": "General",
-    "Mode": "Modo"
+    "General": {
+      "name": "General"
+    },
+    "Mode": {
+      "name": "Modo",
+      "tooltip": "Selects the pattern used to duplicate planted seeds across the lawn",
+      "options": {
+        "Column": "Column",
+        "Row": "Row",
+        "Rook": "Rook",
+        "3x3": "3x3",
+        "Full Lawn": "Full Lawn"
+      }
+    }
+  },
+  "Translations": {
+    "Column": "Column",
+    "Row": "Row",
+    "Rook": "Rook",
+    "3x3": "3x3",
+    "Full Lawn": "Full Lawn"
   }
 }

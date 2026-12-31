@@ -13,6 +13,8 @@ public static partial class NEFGUI
 
     private static void DrawSquareNodeBox(Rect rect, RecipeEntity entity, float scale)
     {
+        TrackHoveredNode(rect, entity);
+
         ThemeManager.NEFNodeStyle.fontSize = Mathf.Max(1, (int)(GUIManager.S(8f) * scale));
         string displayName = NEFData.GetEntityName(entity);
         GUI.Box(rect, displayName, ThemeManager.NEFNodeStyle);

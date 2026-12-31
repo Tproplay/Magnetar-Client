@@ -1,10 +1,10 @@
 using HarmonyLib;
 
 using Magnetar_Client.UI.Setting;
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 using Il2CppZenGarden;
-#elif BEPINEX || RELEASE_BEPINEX
+#elif BEPINEX
 using ZenGarden;
 #endif
 using System;
@@ -45,6 +45,7 @@ public class AutoCollect : Module
 
         selectedItems = new MultiSelectSetting("Items")
         {
+            Tooltip = "Select which items to automatically collect when they appear",
             Options = new Dictionary<int, string>
             {
                 { 0, "Gift Box" },

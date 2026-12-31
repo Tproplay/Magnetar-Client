@@ -3,11 +3,24 @@
   "Description": "Mantiene una velocidad de fotogramas estable al fusionar los puntos de vida de los zombis idénticos cercanos cuando se supera el límite de aparición.\nPuede romper el contador de daño.",
   "Search Hints": "clampzombies clampzombie limitfps maxfps fpsoptimize fixlag mergezombies combinezombies zombiehp healthmerge mergespawn performanceboost memoryfix stackzombies zombieclamp hpstack zombielimit fpsboost lagfix clusterspawns clumpzombies mergehp optimizefps lowfps hpfusion zombiemerge lagprevent clampzomb",
   "settings": {
-    "General": "General",
-    "Max Zombies": "Zombis maximos",
-    "Apply Speed Reduction": "Aplicar recucción de velocidad",
-    "Add % of Hp": "Añadir % de Hp",
-    "Extra": "Extra",
-    "Visual Scale": "Escala visual"
+    "General": {
+      "name": "General"
+    },
+    "Max Zombies": {
+      "name": "Zombis maximos",
+      "tooltip": "Maximum number of zombies allowed before adjacent ones start merging"
+    },
+    "Health Transfer %": {
+      "name": "Health Transfer %",
+      "tooltip": "Percentage of the merged zombie's health and armor added to the survivor"
+    },
+    "Speed Multiplier": {
+      "name": "Speed Multiplier",
+      "tooltip": "Speed multiplier applied to the surviving zombie after each merge"
+    },
+    "Visual Scale Increase": {
+      "name": "Visual Scale Increase",
+      "tooltip": "Size increase added to the surviving zombie after each merge"
+    }
   }
 }

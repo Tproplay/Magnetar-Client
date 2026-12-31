@@ -146,6 +146,60 @@ public class SliderTheme
 }
 
 [Serializable]
+public class TooltipTheme
+{
+    [JsonProperty("text", NullValueHandling = NullValueHandling.Ignore)]
+    public string Text { get; set; }
+
+    [JsonProperty("background color", NullValueHandling = NullValueHandling.Ignore)]
+    public string BackgroundColor { get; set; }
+
+    [JsonProperty("border color", NullValueHandling = NullValueHandling.Ignore)]
+    public string BorderColor { get; set; }
+}
+
+[Serializable]
+public class ScreenSpaceTheme
+{
+    [JsonProperty("background color", NullValueHandling = NullValueHandling.Ignore)]
+    public ColorState BackgroundColor { get; set; }
+
+    [JsonProperty("border color", NullValueHandling = NullValueHandling.Ignore)]
+    public string BorderColor { get; set; }
+}
+
+[Serializable]
+public class ConsoleTheme
+{
+    [JsonProperty("window background", NullValueHandling = NullValueHandling.Ignore)]
+    public string WindowBackground { get; set; }
+
+    [JsonProperty("title bar background", NullValueHandling = NullValueHandling.Ignore)]
+    public string TitleBarBackground { get; set; }
+
+    [JsonProperty("title bar text", NullValueHandling = NullValueHandling.Ignore)]
+    public string TitleBarText { get; set; }
+
+    [JsonProperty("input background", NullValueHandling = NullValueHandling.Ignore)]
+    public string InputBackground { get; set; }
+
+    [JsonProperty("input text", NullValueHandling = NullValueHandling.Ignore)]
+    public string InputText { get; set; }
+
+    [JsonProperty("border color", NullValueHandling = NullValueHandling.Ignore)]
+    public string BorderColor { get; set; }
+
+    [JsonProperty("command text", NullValueHandling = NullValueHandling.Ignore)]
+    public string CommandText { get; set; }
+
+    [JsonProperty("output text", NullValueHandling = NullValueHandling.Ignore)]
+    public string OutputText { get; set; }
+
+    [JsonProperty("warning text", NullValueHandling = NullValueHandling.Ignore)]
+    public string WarningText { get; set; }
+}
+
+[Serializable]
 public class SectionSettingTheme
 {
     [JsonProperty("group header", NullValueHandling = NullValueHandling.Ignore)]
@@ -232,6 +286,15 @@ public class ThemeDefinition
 
     [JsonProperty("Section", NullValueHandling = NullValueHandling.Ignore)]
     public SectionSettingTheme Section { get; set; }
+
+    [JsonProperty("Tooltip", NullValueHandling = NullValueHandling.Ignore)]
+    public TooltipTheme Tooltip { get; set; }
+
+    [JsonProperty("ScreenSpace", NullValueHandling = NullValueHandling.Ignore)]
+    public ScreenSpaceTheme ScreenSpace { get; set; }
+
+    [JsonProperty("Console", NullValueHandling = NullValueHandling.Ignore)]
+    public ConsoleTheme Console { get; set; }
 }
 #endregion
 
@@ -255,239 +318,32 @@ public static class ThemeData
     public static Color EntitySelectOffColor { get; set; }
     public static Color SeparatorColor { get; set; }
     public static Color RichTextColor { get; set; }
+    public static Color TooltipBorderColor { get; set; }
+    public static Color ScreenSpaceBgNormal { get; set; }
+    public static Color ScreenSpaceBgHover { get; set; }
+    public static Color ScreenSpaceBorderColor { get; set; }
 
-    // --- Hardcoded Default Theme ---
-    public static readonly ThemeDefinition InternalDefaultTheme = new()
-    {
-        Name = "Magnetar Default",
-        TopBarOff = new ElementStyleTheme(
-            new ColorState("#AEAEAEFF", "#FFFFFFFF", "#FFFFFFFF"),
-            new ColorState("#1A1A1ADC", "#1C1C1CFF", "#333333FF")
-        ),
-        TopBarActive = new ElementStyleTheme(
-            new ColorState("#FFFFFFFF", "#FFFFFFFF", "#FFFFFFFF"),
-            new ColorState("#FF3D3DFF", "#FF3D3DFF", "#FF3D3DFF")
-        ),
-        CategoryHeader = new ElementStyleTheme(
-            new ColorState("#FFFFFFFF", "#FFFFFFFF", "#FFFFFFFF"),
-            new ColorState("#1A1A1ADC", "#1C1C1CFF", "#333333FF")
-        ),
-        CategoryWindow = new WindowStyleTheme("#FFFFFFFF", "#1A1A1ADC"),
-        CategoryModuleOff = new ElementStyleTheme(
-            new ColorState("#AEAEAEFF", "#FFFFFFFF", "#FFFFFFFF"),
-            new ColorState("#1C1C1CD6", "#1C1C1CFF", "#1C1C1CFF")
-        ),
-        CategoryModuleOn = new ElementStyleTheme(
-            new ColorState("#000000FF", "#000000FF", "#000000FF"),
-            new ColorState("#FF3D3DFF", "#F03333FF", "#F03333FF")
-        ),
-        CloseButton = new ElementStyleTheme(
-            new ColorState("#000000FF", "#000000FF", "#000000FF"),
-            new ColorState("#FF3D3DFF", "#F03333FF", "#F03333FF")
-        ),
-        SettingsWindow = new WindowStyleTheme("#000000FF", "#FF3D3DFF", "#1A1A1AEE"),
-        SettingOff = new ElementStyleTheme(
-            new ColorState("#AEAEAEFF", "#FFFFFFFF", "#FFFFFFFF"),
-            new ColorState("#242424DC", "#333333FF", "#1C1C1CFF")
-        ),
-        SettingOn = new ElementStyleTheme(
-            new ColorState("#000000FF", "#000000FF", "#000000FF"),
-            new ColorState("#FF3D3DFF", "#F03333FF", "#F03333FF")
-        ),
-        EntitySelectOff = new ElementStyleTheme(
-            new ColorState("#AEAEAEFF", "#FFFFFFFF", "#FFFFFFFF"),
-            new ColorState("#242424DC", "#333333FF", "#1C1C1CFF")
-        ),
-        EntitySelectOn = new ElementStyleTheme(
-            new ColorState("#000000FF", "#000000FF", "#000000FF"),
-            new ColorState("#FF3D3DFF", "#F03333FF", "#F03333FF")
-        ),
-        ButtonSetting = new ElementStyleTheme(
-            new ColorState("#FFFFFFFF", "#FFFFFFFF", "#FFFFFFFF"),
-            new ColorState("#2A2A2ADD", "#3A3A3AFF", "#222222FF")
-        ),
-        ResetButton = new ElementStyleTheme(
-            new ColorState("#D0D0D0FF", "#FFFFFFFF", "#FF5555FF"),
-            new ColorState("#242424DC", "#333333FF", "#1C1C1CFF")
-        ),
-        ListAddButton = new ElementStyleTheme(
-            new ColorState("#000000FF", "#000000FF", "#000000FF"),
-            new ColorState("#FF3D3DFF", "#F03333FF", "#F03333FF")
-        ),
-        ListRemoveButton = new ElementStyleTheme(
-            new ColorState("#FF6B6BFF", "#FF8E8EFF", "#FF3D3DFF"),
-            new ColorState("#2B1818DC", "#3D1E1EFF", "#201212FF")
-        ),
-        Section = new SectionSettingTheme
-        {
-            GroupHeader = new ElementStyleTheme(
-                new ColorState("#FFFFFFFF", "#FFFFFFFF", "#FFFFFFFF"),
-                new ColorState("#1A1A1ADC", "#242424FF", "#181818FF")
-            ),
-            SectionHeader = new ElementStyleTheme(
-                new ColorState("#AEAEAEFF", "#FFFFFFFF", "#FFFFFFFF"),
-                new ColorState("#1C1C1CD6", "#2A2A2AFF", "#161616FF")
-            ),
-            RemoveButton = new ElementStyleTheme(
-                new ColorState("#FF6B6BFF", "#FF8E8EFF", "#FF3D3DFF"),
-                new ColorState("#2B1818DC", "#3D1E1EFF", "#201212FF")
-            ),
-            AddButton = new ElementStyleTheme(
-                new ColorState("#000000FF", "#000000FF", "#000000FF"),
-                new ColorState("#FF3D3DFF", "#F03333FF", "#F03333FF")
-            )
-        },
-        Typography = new TypographyTheme
-        {
-            Description = "#BFBFBFFF",
-            Label = "#E6E6E6FF",
-            Author = "#808080FF",
-            Text = "#FFFFFFFF",
-            Secondary = "#FFFFFFFF",
-            HighlightText = "#FFFFFFFF",
-            HighlightBackground = "#FF3D3DFF",
-            RichText = "#FF7878FF"
-        },
-        NEF = new NefTheme
-        {
-            LineColor = "#FFFFFFFF",
-            NodeBackground = "#FF3D3DFF"
-        },
-        HUD = new HudTheme
-        {
-            TextColor = "#FFFFFFFF",
-            BackgroundColor = "#1C1C1C66"
-        },
-        Misc = new MiscTheme
-        {
-            DimBackground = "#1A1A1A66",
-            Separator = "#FFFFFFFF",
-            SeparatorText = "#FFFFFFFF"
-        },
-        Slider = new SliderTheme
-        {
-            TrackOff = "#22252FFF",
-            TrackOn = "#FF3D3DFF",
-            Thumb = "#FF3D3DFF",
-            ThumbHover = "#FF3D3DFF"
-        }
-    };
+    // Console Window Colors
+    public static Color ConsoleWindowBg { get; set; }
+    public static Color ConsoleTitleBg { get; set; }
+    public static Color ConsoleTitleText { get; set; }
+    public static Color ConsoleInputBg { get; set; }
+    public static Color ConsoleInputText { get; set; }
+    public static Color ConsoleBorderColor { get; set; }
+    public static Color ConsoleCommandText { get; set; }
+    public static Color ConsoleOutputText { get; set; }
+    public static Color ConsoleWarningText { get; set; }
 
-    // --- Hardcoded Template for Meteor Purple ---
-    public static readonly ThemeDefinition MeteorPurpleTemplate = new()
+    // --- Built-in Themes (defined in Themes/Built-in/) ---
+    public static ThemeDefinition InternalDefaultTheme => MagnetarDefaultTheme.Definition;
+    public static ThemeDefinition MeteorPurpleTemplate => MeteorPurpleTheme.Definition;
+
+    public static readonly ThemeDefinition[] BuiltInTemplates =
     {
-        Name = "Meteor Purple",
-        TopBarOff = new ElementStyleTheme(
-            new ColorState("#e8e8e8", "#e8e8e8", "#e8e8e8"),
-            new ColorState("#11141b94", "#131721ca", "#131721ca")
-        ),
-        TopBarActive = new ElementStyleTheme(
-            new ColorState("#e8e8e8", "#e8e8e8", "#e8e8e8"),
-            new ColorState("#131721ca", "#131721ca", "#131721ca")
-        ),
-        CategoryHeader = new ElementStyleTheme(
-            new ColorState("#E6EDF3FF", "#FFFFFFFF", "#FFFFFFFF"),
-            new ColorState("#7d00f1", "#9a2eff", "#9a2eff")
-        ),
-        CategoryWindow = new WindowStyleTheme("#FFFFFFFF", "#100c14c0"),
-        CategoryModuleOff = new ElementStyleTheme(
-            new ColorState("#8B949EFF", "#e6e6e6ea", "#e6e6e6ea"),
-            new ColorState("#00000000", "#22142594", "#22142594")
-        ),
-        CategoryModuleOn = new ElementStyleTheme(
-            new ColorState("#8B949EFF", "#e6e6e6ea", "#e6e6e6ea"),
-            new ColorState("#22142594", "#22142594", "#22142594")
-        ),
-        CloseButton = new ElementStyleTheme(
-            new ColorState("#000000FF", "#000000FF", "#000000FF"),
-            new ColorState("#7d00f1", "#A855F7FF", "#A855F7FF")
-        ),
-        SettingsWindow = new WindowStyleTheme("#FFFFFFFF", "#7d00f1", "#11141bb6"),
-        SettingOff = new ElementStyleTheme(
-            new ColorState("#8B949EFF", "#FFFFFFFF", "#FFFFFFFF"),
-            new ColorState("#02010271", "#0000009d", "#0000009d")
-        ),
-        SettingOn = new ElementStyleTheme(
-            new ColorState("#000000FF", "#000000FF", "#000000FF"),
-            new ColorState("#8B0FFFFF", "#992cff", "#8B0FFFFF")
-        ),
-        EntitySelectOff = new ElementStyleTheme(
-            new ColorState("#8B949EFF", "#FFFFFFFF", "#FFFFFFFF"),
-            new ColorState("#02010271", "#0000009d", "#0000009d")
-        ),
-        EntitySelectOn = new ElementStyleTheme(
-            new ColorState("#000000FF", "#000000FF", "#000000FF"),
-            new ColorState("#8B0FFFFF", "#992cff", "#8B0FFFFF")
-        ),
-        ButtonSetting = new ElementStyleTheme(
-            new ColorState("#FFFFFFFF", "#FFFFFFFF", "#FFFFFFFF"),
-            new ColorState("#2A123DCC", "#441D63FF", "#1F0A2FFF")
-        ),
-        ResetButton = new ElementStyleTheme(
-            new ColorState("#D4C2F0FF", "#FFFFFFFF", "#A855F7FF"),
-            new ColorState("#1D1226CC", "#2C173DFF", "#150B1EFF")
-        ),
-        ListAddButton = new ElementStyleTheme(
-            new ColorState("#E6EDF3FF", "#FFFFFFFF", "#FFFFFFFF"),
-            new ColorState("#1E1128CC", "#2F1940FF", "#140A1CFF")
-        ),
-        ListRemoveButton = new ElementStyleTheme(
-            new ColorState("#FF77BCFF", "#FFA6D2FF", "#E11D48FF"),
-            new ColorState("#2D1022CC", "#4A1835FF", "#1F0A17FF")
-        ),
-        Section = new SectionSettingTheme
-        {
-            GroupHeader = new ElementStyleTheme(
-                new ColorState("#E6EDF3FF", "#FFFFFFFF", "#FFFFFFFF"),
-                new ColorState("#7d00f1", "#9a2eff", "#9a2eff")
-            ),
-            SectionHeader = new ElementStyleTheme(
-                new ColorState("#8B949EFF", "#e6e6e6ea", "#e6e6e6ea"),
-                new ColorState("#1D1226CC", "#2C173DFF", "#22142594")
-            ),
-            RemoveButton = new ElementStyleTheme(
-                new ColorState("#FF77BCFF", "#FFA6D2FF", "#E11D48FF"),
-                new ColorState("#2D1022CC", "#4A1835FF", "#1F0A17FF")
-            ),
-            AddButton = new ElementStyleTheme(
-                new ColorState("#000000FF", "#000000FF", "#000000FF"),
-                new ColorState("#8B0FFFFF", "#992cff", "#8B0FFFFF")
-            )
-        },
-        Typography = new TypographyTheme
-        {
-            Description = "#ec45ff",
-            Label = "#E6E6E6FF",
-            Author = "#808080FF",
-            Text = "#E6EDF3FF",
-            Secondary = "#8B949EFF",
-            HighlightText = "#FFFFFFFF",
-            HighlightBackground = "#203e6ec4",
-            RichText = "#7D00F1FF"
-        },
-        NEF = new NefTheme
-        {
-            LineColor = "#FFFFFFFF",
-            NodeBackground = "#8B0FFFFF"
-        },
-        HUD = new HudTheme
-        {
-            TextColor = "#FFFFFFFF",
-            BackgroundColor = "#11141B66"
-        },
-        Misc = new MiscTheme
-        {
-            DimBackground = "#1a1a1a5c",
-            Separator = "#ffffff",
-            SeparatorText = "#ffffff"
-        },
-        Slider = new SliderTheme
-        {
-            TrackOff = "#1D212BFF",
-            TrackOn = "#00ff9d",
-            Thumb = "#00ff9d",
-            ThumbHover = "#00ff9d"
-        }
+        MeteorPurpleTheme.Definition,
+        CrystallineTheme.Definition,
+        CyberGreenTheme.Definition,
+        HoneycombTheme.Definition
     };
 
     public static readonly Dictionary<string, ThemeDefinition> LoadedThemes = new(StringComparer.OrdinalIgnoreCase);

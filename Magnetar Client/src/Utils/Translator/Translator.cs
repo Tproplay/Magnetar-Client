@@ -46,6 +46,8 @@ public static partial class Translator
     /// </summary>
     public static void EnsureInitialized()
     {
+        if (IsLoading) return;
+
         if (!TranslationData.IsLoaded)
         {
             LoadTranslations();
@@ -139,18 +141,21 @@ public static partial class Translator
     {
         if (string.IsNullOrEmpty(input)) return input;
 
-        if (!TranslationData.IsLoaded) LoadTranslations();
-
-        if (!TranslationData.ModulesLinked && Core.ModuleManager.IsInitialized && Core.ModuleManager.Modules != null && Core.ModuleManager.Modules.Count > 0)
+        if (!IsLoading)
         {
-            LinkModuleTranslations();
-            TranslationData.ModulesLinked = true;
-        }
+            if (!TranslationData.IsLoaded) LoadTranslations();
 
-        if (!TranslationData.HudLinked && Core.HUDManager.IsInitialized && Core.HUDManager_.HUDRenderer.Elements != null && Core.HUDManager_.HUDRenderer.Elements.Count > 0)
-        {
-            LinkHudTranslations();
-            TranslationData.HudLinked = true;
+            if (!TranslationData.ModulesLinked && Core.ModuleManager.IsInitialized && Core.ModuleManager.Modules != null && Core.ModuleManager.Modules.Count > 0)
+            {
+                LinkModuleTranslations();
+                TranslationData.ModulesLinked = true;
+            }
+
+            if (!TranslationData.HudLinked && Core.HUDManager.IsInitialized && Core.HUDManager_.HUDRenderer.Elements != null && Core.HUDManager_.HUDRenderer.Elements.Count > 0)
+            {
+                LinkHudTranslations();
+                TranslationData.HudLinked = true;
+            }
         }
 
         if (TranslationData.ExactTranslations.TryGetValue(input, out string exactMatch))
@@ -237,4 +242,42 @@ public static partial class Translator
             throw;
         }
     }
+
+    /// <summary>
+    /// Translates public instance fields of a struct from the Structs folder in the translation directory.
+    /// </summary>
+    /// <param name="structType">The struct type whose fields to translate.</param>
+    public static Dictionary<string, string> TranslateStruct(Type structType)
+    {
+        if (structType == null)
+        {
+            TranslatorLogger.Error("TranslateStruct called with null structType!");
+            return new Dictionary<string, string>(StringComparer.Ordinal);
+        }
+
+        if (TranslationData.StructNameCache.TryGetValue(structType, out var cachedDict))
+            return new Dictionary<string, string>(cachedDict, StringComparer.Ordinal);
+
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        try
+        {
+            Dictionary<string, string> parsedNames = LoadStructTranslations(structType);
+            TranslationData.StructNameCache[structType] = parsedNames;
+            sw.Stop();
+
+            TranslatorLogger.Msg($"Loaded and cached struct '{structType.Name}' with {parsedNames.Count} fields ({sw.ElapsedMilliseconds} ms).");
+            return new Dictionary<string, string>(parsedNames, StringComparer.Ordinal);
+        }
+        catch (Exception ex)
+        {
+            sw.Stop();
+            TranslatorLogger.Error($"Exception occurred while translating struct '{structType.Name}': {ex}");
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Translates public instance fields of a struct from the Structs folder in the translation directory.
+    /// </summary>
+    public static Dictionary<string, string> TranslateStruct<T>() => TranslateStruct(typeof(T));
 }

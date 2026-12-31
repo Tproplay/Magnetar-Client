@@ -1,6 +1,6 @@
 using HarmonyLib;
 using Magnetar_Client.UI.Setting;
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 #endif
 
@@ -33,6 +33,7 @@ public class HomingProjectiles : Module
         selectedBulletsSetting = new EntitySelectSetting("Projectiles", EntitySelectSetting.Bullet)
         {
             CustomNames = TranslateEnum(typeof(BulletType)),
+            Tooltip = "Select which plant projectiles become homing"
         };
 
         selectedBulletsSetting.SelectAll(setDefault: true);

@@ -15,6 +15,20 @@ public static class ClientConfig
     /// </summary>
     public static KeyCode MenuOpenKey => PreferenceManager.ModMenuKeyEntry != null ? PreferenceManager.ModMenuKeyEntry.Value : KeyCode.RightShift;
 
+    /// <summary>
+    /// Whether the Hidden module category is visible in the GUI.
+    /// </summary>
+    public static bool ShowHiddenModules
+    {
+        get => PreferenceManager.ShowHiddenModulesEntry != null && PreferenceManager.ShowHiddenModulesEntry.Value;
+        set
+        {
+            if (PreferenceManager.ShowHiddenModulesEntry == null) return;
+            PreferenceManager.ShowHiddenModulesEntry.Value = value;
+            PreferenceManager.ShowHiddenModulesEntry.Save();
+        }
+    }
+
     // GUI
     /// <summary>
     /// True if the menu is open.

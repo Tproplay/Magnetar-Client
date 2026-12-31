@@ -5,7 +5,7 @@ using UnityEngine;
 using static Magnetar_Client.Utils.Translator;
 using static Magnetar_Client.NEF.Data.NEFRecipes;
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 #endif
 

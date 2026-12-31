@@ -1,0 +1,119 @@
+{
+  "Name": "Bullet Storm",
+  "Description": "Spawns configurable streams of bullets from custom spawn points.",
+  "Search Hints": "bulletstorm bulletspawner projectileemitter bulletstreams customspawnpoints bulletspray bulletbarrage danmaku bulletpattern projectilemanager bullethell spawnbullets bulletshower bulletgenerator customprojectiles bulletemitter rapidfire projectilespawner bulletconfig",
+  "settings": {
+    "Custom Spawn Points": {
+      "name": "Custom Spawn Points"
+    },
+    "Spawn Points": {
+      "name": "Spawn Points",
+      "tooltip": "Manage custom spawn point sections for spawning bullet streams",
+      "children": {
+        "Area Type": {
+          "name": "Area Type",
+          "tooltip": "Select the geometric shape used as the bullet spawn area",
+          "options": {
+            "Point": "Point",
+            "Line": "Line",
+            "PolyLine": "PolyLine",
+            "Box": "Box",
+            "Polygon": "Polygon"
+          }
+        },
+        "Point": {
+          "name": "Point",
+          "tooltip": "World position where bullets are spawned"
+        },
+        "Line": {
+          "name": "Line",
+          "tooltip": "Line segment along which bullets are spawned"
+        },
+        "PolyLine": {
+          "name": "PolyLine",
+          "tooltip": "Connected line segments along which bullets are spawned"
+        },
+        "Box": {
+          "name": "Box",
+          "tooltip": "Rectangular area within which bullets are spawned"
+        },
+        "Polygon": {
+          "name": "Polygon",
+          "tooltip": "Polygonal area within which bullets are spawned"
+        },
+        "Spawn Mode": {
+          "name": "Spawn Mode",
+          "tooltip": "Choose whether spawn positions are picked randomly or sequentially across the area",
+          "options": {
+            "Random": "Random",
+            "Incremental": "Incremental"
+          }
+        },
+        "Incremental Step": {
+          "name": "Incremental Step",
+          "tooltip": "Normalized step size for incremental spawning across the area"
+        },
+        "Bullets": {
+          "name": "Bullets",
+          "tooltip": "Select which bullet types to spawn"
+        },
+        "PU Bullets": {
+          "name": "PU Bullets",
+          "tooltip": "Select which Parallel Universe bullet types to spawn"
+        },
+        "Interval (s)": {
+          "name": "Interval (s)",
+          "tooltip": "Time interval in seconds between each bullet spawn"
+        },
+        "Bullets Per Spawn": {
+          "name": "Bullets Per Spawn",
+          "tooltip": "Number of bullets spawned per interval"
+        },
+        "Move Way": {
+          "name": "Move Way",
+          "tooltip": "Movement pattern assigned to spawned bullets",
+          "options": {
+            "MoveRight": "MoveRight",
+            "Puff": "Puff",
+            "MoveRight_threePeater": "MoveRight_threePeater",
+            "Track": "Track",
+            "Fly": "Fly",
+            "Free": "Free",
+            "Left": "Left",
+            "Split_left": "Split_left",
+            "Throw": "Throw",
+            "Cannon": "Cannon",
+            "PeaNut": "PeaNut",
+            "Stable": "Stable",
+            "SmoothTrack": "SmoothTrack",
+            "Sin": "Sin",
+            "Spin": "Spin",
+            "Jump": "Jump",
+            "SuperGatling": "SuperGatling",
+            "None": "None"
+          }
+        },
+        "Auto Row from Y": {
+          "name": "Auto Row from Y",
+          "tooltip": "Automatically determine the target row from the spawn Y position"
+        },
+        "Row": {
+          "name": "Row",
+          "tooltip": "Manual row index assigned to spawned bullets"
+        },
+        "From Enemy": {
+          "name": "From Enemy",
+          "tooltip": "Spawn bullets as enemy projectiles that target plants"
+        },
+        "Override Damage": {
+          "name": "Override Damage",
+          "tooltip": "Override the default damage of spawned bullets"
+        },
+        "Damage": {
+          "name": "Damage",
+          "tooltip": "Custom damage dealt by each spawned bullet"
+        }
+      }
+    }
+  }
+}

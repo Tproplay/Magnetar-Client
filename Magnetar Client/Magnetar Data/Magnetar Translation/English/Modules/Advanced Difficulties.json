@@ -3,23 +3,76 @@
   "Description": "Allows you to modify difficulty settings.",
   "Search Hints": "advanceddifficulties advanceddifficuties advanceddifficulty customdifficulty difficultymodifier difficultysettings scaledifficulty difficultyeditor game difficultyconfig difficultychanger hardmod easymod difficultybalancer customdifficultycustomizer diffeditor difficultyoverride adjustmentmod challengedifficulty difficultyselector diffmanager customchallenge",
   "settings": {
-    "General": "General",
-    "Allow changing difficulty in skin levels": "Allow changing difficulty in skin levels",
-    "Max Game Difficulty": "Max Game Difficulty",
-    "Advanced": "Advanced",
-    "This section allows you to register your own custom difficulty.\nDifficulty 6 is already coded, you may overwrite the values\nthrough Custom Difficulty Config.\nOn Difficulty 5:\n   Zombie Insta-kill Threshold % = 40\n   Odyssey Health multiplier = 1.5\n   Hypnosis Resistance % = 50\nOn Difficulty 6:\n   First Wave Arrival Time = 10\n   Zombie Speed Multiplier = 1.4\n   Wave Interval = 3": "This section allows you to register your own custom difficulty.\nDifficulty 6 is already coded, you may overwrite the values\nthrough Custom Difficulty Config.\nOn Difficulty 5:\n   Zombie Insta-kill Threshold % = 40\n   Odyssey Health multiplier = 1.5\n   Hypnosis Resistance % = 50\nOn Difficulty 6:\n   First Wave Arrival Time = 10\n   Zombie Speed Multiplier = 1.4\n   Wave Interval = 3",
-    "Custom Difficulty Config": "Custom Difficulty Config",
-    "Difficulty level": "Difficulty level",
-    "Difficulty Name": "Difficulty Name",
-    "Zombie Speed Multiplier": "Zombie Speed Multiplier",
-    "Damage Reduction %": "Damage Reduction %",
-    "Zombie Spawn Multiplier": "Zombie Spawn Multiplier",
-    "Zombie Insta-kill Threshold %": "Zombie Insta-kill Threshold %",
-    "Insta-kill ignore armor": "Insta-kill ignore armor",
-    "First Wave Arrival Time": "First Wave Arrival Time",
-    "Wave Interval": "Wave Interval",
-    "Odyssey Health multiplier": "Odyssey Health multiplier",
-    "Convyer Interval": "Convyer Interval",
-    "Hypnosis Resistance %": "Hypnosis Resistance %"
+    "General": {
+      "name": "General"
+    },
+    "Allow changing difficulty in skin levels": {
+      "name": "Allow changing difficulty in skin levels",
+      "tooltip": "Unlocks the difficulty slider in Skin levels instead of forcing difficulty 5."
+    },
+    "Max Game Difficulty": {
+      "name": "Max Game Difficulty",
+      "tooltip": "Maximum difficulty level selectable on the difficulty slider (0–15)."
+    },
+    "Advanced": {
+      "name": "Advanced"
+    },
+    "This section allows you to register your own custom difficulty.\nDifficulty 6 is already coded, you may overwrite the values\nthrough Custom Difficulty Config.\nOn Difficulty 5:\n   Zombie Insta-kill Threshold % = 40\n   Odyssey Health multiplier = 1.5\n   Hypnosis Resistance % = 50\nOn Difficulty 6:\n   First Wave Arrival Time = 10\n   Zombie Speed Multiplier = 1.4\n   Wave Interval = 3": {
+      "name": "This section allows you to register your own custom difficulty.\nDifficulty 6 is already coded, you may overwrite the values\nthrough Custom Difficulty Config.\nOn Difficulty 5:\n   Zombie Insta-kill Threshold % = 40\n   Odyssey Health multiplier = 1.5\n   Hypnosis Resistance % = 50\nOn Difficulty 6:\n   First Wave Arrival Time = 10\n   Zombie Speed Multiplier = 1.4\n   Wave Interval = 3"
+    },
+    "Custom Difficulty Config": {
+      "name": "Custom Difficulty Config",
+      "tooltip": "Add custom difficulty profiles to override gameplay values for specific difficulty levels.",
+      "children": {
+        "Difficulty level": {
+          "name": "Difficulty level",
+          "tooltip": "Target difficulty level ID (6–15) this profile applies to."
+        },
+        "Difficulty Name": {
+          "name": "Difficulty Name",
+          "tooltip": "Label shown on the difficulty slider. Supports Unity rich text tags."
+        },
+        "Zombie Speed Multiplier": {
+          "name": "Zombie Speed Multiplier",
+          "tooltip": "Multiplies base zombie movement speed. Set to 0 or negative to use the game default."
+        },
+        "Damage Reduction %": {
+          "name": "Damage Reduction %",
+          "tooltip": "Percentage of incoming damage reduced on zombies (0% = full damage, 100% = immune)."
+        },
+        "Zombie Spawn Multiplier": {
+          "name": "Zombie Spawn Multiplier",
+          "tooltip": "Multiplies the number of zombies spawned per wave. Set to 0 or negative to use the game default."
+        },
+        "Zombie Insta-kill Threshold %": {
+          "name": "Zombie Insta-kill Threshold %",
+          "tooltip": "Percent of a charred/explosive hit's damage used to check if a zombie is insta-killed."
+        },
+        "Insta-kill ignore armor": {
+          "name": "Insta-kill ignore armor",
+          "tooltip": "If enabled, insta-kill checks only the zombie's base health and ignores first armor health."
+        },
+        "First Wave Arrival Time": {
+          "name": "First Wave Arrival Time",
+          "tooltip": "Delay in seconds before the first wave spawns. Set to negative to use Wave Interval or game default."
+        },
+        "Wave Interval": {
+          "name": "Wave Interval",
+          "tooltip": "Time in seconds between zombie waves. Set to 0 or negative to use the game default."
+        },
+        "Odyssey Health multiplier": {
+          "name": "Odyssey Health multiplier",
+          "tooltip": "Scales zombie health multiplier in Odyssey/Travel mode relative to the default 1.5x."
+        },
+        "Convyer Interval": {
+          "name": "Convyer Interval",
+          "tooltip": "Time in seconds between conveyor belt seed drops. Set to negative to use the game default."
+        },
+        "Hypnosis Resistance %": {
+          "name": "Hypnosis Resistance %",
+          "tooltip": "Chance for zombies to resist standard mind control / hypnosis effects. Bypassed by forced hypnosis."
+        }
+      }
+    }
   }
 }

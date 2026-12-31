@@ -3,10 +3,27 @@
   "Description": "Permite que puedas seleccionar plantas en medio del juego.",
   "Search Hints": "repickplants reselectplants changeplants midgameplants plantswitch plantrepick reselect seedbankreset pickagain repickseed re-pick changeseed midgameselector plantchange plantmenu seedreselect selectagain reselectseeds plantselection repickmode changeplant midgamepick resetplants repickselection seedsrepick re-select repick plantreselector",
   "settings": {
-    "General": "General",
-    "Force Show Repick button": "Forzar el botón de re-selección",
-    "Card Groups": "Grupos de cartas",
-    "Allow all plant cards": "Permitir todas las cartas",
-    "Allow Odyssey plant cards (Ensure Odyssey Plant is enabled before entering the level)": "Permitir tarjetas de plantas de Odyssey (Asegúrese de que Odyssey Plant esté habilitado antes de entrar al nivel).)"
+    "General": {
+      "name": "General"
+    },
+    "Force Show Repick button": {
+      "name": "Forzar el botón de re-selección",
+      "tooltip": "Forces the mid-game repick plants button to stay visible"
+    },
+    "Card Groups": {
+      "name": "Grupos de cartas"
+    },
+    "Allow all plant cards": {
+      "name": "Permitir todas las cartas",
+      "tooltip": "Adds an All Cards tab to the seed selection menu"
+    },
+    "Allow Odyssey plant cards": {
+      "name": "Allow Odyssey plant cards",
+      "tooltip": "Adds an Odyssey Cards tab and unlocks Odyssey plants"
+    },
+    "Debug Mode": {
+      "name": "Debug Mode",
+      "tooltip": "Logs repick button and state debug messages to the console"
+    }
   }
 }

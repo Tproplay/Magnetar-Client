@@ -3,9 +3,81 @@
   "Description": "Makes the selected zombie(s) faster while the module is active.",
   "Search Hints": "fasterzombies speedzombies zombieboost zombiespeed fastzombies zombiespeedup quickzombies zombievelocity zombierun runzombies fastzombie zombiespeedmod zombiespeeder speedupzombies rapidzombies swiftzombies turbozombies zombieagility zombiequickness zombiealacrity zombiefast zombiesprint zombiesprinting zombieoverdrive zombiemovement fasterzombie speedyzombies fastmovezombies zombiehurry zombierapid",
   "settings": {
-    "General": "General",
-    "Entities": "Entities",
-    "PU Entities": "PU Entities",
-    "Speed": "Speed"
+    "General": {
+      "name": "General"
+    },
+    "Entities": {
+      "name": "Entities",
+      "tooltip": "Zombies whose speed is modified in global mode"
+    },
+    "PU Entities": {
+      "name": "PU Entities",
+      "tooltip": "Parallel Universe zombies whose speed is modified in global mode"
+    },
+    "Speed": {
+      "name": "Speed",
+      "tooltip": "Movement speed multiplier applied to selected zombies in global mode"
+    },
+    "Trigger Mode": {
+      "name": "Trigger Mode",
+      "tooltip": "Choose whether zombies are sped up globally, inside zones, or both",
+      "options": {
+        "Global": "Global",
+        "Trigger Zone": "Trigger Zone",
+        "Both": "Both"
+      }
+    },
+    "Trigger Zones": {
+      "name": "Trigger Zones",
+      "tooltip": "Custom zones that modify matching zombies' speed when they enter",
+      "children": {
+        "Shape": {
+          "name": "Shape",
+          "tooltip": "Selects the 2D world-space shape used for this zone",
+          "options": {
+            "Box": "Box",
+            "Polygon": "Polygon",
+            "Line": "Line",
+            "PolyLine": "PolyLine"
+          }
+        },
+        "Box": {
+          "name": "Box",
+          "tooltip": "Defines the rectangular bounds of this zone in world space"
+        },
+        "Polygon": {
+          "name": "Polygon",
+          "tooltip": "Defines the polygon vertices of this zone in world space"
+        },
+        "Line": {
+          "name": "Line",
+          "tooltip": "Defines the line segment of this zone in world space"
+        },
+        "PolyLine": {
+          "name": "PolyLine",
+          "tooltip": "Defines the multi-segment polyline of this zone in world space"
+        },
+        "Line Thickness": {
+          "name": "Line Thickness",
+          "tooltip": "Hit radius around the line or polyline in world units"
+        },
+        "Entities": {
+          "name": "Entities",
+          "tooltip": "Selects which standard entities are affected by this zone"
+        },
+        "PU Entities": {
+          "name": "PU Entities",
+          "tooltip": "Selects which Parallel Universe entities are affected by this zone"
+        },
+        "Permanent": {
+          "name": "Permanent",
+          "tooltip": "Keeps the zone effect permanently on entities even after they leave"
+        },
+        "Speed": {
+          "name": "Speed",
+          "tooltip": "Movement speed multiplier applied to matching zombies in this zone"
+        }
+      }
+    }
   }
 }

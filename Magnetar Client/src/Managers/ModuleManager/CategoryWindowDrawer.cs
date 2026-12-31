@@ -99,6 +99,8 @@ public static class CategoryWindowDrawer
         for (int catIdx = 0; catIdx < allCats.Count; catIdx++)
         {
             var cat = allCats[catIdx];
+            if (cat == ModuleCategory.Hidden && !ClientConfig.ShowHiddenModules) continue;
+
             var categoryModules = FilterModulesByCategory(cat);
             if (categoryModules.Count == 0) continue;
 
@@ -120,6 +122,7 @@ public static class CategoryWindowDrawer
             );
 
             WindowPositions[cat] = ScreenBoundaryHelper.Clamp(WindowPositions[cat]);
+            LockUI.TrackWindowRect(WindowPositions[cat]);
 
             if (WindowPositions[cat].Contains(new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y)))
             {
@@ -278,7 +281,7 @@ public static class CategoryWindowDrawer
 
     private static List<Modules.Module> FilterModulesByCategory(ModuleCategory category)
     {
-        string currentQuery = SearchWindowDrawer.SearchQuery ?? "";
+        string currentQuery = ConsoleManager.ModuleSearchQuery ?? "";
         int filterVersion = Api.ModuleFilterRegistry.FilterVersion;
 
         if (currentQuery != _lastSearchQuery || filterVersion != _lastFilterVersion)

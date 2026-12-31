@@ -1,120 +1,229 @@
 {
+  "Active Modules": {
+    "Name": "Active Modules",
+    "Active Modules": "Active Modules",
+    "Active Modules (Empty)": "Active Modules (Empty)"
+  },
   "FPS Counter": {
     "Name": "Contador de FPS",
-    "FPS: <color={colorName}>(\\d+)</color>": "FPS: <color={colorName}>{1}</color>",
-    "FPS: <color=yellow>Na</color>": "FPS: <color=yellow>N/D</color>"
+    "FPS: <color=yellow>Na</color>": "FPS: <color=yellow>N/D</color>",
+    "FPS: <color={colorName}>(\\d+)</color>": "FPS: <color={colorName}>{1}</color>"
   },
   "Real FPS Counter": {
     "Name": "Contador de FPS real",
-    "FPS (Real): <color={colorName}>(\\d+)</color>": "FPS (Real): <color={colorName}>{1}</color>",
-    "FPS (Real): <color=yellow>Na</color>": "FPS (Real): <color=yellow>N/D</color>"
+    "FPS (Real): <color=yellow>Na</color>": "FPS (Real): <color=yellow>N/D</color>",
+    "FPS (Real): <color={colorName}>(\\d+)</color>": "FPS (Real): <color={colorName}>{1}</color>"
   },
   "Frame Time": {
     "Name": "Tiempo en frames",
-    "FrameTime: <color={colorName}>(\\d+)</color>ms": "TiempoCuadro: <color={colorName}>{1}</color>ms",
-    "FrameTime: <color=yellow>Na</color>": "TiempoCuadro: <color=yellow>N/D</color>"
+    "FrameTime: <color=yellow>Na</color>": "TiempoCuadro: <color=yellow>N/D</color>",
+    "FrameTime: <color={colorName}>(\\d+)</color>ms": "TiempoCuadro: <color={colorName}>{1}</color>ms"
   },
   "Game Name and Version": {
-    "Name": "Juego y versión"
+    "Name": "Juego y versión",
+    "^Plants Vs\\. Zombies Fusion v(.*)$": "Plants Vs. Zombies Fusion v{1}"
   },
   "Magnetar Name and Version": {
-    "Name": "Magnetar y versión"
+    "Name": "Magnetar y versión",
+    "^Magnetar Client v(.*)$": "Magnetar Client v{1}"
   },
   "Using Vanilla Mode": {
-    "Name": "Usando modo vanilla"
+    "Name": "Usando modo vanilla",
+    "Active": "Active",
+    "Inactive": "Inactive",
+    "Vanilla Mode: <color=yellow>Na</color>": "Vanilla Mode: <color=yellow>Na</color>",
+    "Vanilla Mode: <color={color}>(.*)</color>": "Vanilla Mode: <color={color}>{1}</color>"
   },
   "Up Time": {
     "Name": "Tiempo transcurrido desde iniciado el juego"
   },
-  "Number of Bullets Spawned": {
-    "Name": "Numero de balas en pantalla"
-  },
-  "Total Damage by Plants": {
-    "Name": "Daño total de plantas"
-  },
-  "Average Damage by Plants": {
-    "Name": "Daño estimado de plantas"
-  },
-  "Total Plants": {
-    "Name": "Plantas totales"
-  },
-  "Plants Placed": {
-    "Name": "Plantas colocadas"
-  },
-  "Plant Deaths": {
-    "Name": "Plantas muertas"
-  },
-  "Total Sun Obtained": {
-    "Name": "Sol total obtenido"
-  },
-  "Total Sun Spent": {
-    "Name": "Sol total gastado"
-  },
-  "Total Money Obtained": {
-    "Name": "Monedas totales obtenidas"
-  },
-  "Total Money Spent": {
-    "Name": "Monedas totales gastadas"
-  },
-  "Auto drop/fall sun timer": {
-    "Name": "Contador de caídas de sol espontáneo"
-  },
-  "Time In Current Level": {
-    "Name": "Tiempo transcurrido en el nivel"
-  },
-  "Next wave arrival time": {
-    "Name": "Tiempo para próxima oleada"
+  "Active Bullets": {
+    "Name": "Active Bullets",
+    "Active Bullets: NA": "Active Bullets: NA",
+    "^Active Bullets: (.*)$": "Active Bullets: {1}"
   },
   "Active Star drop Cooldown": {
-    "Name": "CD de Caída de estrellas activas"
-  },
-  "Passive Star drop Cooldown": {
-    "Name": "CD de Caída de estrellas pasivas"
-  },
-  "Game Speed": {
-    "Name": "Velocidad de juego"
-  },
-  "Zombies On Lawn": {
-    "Name": "Zombis en el césped"
-  },
-  "Hypnotized Zombies On Lawn": {
-    "Name": "Hipnozombis en el césped"
-  },
-  "Zombies Spawned": {
-    "Name": "Zombis generados"
-  },
-  "Hypnotized Zombies Spawned": {
-    "Name": "Hipnozombis generados"
-  },
-  "Zombies Killed": {
-    "Name": "Zombis asesinados"
-  },
-  "Hypnotized Zombies Killed": {
-    "Name": "hipnozombis asesinados"
-  },
-  "Current Zombie Wave Health": {
-    "Name": "Salud de orda estimada"
-  },
-  "Total Zombies Health": {
-    "Name": "Salud total de zombis"
-  },
-  "Hypnotized Zombies Health": {
-    "Name": "Salud de hipnozombis"
+    "Name": "CD de Caída de estrellas activas",
+    "Active Star drop: NA": "Active Star drop: NA",
+    "^Active Star drop: (.*)$": "Active Star drop: {1}"
   },
   "Current Wave": {
-    "Name": "Orda actual"
+    "Name": "Orda actual",
+    "Wave: NA": "Wave: NA",
+    "^Wave: (\\d+)/(\\d+)$": "Wave: {1}/{2}"
+  },
+  "Freeze Timer": {
+    "Name": "Freeze Timer",
+    "Freeze: NA": "Freeze: NA",
+    "Freeze: 0.0s": "Freeze: 0.0s",
+    "^Freeze: (.*)s$": "Freeze: {1}s"
+  },
+  "Lawn Mowers Remaining": {
+    "Name": "Lawn Mowers Remaining",
+    "Mowers: NA": "Mowers: NA",
+    "^Mowers: (.*)/(.*)$": "Mowers: {1}/{2}"
+  },
+  "Passive Star drop Cooldown": {
+    "Name": "CD de Caída de estrellas pasivas",
+    "Passive Star drop: NA": "Passive Star drop: NA",
+    "^Passive Star drop: (.*)$": "Passive Star drop: {1}"
+  },
+  "Time In Current Level": {
+    "Name": "Tiempo transcurrido en el nivel",
+    "^Playing For: (.*)$": "Playing For: {1}"
+  },
+  "Game Speed": {
+    "Name": "Velocidad de juego",
+    "TimeScale: 0": "TimeScale: 0",
+    "^TimeScale: (.*)$": "TimeScale: {1}"
+  },
+  "Next wave arrival time": {
+    "Name": "Tiempo para próxima oleada",
+    "Next Wave arrival: NA": "Next Wave arrival: NA",
+    "^Next Wave arrival: (.*)$": "Next Wave arrival: {1}"
+  },
+  "Number of Bullets Spawned": {
+    "Name": "Numero de balas en pantalla",
+    "Bullets Spawned: NA": "Bullets Spawned: NA",
+    "^Bullets Spawned: (.*)$": "Bullets Spawned: {1}"
+  },
+  "Average Damage by Plants": {
+    "Name": "Daño estimado de plantas",
+    "Plant DPS: 0": "Plant DPS: 0",
+    "^Plant DPS: (.*)$": "Plant DPS: {1}"
+  },
+  "Total Damage by Plants": {
+    "Name": "Daño total de plantas",
+    "Plant Damage: NA": "Plant Damage: NA",
+    "^Plant Damage: (.*)$": "Plant Damage: {1}"
+  },
+  "Total Plants": {
+    "Name": "Plantas totales",
+    "Total Plants: NA": "Total Plants: NA",
+    "^Total Plants: (.*)$": "Total Plants: {1}"
+  },
+  "Plant Deaths": {
+    "Name": "Plantas muertas",
+    "Plant Death: NA": "Plant Death: NA",
+    "^Plant Death: (.*)$": "Plant Death: {1}"
+  },
+  "Plants Placed": {
+    "Name": "Plantas colocadas",
+    "Plants Placed: NA": "Plants Placed: NA",
+    "^Plants Placed: (.*)$": "Plants Placed: {1}"
+  },
+  "Plant Capacity": {
+    "Name": "Plant Capacity",
+    "Plant Cap: NA": "Plant Cap: NA",
+    "^Plant Cap: (.*)/(.*)$": "Plant Cap: {1}/{2}",
+    "^Plant Cap: (.*)/∞$": "Plant Cap: {1}/∞"
+  },
+  "Total Fusions Performed": {
+    "Name": "Total Fusions Performed",
+    "Fusions: NA": "Fusions: NA",
+    "^Fusions: (.*)$": "Fusions: {1}"
+  },
+  "Auto drop/fall sun timer": {
+    "Name": "Contador de caídas de sol espontáneo",
+    "Auto Sun: NA": "Auto Sun: NA",
+    "Auto Sun: 0s": "Auto Sun: 0s",
+    "^Auto Sun: (.*)$": "Auto Sun: {1}"
+  },
+  "Total Money Obtained": {
+    "Name": "Monedas totales obtenidas",
+    "Money Obtained: NA": "Money Obtained: NA",
+    "^Money Obtained: (.*)$": "Money Obtained: {1}"
+  },
+  "Total Money Spent": {
+    "Name": "Monedas totales gastadas",
+    "Money Spent: NA": "Money Spent: NA",
+    "^Money Spent: (.*)$": "Money Spent: {1}"
+  },
+  "Total Sun Obtained": {
+    "Name": "Sol total obtenido",
+    "Sun Obtained: NA": "Sun Obtained: NA",
+    "^Sun Obtained: (.*)$": "Sun Obtained: {1}"
+  },
+  "Sun Production Rate": {
+    "Name": "Sun Production Rate",
+    "Sun Rate: NA": "Sun Rate: NA",
+    "^Sun Rate: \\+(.*)/min$": "Sun Rate: +{1}/min"
+  },
+  "Total Sun Spent": {
+    "Name": "Sol total gastado",
+    "Sun Spent: NA": "Sun Spent: NA",
+    "^Sun Spent: (.*)$": "Sun Spent: {1}"
+  },
+  "Closest Zombie Threat": {
+    "Name": "Closest Zombie Threat",
+    "Threat: NA": "Threat: NA",
+    "Threat: Safe": "Threat: Safe",
+    "^Threat: (.*) tiles \\(Row (.*)\\)$": "Threat: {1} tiles (Row {2})"
+  },
+  "Hypnotized Zombies On Lawn": {
+    "Name": "Hipnozombis en el césped",
+    "Hypno Zombies On Lawn: NA": "Hypno Zombies On Lawn: NA",
+    "^Hypno Zombies On Lawn: (.*)$": "Hypno Zombies On Lawn: {1}"
+  },
+  "Hypnotized Zombies Killed": {
+    "Name": "hipnozombis asesinados",
+    "Hypno Zombies Killed: NA": "Hypno Zombies Killed: NA",
+    "^Hypno Zombies Killed: (.*)$": "Hypno Zombies Killed: {1}"
+  },
+  "Hypnotized Zombies Spawned": {
+    "Name": "Hipnozombis generados",
+    "Hypno Zombies Spawned: NA": "Hypno Zombies Spawned: NA",
+    "^Hypno Zombies Spawned: (.*)$": "Hypno Zombies Spawned: {1}"
+  },
+  "Zombies On Lawn": {
+    "Name": "Zombis en el césped",
+    "Zombies On Lawn: NA": "Zombies On Lawn: NA",
+    "^Zombies On Lawn: (.*)$": "Zombies On Lawn: {1}"
+  },
+  "Zombies Killed": {
+    "Name": "Zombis asesinados",
+    "Zombies Killed: NA": "Zombies Killed: NA",
+    "^Zombies Killed: (.*)$": "Zombies Killed: {1}"
+  },
+  "Zombies Spawned": {
+    "Name": "Zombis generados",
+    "Zombies Spawned: NA": "Zombies Spawned: NA",
+    "^Zombies Spawned: (.*)$": "Zombies Spawned: {1}"
+  },
+  "Hypnotized Zombies Health": {
+    "Name": "Salud de hipnozombis",
+    "Hypno Zombies Health: NA": "Hypno Zombies Health: NA",
+    "^Hypno Zombies Health: (.*)$": "Hypno Zombies Health: {1}"
+  },
+  "Total Zombies Health": {
+    "Name": "Salud total de zombis",
+    "Total Zombies Health: NA": "Total Zombies Health: NA",
+    "^Total Zombies Health: (.*)$": "Total Zombies Health: {1}"
+  },
+  "Current Zombie Wave Health": {
+    "Name": "Salud de orda estimada",
+    "Wave Health: NA": "Wave Health: NA",
+    "^Wave Health: (.*)/(.*)$": "Wave Health: {1}/{2}"
   },
   "RAM Usage": {
-    "Name": "Uso de RAM"
+    "Name": "Uso de RAM",
+    "RAM: <color=yellow>Na</color>": "RAM: <color=yellow>Na</color>",
+    "RAM: <color={color}>(\\d+(?:\\.\\d+)?) MB</color>": "RAM: <color={color}>{1} MB</color>"
   },
   "System RAM Usage": {
-    "Name": "Uso de RAM del sistema"
+    "Name": "Uso de RAM del sistema",
+    "RAM: <color=yellow>Na</color>": "RAM: <color=yellow>Na</color>",
+    "RAM: <color=white>(\\d+)% of (.*)GB</color>": "RAM: <color=white>{1}% of {2}GB</color>"
   },
   "CPU Usage": {
-    "Name": "Uso de CPU"
+    "Name": "Uso de CPU",
+    "CPU: <color=yellow>Na</color>": "CPU: <color=yellow>Na</color>",
+    "CPU: <color={color}>(\\d+(?:\\.\\d+)?)%</color>": "CPU: <color={color}>{1}%</color>"
   },
   "VRAM Usage": {
-    "Name": "Uso de VRAM"
+    "Name": "Uso de VRAM",
+    "VRAM: <color=yellow>Na</color>": "VRAM: <color=yellow>Na</color>",
+    "^VRAM: (.*) / (.*) MB$": "VRAM: {1} / {2} MB"
   },
   "GPU Name": {
     "Name": "Nombre de GPU"

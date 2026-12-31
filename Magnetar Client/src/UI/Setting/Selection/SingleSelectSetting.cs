@@ -101,10 +101,19 @@ public class SingleSelectSetting<T> : BaseMultiSelectSetting
     public override int SelectedCount => _hasSelection ? 1 : 0;
     public override int OptionsCount => Options?.Count ?? 0;
 
+    internal override IEnumerable<string> GetTranslatableOptionNames() =>
+        (!typeof(T).IsEnum && Options != null) ? Options.Values : null;
+
+    internal override string GetTranslatableNoneText() => NoneText;
+
+    private string LocalizedNoneText => !string.IsNullOrEmpty(TranslationNode?.NoneText)
+        ? TranslationNode.NoneText
+        : Translate(NoneText);
+
     /// <summary>
     /// Gets the display name of the currently selected option, or the localized <see cref="NoneText"/> if none is selected.
     /// </summary>
-    public string CurrentValueDisplayName => _hasSelection ? GetDisplayName(_value) : Translate(NoneText);
+    public string CurrentValueDisplayName => _hasSelection ? GetDisplayName(_value) : LocalizedNoneText;
 
     public SingleSelectSetting(string name)
     {
@@ -215,10 +224,10 @@ public class SingleSelectSetting<T> : BaseMultiSelectSetting
 
         if (Options != null && Options.TryGetValue(id, out string baseName))
         {
-            return baseName;
+            return typeof(T).IsEnum ? baseName : ResolveOptionTranslation(baseName);
         }
 
-        return fallbackName ?? id?.ToString() ?? Translate(NoneText);
+        return fallbackName ?? id?.ToString() ?? LocalizedNoneText;
     }
 
     public override string GetPrimarySelectedDisplayName() => _hasSelection ? GetDisplayName(_value) : string.Empty;
@@ -392,15 +401,11 @@ public class SingleSelectSetting<T> : BaseMultiSelectSetting
 
         try
         {
-            float labelW = Mathf.Max(0f, width - (indent * 2f) - btnW - gap - resetBtnW);
-            Rect labelRect = new(indent, y, labelW, elemH);
-            GUI.Label(labelRect, DisplayName, ThemeManager.SettingLabelStyle);
+            SettingRowLayout row = GetRowLayout(y, width);
+            DrawLabel(row.LabelRect, DisplayName);
 
-            float resetStartX = width - indent - resetBtnW;
-            float btnStartX = resetStartX - gap - btnW;
-
-            Rect resetRect = new(resetStartX, y, resetBtnW, elemH);
-            Rect btnRect = new(btnStartX, y, btnW, elemH);
+            Rect resetRect = row.ResetRect;
+            Rect btnRect = row.ControlRect;
 
             if (!IsDisabled && btnRect.Contains(e.mousePosition) && e.type == EventType.MouseDown && e.button == 0)
             {

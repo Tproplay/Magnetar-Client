@@ -3,10 +3,24 @@
   "Description": "Merges excess zombies on the same row into a single stronger zombie when zombie count exceeds the limit.",
   "Search Hints": "clampzombies limitzombies maxzombies mergezombies",
   "settings": {
-    "General": "General",
-    "Max Zombies": "Max Zombies",
-    "Health Transfer %": "Health Transfer %",
-    "Speed Multiplier": "Speed Multiplier",
-    "Visual Scale Increase": "Visual Scale Increase"
+    "General": {
+      "name": "General"
+    },
+    "Max Zombies": {
+      "name": "Max Zombies",
+      "tooltip": "Maximum number of zombies allowed before adjacent ones start merging"
+    },
+    "Health Transfer %": {
+      "name": "Health Transfer %",
+      "tooltip": "Percentage of the merged zombie's health and armor added to the survivor"
+    },
+    "Speed Multiplier": {
+      "name": "Speed Multiplier",
+      "tooltip": "Speed multiplier applied to the surviving zombie after each merge"
+    },
+    "Visual Scale Increase": {
+      "name": "Visual Scale Increase",
+      "tooltip": "Size increase added to the surviving zombie after each merge"
+    }
   }
 }

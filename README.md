@@ -48,21 +48,21 @@ Magnetar Client features an extensible addon framework with the following offici
 
 | Addon | Description |
 | :--- | :--- |
-| 🤖 **[Assist Bot](Addons/Assist%20Bot/README.md)** | ML-powered buff advisor and auto-picker for *The Gods Evolved* mode |
 | 🎵 **[Audio Addon](Addons/Audio%20Addon/README.md)** | Dynamic in-game soundtrack and SFX replacement with auto-downloaded audio bundles |
+| 🔥 **[Advanced Difficulty](docs/Magnetar%20Client/Modules/Addons/Advanced%20Difficulty.md)** | Customize game difficulty limits and register custom difficulty presets |
 | 🌱 **[Simple Spawner](https://github.com/Tproplay/Simple-Spawner)** | Standalone plant/zombie spawner and wave control utility |
 
-👉 **For full addon details, variants, settings, and installation instructions, see the [Addons Guide](docs/ADDONS.md).**
+👉 **For full addon details, settings, and installation instructions, see the [Addons Guide](docs/ADDONS.md) and [Bundles Reference](docs/BUNDLES.md).**
 
 ---
 
 ## 📥 Installation
 
-Magnetar Client is distributed in multiple ready-to-use packages:
+Magnetar Client is distributed in multiple ready-to-use packages on [GitHub Releases](https://github.com/Tproplay/Magnetar-Client/releases):
 
-* **FULL Release Packages (`-FULL.zip`)**: Recommended for most players. Includes **Magnetar Client**, **Simple Spawner**, **Assist Bot (Online)**, and **Audio Addon** pre-configured and ready to play.
-* **Base Client Packages**: Clean install containing only Magnetar Client and core dependencies.
-* **Addons Package (`-Addons.zip`)**: Standalone archive containing all Assist Bot variants (Online & Offline) and Audio Addon.
+* **FULL Release Packages (`-FULL.zip` / `-FULL.rhp`)**: Recommended for most players. Includes **Magnetar Client**, **Audio Addon**, **Advanced Difficulty**, and **Simple Spawner** pre-configured and ready to play on PC (MelonLoader/BepInEx) and Android.
+* **Base Client Packages (`.zip` / `.rhp`)**: Clean install containing only Magnetar Client and core dependencies.
+* **Addons Package (`-Addons.zip`)**: Standalone archive containing **Audio Addon**, **Advanced Difficulty**, and **Simple Spawner** for both MelonLoader and BepInEx.
 
 👉 **For complete step-by-step setup instructions on MelonLoader, BepInEx, and Android (PVZRH Launcher), see the [Installation Guide](docs/INSTALLATION.md).**
 

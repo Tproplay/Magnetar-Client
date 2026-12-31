@@ -3,10 +3,23 @@
   "Description": "Moverás sin pavor.",
   "Search Hints": "noglovecd glovecooldown customglovecd glovecd zeroglovecd noglovecoolndown glovecooldownreset fastglove instantglove glovebuff glovecdmod glovecdchanger glovecdremover glovecolldown glovecooldon glovecooldwn glovcd glovecooldoun glovecdtimer glovecdreducion glovecooldownreduction glovefast gloveready gloveunlimited gloveinfinite gloveinterval gloveperiod glovespeed glovespam glovefrequency",
   "settings": {
-    "General": "General",
-    "Custom Glove Cooldown": "CD de guante personalizable",
-    "Extra": "Extra",
-    "Preserve Original": "Preservar original",
-    "Reset CD on Enable": "Reiniciar CD al encender"
+    "General": {
+      "name": "General"
+    },
+    "Custom Glove Cooldown": {
+      "name": "CD de guante personalizable",
+      "tooltip": "Sets the glove's cooldown duration in seconds"
+    },
+    "Extra": {
+      "name": "Extra"
+    },
+    "Preserve Original": {
+      "name": "Preservar original",
+      "tooltip": "Restores the glove's original cooldown when the module is disabled"
+    },
+    "Reset CD on Enable": {
+      "name": "Reiniciar CD al encender",
+      "tooltip": "Immediately resets the glove's current cooldown when enabling the module"
+    }
   }
 }

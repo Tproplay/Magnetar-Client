@@ -35,7 +35,7 @@ public class ButtonSetting : Setting
     /// </summary>
     public virtual string DisplayButtonText => !string.IsNullOrEmpty(CustomButtonText)
         ? CustomButtonText
-        : Translator.Translate(ButtonText);
+        : (!string.IsNullOrEmpty(TranslationNode?.ButtonText) ? TranslationNode.ButtonText : Translator.Translate(ButtonText));
 
     /// <summary>
     /// The action invoked when the button is clicked.
@@ -73,21 +73,13 @@ public class ButtonSetting : Setting
         {
             Event e = Event.current;
 
-            float indent = ClientConfig.indent;
-            float gap = SettingValues.Gap;
-
             string localizedName = DisplayName;
             string localizedButtonText = DisplayButtonText;
 
-            // Label
-            float labelW = width - indent * 2 - ClientConfig.SettingWidth;
-            Rect labelRect = new(indent, y, labelW, ClientConfig.elementHeight);
-            GUI.Label(labelRect, localizedName, ThemeManager.SettingLabelStyle);
+            SettingRowLayout row = GetRowLayout(y, width);
+            DrawLabel(row.LabelRect, localizedName);
 
-            // Button
-            float btnW = ClientConfig.SettingWidth;
-            float btnStartX = width - indent - btnW - gap - SettingValues.ResetButtonW;
-            Rect btnRect = new(btnStartX, y, ClientConfig.SettingWidth, ClientConfig.elementHeight);
+            Rect btnRect = row.ControlRect;
             GUI.Box(btnRect, localizedButtonText, ThemeManager.ButtonSettingStyle);
 
             if (btnRect.Contains(e.mousePosition) && e.type == EventType.MouseDown && e.button == 0)

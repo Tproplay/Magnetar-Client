@@ -21,12 +21,46 @@ public abstract class Setting
     public string CustomName { get; set; }
 
     /// <summary>
+    /// Optional structured translation node bound to this setting when module translations are linked.
+    /// </summary>
+    internal SettingTranslationNode TranslationNode { get; set; }
+
+    /// <summary>
     /// Gets the resolved display text for rendering this setting's label.
-    /// Returns <see cref="CustomName"/> if specified; otherwise translates <see cref="Name"/>.
+    /// Returns <see cref="CustomName"/> if specified; otherwise uses the bound translation node or <see cref="Translator.Translate"/>.
     /// </summary>
     public virtual string DisplayName => !string.IsNullOrEmpty(CustomName)
         ? CustomName
-        : Translator.Translate(Name);
+        : (!string.IsNullOrEmpty(TranslationNode?.Name) ? TranslationNode.Name : Translator.Translate(Name));
+
+    /// <summary>
+    /// Optional hover tooltip text or localization key displayed when the cursor rests on this setting's label.
+    /// </summary>
+    public string Tooltip { get; set; }
+
+    /// <summary>
+    /// Optional un-translated tooltip override. If set, this text is displayed directly instead of translating <see cref="Tooltip"/>.
+    /// </summary>
+    public string CustomTooltip { get; set; }
+
+    /// <summary>
+    /// Gets the resolved tooltip text for rendering.
+    /// Returns <see cref="CustomTooltip"/> if specified; otherwise uses the bound translation node or <see cref="Translator.Translate"/>.
+    /// </summary>
+    public virtual string DisplayTooltip => !string.IsNullOrEmpty(CustomTooltip)
+        ? CustomTooltip
+        : (string.IsNullOrEmpty(Tooltip) ? string.Empty : (!string.IsNullOrEmpty(TranslationNode?.Tooltip) ? TranslationNode.Tooltip : Translator.Translate(Tooltip)));
+
+    /// <summary>
+    /// Resolves a localized option label from <see cref="TranslationNode"/> if available.
+    /// </summary>
+    protected string ResolveOptionTranslation(string rawOption)
+    {
+        if (string.IsNullOrEmpty(rawOption)) return rawOption;
+        if (TranslationNode?.Options != null && TranslationNode.Options.TryGetValue(rawOption, out var translated) && !string.IsNullOrEmpty(translated))
+            return translated;
+        return rawOption;
+    }
 
     /// <summary>
     /// Optional override for the serialization/persistence key name.
@@ -88,6 +122,68 @@ public abstract class Setting
     /// <param name="y">Reference to the current vertical layout offset.</param>
     /// <param name="width">The total width available for rendering this row.</param>
     public abstract void Draw(ref float y, float width);
+
+    /// <summary>
+    /// Registers a hover rectangle for displaying this setting's tooltip after the hover delay.
+    /// </summary>
+    protected internal void RegisterTooltipHover(Rect hoverRect)
+    {
+        Event e = Event.current;
+        if (e == null || e.type != EventType.Repaint) return;
+        string tooltip = DisplayTooltip;
+        if (!string.IsNullOrEmpty(tooltip) && hoverRect.Contains(e.mousePosition))
+        {
+            TooltipManager.RegisterHover(this, tooltip);
+        }
+    }
+
+    /// <summary>
+    /// Draws a setting label and registers it for hover tooltip display.
+    /// </summary>
+    protected internal void DrawLabel(Rect labelRect, string text, GUIStyle style = null)
+    {
+        GUI.Label(labelRect, text, style ?? ThemeManager.SettingLabelStyle);
+        RegisterTooltipHover(labelRect);
+    }
+
+    /// <summary>
+    /// Standard horizontal column rectangles for a single-row setting.
+    /// </summary>
+    protected readonly struct SettingRowLayout
+    {
+        public readonly Rect LabelRect;
+        public readonly Rect ControlRect;
+        public readonly Rect ResetRect;
+
+        public SettingRowLayout(Rect labelRect, Rect controlRect, Rect resetRect)
+        {
+            LabelRect = labelRect;
+            ControlRect = controlRect;
+            ResetRect = resetRect;
+        }
+    }
+
+    /// <summary>
+    /// Computes aligned label, control, and optional reset button rectangles for a single setting row.
+    /// </summary>
+    protected static SettingRowLayout GetRowLayout(float y, float width, bool hasResetSlot = true, float controlWidth = -1f)
+    {
+        float indent = ClientConfig.indent;
+        float gap = SettingValues.Gap;
+        float resetBtnW = hasResetSlot ? SettingValues.ResetButtonW : 0f;
+        float ctrlW = controlWidth > 0f ? controlWidth : ClientConfig.SettingWidth;
+        float elemH = ClientConfig.elementHeight;
+
+        float resetStartX = width - indent - resetBtnW;
+        float ctrlStartX = hasResetSlot ? (resetStartX - gap - ctrlW) : (width - indent - ctrlW);
+        float labelW = Mathf.Max(0f, ctrlStartX - indent - gap);
+
+        return new SettingRowLayout(
+            new Rect(indent, y, labelW, elemH),
+            new Rect(ctrlStartX, y, ctrlW, elemH),
+            hasResetSlot ? new Rect(resetStartX, y, resetBtnW, elemH) : Rect.zero
+        );
+    }
 
     /// <summary>
     /// Helper method that renders a standardized reset button and detects left-click events.

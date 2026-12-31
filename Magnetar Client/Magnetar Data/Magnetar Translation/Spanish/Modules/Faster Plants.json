@@ -3,13 +3,125 @@
   "Description": "Hace que las plantas seleccionadas sean más rapidas cuando el módulo está seleccionado.",
   "Search Hints": "fasterplants speedplants plantattack speedup plantspeed fastplant plantspeedup plantcooldown plantrate quickplants plantfast plantaccelerator plantboost attackspeed fire-rate plantspeeder fasterplantsmod plantvelocity fasterplantsup fasterplantspeed faster-plants plantrapid plantswift plantspeedy plantturbo plantoverdrive plantbuff plantagility plantquickness plantalacrity fastattack",
   "settings": {
-    "General": "General",
-    "Entities": "Entidades",
-    "Attack Interval": "Intervalo de ataque",
-    "Animation Speed": "Velocidad de animación",
-    "Produce Speed": "Velocidad de produccion",
-    "Advanced": "Avanzado",
-    "Modifications done here are preferred over Global modifications": "Las modificaciones realizadas aquí son preferibles a las modificaciones globales.",
-    "Individual Plant": "Planta individual"
+    "General": {
+      "name": "General"
+    },
+    "Entities": {
+      "name": "Entidades",
+      "tooltip": "Select which plants receive the global speed multipliers"
+    },
+    "PU Entities": {
+      "name": "PU Entities",
+      "tooltip": "Select which Parallel Universe plants receive the global speed multipliers"
+    },
+    "Attack Interval": {
+      "name": "Intervalo de ataque",
+      "tooltip": "Multiplier applied to plant attack speed"
+    },
+    "Animation Speed": {
+      "name": "Velocidad de animación",
+      "tooltip": "Multiplier applied to plant animation playback speed"
+    },
+    "Produce Speed": {
+      "name": "Velocidad de produccion",
+      "tooltip": "Multiplier applied to plant sun or resource production speed"
+    },
+    "Advanced": {
+      "name": "Avanzado"
+    },
+    "Modifications done here are preferred over Global modifications": {
+      "name": "Las modificaciones realizadas aquí son preferibles a las modificaciones globales."
+    },
+    "Individual Plant": {
+      "name": "Planta individual",
+      "tooltip": "Define per-plant speed multiplier overrides that take priority over global settings",
+      "children": {
+        "Entities": {
+          "name": "Entities",
+          "tooltip": "Select plants that use these custom speed overrides instead of global values"
+        },
+        "Attack Interval": {
+          "name": "Attack Interval",
+          "tooltip": "Override attack speed multiplier for the selected plants"
+        },
+        "Animation Speed": {
+          "name": "Animation Speed",
+          "tooltip": "Override animation speed multiplier for the selected plants"
+        },
+        "Produce Speed": {
+          "name": "Produce Speed",
+          "tooltip": "Override production speed multiplier for the selected plants"
+        }
+      }
+    },
+    "Trigger Mode": {
+      "name": "Trigger Mode",
+      "tooltip": "Choose whether speed multipliers apply globally, only inside trigger zones, or both",
+      "options": {
+        "Global": "Global",
+        "Trigger Zone": "Trigger Zone",
+        "Both": "Both"
+      }
+    },
+    "Trigger Zones": {
+      "name": "Trigger Zones",
+      "tooltip": "Manage spatial trigger zones with per-zone speed multipliers",
+      "children": {
+        "Shape": {
+          "name": "Shape",
+          "tooltip": "Selects the 2D world-space shape used for this zone",
+          "options": {
+            "Box": "Box",
+            "Polygon": "Polygon",
+            "Line": "Line",
+            "PolyLine": "PolyLine"
+          }
+        },
+        "Box": {
+          "name": "Box",
+          "tooltip": "Defines the rectangular bounds of this zone in world space"
+        },
+        "Polygon": {
+          "name": "Polygon",
+          "tooltip": "Defines the polygon vertices of this zone in world space"
+        },
+        "Line": {
+          "name": "Line",
+          "tooltip": "Defines the line segment of this zone in world space"
+        },
+        "PolyLine": {
+          "name": "PolyLine",
+          "tooltip": "Defines the multi-segment polyline of this zone in world space"
+        },
+        "Line Thickness": {
+          "name": "Line Thickness",
+          "tooltip": "Hit radius around the line or polyline in world units"
+        },
+        "Entities": {
+          "name": "Entities",
+          "tooltip": "Selects which standard entities are affected by this zone"
+        },
+        "PU Entities": {
+          "name": "PU Entities",
+          "tooltip": "Selects which Parallel Universe entities are affected by this zone"
+        },
+        "Permanent": {
+          "name": "Permanent",
+          "tooltip": "Keeps the zone effect permanently on entities even after they leave"
+        },
+        "Attack Interval": {
+          "name": "Attack Interval",
+          "tooltip": "Attack speed multiplier applied to plants inside this zone"
+        },
+        "Animation Speed": {
+          "name": "Animation Speed",
+          "tooltip": "Animation speed multiplier applied to plants inside this zone"
+        },
+        "Produce Speed": {
+          "name": "Produce Speed",
+          "tooltip": "Production speed multiplier applied to plants inside this zone"
+        }
+      }
+    }
   }
 }

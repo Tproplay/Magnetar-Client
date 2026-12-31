@@ -1,6 +1,6 @@
 using HarmonyLib;
 using Magnetar_Client.UI.Setting;
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 #endif
 
@@ -10,7 +10,8 @@ public class CustomConveyor : Module
 {
     // Mod Info
     public override string Name { get; set; } = "Custom Conveyor";
-    public override string Description { get; set; } = "Forces specific plants into the conveyor belt.\nIf none are selected, injects every plant.";
+    public override string Description { get; set; } = "Forces specific plants into the conveyor belt.\n" +
+        "If none are selected, injects every plant.";
     public override string SearchHints { get; set; } = "customconveyor conveyor belt customplants forceplants conveyorforce" +
         " plantconveyor selectconveyor editconveyor conveyorinjector injectplants conveyoroverride customconveyer" +
         " conveyerbelt plantinject injectevery plantspawn custombelt forceconveyer converyor conveyorcustom conveyerbelt" +
@@ -52,6 +53,7 @@ public class CustomConveyor : Module
         ForceShowConveyer = new BoolSetting("Force enable conveyer", true)
         {
             OnValueChanged = ForceShowConveyerCall,
+            Tooltip = "Enables the conveyer belt on the current level"
         };
 
         ConveyorPlantsSetting = new EntitySelectSetting("Allowed Plants", EntitySelectSetting.Plant)
@@ -59,11 +61,13 @@ public class CustomConveyor : Module
             CustomNames = TranslateEnum(typeof(PlantType)),
             Blacklist = Banned.PlantTypeBanned,
             OnSelectionChanged = UpdatePlantList,
+            Tooltip = "The plant seeds that are allowed to appear on the conveyer belt"
         };
         PuConveyorPlantsSetting = new EntitySelectSetting("PU Allowed Plants", EntitySelectSetting.PuPlant)
         {
             CustomNames = TranslateEnum(typeof(PuPlantType)),
             OnSelectionChanged = UpdatePuPlantList,
+            Tooltip = "The plant seeds that are allowed to appear on the conveyer belt"
         };
         AddSettings(ForceShowConveyer, ConveyorPlantsSetting, PuConveyorPlantsSetting);
 
@@ -94,6 +98,13 @@ public class CustomConveyor : Module
         {
             wasSeedBankenable = false;
         };
+    }
+
+    public override void UpdateSettingVisibility()
+    {
+        bool inPu = Api.ModuleFilterRegistry.IsRuleActive(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
+        ConveyorPlantsSetting.IsVisible = !inPu;
+        PuConveyorPlantsSetting.IsVisible = inPu;
     }
 
     public override void OnLanguageChanged()

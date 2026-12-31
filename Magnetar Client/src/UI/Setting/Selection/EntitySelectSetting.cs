@@ -4,7 +4,7 @@ using UnityEngine;
 using Magnetar_Client.Modules;
 using Magnetar_Client.Utils;
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 #endif
 
@@ -33,6 +33,16 @@ public class EntitySelectSetting : MultiSelectSetting
     /// Gets or sets a custom texture provider function mapping an entity ID to its preview <see cref="Texture2D"/>.
     /// </summary>
     public Func<int, Texture2D> TextureProvider { get; set; }
+
+    private int _syncedRegistryVersion = -1;
+    private bool _autoSelectNewCustomEntities;
+    private bool _autoSelectSetDefault;
+    private HashSet<int> _deselectedCustomExclusions;
+
+    internal override IEnumerable<string> GetTranslatableOptionNames() =>
+        (EntityType == null || EntityType == Magnetar_Client.UI.Setting.EntityType.Custom)
+            ? base.GetTranslatableOptionNames()
+            : null;
 
     public EntitySelectSetting(string name, EntityType entityType) : base(name)
     {
@@ -293,6 +303,113 @@ public class EntitySelectSetting : MultiSelectSetting
                 Options[id] = bt.ToString();
             }
         }
+
+        SyncDynamicEntities();
+    }
+
+    public override void SelectAll(bool setDefault = true)
+    {
+        _autoSelectNewCustomEntities = MaxSelection == -1;
+        _autoSelectSetDefault = setDefault;
+        _deselectedCustomExclusions = null;
+        SyncDynamicEntities();
+        base.SelectAll(setDefault);
+    }
+
+    public override void DeselectAll()
+    {
+        _autoSelectNewCustomEntities = false;
+        _deselectedCustomExclusions = null;
+        base.DeselectAll();
+    }
+
+    public override void ImportSaveData(object rawValue)
+    {
+        _deselectedCustomExclusions = null;
+        base.ImportSaveData(rawValue);
+
+        try
+        {
+            string jsonStr = Newtonsoft.Json.JsonConvert.SerializeObject(rawValue);
+            var proxy = Newtonsoft.Json.JsonConvert.DeserializeObject<SaveLoadData.MultiSelectSaveData>(jsonStr);
+            if (proxy != null && string.Equals(proxy.Mode, "Deselected", StringComparison.OrdinalIgnoreCase))
+            {
+                _autoSelectNewCustomEntities = MaxSelection == -1;
+                _autoSelectSetDefault = false;
+                _deselectedCustomExclusions = new HashSet<int>();
+                if (proxy.Values != null)
+                {
+                    foreach (var obj in proxy.Values)
+                    {
+                        if (TryConvertKey(obj, out int id))
+                            _deselectedCustomExclusions.Add(id);
+                    }
+                }
+            }
+            else if (proxy != null)
+            {
+                _autoSelectNewCustomEntities = false;
+            }
+        }
+        catch { }
+    }
+
+    public override IEnumerable<(object Key, string DisplayName, string InternalName)> GetRenderableOptions()
+    {
+        SyncDynamicEntities();
+        return base.GetRenderableOptions();
+    }
+
+    public override bool IsSelected(int id)
+    {
+        SyncDynamicEntities();
+        return base.IsSelected(id);
+    }
+
+    /// <summary>
+    /// Appends any newly discovered custom modded entities from <see cref="Api.CustomEntities.CustomEntityRegistry"/>
+    /// into <c>Options</c> and <c>CustomNames</c>.
+    /// </summary>
+    public void SyncDynamicEntities()
+    {
+        if (!EntityType.HasValue) return;
+        var kind = EntityType.Value;
+        if (kind != Plant && kind != Zombie && kind != Bullet) return;
+
+        int registryVersion = Api.CustomEntities.CustomEntityRegistry.Version;
+        if (_syncedRegistryVersion == registryVersion) return;
+        _syncedRegistryVersion = registryVersion;
+
+        CustomNames ??= new Dictionary<int, string>();
+        foreach (var entry in Api.CustomEntities.CustomEntityRegistry.GetEntries(kind))
+        {
+            if (entry.Id == -1 || IsBlacklisted(entry.Id, entry.Name)) continue;
+
+            bool isNew = !Options.ContainsKey(entry.Id);
+            if (isNew)
+            {
+                Options[entry.Id] = entry.Name;
+                if (_autoSelectNewCustomEntities && MaxSelection == -1 &&
+                    (_deselectedCustomExclusions == null || !_deselectedCustomExclusions.Contains(entry.Id)))
+                {
+                    SelectedValues.Add(entry.Id);
+                    if (_autoSelectSetDefault)
+                    {
+                        DefaultSelectedValues.Add(entry.Id);
+                    }
+                }
+            }
+            if (!CustomNames.ContainsKey(entry.Id) || string.IsNullOrWhiteSpace(CustomNames[entry.Id]))
+            {
+                CustomNames[entry.Id] = $"{entry.Name} ({entry.Id})";
+            }
+        }
+    }
+
+    public override void Draw(ref float y, float width)
+    {
+        SyncDynamicEntities();
+        base.Draw(ref y, width);
     }
 
     /// <summary>
@@ -300,6 +417,7 @@ public class EntitySelectSetting : MultiSelectSetting
     /// </summary>
     public Texture2D GetTexture(int id)
     {
+        SyncDynamicEntities();
         return TextureProvider != null ? TextureProvider(id) : null;
     }
 

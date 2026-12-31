@@ -3,14 +3,38 @@
   "Description": "Allows you to modify wave spawn logic.",
   "Search Hints": "wavehack wavemod wavespawn wavemodify wavespawnlogic spawnlogic waveeditor wavemanager customwaves waveconfig wavespawnrate wavecontrol wavespawnsettings modifyspawn wavespawncontrol wavecheat wavespawner wavechanger wavesize wavemanager wavebypass waveflow dontsendzombies pause zombiespause wavepause pausewave removewave",
   "settings": {
-    "Cooldown": "Cooldown",
-    "Custom Wave Cooldown": "Custom Wave Cooldown",
-    "Wave Cooldown": "Wave Cooldown",
-    "Freeze Wave Timer": "Freeze Wave Timer",
-    "Spawn Rate": "Spawn Rate",
-    "Zombies count multiplier": "Zombies count multiplier",
-    "Spawn Delay": "Spawn Delay",
-    "Extra": "Extra",
-    "Total Clearance Mode": "Total Clearance Mode"
+    "Cooldown": {
+      "name": "Cooldown"
+    },
+    "Custom Wave Cooldown": {
+      "name": "Custom Wave Cooldown",
+      "tooltip": "Cap the time until the next wave to the configured cooldown"
+    },
+    "Wave Cooldown": {
+      "name": "Wave Cooldown",
+      "tooltip": "Maximum wait time in seconds before the next wave spawns"
+    },
+    "Freeze Wave Timer": {
+      "name": "Freeze Wave Timer",
+      "tooltip": "Freeze the wave countdown timer so new waves do not advance"
+    },
+    "Spawn Rate": {
+      "name": "Spawn Rate"
+    },
+    "Zombies count multiplier": {
+      "name": "Zombies count multiplier",
+      "tooltip": "Number of times each wave's zombie spawn is repeated"
+    },
+    "Spawn Delay": {
+      "name": "Spawn Delay",
+      "tooltip": "Delay in seconds between repeated wave spawns"
+    },
+    "Extra": {
+      "name": "Extra"
+    },
+    "Total Clearance Mode": {
+      "name": "Total Clearance Mode",
+      "tooltip": "Keep wave spawn health threshold at zero to trigger waves immediately"
+    }
   }
 }

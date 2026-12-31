@@ -29,6 +29,9 @@ public class AddonInfo
 
     /// <summary>All <see cref="IClientService"/> instances registered from this assembly.</summary>
     public List<IClientService> RegisteredServices { get; } = new();
+
+    /// <summary>All <see cref="IConsoleCommand"/> instances registered from this assembly.</summary>
+    public List<IConsoleCommand> RegisteredConsoleCommands { get; } = new();
 }
 
 /// <summary>

@@ -1,12 +1,25 @@
 {
-    "Name": "Găng Tay Không Hồi Chiêu",
-    "Description": "Thiết lập thời gian hồi chiêu tùy chỉnh cho vật phẩm Găng Tay.",
-    "Search Hints": "găng tay không hồi chiêu hồi chiêu găng tay thời gian hồi găng tay găng tay dùng liên tục xóa hồi chiêu găng tay găng tay tức thì",
-    "settings": {
-        "General": "Cài Đặt Chung",
-        "Custom Glove Cooldown": "Thời Gian Hồi Găng Tay Tùy Chỉnh",
-        "Extra": "Mở Rộng",
-        "Preserve Original": "Giữ Nguyên Chỉ Số Gốc",
-        "Reset CD on Enable": "Đặt Lại Hồi Chiêu Khi Bật Tính Năng"
+  "Name": "Găng Tay Không Hồi Chiêu",
+  "Description": "Thiết lập thời gian hồi chiêu tùy chỉnh cho vật phẩm Găng Tay.",
+  "Search Hints": "găng tay không hồi chiêu hồi chiêu găng tay thời gian hồi găng tay găng tay dùng liên tục xóa hồi chiêu găng tay găng tay tức thì",
+  "settings": {
+    "General": {
+      "name": "Cài Đặt Chung"
+    },
+    "Custom Glove Cooldown": {
+      "name": "Thời Gian Hồi Găng Tay Tùy Chỉnh",
+      "tooltip": "Sets the glove's cooldown duration in seconds"
+    },
+    "Extra": {
+      "name": "Mở Rộng"
+    },
+    "Preserve Original": {
+      "name": "Giữ Nguyên Chỉ Số Gốc",
+      "tooltip": "Restores the glove's original cooldown when the module is disabled"
+    },
+    "Reset CD on Enable": {
+      "name": "Đặt Lại Hồi Chiêu Khi Bật Tính Năng",
+      "tooltip": "Immediately resets the glove's current cooldown when enabling the module"
     }
+  }
 }

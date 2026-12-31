@@ -1,9 +1,9 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 using System.Collections.Generic;
 using static Magnetar_Client.GameData;
 using UnityEngine;
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 #endif
 

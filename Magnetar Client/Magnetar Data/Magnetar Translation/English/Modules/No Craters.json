@@ -3,7 +3,12 @@
   "Description": "Removes all the craters while the module is active.",
   "Search Hints": "nocraters removecraters craterremoval deletecraters nocrater craterless clearcraters craterclear anti-crater craterfix nocratermod craterblocker nocraeters nocraetors nocratars nocreaters nocreators nocratres nocraterss cratereraser craterslayer cratereraser craterterminator groundfix repairground smoothground cratergone craterhide hidecraters craterdisappear cratercancel craterbypass craternull",
   "settings": {
-    "Extra": "Extra",
-    "Auto Turn Off": "Auto Turn Off"
+    "Extra": {
+      "name": "Extra"
+    },
+    "Auto Turn Off": {
+      "name": "Auto Turn Off",
+      "tooltip": "Automatically turns off the module after 0.3s"
+    }
   }
 }

@@ -70,7 +70,8 @@ public class CategorySetting : Setting
                 ClientConfig.spacing,
                 DisplayName,
                 !IsDisabled,
-                IsExpanded
+                IsExpanded,
+                tooltipSetting: this
             );
         }
         finally

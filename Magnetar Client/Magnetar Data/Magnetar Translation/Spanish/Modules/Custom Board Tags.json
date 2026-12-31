@@ -3,7 +3,18 @@
   "Description": "Te permite personalizar las etiquetas del nivel actual.",
   "Search Hints": "customboardtags boardtag boardtagger boardtagmod leveltags boardtageditor boardtagmodifier customtags leveltagger boardtagchanger tagmanager tageditor leveltagmod tagmodifier boardproperties tagoverride boardconfig levelproperties tagselector boardtagsettings boardtagcheat",
   "settings": {
-    "General": "General",
-    "Tags": "Etiqueta"
+    "General": {
+      "name": "General"
+    },
+    "Tags": {
+      "name": "Etiqueta",
+      "tooltip": "Displays the tags of the current Level, click on any tag to activate/deactive it.",
+      "options": {
+        "No Board Instance is active!": "No Board Instance is active!"
+      }
+    }
+  },
+  "Translations": {
+    "No Board Instance is active!": "No Board Instance is active!"
   }
 }

@@ -4,10 +4,10 @@ using System;
 using Magnetar_Client.Api;
 using Magnetar_Client.Core;
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 using Il2CppTMPro;
-#elif BEPINEX || RELEASE_BEPINEX
+#elif BEPINEX
 using TMPro;
 #endif
 

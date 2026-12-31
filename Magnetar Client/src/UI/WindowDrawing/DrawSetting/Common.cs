@@ -3,9 +3,9 @@ using Magnetar_Client.UI.Themes;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2CppTMPro;
-#elif BEPINEX || RELEASE_BEPINEX
+#elif BEPINEX
 using TMPro;
 #endif
 

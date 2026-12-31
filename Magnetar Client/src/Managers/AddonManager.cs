@@ -329,4 +329,60 @@ public static class AddonManager
             DebugLogger.Error($"Critical error during InitServices: {ex}");
         }
     }
+
+    /// <summary>
+    /// Discovers and registers all IConsoleCommand implementations from addon assemblies into ConsoleManager.
+    /// </summary>
+    public static void InitConsoleCommands()
+    {
+        try
+        {
+            if (DiscoveredAssemblies.Count == 0) return;
+
+            int totalCommands = 0;
+
+            foreach (var addonInfo in LoadedAddons)
+            {
+                if (!DiscoveredAssemblies.TryGetValue(addonInfo.FilePath, out var cachedData))
+                    continue;
+
+                var commandTypes = cachedData.Types
+                    .Where(t => t.IsClass
+                                && !t.IsAbstract
+                                && typeof(IConsoleCommand).IsAssignableFrom(t)
+                                && !t.IsDefined(typeof(MagnetarDoNotRegisterAttribute), inherit: false))
+                    .OrderBy(t => t.Name, StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+
+                foreach (var cmdType in commandTypes)
+                {
+                    try
+                    {
+                        var commandInstance = (IConsoleCommand)Activator.CreateInstance(cmdType);
+                        ConsoleManager.RegisterCommand(commandInstance);
+                        addonInfo.RegisteredConsoleCommands.Add(commandInstance);
+                        totalCommands++;
+                    }
+                    catch (Exception ex)
+                    {
+                        DebugLogger.Error($"Failed to register addon console command '{cmdType.FullName}' from '{addonInfo.FileName}': {ex}");
+                    }
+                }
+
+                if (addonInfo.RegisteredConsoleCommands.Count > 0)
+                {
+                    DebugLogger.Msg($"Registered {addonInfo.RegisteredConsoleCommands.Count} console command(s) from '{addonInfo.FileName}'");
+                }
+            }
+
+            if (totalCommands > 0)
+            {
+                DebugLogger.Msg($"Registered {totalCommands} console command(s) from addons.");
+            }
+        }
+        catch (Exception ex)
+        {
+            DebugLogger.Error($"Critical error during InitConsoleCommands: {ex}");
+        }
+    }
 }

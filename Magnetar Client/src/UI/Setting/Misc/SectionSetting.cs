@@ -27,6 +27,11 @@ public class SectionInstance
     public bool IsExpanded = true;
 
     /// <summary>
+    /// Whether this section is toggled On (used by <see cref="SectionToggleSetting"/>).
+    /// </summary>
+    public bool IsEnabled = true;
+
+    /// <summary>
     /// The collection of child settings belonging to this specific section instance.
     /// </summary>
     public List<Setting> ChildSettings = new();
@@ -50,6 +55,10 @@ public class SectionInstance
     {
         Title = title;
         ChildSettings = settings ?? new List<Setting>();
+        for (int i = 0; i < ChildSettings.Count; i++)
+        {
+            if (ChildSettings[i] is ScreenSpaceSetting ss) ss.OwnerSection = this;
+        }
     }
 
     /// <summary>
@@ -114,7 +123,11 @@ public class SectionInstance
     /// <param name="setting">The setting to add.</param>
     public void Add(Setting setting)
     {
-        if (setting != null) ChildSettings.Add(setting);
+        if (setting != null)
+        {
+            if (setting is ScreenSpaceSetting ss) ss.OwnerSection = this;
+            ChildSettings.Add(setting);
+        }
     }
 }
 
@@ -258,6 +271,7 @@ public class SectionSetting : Setting, IEnumerable<SectionInstance>
     {
         public string Title;
         public bool IsExpanded = true;
+        public bool IsEnabled = true;
         public object Tag;
         public List<(string Name, string SaveKey, object Value)> SettingValues = new();
     }
@@ -287,6 +301,7 @@ public class SectionSetting : Setting, IEnumerable<SectionInstance>
             {
                 Title = sec.Title,
                 IsExpanded = sec.IsExpanded,
+                IsEnabled = sec.IsEnabled,
                 Tag = sec.Tag,
                 SettingValues = new List<(string Name, string SaveKey, object Value)>()
             };
@@ -426,8 +441,10 @@ public class SectionSetting : Setting, IEnumerable<SectionInstance>
                     var instance = new SectionInstance(title, childList)
                     {
                         IsExpanded = snapshot.IsExpanded,
+                        IsEnabled = snapshot.IsEnabled,
                         Tag = snapshot.Tag
                     };
+                    BindSectionTranslations(instance);
                     Sections.Add(instance);
                 }
             }
@@ -443,6 +460,8 @@ public class SectionSetting : Setting, IEnumerable<SectionInstance>
                     {
                         IsExpanded = DefaultExpanded
                     };
+                    ConfigureNewSection(instance);
+                    BindSectionTranslations(instance);
                     Sections.Add(instance);
                 }
             }
@@ -468,6 +487,8 @@ public class SectionSetting : Setting, IEnumerable<SectionInstance>
         {
             IsExpanded = DefaultExpanded
         };
+        ConfigureNewSection(instance);
+        BindSectionTranslations(instance);
 
         Sections.Add(instance);
         OnSectionAdded?.Invoke(instance);
@@ -485,6 +506,7 @@ public class SectionSetting : Setting, IEnumerable<SectionInstance>
         if (IsDisabled || section == null) return false;
         if (MaxSections != -1 && Sections.Count >= MaxSections) return false;
 
+        BindSectionTranslations(section);
         Sections.Add(section);
         RefreshTitles();
         OnSectionAdded?.Invoke(section);
@@ -563,6 +585,90 @@ public class SectionSetting : Setting, IEnumerable<SectionInstance>
     }
 
     /// <summary>
+    /// Hook for subclasses to initialize newly created <see cref="SectionInstance"/> objects.
+    /// </summary>
+    private void BindSectionTranslations(SectionInstance section)
+    {
+        if (section?.ChildSettings != null && TranslationNode?.Children != null)
+        {
+            Translator.LinkSettingTranslationNodes(section.ChildSettings, TranslationNode.Children);
+        }
+    }
+
+    protected virtual void ConfigureNewSection(SectionInstance section) { }
+
+    /// <summary>
+    /// Renders an individual section's sub-header bar and handles foldout/remove interactions.
+    /// </summary>
+    protected virtual void DrawSectionHeader(int index, SectionInstance section, float y, float width, float headerH, bool canRemoveAny, ref int removeIdx)
+    {
+        Event e = Event.current;
+        float indent = ClientConfig.indent;
+        float gap = SettingValues.Gap;
+        float actionBtnW = SettingValues.ResetButtonW;
+        float sectionTotalW = width - (indent * 2f);
+
+        Rect secHeaderRect;
+        Rect delRect = default;
+
+        if (canRemoveAny)
+        {
+            float delStartX = indent + sectionTotalW - actionBtnW;
+            float secHeaderW = sectionTotalW - actionBtnW - gap;
+
+            secHeaderRect = new Rect(indent, y, secHeaderW, headerH);
+            delRect = new Rect(delStartX, y, actionBtnW, headerH);
+        }
+        else
+        {
+            secHeaderRect = new Rect(indent, y, sectionTotalW, headerH);
+        }
+
+        string foldArrow = section.IsExpanded ? "▼ " : "▶ ";
+        string titleText = TranslateTitles ? Translate(section.Title) : section.Title;
+        string secLabel = foldArrow + titleText;
+
+        // Sub-header bar box visual
+        GUI.Box(secHeaderRect, secLabel, ThemeManager.SectionHeaderStyle);
+
+        if (e.type == EventType.MouseDown && e.button == 0 && secHeaderRect.Contains(e.mousePosition))
+        {
+            Input.ResetInputAxes();
+            e.Use();
+            section.IsExpanded = !section.IsExpanded;
+        }
+
+        // Remove button
+        if (canRemoveAny)
+        {
+            GUI.Box(delRect, "—", ThemeManager.SectionRemoveButtonStyle);
+            if (delRect.Contains(e.mousePosition) && e.type == EventType.MouseDown && e.button == 0)
+            {
+                Input.ResetInputAxes();
+                removeIdx = index;
+                e.Use();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Renders the group header bar and returns the next vertical Y coordinate.
+    /// </summary>
+    protected virtual float DrawGroupHeader(float y, float width)
+    {
+        float elemH = ClientConfig.elementHeight;
+        float indent = ClientConfig.indent;
+        float gap = SettingValues.Gap;
+
+        string countSuffix = ShowCountInHeader ? $" ({Sections.Count})" : "";
+        string title = $"{DisplayName}{countSuffix}";
+        Rect titleRect = new(indent, y, width - (indent * 2f), elemH);
+        GUI.Box(titleRect, title, ThemeManager.SectionGroupHeaderStyle);
+        RegisterTooltipHover(titleRect);
+        return y + elemH + gap;
+    }
+
+    /// <summary>
     /// Renders the section group header, each child section's sub-header bar, child settings,
     /// and the footer row for section creation and resetting.
     /// </summary>
@@ -581,11 +687,7 @@ public class SectionSetting : Setting, IEnumerable<SectionInstance>
             float actionBtnW = SettingValues.ResetButtonW;
 
             // 1. Group Header
-            string countSuffix = ShowCountInHeader ? $" ({Sections.Count})" : "";
-            string title = $"{DisplayName}{countSuffix}";
-            Rect titleRect = new(indent, y, width - (indent * 2f), elemH);
-            GUI.Box(titleRect, title, ThemeManager.SectionGroupHeaderStyle);
-            y += elemH + gap;
+            y = DrawGroupHeader(y, width);
 
             int removeIdx = -1;
             bool canRemoveAny = !IsDisabled && AllowRemove && (MinSections == -1 || Sections.Count > MinSections);
@@ -594,50 +696,9 @@ public class SectionSetting : Setting, IEnumerable<SectionInstance>
         for (int i = 0; i < Sections.Count; i++)
         {
             var section = Sections[i];
-            float sectionTotalW = width - (indent * 2f);
             float headerH = GUIManager.S(24f);
 
-            Rect secHeaderRect;
-            Rect delRect = default;
-
-            if (canRemoveAny)
-            {
-                float delStartX = indent + sectionTotalW - actionBtnW;
-                float secHeaderW = sectionTotalW - actionBtnW - gap;
-
-                secHeaderRect = new Rect(indent, y, secHeaderW, headerH);
-                delRect = new Rect(delStartX, y, actionBtnW, headerH);
-            }
-            else
-            {
-                secHeaderRect = new Rect(indent, y, sectionTotalW, headerH);
-            }
-
-            string foldArrow = section.IsExpanded ? "▼ " : "▶ ";
-            string titleText = TranslateTitles ? Translate(section.Title) : section.Title;
-            string secLabel = foldArrow + titleText;
-
-            // Sub-header bar box visual
-            GUI.Box(secHeaderRect, secLabel, ThemeManager.SectionHeaderStyle);
-
-            if (e.type == EventType.MouseDown && e.button == 0 && secHeaderRect.Contains(e.mousePosition))
-            {
-                Input.ResetInputAxes();
-                e.Use();
-                section.IsExpanded = !section.IsExpanded;
-            }
-
-            // Remove button
-            if (canRemoveAny)
-            {
-                GUI.Box(delRect, "—", ThemeManager.SectionRemoveButtonStyle);
-                if (delRect.Contains(e.mousePosition) && e.type == EventType.MouseDown && e.button == 0)
-                {
-                    Input.ResetInputAxes();
-                    removeIdx = i;
-                    e.Use();
-                }
-            }
+            DrawSectionHeader(i, section, y, width, headerH, canRemoveAny, ref removeIdx);
 
             y += headerH + gap;
 
@@ -647,7 +708,7 @@ public class SectionSetting : Setting, IEnumerable<SectionInstance>
                 for (int c = 0; c < section.ChildSettings.Count; c++)
                 {
                     var child = section.ChildSettings[c];
-                    if (child == null) continue;
+                    if (child == null || !child.IsVisible) continue;
                     bool childWasDisabled = child.IsDisabled;
                     if (IsDisabled) child.IsDisabled = true;
                     try

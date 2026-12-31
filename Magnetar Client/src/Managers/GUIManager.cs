@@ -66,7 +66,7 @@ public static class GUIManager
             if (PreferenceManager.ShowFloatingIconEntry.Value == value) return;
             PreferenceManager.ShowFloatingIconEntry.Value = value;
 
-#if BEPINEX || RELEASE_BEPINEX || ANDROID
+#if BEPINEX
             PreferenceManager.BepInExConfig.Save();
 #endif
         }
@@ -80,7 +80,7 @@ public static class GUIManager
 
             PreferenceManager.ShowMobileButtonsEntry.Value = value;
 
-#if BEPINEX || RELEASE_BEPINEX || ANDROID
+#if BEPINEX
             PreferenceManager.BepInExConfig?.Save();
 #endif
         }
@@ -108,12 +108,11 @@ public static class GUIManager
         int activeIndex = 0;
         try
         {
-            var languageDirs = Directory.GetDirectories(TranslationRootDir);
+            var languages = TranslationPack.GetAvailableLanguages();
             int idx = 1;
 
-            foreach (var dir in languageDirs)
+            foreach (var langName in languages)
             {
-                string langName = Path.GetFileName(dir);
                 if (string.Equals(langName, "English", StringComparison.OrdinalIgnoreCase)) continue;
 
                 LanguageSetting.AddOption(idx, langName);
@@ -127,7 +126,7 @@ public static class GUIManager
         }
         catch (Exception ex)
         {
-            TranslatorLogger.Error($"[GUIManager] Error reading translation directories: {ex.Message}");
+            TranslatorLogger.Error($"[GUIManager] Error reading translation sources: {ex.Message}");
         }
 
         LanguageSetting.SelectedValues.Add(activeIndex);
@@ -323,12 +322,12 @@ public static class GUIManager
     public static void SetFloatingIcon(bool enabled)
     {
         ShowFloatingIcon = enabled;
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
         if (PreferenceManager.ShowFloatingIconEntry != null)
         {
             PreferenceManager.ShowFloatingIconEntry.Value = enabled;
         }
-#elif BEPINEX || RELEASE_BEPINEX || ANDROID
+#elif BEPINEX
         if (PreferenceManager.ShowFloatingIconEntry != null)
         {
             PreferenceManager.ShowFloatingIconEntry.Value = enabled;

@@ -3,10 +3,97 @@
   "Description": "Hace que las plantas no mueran.",
   "Search Hints": "godmode godmod invincibilty invinsible invincabel unkillable nodamage immortal immortel invincibillity goddmode godmdoe invuln invulnerable invunrable invun invinc plantgod plantinvincibility invensible invonceable invinci godmodecheat no-die infinitelife god-mode invinciblity godmodde",
   "settings": {
-    "General": "General",
-    "Entities": "Entidades",
-    "Immune To Damage": "Inmune a Daño",
-    "Immune To Vehicle": "Inmune a Vehiculos",
-    "Immune To Shovel": "Inmune a Pala"
+    "General": {
+      "name": "General"
+    },
+    "Entities": {
+      "name": "Entidades",
+      "tooltip": "Select which plants receive global invincibility"
+    },
+    "PU Entities": {
+      "name": "PU Entities",
+      "tooltip": "Select which Parallel Universe plants receive global invincibility"
+    },
+    "Immune To Damage": {
+      "name": "Inmune a Daño",
+      "tooltip": "Prevent selected plants from taking zombie and projectile damage"
+    },
+    "Immune To Vehicle": {
+      "name": "Inmune a Vehiculos",
+      "tooltip": "Prevent selected plants from being crushed by vehicles"
+    },
+    "Immune To Shovel": {
+      "name": "Inmune a Pala",
+      "tooltip": "Prevent selected plants from being dug up by non-player shovel actions"
+    },
+    "Trigger Mode": {
+      "name": "Trigger Mode",
+      "tooltip": "Choose whether invincibility applies globally, only inside trigger zones, or both",
+      "options": {
+        "Global": "Global",
+        "Trigger Zone": "Trigger Zone",
+        "Both": "Both"
+      }
+    },
+    "Trigger Zones": {
+      "name": "Trigger Zones",
+      "tooltip": "Manage spatial trigger zones with per-zone plant immunities",
+      "children": {
+        "Shape": {
+          "name": "Shape",
+          "tooltip": "Selects the 2D world-space shape used for this zone",
+          "options": {
+            "Box": "Box",
+            "Polygon": "Polygon",
+            "Line": "Line",
+            "PolyLine": "PolyLine"
+          }
+        },
+        "Box": {
+          "name": "Box",
+          "tooltip": "Defines the rectangular bounds of this zone in world space"
+        },
+        "Polygon": {
+          "name": "Polygon",
+          "tooltip": "Defines the polygon vertices of this zone in world space"
+        },
+        "Line": {
+          "name": "Line",
+          "tooltip": "Defines the line segment of this zone in world space"
+        },
+        "PolyLine": {
+          "name": "PolyLine",
+          "tooltip": "Defines the multi-segment polyline of this zone in world space"
+        },
+        "Line Thickness": {
+          "name": "Line Thickness",
+          "tooltip": "Hit radius around the line or polyline in world units"
+        },
+        "Entities": {
+          "name": "Entities",
+          "tooltip": "Selects which standard entities are affected by this zone"
+        },
+        "PU Entities": {
+          "name": "PU Entities",
+          "tooltip": "Selects which Parallel Universe entities are affected by this zone"
+        },
+        "Permanent": {
+          "name": "Permanent",
+          "tooltip": "Keeps the zone effect permanently on entities even after they leave"
+        },
+        "Immune To Damage": {
+          "name": "Immune To Damage",
+          "tooltip": "Prevent plants inside this zone from taking damage"
+        },
+        "Immune To Vehicle": {
+          "name": "Immune To Vehicle",
+          "tooltip": "Prevent plants inside this zone from being crushed by vehicles"
+        },
+        "Immune To Shovel": {
+          "name": "Immune To Shovel",
+          "tooltip": "Prevent plants inside this zone from being dug up by non-player shovel actions"
+        }
+      }
+    }
   }
 }

@@ -3,13 +3,37 @@
   "Description": "Allows you to manually trigger board's setup functions.",
   "Search Hints": "levelsetup boardsetup setupfunctions triggerboardsetup setupmanager levelinit boardinit initializetrigger levelinitializer manualsetup setupcustomizer boardconfigurator levelsync setupoverride boardhandler initializegame levelconfig startuplevel setupdebug boardreset levelreset levelbuilder initboard boardloader customsetup runsetup",
   "settings": {
-    "General": "General",
-    "Override On Enter": "Override On Enter",
-    "Custom Level Name": "Custom Level Name",
-    "Extra": "Extra",
-    "Set Graves": "Set Graves",
-    "Click": "Click",
-    "Set Freezed Plants": "Set Freezed Plants",
-    "Spawn Grave Zombies": "Spawn Grave Zombies"
+    "General": {
+      "name": "General"
+    },
+    "Override On Enter": {
+      "name": "Override On Enter",
+      "tooltip": "Immediately change the Level's name with the custom name"
+    },
+    "Custom Level Name": {
+      "name": "Custom Level Name",
+      "tooltip": "Set a custom name for the level"
+    },
+    "Extra": {
+      "name": "Extra"
+    },
+    "Set Graves": {
+      "name": "Set Graves",
+      "tooltip": "Spawn Graves in the level",
+      "buttonText": "Click"
+    },
+    "Set Freezed Plants": {
+      "name": "Set Freezed Plants"
+    },
+    "Spawn Grave Zombies": {
+      "name": "Spawn Grave Zombies",
+      "tooltip": "Spawn Zombies from Graves",
+      "buttonText": "Click"
+    },
+    "Set Frozen Plants": {
+      "name": "Set Frozen Plants",
+      "tooltip": "Spawn Frozen plants in the level",
+      "buttonText": "Click"
+    }
   }
 }

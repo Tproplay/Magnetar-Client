@@ -260,6 +260,7 @@ public static class MobileMenuUI
             if (!_isDragging)
             {
                 ClientConfig.showgui = true;
+                Actions.Invoke_OnMenuOpen();
             }
             _isDragging = false;
             e.Use();
@@ -267,6 +268,7 @@ public static class MobileMenuUI
 
         if (e.type == EventType.Repaint)
         {
+            LockUI.TrackWindowRect(_btnRect);
             Color prevColor = GUI.color;
 
             float baseOpacity = Mathf.Clamp01(GUIManager.FloatingIconOpacitySetting.Value);
@@ -288,6 +290,7 @@ public static class MobileMenuUI
         float btnW = GUIManager.S(60f);
         float btnH = GUIManager.S(45f);
         Rect closeRect = new(visibleScreen.xMax - btnW - GUIManager.S(12), visibleScreen.yMin + GUIManager.S(12f), btnW, btnH);
+        LockUI.TrackWindowRect(closeRect);
 
         bool isHover = closeRect.Contains(e.mousePosition);
         if (isHover)
@@ -301,6 +304,7 @@ public static class MobileMenuUI
         if (e.type == EventType.MouseDown && e.button == 0 && isHover)
         {
             ClientConfig.showgui = false;
+            Actions.Invoke_OnMenuClosed();
             e.Use();
         }
     }

@@ -1,4 +1,5 @@
 {
     "(\\d+) selected": "{1} selected",
-    "Section #(\\d+)": "Section #{1}"
+    "Section #(\\d+)": "Section #{1}",
+    "Trigger Zone #(\\d+)": "Trigger Zone #{1}"
 }

@@ -3,10 +3,23 @@
   "Description": "Modifies the Ingame Glove's Cooldown.",
   "Search Hints": "noglovecd glovecooldown customglovecd glovecd zeroglovecd noglovecoolndown glovecooldownreset fastglove instantglove glovebuff glovecdmod glovecdchanger glovecdremover glovecolldown glovecooldon glovecooldwn glovcd glovecooldoun glovecdtimer glovecdreducion glovecooldownreduction glovefast gloveready gloveunlimited gloveinfinite gloveinterval gloveperiod glovespeed glovespam glovefrequency",
   "settings": {
-    "General": "General",
-    "Custom Glove Cooldown": "Custom Glove Cooldown",
-    "Extra": "Extra",
-    "Preserve Original": "Preserve Original",
-    "Reset CD on Enable": "Reset CD on Enable"
+    "General": {
+      "name": "General"
+    },
+    "Custom Glove Cooldown": {
+      "name": "Custom Glove Cooldown",
+      "tooltip": "Sets the glove's cooldown duration in seconds"
+    },
+    "Extra": {
+      "name": "Extra"
+    },
+    "Preserve Original": {
+      "name": "Preserve Original",
+      "tooltip": "Restores the glove's original cooldown when the module is disabled"
+    },
+    "Reset CD on Enable": {
+      "name": "Reset CD on Enable",
+      "tooltip": "Immediately resets the glove's current cooldown when enabling the module"
+    }
   }
 }

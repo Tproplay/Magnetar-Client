@@ -1,16 +1,42 @@
 {
-    "Name": "Hack Mặt Trời",
-    "Description": "Cấp cho bạn số lượng điểm Mặt Trời vô hạn.",
-    "Search Hints": "vô hạn mặt trời hack mặt trời điểm mặt trời vô tận nhân hệ số mặt trời năng lượng mặt trời vô hạn tăng mặt trời buff mặt trời",
-    "settings": {
-        "Unlimited Sun": "Mặt Trời Vô Hạn",
-        "Sun Amount": "Số Lượng Mặt Trời",
-        "Preserve Original": "Giữ Nguyên Chỉ Số Gốc",
-        "Sun Multiplier": "Hệ Số Nhân Mặt Trời",
-        "Multiplier": "Hệ Số Nhân",
-        "Extra": "Mở Rộng",
-        "Custom Automatic sun drop cd": "Hồi Chiêu Tự Rơi Mặt Trời Tùy Chỉnh",
-        "Automatic sun drop cd": "Thời Gian Tự Rơi Mặt Trời",
-        "Allow Sun drop anywhere": "Cho Phép Mặt Trời Rơi Mọi Nơi"
+  "Name": "Hack Mặt Trời",
+  "Description": "Cấp cho bạn số lượng điểm Mặt Trời vô hạn.",
+  "Search Hints": "vô hạn mặt trời hack mặt trời điểm mặt trời vô tận nhân hệ số mặt trời năng lượng mặt trời vô hạn tăng mặt trời buff mặt trời",
+  "settings": {
+    "Unlimited Sun": {
+      "name": "Mặt Trời Vô Hạn",
+      "tooltip": "Overrides the sun value each frame with the amount specified below"
+    },
+    "Sun Amount": {
+      "name": "Số Lượng Mặt Trời",
+      "tooltip": "Target sun amount to lock when Unlimited Sun is enabled"
+    },
+    "Preserve Original": {
+      "name": "Giữ Nguyên Chỉ Số Gốc",
+      "tooltip": "If true, restores the sun amount to what it was before enabling"
+    },
+    "Sun Multiplier": {
+      "name": "Hệ Số Nhân Mặt Trời",
+      "tooltip": "Multiplies sun gained while this option is enabled"
+    },
+    "Multiplier": {
+      "name": "Hệ Số Nhân",
+      "tooltip": "Multiplier applied to sun gained when Sun Multiplier is enabled"
+    },
+    "Extra": {
+      "name": "Mở Rộng"
+    },
+    "Custom Automatic sun drop cd": {
+      "name": "Hồi Chiêu Tự Rơi Mặt Trời Tùy Chỉnh",
+      "tooltip": "Overrides the automatic falling sun cooldown with the value below"
+    },
+    "Automatic sun drop cd": {
+      "name": "Thời Gian Tự Rơi Mặt Trời",
+      "tooltip": "Maximum cooldown in seconds between automatic falling sun drops"
+    },
+    "Allow Sun drop anywhere": {
+      "name": "Cho Phép Mặt Trời Rơi Mọi Nơi",
+      "tooltip": "Forces falling sun to drop even in levels where auto sun is normally disabled"
     }
+  }
 }

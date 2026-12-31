@@ -5,10 +5,10 @@ using Magnetar_Client.UI.Themes;
 using Magnetar_Client.UI.WindowDrawing;
 using UnityEngine;
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 using Il2CppTMPro;
-#elif BEPINEX || RELEASE_BEPINEX
+#elif BEPINEX
 using TMPro;
 #endif
 
@@ -552,6 +552,7 @@ public class StyleSetting : Setting
             string label = foldArrow + DisplayName;
 
             GUI.Box(headerRect, label, ThemeManager.SectionHeaderStyle);
+            RegisterTooltipHover(headerRect);
 
             if (e.type == EventType.MouseDown && e.button == 0 && headerRect.Contains(e.mousePosition))
             {

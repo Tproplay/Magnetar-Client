@@ -1,59 +1,365 @@
 {
-    "Name": "Bản Hack Gods Evolved",
-    "Description": "Các công cụ khác nhau giúp chơi Gods Evolved dễ dàng hơn",
-    "Search Hints": "hack thần tiến hóa chế độ thần tỷ lệ phẩm chất tăng sát thương thần tiến hóa",
-    "settings": {
-        "Revive CD": "Hồi chiêu hồi sinh",
-        "Quality Weight": "Trọng số chất lượng",
-        "Default Quality Weight": "Trọng số chất lượng mặc định",
-        "Silver Quality Weight": "Trọng số chất lượng Bạc",
-        "Gold Quality Weight": "Trọng số chất lượng Vàng",
-        "Diamond Quality Weight": "Trọng số chất lượng Kim cương",
-        "Curse Quality Weight": "Trọng số chất lượng Nguyền rủa",
-        "Random Quality Weight": "Trọng số chất lượng Ngẫu nhiên",
-        "Titanium Quality Weight": "Tỷ Lệ Xuất Hiện Phẩm Chất Titan",
-        "Multipliers": "Các Hệ Số Nhân",
-        "Base Damage Multiplier": "Hệ Số Sát Thương Cơ Bản",
-        "Damage Multiplier 1": "Hệ Số Sát Thương 1",
-        "Damage Multiplier 2": "Hệ Số Sát Thương 2",
-        "Damage Multiplier 3": "Hệ Số Sát Thương 3",
-        "Base Health Multiplier": "Hệ Số Máu Cơ Bản",
-        "Health Multiplier 1": "Hệ Số Máu 1",
-        "Health Multiplier 2": "Hệ Số Máu 2",
-        "Health Multiplier 3": "Hệ Số Máu 3",
-        "Base Speed Multiplier": "Hệ Số Tốc Độ Cơ Bản",
-        "Speed Multiplier 1": "Hệ Số Tốc Độ 1",
-        "Speed Multiplier 2": "Hệ Số Tốc Độ 2",
-        "Speed Multiplier 3": "Hệ Số Tốc Độ 3",
-        "Combat & Stats": "Chiến Đấu & Chỉ Số",
-        "Uncrushable": "Không Thể Bị Nghiền Nát / Đè Bẹp",
-        "Shield Health": "Lượng Máu Khiên Bảo Vệ",
-        "Max Plant Count": "Số Cây Tối Đa",
-        "Debuff Point": "Điểm Bất Lợi",
-        "Refresh Count": "Số Lần Làm Mới Lại",
-        "Lucky & Pity": "May Mắn & Bảo Hiểm",
-        "Lucky": "Chỉ Số May Mắn",
-        "Lucky Multiplier": "Hệ Số Nhân May Mắn",
-        "Max Luck Points": "Điểm May Mắn Tối Đa",
-        "Min Luck Points": "Điểm May Mắn Tối Thiểu",
-        "Show Luck Point": "Hiển Thị Điểm May Mắn",
-        "Pity Threshold": "Mốc Kích Hoạt Bảo Hiểm",
-        "Pity Enabled": "Bật Tính Năng Bảo Hiểm",
-        "Super Qualitative": "Phẩm Chất Siêu Cấp",
-        "Level & Modes": "Màn Chơi & Chế Độ",
-        "Random Zombie Type": "Loại Zombie Ngẫu Nhiên",
-        "Scene 1": "Cảnh 1",
-        "Scene 2": "Cảnh 2",
-        "Scene 3": "Cảnh 3",
-        "Max Stage": "Màn Tối Đa",
-        "Current Stage": "Màn Hiện Tại",
-        "Difficulty": "Độ Khó",
-        "Endless Mode": "Chế Độ Vô Tận",
-        "Continuous Move": "Di Chuyển Liên Tục",
-        "Can Tab": "Cho Phép Dùng Phím Tab",
-        "Cheat Hard": "Bật Độ Khó Gian Lận",
-        "Hell Mode": "Chế Độ Địa Ngục",
-        "Super Upgrade": "Siêu Nâng Cấp",
-        "God Coin Rewards": "Phần Thưởng Tiền Thần"
+  "Name": "Bản Hack Gods Evolved",
+  "Description": "Các công cụ khác nhau giúp chơi Gods Evolved dễ dàng hơn",
+  "Search Hints": "hack thần tiến hóa chế độ thần tỷ lệ phẩm chất tăng sát thương thần tiến hóa",
+  "settings": {
+    "Quality Weight": {
+      "name": "Trọng số chất lượng"
+    },
+    "Default Quality Weight": {
+      "name": "Trọng số chất lượng mặc định",
+      "tooltip": "Spawn weight for Default quality buffs"
+    },
+    "Silver Quality Weight": {
+      "name": "Trọng số chất lượng Bạc",
+      "tooltip": "Spawn weight for Silver quality buffs"
+    },
+    "Gold Quality Weight": {
+      "name": "Trọng số chất lượng Vàng",
+      "tooltip": "Spawn weight for Gold quality buffs"
+    },
+    "Diamond Quality Weight": {
+      "name": "Trọng số chất lượng Kim cương",
+      "tooltip": "Spawn weight for Diamond quality buffs"
+    },
+    "Prismatic Quality Weight": {
+      "name": "Prismatic Quality Weight",
+      "tooltip": "Spawn weight for Prismatic quality buffs"
+    },
+    "Curse Quality Weight": {
+      "name": "Trọng số chất lượng Nguyền rủa",
+      "tooltip": "Spawn weight for Curse quality buffs"
+    },
+    "Random Quality Weight": {
+      "name": "Trọng số chất lượng Ngẫu nhiên",
+      "tooltip": "Spawn weight for Random quality buffs"
+    },
+    "Multipliers": {
+      "name": "Các Hệ Số Nhân"
+    },
+    "Base Damage Multiplier": {
+      "name": "Hệ Số Sát Thương Cơ Bản",
+      "tooltip": "Base damage multiplier for Gods Evolved"
+    },
+    "Damage Multiplier 1": {
+      "name": "Hệ Số Sát Thương 1",
+      "tooltip": "Damage multiplier for stage 1"
+    },
+    "Damage Multiplier 2": {
+      "name": "Hệ Số Sát Thương 2",
+      "tooltip": "Damage multiplier for stage 2"
+    },
+    "Damage Multiplier 3": {
+      "name": "Hệ Số Sát Thương 3",
+      "tooltip": "Damage multiplier for stage 3"
+    },
+    "Base Health Multiplier": {
+      "name": "Hệ Số Máu Cơ Bản",
+      "tooltip": "Base zombie health multiplier for Gods Evolved"
+    },
+    "Health Multiplier 1": {
+      "name": "Hệ Số Máu 1",
+      "tooltip": "Zombie health multiplier for stage 1"
+    },
+    "Health Multiplier 2": {
+      "name": "Hệ Số Máu 2",
+      "tooltip": "Zombie health multiplier for stage 2"
+    },
+    "Health Multiplier 3": {
+      "name": "Hệ Số Máu 3",
+      "tooltip": "Zombie health multiplier for stage 3"
+    },
+    "Base Speed Multiplier": {
+      "name": "Hệ Số Tốc Độ Cơ Bản",
+      "tooltip": "Base zombie speed multiplier for Gods Evolved"
+    },
+    "Speed Multiplier 1": {
+      "name": "Hệ Số Tốc Độ 1",
+      "tooltip": "Zombie speed multiplier for stage 1"
+    },
+    "Speed Multiplier 2": {
+      "name": "Hệ Số Tốc Độ 2",
+      "tooltip": "Zombie speed multiplier for stage 2"
+    },
+    "Speed Multiplier 3": {
+      "name": "Hệ Số Tốc Độ 3",
+      "tooltip": "Zombie speed multiplier for stage 3"
+    },
+    "Combat & Stats": {
+      "name": "Chiến Đấu & Chỉ Số"
+    },
+    "Uncrushable": {
+      "name": "Không Thể Bị Nghiền Nát / Đè Bẹp",
+      "tooltip": "Makes the player immune to crushing damage"
+    },
+    "Shield Health": {
+      "name": "Lượng Máu Khiên Bảo Vệ",
+      "tooltip": "Current shield health value"
+    },
+    "Revive CD": {
+      "name": "Hồi chiêu hồi sinh",
+      "tooltip": "Cooldown in seconds before reviving"
+    },
+    "Max Plant Count": {
+      "name": "Số Cây Tối Đa",
+      "tooltip": "Maximum number of plants allowed on the board"
+    },
+    "Debuff Point": {
+      "name": "Điểm Bất Lợi",
+      "tooltip": "Current debuff point total"
+    },
+    "Refresh Count": {
+      "name": "Số Lần Làm Mới Lại",
+      "tooltip": "Remaining buff refresh count"
+    },
+    "Lucky & Pity": {
+      "name": "May Mắn & Bảo Hiểm"
+    },
+    "Lucky": {
+      "name": "Chỉ Số May Mắn",
+      "tooltip": "Current luck value affecting buff quality rolls"
+    },
+    "Lucky Multiplier": {
+      "name": "Hệ Số Nhân May Mắn",
+      "tooltip": "Multiplier applied to luck gains"
+    },
+    "Max Luck Points": {
+      "name": "Điểm May Mắn Tối Đa",
+      "tooltip": "Maximum possible luck points"
+    },
+    "Min Luck Points": {
+      "name": "Điểm May Mắn Tối Thiểu",
+      "tooltip": "Minimum possible luck points"
+    },
+    "Show Luck Point": {
+      "name": "Hiển Thị Điểm May Mắn",
+      "tooltip": "Displays the current luck points on screen"
+    },
+    "Pity Threshold": {
+      "name": "Mốc Kích Hoạt Bảo Hiểm",
+      "tooltip": "Number of rolls before pity triggers"
+    },
+    "Pity Enabled": {
+      "name": "Bật Tính Năng Bảo Hiểm",
+      "tooltip": "Enables the pity system for buff quality rolls"
+    },
+    "Super Qualitative": {
+      "name": "Phẩm Chất Siêu Cấp",
+      "tooltip": "Enables Super Qualitative buff rolls"
+    },
+    "Level & Modes": {
+      "name": "Màn Chơi & Chế Độ"
+    },
+    "Random Zombie Type": {
+      "name": "Loại Zombie Ngẫu Nhiên",
+      "tooltip": "Selects the random zombie spawn mode",
+      "options": {
+        "Default": "Default",
+        "Machine": "Machine",
+        "Animal": "Animal",
+        "Pea": "Pea",
+        "Snow": "Snow",
+        "Air": "Air"
+      }
+    },
+    "Scene 1": {
+      "name": "Cảnh 1",
+      "tooltip": "Selects the map scene for stage 1",
+      "options": {
+        "Day": "Day",
+        "Night": "Night",
+        "Pool": "Pool",
+        "NightPool": "NightPool",
+        "Roof": "Roof",
+        "NightRoof": "NightRoof",
+        "Day_6": "Day_6",
+        "Night_6": "Night_6",
+        "SuperDay": "SuperDay",
+        "SuperPool": "SuperPool",
+        "Travel_roof": "Travel_roof",
+        "Test_green": "Test_green",
+        "Travel_roof_dusk": "Travel_roof_dusk",
+        "Travel_roof_night": "Travel_roof_night",
+        "MidDay": "MidDay",
+        "BilliardBallDay": "BilliardBallDay",
+        "BilliardBallMidDay": "BilliardBallMidDay",
+        "PVPScaryPot": "PVPScaryPot",
+        "Snow": "Snow",
+        "Chess": "Chess",
+        "Snow_6": "Snow_6",
+        "ReversalPool": "ReversalPool",
+        "BigPool": "BigPool",
+        "Roof_Pool": "Roof_Pool",
+        "River": "River",
+        "IZDay": "IZDay",
+        "SnowPool": "SnowPool",
+        "LongMap": "LongMap",
+        "TreasureBeach": "TreasureBeach",
+        "MidMap": "MidMap",
+        "LavaBeach": "LavaBeach",
+        "NormalBeach": "NormalBeach",
+        "SnowPool_night": "SnowPool_night",
+        "RoofPool_dusk": "RoofPool_dusk",
+        "RoofPool_night": "RoofPool_night",
+        "Day_bubble": "Day_bubble",
+        "AutoChess": "AutoChess",
+        "LavaPool": "LavaPool",
+        "PVPRandom": "PVPRandom",
+        "LongMap_rhy": "LongMap_rhy",
+        "NightSnow": "NightSnow",
+        "ShootingDay": "ShootingDay",
+        "NightWinter": "NightWinter",
+        "Desert": "Desert",
+        "ClassicTowerLawn": "ClassicTowerLawn",
+        "ClassicTowerLawn2": "ClassicTowerLawn2",
+        "Swamp": "Swamp"
+      }
+    },
+    "Scene 2": {
+      "name": "Cảnh 2",
+      "tooltip": "Selects the map scene for stage 2",
+      "options": {
+        "Day": "Day",
+        "Night": "Night",
+        "Pool": "Pool",
+        "NightPool": "NightPool",
+        "Roof": "Roof",
+        "NightRoof": "NightRoof",
+        "Day_6": "Day_6",
+        "Night_6": "Night_6",
+        "SuperDay": "SuperDay",
+        "SuperPool": "SuperPool",
+        "Travel_roof": "Travel_roof",
+        "Test_green": "Test_green",
+        "Travel_roof_dusk": "Travel_roof_dusk",
+        "Travel_roof_night": "Travel_roof_night",
+        "MidDay": "MidDay",
+        "BilliardBallDay": "BilliardBallDay",
+        "BilliardBallMidDay": "BilliardBallMidDay",
+        "PVPScaryPot": "PVPScaryPot",
+        "Snow": "Snow",
+        "Chess": "Chess",
+        "Snow_6": "Snow_6",
+        "ReversalPool": "ReversalPool",
+        "BigPool": "BigPool",
+        "Roof_Pool": "Roof_Pool",
+        "River": "River",
+        "IZDay": "IZDay",
+        "SnowPool": "SnowPool",
+        "LongMap": "LongMap",
+        "TreasureBeach": "TreasureBeach",
+        "MidMap": "MidMap",
+        "LavaBeach": "LavaBeach",
+        "NormalBeach": "NormalBeach",
+        "SnowPool_night": "SnowPool_night",
+        "RoofPool_dusk": "RoofPool_dusk",
+        "RoofPool_night": "RoofPool_night",
+        "Day_bubble": "Day_bubble",
+        "AutoChess": "AutoChess",
+        "LavaPool": "LavaPool",
+        "PVPRandom": "PVPRandom",
+        "LongMap_rhy": "LongMap_rhy",
+        "NightSnow": "NightSnow",
+        "ShootingDay": "ShootingDay",
+        "NightWinter": "NightWinter",
+        "Desert": "Desert",
+        "ClassicTowerLawn": "ClassicTowerLawn",
+        "ClassicTowerLawn2": "ClassicTowerLawn2",
+        "Swamp": "Swamp"
+      }
+    },
+    "Scene 3": {
+      "name": "Cảnh 3",
+      "tooltip": "Selects the map scene for stage 3",
+      "options": {
+        "Day": "Day",
+        "Night": "Night",
+        "Pool": "Pool",
+        "NightPool": "NightPool",
+        "Roof": "Roof",
+        "NightRoof": "NightRoof",
+        "Day_6": "Day_6",
+        "Night_6": "Night_6",
+        "SuperDay": "SuperDay",
+        "SuperPool": "SuperPool",
+        "Travel_roof": "Travel_roof",
+        "Test_green": "Test_green",
+        "Travel_roof_dusk": "Travel_roof_dusk",
+        "Travel_roof_night": "Travel_roof_night",
+        "MidDay": "MidDay",
+        "BilliardBallDay": "BilliardBallDay",
+        "BilliardBallMidDay": "BilliardBallMidDay",
+        "PVPScaryPot": "PVPScaryPot",
+        "Snow": "Snow",
+        "Chess": "Chess",
+        "Snow_6": "Snow_6",
+        "ReversalPool": "ReversalPool",
+        "BigPool": "BigPool",
+        "Roof_Pool": "Roof_Pool",
+        "River": "River",
+        "IZDay": "IZDay",
+        "SnowPool": "SnowPool",
+        "LongMap": "LongMap",
+        "TreasureBeach": "TreasureBeach",
+        "MidMap": "MidMap",
+        "LavaBeach": "LavaBeach",
+        "NormalBeach": "NormalBeach",
+        "SnowPool_night": "SnowPool_night",
+        "RoofPool_dusk": "RoofPool_dusk",
+        "RoofPool_night": "RoofPool_night",
+        "Day_bubble": "Day_bubble",
+        "AutoChess": "AutoChess",
+        "LavaPool": "LavaPool",
+        "PVPRandom": "PVPRandom",
+        "LongMap_rhy": "LongMap_rhy",
+        "NightSnow": "NightSnow",
+        "ShootingDay": "ShootingDay",
+        "NightWinter": "NightWinter",
+        "Desert": "Desert",
+        "ClassicTowerLawn": "ClassicTowerLawn",
+        "ClassicTowerLawn2": "ClassicTowerLawn2",
+        "Swamp": "Swamp"
+      }
+    },
+    "Max Stage": {
+      "name": "Màn Tối Đa",
+      "tooltip": "Maximum number of stages in the run"
+    },
+    "Current Stage": {
+      "name": "Màn Hiện Tại",
+      "tooltip": "Current stage number"
+    },
+    "Difficulty": {
+      "name": "Độ Khó",
+      "tooltip": "Current difficulty level"
+    },
+    "Endless Mode": {
+      "name": "Chế Độ Vô Tận",
+      "tooltip": "Enables endless mode"
+    },
+    "Continuous Move": {
+      "name": "Di Chuyển Liên Tục",
+      "tooltip": "Enables continuous movement"
+    },
+    "Can Tab": {
+      "name": "Cho Phép Dùng Phím Tab",
+      "tooltip": "Allows switching tabs during gameplay"
+    },
+    "Cheat Hard": {
+      "name": "Bật Độ Khó Gian Lận",
+      "tooltip": "Enables hard cheat mode"
+    },
+    "Hell Mode": {
+      "name": "Chế Độ Địa Ngục",
+      "tooltip": "Enables Hell Mode difficulty"
+    },
+    "Super Upgrade": {
+      "name": "Siêu Nâng Cấp",
+      "tooltip": "Enables Super Upgrade mode"
+    },
+    "God Coin Rewards": {
+      "name": "Phần Thưởng Tiền Thần",
+      "tooltip": "Total God Coin rewards awarded"
     }
+  }
 }

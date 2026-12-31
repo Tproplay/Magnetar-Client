@@ -1,7 +1,7 @@
 using HarmonyLib;
 using Magnetar_Client.UI.Setting;
 using System.Linq;
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 #endif
 
@@ -37,11 +37,15 @@ public class GiftBoxHack : Module
 
         CreateCategory("Giftbox");
 
-        ModifyNormalGiftbox = new BoolSetting("Modify Normal Giftbox",false);
+        ModifyNormalGiftbox = new BoolSetting("Modify Normal Giftbox",false)
+        {
+            Tooltip = "Replace the random plant spawned by normal GiftBoxes with your selected pool"
+        };
         NormalGiftboxAllowedPlants = new EntitySelectSetting("Allowed Plants", EntitySelectSetting.Plant)
         {
             CustomNames = TranslateEnum(typeof(PlantType)),
             Blacklist = Banned.PlantTypeBanned,
+            Tooltip = "Select which plants can spawn from normal GiftBoxes"
         };
 
         AddSettings(ModifyNormalGiftbox, NormalGiftboxAllowedPlants);
@@ -49,11 +53,15 @@ public class GiftBoxHack : Module
 
         CreateCategory("Snow Giftbox");
 
-        ModifySnowGiftbox = new BoolSetting("Modify Snow Giftbox", false);
+        ModifySnowGiftbox = new BoolSetting("Modify Snow Giftbox", false)
+        {
+            Tooltip = "Replace the random plant spawned by Snow GiftBoxes with your selected pool"
+        };
         SnowGiftboxAllowedPlants = new EntitySelectSetting("Allowed Plants", EntitySelectSetting.Plant)
         {
             CustomNames = TranslateEnum(typeof(PlantType)),
             Blacklist = Banned.PlantTypeBanned,
+            Tooltip = "Select which plants can spawn from Snow GiftBoxes"
         };
 
         AddSettings(ModifySnowGiftbox, SnowGiftboxAllowedPlants);
@@ -77,11 +85,23 @@ public class GiftBoxHack : Module
 
     // Mod Logic
 
-    [HarmonyPatch(typeof(Present))]
+#if MELONLOADER
     public static class PresentPatch
     {
-        [HarmonyPatch(nameof(Present.RandomPlant))]
+        [HarmonyTargetMethod]
+        private static System.Reflection.MethodBase TargetMethod()
+        {
+            var presentType = typeof(Plant).Assembly.GetType("Il2Cpp.Present");
+            return AccessTools.DeclaredMethod(presentType, "RandomPlant");
+        }
+
         [HarmonyPrefix]
+#else
+    [HarmonyPatch(typeof(Present), nameof(Present.RandomPlant))]
+    public static class PresentPatch
+    {
+        [HarmonyPrefix]
+#endif
         public static bool RandomPlant(Present __instance)
         {
             if (instance == null || __instance == null || !instance.Active || !instance.ModifyNormalGiftbox.Value) return true;

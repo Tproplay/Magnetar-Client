@@ -1,4 +1,5 @@
 using HarmonyLib;
+using Magnetar_Client.UI;
 using Magnetar_Client.UI.Setting;
 using System.Collections.Generic;
 using System.Linq;
@@ -6,10 +7,10 @@ using UnityEngine;
 
 using static Magnetar_Client.Utils.Magnetar_Logger;
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 using Il2CppGameLevel.RogueShooting;
-#elif BEPINEX || RELEASE_BEPINEX
+#elif BEPINEX
 using GameLevel.RogueShooting;
 #endif
 
@@ -100,7 +101,7 @@ public class CustomKeybind : Module
     public BindSetting Fullscreen;
     public BindSetting SmallWindow;
 
-#if MELONLOADER || BEPINEX
+#if DEBUG
     public BoolSetting DebugMode;
 #endif
 
@@ -114,16 +115,16 @@ public class CustomKeybind : Module
         // In Game Tools
         CreateCategory("In Game");
 
-        PickUpShovel = new BindSetting("Pick up Shovel", new List<KeyCode> { KeyCode.Alpha1 });
-        PickUpGlove = new BindSetting("Pick up Glove", new List<KeyCode> { KeyCode.Alpha2 });
-        PickUpHammer = new BindSetting("Pick up Hammer", new List<KeyCode> { KeyCode.Alpha4 });
-        PickUpWheel = new BindSetting("Pick up Wheel Barrow", new List<KeyCode> { KeyCode.Alpha5 });
-        ZombieGlove = new BindSetting("Zombie Glove", new List<KeyCode> { KeyCode.V });
-        CoffeeBean = new BindSetting("Coffee Bean", new List<KeyCode> { KeyCode.E });
-        RotatePlant = new BindSetting("Rotate Plant (TD)", new List<KeyCode> { KeyCode.R });
-        OpenBag = new BindSetting("Open Bag / Inventory", new List<KeyCode> { KeyCode.B });
-        PauseGame = new BindSetting("Pause / Resume Game", new List<KeyCode> { KeyCode.Space });
-        CancelMenu = new BindSetting("Cancel / Back / Menu", new List<KeyCode> { KeyCode.Escape });
+        PickUpShovel = new BindSetting("Pick up Shovel", new List<KeyCode> { KeyCode.Alpha1 }) { Tooltip = "Keybind to pick up or put down the shovel" };
+        PickUpGlove = new BindSetting("Pick up Glove", new List<KeyCode> { KeyCode.Alpha2 }) { Tooltip = "Keybind to pick up or put down the glove" };
+        PickUpHammer = new BindSetting("Pick up Hammer", new List<KeyCode> { KeyCode.Alpha4 }) { Tooltip = "Keybind to pick up or put down the hammer" };
+        PickUpWheel = new BindSetting("Pick up Wheel Barrow", new List<KeyCode> { KeyCode.Alpha5 }) { Tooltip = "Keybind to pick up or put down the wheel barrow" };
+        ZombieGlove = new BindSetting("Zombie Glove", new List<KeyCode> { KeyCode.V }) { Tooltip = "Keybind to use the zombie glove" };
+        CoffeeBean = new BindSetting("Coffee Bean", new List<KeyCode> { KeyCode.E }) { Tooltip = "Keybind to use the gold coffee bean" };
+        RotatePlant = new BindSetting("Rotate Plant (TD)", new List<KeyCode> { KeyCode.R }) { Tooltip = "Keybind to rotate plants in Tower Defense mode" };
+        OpenBag = new BindSetting("Open Bag / Inventory", new List<KeyCode> { KeyCode.B }) { Tooltip = "Keybind to open the bag or inventory" };
+        PauseGame = new BindSetting("Pause / Resume Game", new List<KeyCode> { KeyCode.Space }) { Tooltip = "Keybind to pause or resume the game" };
+        CancelMenu = new BindSetting("Cancel / Back / Menu", new List<KeyCode> { KeyCode.Escape }) { Tooltip = "Keybind to cancel an action or close the current menu" };
 
         AddSettings(PickUpShovel, PickUpGlove, PickUpHammer, PickUpWheel, ZombieGlove, CoffeeBean, RotatePlant, OpenBag, PauseGame, CancelMenu);
         EndCategory();
@@ -131,12 +132,12 @@ public class CustomKeybind : Module
         // Game Features & Sound
         CreateCategory("Game Features", false);
 
-        ShowBulletDamage = new BindSetting("Show Bullet Damage", new List<KeyCode> { KeyCode.T });
-        Ra2Sound = new BindSetting("Toggle RA2 Sound", new List<KeyCode> { KeyCode.P });
-        SlowMode = new BindSetting("Toggle Slow Mode", new List<KeyCode> { KeyCode.Alpha3 });
-        ShowPlantHP = new BindSetting("Show Plant HP", new List<KeyCode> { KeyCode.Q });
-        ShowZombieHP = new BindSetting("Show Zombie HP", new List<KeyCode> { KeyCode.W });
-        ToggleUI = new BindSetting("Toggle UI", new List<KeyCode> { KeyCode.F1 });
+        ShowBulletDamage = new BindSetting("Show Bullet Damage", new List<KeyCode> { KeyCode.T }) { Tooltip = "Keybind to toggle displaying bullet damage values" };
+        Ra2Sound = new BindSetting("Toggle RA2 Sound", new List<KeyCode> { KeyCode.P }) { Tooltip = "Keybind to toggle Red Alert 2 sound effects" };
+        SlowMode = new BindSetting("Toggle Slow Mode", new List<KeyCode> { KeyCode.Alpha3 }) { Tooltip = "Keybind to toggle slow motion mode" };
+        ShowPlantHP = new BindSetting("Show Plant HP", new List<KeyCode> { KeyCode.Q }) { Tooltip = "Keybind to toggle displaying plant health" };
+        ShowZombieHP = new BindSetting("Show Zombie HP", new List<KeyCode> { KeyCode.W }) { Tooltip = "Keybind to toggle displaying zombie health" };
+        ToggleUI = new BindSetting("Toggle UI", new List<KeyCode> { KeyCode.F1 }) { Tooltip = "Keybind to hide or show the in-game UI" };
 
         AddSettings(ShowBulletDamage, Ra2Sound, SlowMode, ShowPlantHP, ShowZombieHP, ToggleUI);
         EndCategory();
@@ -144,10 +145,10 @@ public class CustomKeybind : Module
         // Movement & Controls
         CreateCategory("Movement & Controls");
 
-        MoveUp = new BindSetting("Move Up", new List<KeyCode> { KeyCode.W });
-        MoveLeft = new BindSetting("Move Left", new List<KeyCode> { KeyCode.A });
-        MoveDown = new BindSetting("Move Down", new List<KeyCode> { KeyCode.S });
-        MoveRight = new BindSetting("Move Right", new List<KeyCode> { KeyCode.D });
+        MoveUp = new BindSetting("Move Up", new List<KeyCode> { KeyCode.W }) { Tooltip = "Keybind to move controlled plants upward" };
+        MoveLeft = new BindSetting("Move Left", new List<KeyCode> { KeyCode.A }) { Tooltip = "Keybind to move controlled plants to the left" };
+        MoveDown = new BindSetting("Move Down", new List<KeyCode> { KeyCode.S }) { Tooltip = "Keybind to move controlled plants downward" };
+        MoveRight = new BindSetting("Move Right", new List<KeyCode> { KeyCode.D }) { Tooltip = "Keybind to move controlled plants to the right" };
 
         AddSettings(MoveUp, MoveLeft, MoveDown, MoveRight);
         EndCategory();
@@ -159,7 +160,7 @@ public class CustomKeybind : Module
         SeedSlot = new List<BindSetting>(14);
         for (int i = 1; i <= 14; i++)
         {
-            SeedSlot.Add(new BindSetting($"Seed Slot {i}") { SaveTranslation = false });
+            SeedSlot.Add(new BindSetting($"Seed Slot {i}") { SaveTranslation = false, Tooltip = $"Keybind to select seed slot {i}" });
         }
         SeedSlot.ForEach(set => AddSettings(set));
         EndCategory();
@@ -169,12 +170,12 @@ public class CustomKeybind : Module
 
         LabelSetting MultipleChoiceLabel = new("These keybinds are used for quickly picking buff choices.");
 
-        Choice1 = new BindSetting("Choice Option 1", new List<KeyCode> { KeyCode.Alpha1 });
-        Choice2 = new BindSetting("Choice Option 2", new List<KeyCode> { KeyCode.Alpha2 });
-        Choice3 = new BindSetting("Choice Option 3", new List<KeyCode> { KeyCode.Alpha3 });
-        Choice4 = new BindSetting("Choice Option 4", new List<KeyCode> { KeyCode.Alpha4 });
-        Choice5 = new BindSetting("Choice Option 5", new List<KeyCode> { KeyCode.Alpha5 });
-        ChoiceConfirm = new BindSetting("Choice Confirm", new List<KeyCode> { KeyCode.Space });
+        Choice1 = new BindSetting("Choice Option 1", new List<KeyCode> { KeyCode.Alpha1 }) { Tooltip = "Keybind to select buff choice option 1" };
+        Choice2 = new BindSetting("Choice Option 2", new List<KeyCode> { KeyCode.Alpha2 }) { Tooltip = "Keybind to select buff choice option 2" };
+        Choice3 = new BindSetting("Choice Option 3", new List<KeyCode> { KeyCode.Alpha3 }) { Tooltip = "Keybind to select buff choice option 3" };
+        Choice4 = new BindSetting("Choice Option 4", new List<KeyCode> { KeyCode.Alpha4 }) { Tooltip = "Keybind to select buff choice option 4" };
+        Choice5 = new BindSetting("Choice Option 5", new List<KeyCode> { KeyCode.Alpha5 }) { Tooltip = "Keybind to select buff choice option 5" };
+        ChoiceConfirm = new BindSetting("Choice Confirm", new List<KeyCode> { KeyCode.Space }) { Tooltip = "Keybind to confirm the selected buff choice" };
 
         AddSettings(MultipleChoiceLabel, Choice1, Choice2, Choice3, Choice4, Choice5, ChoiceConfirm);
         EndCategory();
@@ -182,13 +183,13 @@ public class CustomKeybind : Module
         // Rhythm Game
         CreateCategory("Rhythm Game");
 
-        Rhythm1 = new BindSetting("Rhythm Track 1", new List<KeyCode> { KeyCode.S });
-        Rhythm2 = new BindSetting("Rhythm Track 2", new List<KeyCode> { KeyCode.D });
-        Rhythm3 = new BindSetting("Rhythm Track 3", new List<KeyCode> { KeyCode.J });
-        Rhythm4 = new BindSetting("Rhythm Track 4", new List<KeyCode> { KeyCode.K });
-        RhythmStepForward = new BindSetting("Editor Step Forward", new List<KeyCode> { KeyCode.Space });
-        RhythmStepBackward = new BindSetting("Editor Step Backward", new List<KeyCode> { KeyCode.RightArrow });
-        RhythmDeleteNote = new BindSetting("Editor Delete Note", new List<KeyCode> { KeyCode.Delete });
+        Rhythm1 = new BindSetting("Rhythm Track 1", new List<KeyCode> { KeyCode.S }) { Tooltip = "Keybind for rhythm game track 1" };
+        Rhythm2 = new BindSetting("Rhythm Track 2", new List<KeyCode> { KeyCode.D }) { Tooltip = "Keybind for rhythm game track 2" };
+        Rhythm3 = new BindSetting("Rhythm Track 3", new List<KeyCode> { KeyCode.J }) { Tooltip = "Keybind for rhythm game track 3" };
+        Rhythm4 = new BindSetting("Rhythm Track 4", new List<KeyCode> { KeyCode.K }) { Tooltip = "Keybind for rhythm game track 4" };
+        RhythmStepForward = new BindSetting("Editor Step Forward", new List<KeyCode> { KeyCode.Space }) { Tooltip = "Keybind to step forward in the rhythm game editor" };
+        RhythmStepBackward = new BindSetting("Editor Step Backward", new List<KeyCode> { KeyCode.RightArrow }) { Tooltip = "Keybind to step backward in the rhythm game editor" };
+        RhythmDeleteNote = new BindSetting("Editor Delete Note", new List<KeyCode> { KeyCode.Delete }) { Tooltip = "Keybind to delete a note in the rhythm game editor" };
 
         AddSettings(Rhythm1, Rhythm2, Rhythm3, Rhythm4, RhythmStepForward, RhythmStepBackward, RhythmDeleteNote);
         EndCategory();
@@ -196,8 +197,8 @@ public class CustomKeybind : Module
         // Gods Evolved
         CreateCategory("Gods Evolved");
 
-        AutoAim = new BindSetting("Auto Aim", new List<KeyCode> { KeyCode.Tab });
-        ToggleLucky = new BindSetting("Toggle Lucky Display", new List<KeyCode> { KeyCode.LeftAlt });
+        AutoAim = new BindSetting("Auto Aim", new List<KeyCode> { KeyCode.Tab }) { Tooltip = "Keybind to hold for auto-aim in Gods Evolved mode" };
+        ToggleLucky = new BindSetting("Toggle Lucky Display", new List<KeyCode> { KeyCode.LeftAlt }) { Tooltip = "Keybind to toggle the lucky display in Gods Evolved mode" };
 
         AddSettings(AutoAim, ToggleLucky);
         EndCategory();
@@ -205,13 +206,13 @@ public class CustomKeybind : Module
         // PvP
         CreateCategory("PvP", false);
 
-        PvPSpeedUp = new BindSetting("PvP Speed Up", new List<KeyCode> { KeyCode.RightArrow });
-        PvPSpeedDown = new BindSetting("PvP Speed Down", new List<KeyCode> { KeyCode.LeftArrow });
-        PvPP1Action = new BindSetting("PvP P1 Action", new List<KeyCode> { KeyCode.O });
-        PvPP2Action = new BindSetting("PvP P2 Action", new List<KeyCode> { KeyCode.I });
-        PvPSwitchCards1 = new BindSetting("PvP Switch Cards 1", new List<KeyCode> { KeyCode.U });
-        PvPSwitchCards2 = new BindSetting("PvP Switch Cards 2", new List<KeyCode> { KeyCode.Y });
-        PvPConfirm = new BindSetting("PvP Confirm", new List<KeyCode> { KeyCode.Return });
+        PvPSpeedUp = new BindSetting("PvP Speed Up", new List<KeyCode> { KeyCode.RightArrow }) { Tooltip = "Keybind to increase game speed in PvP mode" };
+        PvPSpeedDown = new BindSetting("PvP Speed Down", new List<KeyCode> { KeyCode.LeftArrow }) { Tooltip = "Keybind to decrease game speed in PvP mode" };
+        PvPP1Action = new BindSetting("PvP P1 Action", new List<KeyCode> { KeyCode.O }) { Tooltip = "Keybind for Player 1 action in PvP mode" };
+        PvPP2Action = new BindSetting("PvP P2 Action", new List<KeyCode> { KeyCode.I }) { Tooltip = "Keybind for Player 2 action in PvP mode" };
+        PvPSwitchCards1 = new BindSetting("PvP Switch Cards 1", new List<KeyCode> { KeyCode.U }) { Tooltip = "Keybind to switch cards for Player 1 in PvP mode" };
+        PvPSwitchCards2 = new BindSetting("PvP Switch Cards 2", new List<KeyCode> { KeyCode.Y }) { Tooltip = "Keybind to switch cards for Player 2 in PvP mode" };
+        PvPConfirm = new BindSetting("PvP Confirm", new List<KeyCode> { KeyCode.Return }) { Tooltip = "Keybind to confirm selection in PvP mode" };
 
         AddSettings(PvPSpeedUp, PvPSpeedDown, PvPP1Action, PvPP2Action, PvPSwitchCards1, PvPSwitchCards2, PvPConfirm);
         EndCategory();
@@ -219,9 +220,9 @@ public class CustomKeybind : Module
         // Almanac & Data
         CreateCategory("Almanac & Data", false);
 
-        AlmanacLookMix = new BindSetting("Look Mix (In Almanac)", new List<KeyCode> { KeyCode.U });
-        CheckPlantAlmanac = new BindSetting("Check Plant Almanac", new List<KeyCode> { KeyCode.C });
-        LookPlantData = new BindSetting("Look Plant Data", new List<KeyCode> { KeyCode.H });
+        AlmanacLookMix = new BindSetting("Look Mix (In Almanac)", new List<KeyCode> { KeyCode.U }) { Tooltip = "Keybind to view fusion recipes in the Almanac" };
+        CheckPlantAlmanac = new BindSetting("Check Plant Almanac", new List<KeyCode> { KeyCode.C }) { Tooltip = "Keybind to open the plant Almanac" };
+        LookPlantData = new BindSetting("Look Plant Data", new List<KeyCode> { KeyCode.H }) { Tooltip = "Keybind to inspect detailed plant data" };
 
         AddSettings(AlmanacLookMix, CheckPlantAlmanac, LookPlantData);
         EndCategory();
@@ -230,14 +231,14 @@ public class CustomKeybind : Module
         // Application
         CreateCategory("Application");
 
-        Fullscreen = new BindSetting("Fullscreen", new List<KeyCode> { KeyCode.F });
-        SmallWindow = new BindSetting("Small Window", new List<KeyCode> { KeyCode.G });
+        Fullscreen = new BindSetting("Fullscreen", new List<KeyCode> { KeyCode.F }) { Tooltip = "Keybind to toggle fullscreen mode" };
+        SmallWindow = new BindSetting("Small Window", new List<KeyCode> { KeyCode.G }) { Tooltip = "Keybind to resize the window to 1280x720" };
 
         AddSettings(Fullscreen, SmallWindow);
         EndCategory();
 
-#if MELONLOADER || BEPINEX
-        DebugMode = new BoolSetting("Debug Mode", false);
+#if DEBUG
+        DebugMode = new BoolSetting("Debug Mode", false) { Tooltip = "Logs keybind synchronization errors to the console" };
         AddSettings(DebugMode);
 #endif
     }
@@ -312,13 +313,17 @@ public class CustomKeybind : Module
                 KeyCodeManager.HideUI = KeyCode.F1;
             }
         }
+#if DEBUG
         catch (System.Exception ex)
         {
-#if MELONLOADER || BEPINEX
             if (DebugMode?.Value == true)
                 DebugLogger.Msg($"[Custom Keybind] KeyCodeManager sync exception: {ex.Message}");
-#endif
         }
+#else
+        catch
+        {
+        }
+#endif
     }
 
     private static bool RanbyMod;
@@ -332,33 +337,36 @@ public class CustomKeybind : Module
             if (!GameData.BoardInstanceIsNull && GameAPP.theGameStatus == GameStatus.InGame)
             {
                 // In Game Tools
-                if (PickUpShovel?.BindKeys?.Count > 0 && GetKeyComboDown(PickUpShovel.BindKeys) && Shovel.Instance != null)
+                if (GetKeyComboDown(PickUpShovel) && Shovel.Instance != null)
                     Shovel.Instance.OnClick(Mouse.Instance);
 
-                if (PickUpGlove?.BindKeys?.Count > 0 && GetKeyComboDown(PickUpGlove.BindKeys) && Glove.Instance != null)
+                if (GetKeyComboDown(PickUpGlove) && Glove.Instance != null)
                     Glove.Instance.OnClick(Mouse.Instance);
 
-                if (PickUpHammer?.BindKeys?.Count > 0 && GetKeyComboDown(PickUpHammer.BindKeys) && Hammer.Instance != null)
+                if (GetKeyComboDown(ZombieGlove) && Glove.Instance != null)
+                    Glove.Instance.SwitchStatus();
+
+                if (GetKeyComboDown(PickUpHammer) && Hammer.Instance != null)
                     Hammer.Instance.OnClick(Mouse.Instance);
 
-                if (PickUpWheel?.BindKeys?.Count > 0 && GetKeyComboDown(PickUpWheel.BindKeys) && GameData.WheelInstance != null)
+                if (GetKeyComboDown(PickUpWheel) && GameData.WheelInstance != null)
                     GameData.WheelInstance.OnClick(Mouse.Instance);
 
-                if (SlowMode?.BindKeys?.Count > 0 && GetKeyComboDown(SlowMode.BindKeys))
+                if (GetKeyComboDown(SlowMode))
                 {
                     TriggerSlowMode();
                 }
 
-                if (ShowPlantHP?.BindKeys?.Count > 0 && GetKeyComboDown(ShowPlantHP.BindKeys) && GameData.BoardInstance != null)
+                if (GetKeyComboDown(ShowPlantHP) && GameData.BoardInstance != null)
                     GameData.BoardInstance.ShowPlantHealth();
 
-                if (ShowZombieHP?.BindKeys?.Count > 0 && GetKeyComboDown(ShowZombieHP.BindKeys) && GameData.BoardInstance != null)
+                if (GetKeyComboDown(ShowZombieHP) && GameData.BoardInstance != null)
                     GameData.BoardInstance.ShowZombieHealth();
 
-                if (ShowBulletDamage?.BindKeys?.Count > 0 && GetKeyComboDown(ShowBulletDamage.BindKeys) && GameData.BoardInstance != null)
+                if (GetKeyComboDown(ShowBulletDamage) && GameData.BoardInstance != null)
                     GameData.BoardInstance.showBulletDamage = !GameData.BoardInstance.showBulletDamage;
 
-                if (ToggleUI?.BindKeys?.Count > 0 && GetKeyComboDown(ToggleUI.BindKeys))
+                if (GetKeyComboDown(ToggleUI))
                 {
                     ToggleUIVisibility();
                 }
@@ -366,7 +374,7 @@ public class CustomKeybind : Module
                 // Active Seed Slots (1 - 14)
                 for (int i = 0; i < SeedSlot.Count; i++)
                 {
-                    if (GetKeyComboDown(SeedSlot[i].BindKeys))
+                    if (GetKeyComboDown(SeedSlot[i]))
                     {
                         ClickSeedSlot(i);
                     }
@@ -379,30 +387,30 @@ public class CustomKeybind : Module
                 var puBoard = GameData.PuBoardInstance;
                 var puUi = puBoard.inGameUI;
 
-                if (PickUpShovel?.BindKeys?.Count > 0 && GetKeyComboDown(PickUpShovel.BindKeys) && puUi != null && puBoard.boardInput != null)
+                if (GetKeyComboDown(PickUpShovel) && puUi != null && puBoard.boardInput != null)
                 {
                     var shovel = puUi.GetComponentInChildren<Pu.Shovel>(false);
                     if (shovel != null && shovel.CanPick())
                         puBoard.boardInput.ChangeInputType(PuInput.InputType.Shovel, shovel);
                 }
 
-                if (PickUpGlove?.BindKeys?.Count > 0 && GetKeyComboDown(PickUpGlove.BindKeys) && puUi != null && puBoard.boardInput != null)
+                if (GetKeyComboDown(PickUpGlove) && puUi != null && puBoard.boardInput != null)
                 {
                     var glove = puUi.GetComponentInChildren<PuGlove>(false);
                     if (glove != null && glove.CanPick())
                         puBoard.boardInput.ChangeInputType(PuInput.InputType.Glove, glove);
                 }
 
-                if (ShowPlantHP?.BindKeys?.Count > 0 && GetKeyComboDown(ShowPlantHP.BindKeys))
+                if (GetKeyComboDown(ShowPlantHP))
                     puBoard.showPlantHealth = puBoard.showPlantHealth == 0 ? 1 : 0;
 
-                if (ShowZombieHP?.BindKeys?.Count > 0 && GetKeyComboDown(ShowZombieHP.BindKeys))
+                if (GetKeyComboDown(ShowZombieHP))
                     puBoard.showZombieHealth = !puBoard.showZombieHealth;
 
                 // Active Seed Slots (1 - 14)
                 for (int i = 0; i < SeedSlot.Count; i++)
                 {
-                    if (GetKeyComboDown(SeedSlot[i].BindKeys))
+                    if (GetKeyComboDown(SeedSlot[i]))
                     {
                         ClickSeedSlot(i);
                     }
@@ -420,7 +428,7 @@ public class CustomKeybind : Module
 
     private void HandleApplicationShortcuts()
     {
-        if (Fullscreen?.BindKeys?.Count > 0 && GetKeyComboDown(Fullscreen.BindKeys))
+        if (GetKeyComboDown(Fullscreen))
         {
             if (GameAPP.isFullScreen)
             {
@@ -433,12 +441,12 @@ public class CustomKeybind : Module
             GameAPP.isFullScreen = !GameAPP.isFullScreen;
         }
 
-        if (SmallWindow?.BindKeys?.Count > 0 && GetKeyComboDown(SmallWindow.BindKeys))
+        if (GetKeyComboDown(SmallWindow))
         {
             Screen.SetResolution(1280, 720, fullscreen: false);
         }
 
-        if (Ra2Sound?.BindKeys?.Count > 0 && GetKeyComboDown(Ra2Sound.BindKeys))
+        if (GetKeyComboDown(Ra2Sound))
         {
             if (GameAPP.config != null)
             {
@@ -740,22 +748,22 @@ public class CustomKeybind : Module
 
             if (keyCode == KeyCode.W && instance.MoveUp != null)
             {
-                __result = GetKeyCombo(instance.MoveUp.BindKeys);
+                __result = GetKeyCombo(instance.MoveUp);
                 return false;
             }
             if (keyCode == KeyCode.A && instance.MoveLeft != null)
             {
-                __result = GetKeyCombo(instance.MoveLeft.BindKeys);
+                __result = GetKeyCombo(instance.MoveLeft);
                 return false;
             }
             if (keyCode == KeyCode.S && instance.MoveDown != null)
             {
-                __result = GetKeyCombo(instance.MoveDown.BindKeys);
+                __result = GetKeyCombo(instance.MoveDown);
                 return false;
             }
             if (keyCode == KeyCode.D && instance.MoveRight != null)
             {
-                __result = GetKeyCombo(instance.MoveRight.BindKeys);
+                __result = GetKeyCombo(instance.MoveRight);
                 return false;
             }
 
@@ -770,22 +778,22 @@ public class CustomKeybind : Module
 
             if (keyCode == KeyCode.W && instance.MoveUp != null)
             {
-                __result = GetKeyComboDown(instance.MoveUp.BindKeys);
+                __result = GetKeyComboDown(instance.MoveUp);
                 return false;
             }
             if (keyCode == KeyCode.A && instance.MoveLeft != null)
             {
-                __result = GetKeyComboDown(instance.MoveLeft.BindKeys);
+                __result = GetKeyComboDown(instance.MoveLeft);
                 return false;
             }
             if (keyCode == KeyCode.S && instance.MoveDown != null)
             {
-                __result = GetKeyComboDown(instance.MoveDown.BindKeys);
+                __result = GetKeyComboDown(instance.MoveDown);
                 return false;
             }
             if (keyCode == KeyCode.D && instance.MoveRight != null)
             {
-                __result = GetKeyComboDown(instance.MoveRight.BindKeys);
+                __result = GetKeyComboDown(instance.MoveRight);
                 return false;
             }
 
@@ -821,7 +829,7 @@ public class CustomKeybind : Module
                 isResolvingKey = true;
                 try
                 {
-                    __result = GetKeyCombo(instance.AutoAim.BindKeys);
+                    __result = GetKeyCombo(instance.AutoAim);
                     return false;
                 }
                 finally
@@ -837,7 +845,7 @@ public class CustomKeybind : Module
         [HarmonyPrefix]
         public static bool InputGetKeyDown(KeyCode key, ref bool __result)
         {
-            if (isResolvingKeyDown || ClientConfig.InGUI) return true;
+            if (isResolvingKeyDown || ClientConfig.InGUI || LockUI.BlockKeys) return true;
 
             if (PuToolBlockKeys)
             {
@@ -875,146 +883,146 @@ public class CustomKeybind : Module
                 // Gods Evolved
                 if (ShootingManagerBlockKeys && (key == KeyCode.LeftAlt || key == KeyCode.LeftShift) && instance.ToggleLucky != null)
                 {
-                    __result = GetKeyComboDown(instance.ToggleLucky.BindKeys);
+                    __result = GetKeyComboDown(instance.ToggleLucky);
                     return false;
                 }
 
                 // Pause & Cancel Menus
                 if (key == KeyCode.Escape && instance.CancelMenu != null)
                 {
-                    __result = GetKeyComboDown(instance.CancelMenu.BindKeys);
+                    __result = GetKeyComboDown(instance.CancelMenu);
                     return false;
                 }
                 if (key == KeyCode.Space && instance.PauseGame != null)
                 {
-                    __result = GetKeyComboDown(instance.PauseGame.BindKeys);
+                    __result = GetKeyComboDown(instance.PauseGame);
                     return false;
                 }
 
                 // Inventory & Plant Preview
                 if (key == KeyCode.B && instance.OpenBag != null)
                 {
-                    __result = GetKeyComboDown(instance.OpenBag.BindKeys);
+                    __result = GetKeyComboDown(instance.OpenBag);
                     return false;
                 }
                 if (key == KeyCode.R && instance.RotatePlant != null)
                 {
-                    __result = GetKeyComboDown(instance.RotatePlant.BindKeys);
+                    __result = GetKeyComboDown(instance.RotatePlant);
                     return false;
                 }
                 if (key == KeyCode.V && instance.ZombieGlove != null)
                 {
-                    __result = GetKeyComboDown(instance.ZombieGlove.BindKeys);
+                    __result = GetKeyComboDown(instance.ZombieGlove);
                     return false;
                 }
                 if (key == KeyCode.E && instance.CoffeeBean != null)
                 {
-                    __result = GetKeyComboDown(instance.CoffeeBean.BindKeys);
+                    __result = GetKeyComboDown(instance.CoffeeBean);
                     return false;
                 }
 
                 // Rhythm Game Tracks
                 if (key == KeyCode.S && instance.Rhythm1 != null)
                 {
-                    __result = GetKeyComboDown(instance.Rhythm1.BindKeys);
+                    __result = GetKeyComboDown(instance.Rhythm1);
                     return false;
                 }
                 if (key == KeyCode.D && instance.Rhythm2 != null)
                 {
-                    __result = GetKeyComboDown(instance.Rhythm2.BindKeys);
+                    __result = GetKeyComboDown(instance.Rhythm2);
                     return false;
                 }
                 if (key == KeyCode.J && instance.Rhythm3 != null)
                 {
-                    __result = GetKeyComboDown(instance.Rhythm3.BindKeys);
+                    __result = GetKeyComboDown(instance.Rhythm3);
                     return false;
                 }
                 if (key == KeyCode.K && instance.Rhythm4 != null)
                 {
-                    __result = GetKeyComboDown(instance.Rhythm4.BindKeys);
+                    __result = GetKeyComboDown(instance.Rhythm4);
                     return false;
                 }
 
                 // Rhythm Game Editor Navigation
                 if (key == KeyCode.RightArrow && instance.RhythmStepBackward != null)
                 {
-                    __result = GetKeyComboDown(instance.RhythmStepBackward.BindKeys);
+                    __result = GetKeyComboDown(instance.RhythmStepBackward);
                     return false;
                 }
                 if ((key == KeyCode.Delete || key == KeyCode.Backspace) && instance.RhythmDeleteNote != null)
                 {
-                    __result = GetKeyComboDown(instance.RhythmDeleteNote.BindKeys);
+                    __result = GetKeyComboDown(instance.RhythmDeleteNote);
                     return false;
                 }
 
                 // Almanac & Data Menus
                 if (key == KeyCode.U && instance.AlmanacLookMix != null)
                 {
-                    __result = GetKeyComboDown(instance.AlmanacLookMix.BindKeys);
+                    __result = GetKeyComboDown(instance.AlmanacLookMix);
                     return false;
                 }
                 if (key == KeyCode.C && instance.CheckPlantAlmanac != null)
                 {
-                    __result = GetKeyComboDown(instance.CheckPlantAlmanac.BindKeys);
+                    __result = GetKeyComboDown(instance.CheckPlantAlmanac);
                     return false;
                 }
                 if (key == KeyCode.H && instance.LookPlantData != null)
                 {
-                    __result = GetKeyComboDown(instance.LookPlantData.BindKeys);
+                    __result = GetKeyComboDown(instance.LookPlantData);
                     return false;
                 }
 
                 // Dialog Choices (1 - 5 + Confirm)
                 if (key == KeyCode.Alpha1 && instance.Choice1 != null)
                 {
-                    __result = GetKeyComboDown(instance.Choice1.BindKeys);
+                    __result = GetKeyComboDown(instance.Choice1);
                     return false;
                 }
                 if (key == KeyCode.Alpha2 && instance.Choice2 != null)
                 {
-                    __result = GetKeyComboDown(instance.Choice2.BindKeys);
+                    __result = GetKeyComboDown(instance.Choice2);
                     return false;
                 }
                 if (key == KeyCode.Alpha3 && instance.Choice3 != null)
                 {
-                    __result = GetKeyComboDown(instance.Choice3.BindKeys);
+                    __result = GetKeyComboDown(instance.Choice3);
                     return false;
                 }
                 if (key == KeyCode.Alpha4 && instance.Choice4 != null)
                 {
-                    __result = GetKeyComboDown(instance.Choice4.BindKeys);
+                    __result = GetKeyComboDown(instance.Choice4);
                     return false;
                 }
                 if (key == KeyCode.Alpha5 && instance.Choice5 != null)
                 {
-                    __result = GetKeyComboDown(instance.Choice5.BindKeys);
+                    __result = GetKeyComboDown(instance.Choice5);
                     return false;
                 }
                 if (key == KeyCode.Space && instance.ChoiceConfirm != null)
                 {
-                    __result = GetKeyComboDown(instance.ChoiceConfirm.BindKeys);
+                    __result = GetKeyComboDown(instance.ChoiceConfirm);
                     return false;
                 }
 
                 // PvP Actions
                 if (key == KeyCode.O && instance.PvPP1Action != null)
                 {
-                    __result = GetKeyComboDown(instance.PvPP1Action.BindKeys);
+                    __result = GetKeyComboDown(instance.PvPP1Action);
                     return false;
                 }
                 if (key == KeyCode.I && instance.PvPP2Action != null)
                 {
-                    __result = GetKeyComboDown(instance.PvPP2Action.BindKeys);
+                    __result = GetKeyComboDown(instance.PvPP2Action);
                     return false;
                 }
                 if (key == KeyCode.Y && instance.PvPSwitchCards2 != null)
                 {
-                    __result = GetKeyComboDown(instance.PvPSwitchCards2.BindKeys);
+                    __result = GetKeyComboDown(instance.PvPSwitchCards2);
                     return false;
                 }
                 if (key == KeyCode.Return && instance.PvPConfirm != null)
                 {
-                    __result = GetKeyComboDown(instance.PvPConfirm.BindKeys);
+                    __result = GetKeyComboDown(instance.PvPConfirm);
                     return false;
                 }
             }
@@ -1038,22 +1046,22 @@ public class CustomKeybind : Module
                 // Rhythm Game Note Release (Tracks 1 - 4)
                 if (key == KeyCode.S && instance.Rhythm1 != null)
                 {
-                    __result = GetKeyComboUp(instance.Rhythm1.BindKeys);
+                    __result = GetKeyComboUp(instance.Rhythm1);
                     return false;
                 }
                 if (key == KeyCode.D && instance.Rhythm2 != null)
                 {
-                    __result = GetKeyComboUp(instance.Rhythm2.BindKeys);
+                    __result = GetKeyComboUp(instance.Rhythm2);
                     return false;
                 }
                 if (key == KeyCode.J && instance.Rhythm3 != null)
                 {
-                    __result = GetKeyComboUp(instance.Rhythm3.BindKeys);
+                    __result = GetKeyComboUp(instance.Rhythm3);
                     return false;
                 }
                 if (key == KeyCode.K && instance.Rhythm4 != null)
                 {
-                    __result = GetKeyComboUp(instance.Rhythm4.BindKeys);
+                    __result = GetKeyComboUp(instance.Rhythm4);
                     return false;
                 }
             }

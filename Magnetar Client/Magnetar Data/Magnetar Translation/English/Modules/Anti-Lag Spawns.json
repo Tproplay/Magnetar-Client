@@ -3,9 +3,20 @@
   "Description": "Staggers mass zombie spawns over time to prevent lag spikes.",
   "Search Hints": "antilag antilagspawns lagspawn fixlag lagfix countersmasher stagger spawns staggerzombies staggeredspawns massspawn lagspike nolag spawnerlag zombielag lagprevent performanceboost spawnfix breakcounter counterbreak zombiecounter smoothspawn logicbreak massspawnfix antilagmod lagspawns antispawnlag laglessspawns",
   "settings": {
-    "General": "General",
-    "Frames Between Spawns": "Frames Between Spawns",
-    "Unaffected Entities": "Unaffected Entities",
-    "PU Unaffected Entities": "PU Unaffected Entities"
+    "General": {
+      "name": "General"
+    },
+    "Frames Between Spawns": {
+      "name": "Frames Between Spawns",
+      "tooltip": "Number of frames to wait before activating each queued zombie"
+    },
+    "Unaffected Entities": {
+      "name": "Unaffected Entities",
+      "tooltip": "Zombies that spawn immediately without being queued"
+    },
+    "PU Unaffected Entities": {
+      "name": "PU Unaffected Entities",
+      "tooltip": "Parallel Universe zombies that spawn immediately without being queued"
+    }
   }
 }

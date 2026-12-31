@@ -1,9 +1,9 @@
-﻿using System;
+using System;
 using System.Collections;
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using MelonLoader;
-#elif BEPINEX || RELEASE_BEPINEX
+#elif BEPINEX
 using Il2CppInterop.Runtime.Injection;
 using BepInEx.Unity.IL2CPP.Utils.Collections;
 using UnityEngine;
@@ -24,7 +24,7 @@ public interface ICoroutineHandle
 /// </summary>
 public static class CoroutineManager
 {
-#if BEPINEX || RELEASE_BEPINEX
+#if BEPINEX
     private static CoroutineRunner _runner;
     private static bool _typeRegistered = false;
 
@@ -77,7 +77,7 @@ public static class CoroutineManager
             }
         }
     }
-#elif MELONLOADER || RELEASE_MELON
+#elif MELONLOADER
     private class MelonCoroutineHandle : ICoroutineHandle
     {
         private object _melonToken;
@@ -108,11 +108,11 @@ public static class CoroutineManager
     {
         if (routine == null) throw new ArgumentNullException(nameof(routine));
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
         object token = MelonCoroutines.Start(routine);
         return new MelonCoroutineHandle(token);
 
-#elif BEPINEX || RELEASE_BEPINEX
+#elif BEPINEX
         Coroutine coroutine = Runner.StartCoroutine(routine.WrapToIl2Cpp());
         return new BepInExCoroutineHandle(Runner, coroutine);
 

@@ -8,7 +8,7 @@ using Path = System.IO.Path;
 using File = System.IO.File;
 using Magnetar_Client.Api;
 
-#if BEPINEX || RELEASE_BEPINEX || ANDROID
+#if BEPINEX
 using Il2CppInterop.Runtime;
 #endif
 
@@ -76,7 +76,7 @@ public static partial class ResourceManager
                 string[] targets = new[] { name, cleanName };
                 foreach (string targetName in targets)
                 {
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
                     Texture2D tex = bundle.LoadAsset<Texture2D>(targetName);
                     if (tex != null)
                     {
@@ -90,7 +90,7 @@ public static partial class ResourceManager
                         _textureCache[name] = spr.texture;
                         return spr.texture;
                     }
-#elif BEPINEX || RELEASE_BEPINEX || ANDROID
+#elif BEPINEX
                     var rawTex = bundle.LoadAsset(targetName, Il2CppType.Of<Texture2D>());
                     if (rawTex != null)
                     {

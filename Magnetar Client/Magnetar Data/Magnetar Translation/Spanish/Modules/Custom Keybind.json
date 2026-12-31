@@ -3,34 +3,233 @@
   "Description": "te permite personalizar los botones del juego.",
   "Search Hints": "customkeybind keybinds hotkeys keybindings setkeys changekeys keymap keymapping keysettings customkeys keybindmanager bindkeys keyconfig keyrebind keyboardlayout keybindcustomizer keybindmod rebind keys customkey keyremapping settingskey binds bind",
   "settings": {
-    "In Game": "en el juego",
-    "Pick up Shovel": "Tomar pala",
-    "Pick up Glove": "Tomar guante",
-    "Pick up Hammer": "Tomar martillo",
-    "Pick up Wheel Barrow": "Tomar carretilla",
-    "Coffee Bean": "Grano de café dorado",
-    "Seed Slot": "Ranura de semilla",
-    "Seed Slot 1": "Ranura de semilla 1",
-    "Seed Slot 2": "Ranura de semilla 2",
-    "Seed Slot 3": "Ranura de semilla 3",
-    "Seed Slot 4": "Ranura de semilla 4",
-    "Seed Slot 5": "Ranura de semilla 5",
-    "Seed Slot 6": "Ranura de semilla 6",
-    "Seed Slot 7": "Ranura de semilla 7",
-    "Seed Slot 8": "Ranura de semilla 8",
-    "Seed Slot 9": "Ranura de semilla 9",
-    "Seed Slot 10": "Ranura de semilla 10",
-    "Seed Slot 11": "Ranura de semilla 11",
-    "Seed Slot 12": "Ranura de semilla 12",
-    "Seed Slot 13": "Ranura de semilla 13",
-    "Seed Slot 14": "Ranura de semilla 14",
-    "Misc": "Misceláneo",
-    "Toggle Slow Mode": "Activar/desactivar el modo lento",
-    "Show Plant HP": "Mostrar HP de planta",
-    "Show Zombie HP": "Mostrar HP de zombi",
-    "Toggle UI": "Activar/desactivar UI",
-    "Application": "Aplicación",
-    "Fullscreen": "Pantalla completa",
-    "Small Window": "Pantalla disminuida"
+    "In Game": {
+      "name": "en el juego"
+    },
+    "Pick up Shovel": {
+      "name": "Tomar pala",
+      "tooltip": "Keybind to pick up or put down the shovel"
+    },
+    "Pick up Glove": {
+      "name": "Tomar guante",
+      "tooltip": "Keybind to pick up or put down the glove"
+    },
+    "Pick up Hammer": {
+      "name": "Tomar martillo",
+      "tooltip": "Keybind to pick up or put down the hammer"
+    },
+    "Pick up Wheel Barrow": {
+      "name": "Tomar carretilla",
+      "tooltip": "Keybind to pick up or put down the wheel barrow"
+    },
+    "Zombie Glove": {
+      "name": "Zombie Glove",
+      "tooltip": "Keybind to use the zombie glove"
+    },
+    "Coffee Bean": {
+      "name": "Grano de café dorado",
+      "tooltip": "Keybind to use the gold coffee bean"
+    },
+    "Rotate Plant (TD)": {
+      "name": "Rotate Plant (TD)",
+      "tooltip": "Keybind to rotate plants in Tower Defense mode"
+    },
+    "Open Bag / Inventory": {
+      "name": "Open Bag / Inventory",
+      "tooltip": "Keybind to open the bag or inventory"
+    },
+    "Pause / Resume Game": {
+      "name": "Pause / Resume Game",
+      "tooltip": "Keybind to pause or resume the game"
+    },
+    "Cancel / Back / Menu": {
+      "name": "Cancel / Back / Menu",
+      "tooltip": "Keybind to cancel an action or close the current menu"
+    },
+    "Game Features": {
+      "name": "Game Features"
+    },
+    "Show Bullet Damage": {
+      "name": "Show Bullet Damage",
+      "tooltip": "Keybind to toggle displaying bullet damage values"
+    },
+    "Toggle RA2 Sound": {
+      "name": "Toggle RA2 Sound",
+      "tooltip": "Keybind to toggle Red Alert 2 sound effects"
+    },
+    "Toggle Slow Mode": {
+      "name": "Activar/desactivar el modo lento",
+      "tooltip": "Keybind to toggle slow motion mode"
+    },
+    "Show Plant HP": {
+      "name": "Mostrar HP de planta",
+      "tooltip": "Keybind to toggle displaying plant health"
+    },
+    "Show Zombie HP": {
+      "name": "Mostrar HP de zombi",
+      "tooltip": "Keybind to toggle displaying zombie health"
+    },
+    "Toggle UI": {
+      "name": "Activar/desactivar UI",
+      "tooltip": "Keybind to hide or show the in-game UI"
+    },
+    "Movement & Controls": {
+      "name": "Movement & Controls"
+    },
+    "Move Up": {
+      "name": "Move Up",
+      "tooltip": "Keybind to move controlled plants upward"
+    },
+    "Move Left": {
+      "name": "Move Left",
+      "tooltip": "Keybind to move controlled plants to the left"
+    },
+    "Move Down": {
+      "name": "Move Down",
+      "tooltip": "Keybind to move controlled plants downward"
+    },
+    "Move Right": {
+      "name": "Move Right",
+      "tooltip": "Keybind to move controlled plants to the right"
+    },
+    "Seed Slot": {
+      "name": "Ranura de semilla"
+    },
+    "Choices & Buff Selection": {
+      "name": "Choices & Buff Selection"
+    },
+    "These keybinds are used for quickly picking buff choices.": {
+      "name": "These keybinds are used for quickly picking buff choices."
+    },
+    "Choice Option 1": {
+      "name": "Choice Option 1",
+      "tooltip": "Keybind to select buff choice option 1"
+    },
+    "Choice Option 2": {
+      "name": "Choice Option 2",
+      "tooltip": "Keybind to select buff choice option 2"
+    },
+    "Choice Option 3": {
+      "name": "Choice Option 3",
+      "tooltip": "Keybind to select buff choice option 3"
+    },
+    "Choice Option 4": {
+      "name": "Choice Option 4",
+      "tooltip": "Keybind to select buff choice option 4"
+    },
+    "Choice Option 5": {
+      "name": "Choice Option 5",
+      "tooltip": "Keybind to select buff choice option 5"
+    },
+    "Choice Confirm": {
+      "name": "Choice Confirm",
+      "tooltip": "Keybind to confirm the selected buff choice"
+    },
+    "Rhythm Game": {
+      "name": "Rhythm Game"
+    },
+    "Rhythm Track 1": {
+      "name": "Rhythm Track 1",
+      "tooltip": "Keybind for rhythm game track 1"
+    },
+    "Rhythm Track 2": {
+      "name": "Rhythm Track 2",
+      "tooltip": "Keybind for rhythm game track 2"
+    },
+    "Rhythm Track 3": {
+      "name": "Rhythm Track 3",
+      "tooltip": "Keybind for rhythm game track 3"
+    },
+    "Rhythm Track 4": {
+      "name": "Rhythm Track 4",
+      "tooltip": "Keybind for rhythm game track 4"
+    },
+    "Editor Step Forward": {
+      "name": "Editor Step Forward",
+      "tooltip": "Keybind to step forward in the rhythm game editor"
+    },
+    "Editor Step Backward": {
+      "name": "Editor Step Backward",
+      "tooltip": "Keybind to step backward in the rhythm game editor"
+    },
+    "Editor Delete Note": {
+      "name": "Editor Delete Note",
+      "tooltip": "Keybind to delete a note in the rhythm game editor"
+    },
+    "Gods Evolved": {
+      "name": "Gods Evolved"
+    },
+    "Auto Aim": {
+      "name": "Auto Aim",
+      "tooltip": "Keybind to hold for auto-aim in Gods Evolved mode"
+    },
+    "Toggle Lucky Display": {
+      "name": "Toggle Lucky Display",
+      "tooltip": "Keybind to toggle the lucky display in Gods Evolved mode"
+    },
+    "PvP": {
+      "name": "PvP"
+    },
+    "PvP Speed Up": {
+      "name": "PvP Speed Up",
+      "tooltip": "Keybind to increase game speed in PvP mode"
+    },
+    "PvP Speed Down": {
+      "name": "PvP Speed Down",
+      "tooltip": "Keybind to decrease game speed in PvP mode"
+    },
+    "PvP P1 Action": {
+      "name": "PvP P1 Action",
+      "tooltip": "Keybind for Player 1 action in PvP mode"
+    },
+    "PvP P2 Action": {
+      "name": "PvP P2 Action",
+      "tooltip": "Keybind for Player 2 action in PvP mode"
+    },
+    "PvP Switch Cards 1": {
+      "name": "PvP Switch Cards 1",
+      "tooltip": "Keybind to switch cards for Player 1 in PvP mode"
+    },
+    "PvP Switch Cards 2": {
+      "name": "PvP Switch Cards 2",
+      "tooltip": "Keybind to switch cards for Player 2 in PvP mode"
+    },
+    "PvP Confirm": {
+      "name": "PvP Confirm",
+      "tooltip": "Keybind to confirm selection in PvP mode"
+    },
+    "Almanac & Data": {
+      "name": "Almanac & Data"
+    },
+    "Look Mix (In Almanac)": {
+      "name": "Look Mix (In Almanac)",
+      "tooltip": "Keybind to view fusion recipes in the Almanac"
+    },
+    "Check Plant Almanac": {
+      "name": "Check Plant Almanac",
+      "tooltip": "Keybind to open the plant Almanac"
+    },
+    "Look Plant Data": {
+      "name": "Look Plant Data",
+      "tooltip": "Keybind to inspect detailed plant data"
+    },
+    "Application": {
+      "name": "Aplicación"
+    },
+    "Fullscreen": {
+      "name": "Pantalla completa",
+      "tooltip": "Keybind to toggle fullscreen mode"
+    },
+    "Small Window": {
+      "name": "Pantalla disminuida",
+      "tooltip": "Keybind to resize the window to 1280x720"
+    },
+    "Debug Mode": {
+      "name": "Debug Mode",
+      "tooltip": "Logs keybind synchronization errors to the console"
+    }
+  },
+  "RegexTranslations": {
+    "Seed Slot (\\d+)": "Seed Slot {1}"
   }
 }

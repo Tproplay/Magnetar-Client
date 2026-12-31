@@ -36,16 +36,16 @@ public static class ModuleTranslationHandler
         if (mod == null) return;
 
         string sanitized = Translator.SanitizeFileName(mod.Name);
-        string filePath = Path.Combine(PathsManager.TranslationRootDir, language, "Modules", $"{sanitized}.json");
-        if (!File.Exists(filePath))
-        {
-            filePath = Path.Combine(PathsManager.TranslationRootDir, language, "Modules", $"{mod.Name}.json");
-            if (!File.Exists(filePath)) return;
-        }
+        var pack = TranslationPack.Get(language);
+        if (pack == null) return;
+
+        string json = pack.ReadAllText($"Modules/{sanitized}.json")
+                      ?? pack.ReadAllText($"Modules/{mod.Name}.json");
+        if (json == null) return;
 
         try
         {
-            var token = JToken.Parse(File.ReadAllText(filePath));
+            var token = JToken.Parse(json);
 
             // 1. Reload module custom translation dictionary
             var customTransToken = token["Translations"] ?? token["CustomTranslations"];
@@ -90,6 +90,8 @@ public static class ModuleTranslationHandler
         if (mod == null || string.IsNullOrWhiteSpace(mod.Name)) return;
 
         language ??= Translator.Language ?? "English";
+        if (TranslationPack.IsLanguageArchive(language)) return;
+
         string sanitized = Translator.SanitizeFileName(mod.Name);
         string modulesDir = Path.Combine(PathsManager.TranslationRootDir, language, "Modules");
         if (!Directory.Exists(modulesDir)) Directory.CreateDirectory(modulesDir);
@@ -112,14 +114,16 @@ public static class ModuleTranslationHandler
             node.Settings ??= new(StringComparer.Ordinal);
             if (mod.Settings != null)
             {
-                Translator.ExtractSettingNames(mod.Settings, name =>
-                {
-                    if (!node.Settings.ContainsKey(name))
-                    {
-                        node.Settings[name] = name;
-                    }
-                });
+                Translator.PopulateSettingTranslationNodes(mod.Settings, node.Settings);
             }
+
+            if (mod.CustomWindows != null && mod.CustomWindows.Count > 0)
+            {
+                node.CustomWindows ??= new(StringComparer.Ordinal);
+                Translator.PopulateCustomWindowTranslationNodes(mod.CustomWindows, node.CustomWindows);
+            }
+
+            Translator.MigrateLegacyFlatSettings(mod, node);
 
             if (mod.SavedTranslationData != null && mod.SavedTranslationData.Count > 0)
             {
@@ -154,22 +158,24 @@ public static class ModuleTranslationHandler
     }
 
     /// <summary>
-    /// Syncs a single module translation file from English to all other language folders.
+    /// Syncs a single module translation file from English to all other writable language folders.
     /// </summary>
     public static void SyncModuleFileToAllLanguages(string sanitizedFileName)
     {
-        string engFile = Path.Combine(PathsManager.TranslationRootDir, "English", "Modules", $"{sanitizedFileName}.json");
-        if (!File.Exists(engFile)) return;
+        var engPack = TranslationPack.Get("English");
+        string engJson = engPack?.ReadAllText($"Modules/{sanitizedFileName}.json");
+        if (string.IsNullOrEmpty(engJson)) return;
 
         try
         {
-            var engNode = JsonConvert.DeserializeObject<ModuleTranslationNode>(File.ReadAllText(engFile));
+            var engNode = JsonConvert.DeserializeObject<ModuleTranslationNode>(engJson);
             if (engNode == null) return;
 
             foreach (string langDir in Directory.GetDirectories(PathsManager.TranslationRootDir))
             {
                 string lang = Path.GetFileName(langDir);
                 if (string.Equals(lang, "English", StringComparison.OrdinalIgnoreCase)) continue;
+                if (TranslationPack.IsLanguageArchive(lang)) continue;
 
                 string targetModulesDir = Path.Combine(langDir, "Modules");
                 if (!Directory.Exists(targetModulesDir)) Directory.CreateDirectory(targetModulesDir);
@@ -184,61 +190,12 @@ public static class ModuleTranslationHandler
                 bool dirty = false;
                 if (targetNode == null)
                 {
-                    targetNode = new ModuleTranslationNode
-                    {
-                        Name = engNode.Name,
-                        Description = engNode.Description,
-                        SearchHints = engNode.SearchHints,
-                        Settings = engNode.Settings != null ? new Dictionary<string, string>(engNode.Settings) : new(),
-                        Translations = engNode.Translations != null ? new Dictionary<string, string>(engNode.Translations) : null,
-                        RegexTranslations = engNode.RegexTranslations != null ? new Dictionary<string, string>(engNode.RegexTranslations) : null
-                    };
+                    targetNode = Translator.CreateSyncedModuleNode(engNode);
                     dirty = true;
                 }
                 else
                 {
-                    if (string.IsNullOrEmpty(targetNode.Name)) { targetNode.Name = engNode.Name; dirty = true; }
-                    if (string.IsNullOrEmpty(targetNode.Description)) { targetNode.Description = engNode.Description; dirty = true; }
-                    if (string.IsNullOrEmpty(targetNode.SearchHints) && !string.IsNullOrEmpty(engNode.SearchHints)) { targetNode.SearchHints = engNode.SearchHints; dirty = true; }
-
-                    if (targetNode.Settings == null) { targetNode.Settings = new(); dirty = true; }
-                    if (engNode.Settings != null)
-                    {
-                        foreach (var s in engNode.Settings)
-                        {
-                            if (!targetNode.Settings.ContainsKey(s.Key) || string.IsNullOrEmpty(targetNode.Settings[s.Key]))
-                            {
-                                targetNode.Settings[s.Key] = s.Value;
-                                dirty = true;
-                            }
-                        }
-                    }
-
-                    if (engNode.Translations != null && engNode.Translations.Count > 0)
-                    {
-                        if (targetNode.Translations == null) { targetNode.Translations = new(StringComparer.Ordinal); dirty = true; }
-                        foreach (var t in engNode.Translations)
-                        {
-                            if (!targetNode.Translations.ContainsKey(t.Key) || string.IsNullOrEmpty(targetNode.Translations[t.Key]))
-                            {
-                                targetNode.Translations[t.Key] = t.Value;
-                                dirty = true;
-                            }
-                        }
-                    }
-
-                    if (engNode.RegexTranslations != null && engNode.RegexTranslations.Count > 0)
-                    {
-                        if (targetNode.RegexTranslations == null) { targetNode.RegexTranslations = new(); dirty = true; }
-                        foreach (var r in engNode.RegexTranslations)
-                        {
-                            if (!targetNode.RegexTranslations.ContainsKey(r.Key) || string.IsNullOrEmpty(targetNode.RegexTranslations[r.Key]))
-                            {
-                                targetNode.RegexTranslations[r.Key] = r.Value;
-                                dirty = true;
-                            }
-                        }
-                    }
+                    dirty = Translator.SyncModuleNode(engNode, targetNode);
                 }
 
                 if (dirty || !File.Exists(targetFile))

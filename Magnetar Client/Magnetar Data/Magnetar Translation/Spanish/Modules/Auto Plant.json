@@ -3,11 +3,38 @@
   "Description": "Te permite colocar versiones fantasma de las plantas, que con el tiempo serán reemplazadas por las plantas reales.\nUsa el botón derecho para eliminar las plantas fantasma.",
   "Search Hints": "autoplant ghostplant ghostplanting auto-plant plantghost ghostspawn ghostautoplant ghostbuild ghostplacer ghostplacement ghost-plant autoplanter ghostplantmod ghost-planting autofill ghostseeds ghostgrowth ghost-build ghostingplant autoplantmod ghostauto ghosting ghostseeds ghosttimer ghost-spawn ghostplacer ghostplacing ghostplantingtool",
   "settings": {
-    "General": "General",
-    "Render Ghost Plant": "Renderizar planta fantasma",
-    "Ghost Opacity": "Opacidad de fantasma",
-    "Multi Plant": "Multi-Planta",
-    "Use Extra Plant": "Usar Planta Extra",
-    "Planting Order": "Order de plantación"
+    "General": {
+      "name": "General"
+    },
+    "Render Ghost Plant": {
+      "name": "Renderizar planta fantasma",
+      "tooltip": "Shows a transparent preview of queued ghost plants on the lawn"
+    },
+    "Ghost Opacity": {
+      "name": "Opacidad de fantasma",
+      "tooltip": "Controls the transparency of rendered ghost plant previews"
+    },
+    "Multi Plant": {
+      "name": "Multi-Planta",
+      "tooltip": "Keeps the seed card selected after placing a ghost plant"
+    },
+    "Use Extra Plant": {
+      "name": "Usar Planta Extra",
+      "tooltip": "Allows duplicate/extra seed cards to be used when auto-planting ghosts"
+    },
+    "Planting Order": {
+      "name": "Order de plantación",
+      "tooltip": "Determines the order in which queued ghost plants are placed",
+      "options": {
+        "First": "First",
+        "Last": "Last",
+        "Random": "Random"
+      }
+    }
+  },
+  "Translations": {
+    "First": "First",
+    "Last": "Last",
+    "Random": "Random"
   }
 }

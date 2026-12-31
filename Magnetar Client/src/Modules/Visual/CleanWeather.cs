@@ -1,7 +1,7 @@
 using UnityEngine;
 using Magnetar_Client.UI.Setting;
 using HarmonyLib;
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 #endif
 namespace Magnetar_Client.Modules;
@@ -30,8 +30,14 @@ public class CleanWeather : Module
 
         CreateCategory("General");
 
-        ClearFog = new BoolSetting("Clear Fog", true);
-        ClearSnowFall = new BoolSetting("Clear SnowFall", true);
+        ClearFog = new BoolSetting("Clear Fog", true)
+        {
+            Tooltip = "Hides fog renderers on the lawn"
+        };
+        ClearSnowFall = new BoolSetting("Clear SnowFall", true)
+        {
+            Tooltip = "Disables falling snow particle effects"
+        };
 
         AddSettings(ClearFog,ClearSnowFall);
 

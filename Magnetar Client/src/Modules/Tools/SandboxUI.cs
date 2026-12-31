@@ -2,7 +2,7 @@ using HarmonyLib;
 using Magnetar_Client.UI.Setting;
 using System.Collections.Generic;
 using UnityEngine;
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 #endif
 
@@ -44,7 +44,10 @@ public class SandboxUI : Module
 
         CreateCategory("General");
 
-        EnableIZTag = new BoolSetting("Set Board isIZ flag (Enables zombie placement)", true);
+        EnableIZTag = new BoolSetting("Set Board isIZ flag (Enables zombie placement)", true)
+        {
+            Tooltip = "Sets the board's isIZ flag so zombie cards can be placed on the lawn"
+        };
 
         AddSettings(EnableIZTag);
         EndCategory();

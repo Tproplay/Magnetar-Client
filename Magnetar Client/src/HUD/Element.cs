@@ -162,6 +162,7 @@ public abstract class HudElement
                 "",
                 windowStyle
             );
+            LockUI.TrackWindowRect(Bounds);
         }
         else
         {

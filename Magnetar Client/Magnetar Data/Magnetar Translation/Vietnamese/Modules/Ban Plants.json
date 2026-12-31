@@ -1,9 +1,18 @@
 {
-    "Name": "Cấm Cây Trồng",
-    "Description": "Cấm (ẩn) các loại cây được chọn trong giai đoạn chọn thẻ hạt giống vào trận",
-    "Search Hints": "cấm cây cấm hạt giống khóa cây ẩn cây trồng chặn cây lọc cây danh sách cấm cây danh sách đen cây trồng giới hạn hạt giống tính năng cấm cây",
-    "settings": {
-        "General": "Cài Đặt Chung",
-        "Entities": "Thực Thể"
+  "Name": "Cấm Cây Trồng",
+  "Description": "Cấm (ẩn) các loại cây được chọn trong giai đoạn chọn thẻ hạt giống vào trận",
+  "Search Hints": "cấm cây cấm hạt giống khóa cây ẩn cây trồng chặn cây lọc cây danh sách cấm cây danh sách đen cây trồng giới hạn hạt giống tính năng cấm cây",
+  "settings": {
+    "General": {
+      "name": "Cài Đặt Chung"
+    },
+    "Entities": {
+      "name": "Thực Thể",
+      "tooltip": "Select plants to ban during the seed selection phase"
+    },
+    "PU Entities": {
+      "name": "PU Entities",
+      "tooltip": "Select Parallel Universe plants to ban during the seed selection phase"
     }
+  }
 }

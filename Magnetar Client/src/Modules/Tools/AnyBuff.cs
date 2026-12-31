@@ -1,5 +1,5 @@
-﻿using HarmonyLib;
-#if MELONLOADER || RELEASE_MELON
+using HarmonyLib;
+#if MELONLOADER
 using Il2Cpp;
 #endif
 namespace Magnetar_Client.Modules;

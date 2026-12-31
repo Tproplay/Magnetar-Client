@@ -9,10 +9,10 @@ using Magnetar_Client.UI.Setting;
 using Magnetar_Client.Utils;
 using UnityEngine;
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 using Il2CppPlaceRule;
-#elif BEPINEX || RELEASE_BEPINEX
+#elif BEPINEX
 using PlaceRule;
 #endif
 
@@ -118,7 +118,7 @@ public class CustomRecipes : Module
         }
     }
 
-    public SectionSetting RecipeSections;
+    public SectionToggleSetting RecipeSections;
 
     private readonly ConditionalWeakTable<Setting, SectionControls> _controlsByType = new();
     private readonly Dictionary<(PlantType First, PlantType Second), PlantType> _standardLookup = new();
@@ -162,12 +162,13 @@ public class CustomRecipes : Module
 
         CreateCategory("Recipes");
 
-        RecipeSections = new SectionSetting("Custom Recipes", _ => CreateRecipeSectionTemplate(), 0)
+        RecipeSections = new SectionToggleSetting("Custom Recipes", _ => CreateRecipeSectionTemplate(), 0, defaultEnabled: true, onSectionToggled: (_, _) => OnRecipesChanged())
         {
             CustomSaveKey = "CustomRecipes",
             TranslateTitles = false,
             TitleFormatter = index => FormatSectionTitle(RecipeSections, index),
-            OnSectionsChanged = OnRecipesChanged
+            OnSectionsChanged = OnRecipesChanged,
+            Tooltip = "Manage custom fusion, MixBomb, and PineFurnace recipes"
         };
         AddSettings(RecipeSections);
 
@@ -175,12 +176,13 @@ public class CustomRecipes : Module
 
         CreateCategory("PU Recipes");
 
-        PuRecipeSections = new SectionSetting("PU Custom Recipes", _ => CreatePuRecipeSectionTemplate(), 0)
+        PuRecipeSections = new SectionToggleSetting("PU Custom Recipes", _ => CreatePuRecipeSectionTemplate(), 0, defaultEnabled: true, onSectionToggled: (_, _) => RebuildPuLookup())
         {
             CustomSaveKey = "PuCustomRecipes",
             TranslateTitles = false,
             TitleFormatter = index => FormatPuSectionTitle(PuRecipeSections, index),
-            OnSectionsChanged = RebuildPuLookup
+            OnSectionsChanged = RebuildPuLookup,
+            Tooltip = "Manage custom Parallel Universe plant fusion recipes"
         };
         AddSettings(PuRecipeSections);
 
@@ -190,8 +192,8 @@ public class CustomRecipes : Module
         {
             if (Active)
             {
-                SyncMixDataRecipes();
-                SyncNefRecipes();
+                RebuildAndSync();
+                RebuildPuLookup();
                 SyncPuFusionRecipes();
             }
         };
@@ -200,7 +202,7 @@ public class CustomRecipes : Module
         GameData.Actions.OnBoardDied += ClearTrackedConversions;
     }
 
-    private SectionSetting PuRecipeSections;
+    private SectionToggleSetting PuRecipeSections;
     private readonly Dictionary<(PuPlantType, PuPlantType), PuPlantType> _puStandardLookup = new();
 
     private List<Setting> CreatePuRecipeSectionTemplate()
@@ -214,7 +216,8 @@ public class CustomRecipes : Module
             CloseOnSingleSelect = true,
             CustomNames = plantNames,
             CustomName = Translate("Plant A"),
-            OnSelectionChanged = (_, _) => RebuildPuLookup()
+            OnSelectionChanged = (_, _) => RebuildPuLookup(),
+            Tooltip = "Select the first ingredient plant for this fusion recipe"
         };
         var slotB = new EntitySelectSetting(KeySlotB, EntitySelectSetting.PuPlant)
         {
@@ -224,7 +227,8 @@ public class CustomRecipes : Module
             CloseOnSingleSelect = true,
             CustomNames = plantNames,
             CustomName = Translate("Plant B"),
-            OnSelectionChanged = (_, _) => RebuildPuLookup()
+            OnSelectionChanged = (_, _) => RebuildPuLookup(),
+            Tooltip = "Select the second ingredient plant for this fusion recipe"
         };
         var result = new EntitySelectSetting(KeyResult, EntitySelectSetting.PuPlant)
         {
@@ -234,14 +238,16 @@ public class CustomRecipes : Module
             CloseOnSingleSelect = true,
             CustomNames = plantNames,
             CustomName = Translate("Result Plant"),
-            OnSelectionChanged = (_, _) => RebuildPuLookup()
+            OnSelectionChanged = (_, _) => RebuildPuLookup(),
+            Tooltip = "Select the resulting plant produced by this fusion recipe"
         };
         var bidirectional = new BoolSetting(KeyBidirectional, true)
         {
             CustomSaveKey = "PuBidirectional",
             SaveTranslation = false,
             CustomName = Translate(KeyBidirectional),
-            OnValueChanged = _ => RebuildPuLookup()
+            OnValueChanged = _ => RebuildPuLookup(),
+            Tooltip = "Allow fusing Plant A onto Plant B or Plant B onto Plant A"
         };
 
         return new List<Setting> { slotA, slotB, result, bidirectional };
@@ -269,6 +275,7 @@ public class CustomRecipes : Module
 
         foreach (var sec in PuRecipeSections.Sections)
         {
+            if (!sec.IsEnabled) continue;
             if (!sec.Find<EntitySelectSetting>(KeySlotA, out var sA) || sA.SelectedValues.Count == 0) continue;
             if (!sec.Find<EntitySelectSetting>(KeySlotB, out var sB) || sB.SelectedValues.Count == 0) continue;
             if (!sec.Find<EntitySelectSetting>(KeyResult, out var sR) || sR.SelectedValues.Count == 0) continue;
@@ -375,17 +382,18 @@ public class CustomRecipes : Module
         {
             CustomSaveKey = "Type",
             CustomNames = BuildTypeCustomNames(),
-            OnSelectionChanged = _ => OnRecipesChanged()
+            OnSelectionChanged = _ => OnRecipesChanged(),
+            Tooltip = "Choose whether this recipe is a standard fusion, MixBomb, or PineFurnace recipe"
         };
 
         var plantNames = TranslateEnum(typeof(PlantType));
-        var slotA = CreatePlantSelector(KeySlotA, "PlantA", plantNames);
+        var slotA = CreatePlantSelector(KeySlotA, "PlantA", plantNames, "Select the first or left ingredient plant for this recipe");
         slotA.CustomName = Translate("Plant A");
-        var slotB = CreatePlantSelector(KeySlotB, "PlantB", plantNames);
+        var slotB = CreatePlantSelector(KeySlotB, "PlantB", plantNames, "Select the second or middle ingredient plant for this recipe");
         slotB.CustomName = Translate("Plant B");
-        var slotC = CreatePlantSelector(KeySlotC, "PlantC", plantNames);
+        var slotC = CreatePlantSelector(KeySlotC, "PlantC", plantNames, "Select the right ingredient plant for this MixBomb recipe");
         slotC.CustomName = Translate("Right Plant");
-        var result = CreatePlantSelector(KeyResult, "Result", plantNames);
+        var result = CreatePlantSelector(KeyResult, "Result", plantNames, "Select the resulting plant or seed card produced by this recipe");
         result.CustomName = Translate("Result Plant");
 
         var bidirectional = new BoolSetting(KeyBidirectional, true)
@@ -393,7 +401,8 @@ public class CustomRecipes : Module
             CustomSaveKey = "Bidirectional",
             SaveTranslation = false,
             CustomName = Translate(KeyBidirectional),
-            OnValueChanged = _ => OnRecipesChanged()
+            OnValueChanged = _ => OnRecipesChanged(),
+            Tooltip = "Allow fusing in either order between the two ingredient plants"
         };
 
         var ctrls = new SectionControls(typeSelect, slotA, slotB, slotC, result, bidirectional);
@@ -410,7 +419,7 @@ public class CustomRecipes : Module
         };
     }
 
-    private EntitySelectSetting CreatePlantSelector(string name, string saveKey, Dictionary<int, string> plantNames)
+    private EntitySelectSetting CreatePlantSelector(string name, string saveKey, Dictionary<int, string> plantNames, string tooltip)
     {
         return new EntitySelectSetting(name, EntitySelectSetting.Plant)
         {
@@ -420,8 +429,18 @@ public class CustomRecipes : Module
             CloseOnSingleSelect = true,
             Blacklist = Banned.PlantTypeBanned,
             CustomNames = plantNames,
-            OnSelectionChanged = (_, _) => OnRecipesChanged()
+            OnSelectionChanged = (_, _) => OnRecipesChanged(),
+            Tooltip = tooltip
         };
+    }
+
+    public override void UpdateSettingVisibility()
+    {
+        bool inPu = Api.ModuleFilterRegistry.IsRuleActive(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
+        SetCategoryVisible("Recipes", !inPu);
+        SetCategoryVisible("PU Recipes", inPu);
+        RecipeSections.IsVisible = !inPu;
+        PuRecipeSections.IsVisible = inPu;
     }
 
     public override void OnSettingOpened()
@@ -434,6 +453,17 @@ public class CustomRecipes : Module
     {
         RefreshAllLocalizedNames();
         SyncAllSections();
+    }
+
+    public override void OnSettingsRestored()
+    {
+        SyncAllSections();
+        if (Active)
+        {
+            RebuildAndSync();
+            RebuildPuLookup();
+            SyncPuFusionRecipes();
+        }
     }
 
     public override void OnEnable()
@@ -667,7 +697,9 @@ public class CustomRecipes : Module
 
         for (int i = 0; i < RecipeSections.Sections.Count; i++)
         {
-            var ctrls = ResolveSectionControls(RecipeSections.Sections[i]);
+            var section = RecipeSections.Sections[i];
+            if (!section.IsEnabled) continue;
+            var ctrls = ResolveSectionControls(section);
             if (ctrls == null) continue;
 
             if (!TryGetSelectedPlant(ctrls.SlotA, out PlantType a) ||
@@ -741,7 +773,9 @@ public class CustomRecipes : Module
 
         for (int i = 0; i < RecipeSections.Sections.Count; i++)
         {
-            var ctrls = ResolveSectionControls(RecipeSections.Sections[i]);
+            var section = RecipeSections.Sections[i];
+            if (!section.IsEnabled) continue;
+            var ctrls = ResolveSectionControls(section);
             if (ctrls == null) continue;
 
             if (!TryGetSelectedPlant(ctrls.SlotA, out PlantType a) ||
@@ -1036,28 +1070,6 @@ public class CustomRecipes : Module
                 PendingResult = PlantType.Nothing;
                 CapturedSpawn = null;
             }
-        }
-    }
-
-    [HarmonyPatch(typeof(PuEntityManager))]
-    public static class PuEntityManagerPatch
-    {
-        [HarmonyPatch(nameof(PuEntityManager.TryGetFusionResult))]
-        [HarmonyPrefix]
-        public static bool TryGetFusionResultPrefix(
-            PuPlantType incoming,
-            PuPlantType existing,
-            ref PuPlantType result,
-            ref bool __result)
-        {
-            if (instance != null && instance.Active &&
-                instance._puStandardLookup.TryGetValue((incoming, existing), out var customResult))
-            {
-                result = customResult;
-                __result = true;
-                return false;
-            }
-            return true;
         }
     }
 

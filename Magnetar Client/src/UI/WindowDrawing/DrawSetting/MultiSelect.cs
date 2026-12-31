@@ -21,6 +21,20 @@ public static partial class DrawSetting
     public static string multiSelectSearchQuery = "";
 
     /// <summary>
+    /// Updates the multi-select search filter query and resets scroll state when changed.
+    /// </summary>
+    public static void SetMultiSelectSearchQuery(string query)
+    {
+        string normalized = query ?? "";
+        if (multiSelectSearchQuery == normalized) return;
+
+        multiSelectSearchQuery = normalized;
+        manualScrollY = 0f;
+        targetScrollY = 0f;
+        _scrollVelocity = 0f;
+    }
+
+    /// <summary>
     /// Gets or sets the current vertical scroll position of the multi-select options list.
     /// </summary>
     public static float manualScrollY;

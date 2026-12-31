@@ -5,10 +5,10 @@ using static Magnetar_Client.GameData;
 using static Magnetar_Client.Utils.Maths;
 using System;
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 using Il2CppTMPro;
-#elif BEPINEX || RELEASE_BEPINEX
+#elif BEPINEX
 using TMPro;
 #endif
 
@@ -52,6 +52,7 @@ public class BetterHealthDisplay : Module
 
         SumHpSetting = new BoolSetting("Combine HP and Shield", true)
         {
+            Tooltip = "Combines base health, armor, and shield into a single number instead of showing them separately",
             OnValueChanged = UpdateTexts
         };
         
@@ -64,11 +65,13 @@ public class BetterHealthDisplay : Module
 
         ShowMaxHealth = new BoolSetting("Show Max Health", false)
         {
+            Tooltip = "Displays maximum health alongside current health",
             OnValueChanged = UpdateTexts
         };
 
         SelectedPlants = new EntitySelectSetting("Whitelist Plants", EntitySelectSetting.Plant)
         {
+            Tooltip = "Selects which plants display health text",
             CustomNames = TranslateEnum(typeof(PlantType)),
             Blacklist = Banned.PlantTypeBanned,
         };
@@ -76,6 +79,7 @@ public class BetterHealthDisplay : Module
 
         SelectedPuPlants = new EntitySelectSetting("Whitelist PU Plants", EntitySelectSetting.PuPlant)
         {
+            Tooltip = "Selects which Parallel Universe plants display health text",
             CustomNames = TranslateEnum(typeof(PuPlantType)),
         };
         SelectedPuPlants.SelectAll(setDefault: true);
@@ -88,6 +92,7 @@ public class BetterHealthDisplay : Module
 
         SelectedZombies = new EntitySelectSetting("Whitelist Zombies", EntitySelectSetting.Zombie)
         {
+            Tooltip = "Selects which zombies display health text",
             CustomNames = TranslateEnum(typeof(ZombieType)),
             Blacklist = Banned.ZombieTypeBanned,
         };
@@ -95,6 +100,7 @@ public class BetterHealthDisplay : Module
 
         SelectedPuZombies = new EntitySelectSetting("Whitelist PU Zombies", EntitySelectSetting.PuZombie)
         {
+            Tooltip = "Selects which Parallel Universe zombies display health text",
             CustomNames = TranslateEnum(typeof(PuZombieType)),
         };
         SelectedPuZombies.SelectAll(setDefault: true);
@@ -105,15 +111,31 @@ public class BetterHealthDisplay : Module
 
         CreateCategory("Extra");
 
-        AutoEnable_ShowHp_Plant = new BoolSetting("Auto Enable Plant Hp", false);
-        AutoEnable_ShowHp_Zombie = new BoolSetting("Auto Enable Zombie Hp", false);
+        AutoEnable_ShowHp_Plant = new BoolSetting("Auto Enable Plant Hp", false)
+        {
+            Tooltip = "Automatically enables plant health display when entering a board"
+        };
+        AutoEnable_ShowHp_Zombie = new BoolSetting("Auto Enable Zombie Hp", false)
+        {
+            Tooltip = "Automatically enables zombie health display when entering a board"
+        };
 
         ShowControlledPlant = new BoolSetting("Show Star icon on Controlled Plant", true)
         {
+            Tooltip = "Displays a yellow star icon above the currently controlled plant",
             OnValueChanged = UpdateTexts
         };
         AddSettings(AutoEnable_ShowHp_Plant, AutoEnable_ShowHp_Zombie, ShowControlledPlant);
         EndCategory();
+    }
+
+    public override void UpdateSettingVisibility()
+    {
+        bool inPu = Api.ModuleFilterRegistry.IsRuleActive(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
+        SelectedPlants.IsVisible = !inPu;
+        SelectedPuPlants.IsVisible = inPu;
+        SelectedZombies.IsVisible = !inPu;
+        SelectedPuZombies.IsVisible = inPu;
     }
 
     public override void OnLanguageChanged()

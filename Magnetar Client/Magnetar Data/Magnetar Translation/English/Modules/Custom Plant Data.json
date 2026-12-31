@@ -3,20 +3,99 @@
   "Description": "Allows you to modify base plant stats.",
   "Search Hints": "customplantdata plantdata plantdamage adjustdamage damage attackspeed attackinterval atkspeed cooldown cd produceinterval maxhealth planthealth suncost cost starbound staradvanture leveldata plantstats plantmodifier planteditor",
   "settings": {
-    "General": "General",
-    "Override Custom Level's Data": "Override Custom Level's Data",
-    "Normal Data": "Normal Data",
-    "Normal Plants": "Normal Plants",
-    "Plant": "Plant",
-    "Base Damage": "Base Damage",
-    "Attack Interval": "Attack Interval",
-    "Produce Interval": "Produce Interval",
-    "Max Health": "Max Health",
-    "Cooldown": "Cooldown",
-    "Sun Cost": "Sun Cost",
-    "Starbound Data": "Starbound Data",
-    "Starbound Plants": "Starbound Plants",
-    "PU Plant Data": "PU Plant Data",
-    "PU Plants": "PU Plants"
+    "General": {
+      "name": "General"
+    },
+    "Override Custom Level's Data": {
+      "name": "Override Custom Level's Data",
+      "tooltip": "Override plant stats even in custom levels that define their own plant data"
+    },
+    "Normal Data": {
+      "name": "Normal Data"
+    },
+    "Normal Plants": {
+      "name": "Normal Plants",
+      "tooltip": "Configure custom stat overrides for standard mode plants",
+      "children": {
+        "Plant": {
+          "name": "Plant",
+          "tooltip": "Select the plant whose base stats you want to override"
+        },
+        "Base Damage": {
+          "name": "Base Damage",
+          "tooltip": "Override the plant's base attack damage"
+        },
+        "Attack Interval": {
+          "name": "Attack Interval",
+          "tooltip": "Override the plant's base attack interval in seconds"
+        },
+        "Produce Interval": {
+          "name": "Produce Interval",
+          "tooltip": "Override the plant's base production interval in seconds"
+        },
+        "Max Health": {
+          "name": "Max Health",
+          "tooltip": "Override the plant's maximum health"
+        },
+        "Cooldown": {
+          "name": "Cooldown",
+          "tooltip": "Override the seed card recharge cooldown in seconds"
+        },
+        "Sun Cost": {
+          "name": "Sun Cost",
+          "tooltip": "Override the sun cost of the plant's seed card"
+        }
+      }
+    },
+    "Starbound Data": {
+      "name": "Starbound Data"
+    },
+    "Starbound Plants": {
+      "name": "Starbound Plants",
+      "tooltip": "Configure custom stat overrides for Starbound mode plants",
+      "children": {
+        "Plant": {
+          "name": "Plant",
+          "tooltip": "Select the plant whose base stats you want to override"
+        },
+        "Base Damage": {
+          "name": "Base Damage",
+          "tooltip": "Override the plant's base attack damage"
+        },
+        "Attack Interval": {
+          "name": "Attack Interval",
+          "tooltip": "Override the plant's base attack interval in seconds"
+        },
+        "Produce Interval": {
+          "name": "Produce Interval",
+          "tooltip": "Override the plant's base production interval in seconds"
+        },
+        "Max Health": {
+          "name": "Max Health",
+          "tooltip": "Override the plant's maximum health"
+        },
+        "Cooldown": {
+          "name": "Cooldown",
+          "tooltip": "Override the seed card recharge cooldown in seconds"
+        },
+        "Sun Cost": {
+          "name": "Sun Cost",
+          "tooltip": "Override the sun cost of the plant's seed card"
+        }
+      }
+    },
+    "PU Plant Data": {
+      "name": "PU Plant Data"
+    },
+    "PU Plants": {
+      "name": "PU Plants",
+      "tooltip": "Configure custom stat overrides for Parallel Universe plants",
+      "children": {
+        "Plant": {
+          "name": "Plant",
+          "tooltip": "Select the Parallel Universe plant whose base stats you want to override"
+        }
+      }
+    }
   }
 }

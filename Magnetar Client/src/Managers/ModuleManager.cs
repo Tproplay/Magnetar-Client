@@ -69,10 +69,6 @@ public static class ModuleManager
 
     public static float PopupSpeed = 13f;
 
-    // Search Window
-    public static float SearchAnimationSpeed = 15f;
-    public static float SearchWidthMultiplier = 1.5f;
-
     // Settings Window
     public static float MaxSettingsWindowHeightPct = 0.8f;
     public static float SettingsScrollLerpSpeed = 15f;
@@ -121,7 +117,6 @@ public static class ModuleManager
 
         CategoryWindowDrawer.InitializeLayout();
         MultiSelectWindowDrawer.InitializeLayout();
-        SearchWindowDrawer.Initialize();
 
         ServiceRegistry.Register(new ModuleManagerService());
         ServiceRegistry.Register(new ParallelUniverseWatcher());
@@ -241,7 +236,6 @@ public static class ModuleManager
 
         if (AnimationHandler.GetViewAlpha(Group, WindowType.Modules.ToString()) > 0.001f)
         {
-            SearchWindowDrawer.Render(currentEvent);
             CategoryWindowDrawer.Render();
         }
 
@@ -287,18 +281,29 @@ public static class ModuleManager
 
         foreach (var mod in Modules)
         {
-            if (mod.BindKeys == null || mod.BindKeys.Count == 0) continue;
+            if (mod == null || mod.KeyBind == null) continue;
 
-            bool allKeysHeld = true;
+            bool hasKeys = mod.BindKeys != null && mod.BindKeys.Count > 0;
+            bool allKeysHeld = hasKeys;
             bool anyKeyJustPressed = false;
             bool anyKeyJustReleased = false;
 
-            foreach (KeyCode key in mod.BindKeys)
+            if (hasKeys)
             {
-                if (!Input.GetKey(key)) allKeysHeld = false;
-                if (Input.GetKeyDown(key)) anyKeyJustPressed = true;
-                if (Input.GetKeyUp(key)) anyKeyJustReleased = true;
+                foreach (KeyCode key in mod.BindKeys)
+                {
+                    if (!Input.GetKey(key)) allKeysHeld = false;
+                    if (Input.GetKeyDown(key)) anyKeyJustPressed = true;
+                    if (Input.GetKeyUp(key)) anyKeyJustReleased = true;
+                }
             }
+
+            if (mod.KeyBind.VirtualHeld) allKeysHeld = true;
+            if (mod.KeyBind.VirtualDown) anyKeyJustPressed = true;
+            if (mod.KeyBind.VirtualUp) anyKeyJustReleased = true;
+
+            if (!hasKeys && !mod.KeyBind.VirtualHeld && !mod.KeyBind.VirtualDown && !mod.KeyBind.VirtualUp)
+                continue;
 
             if (mod.HoldMode)
             {
@@ -327,39 +332,46 @@ public static class ModuleManager
 
         foreach (var mod in Modules)
         {
-            if (mod == null) continue;
+            ResetModule(mod);
+        }
+    }
 
-            if (mod.Active)
+    /// <summary>
+    /// Disables and resets a single module, its keybind, hold mode, settings, and custom windows to defaults.
+    /// </summary>
+    public static void ResetModule(Modules.Module mod)
+    {
+        if (mod == null) return;
+
+        if (mod.Active)
+        {
+            mod.Active = false;
+            try { mod.OnDisable(); } catch { }
+        }
+
+        mod.KeyBind?.Reset();
+        mod.HoldMode = mod.DefaultHoldMode;
+        if (mod.Active != mod.DefaultActive)
+        {
+            if (ModuleFilterRegistry.IsAllowed(mod))
             {
-                mod.Active = false;
-                try { mod.OnDisable(); } catch { }
-
+                mod.Toggle();
             }
+        }
 
-            mod.KeyBind?.Reset();
-            mod.HoldMode = mod.DefaultHoldMode;
-            if (mod.Active != mod.DefaultActive)
+        if (mod.Settings != null)
+        {
+            foreach (var setting in mod.Settings)
             {
-                if (ModuleFilterRegistry.IsAllowed(mod))
-                {
-                    mod.Toggle();
-                }
+                try { setting?.Reset(); } catch { }
             }
+        }
 
-            if (mod.Settings != null)
+        if (mod.CustomWindows != null)
+        {
+            foreach (var window in mod.CustomWindows)
             {
-                foreach (var setting in mod.Settings)
-                {
-                    try { setting?.Reset(); } catch { }
-                }
-            }
-
-            if (mod.CustomWindows != null)
-            {
-                foreach (var window in mod.CustomWindows)
-                {
-                    try { window?.ResetSettings(); } catch { }
-                }
+                try { window?.ResetSettings(); } catch { }
             }
         }
     }

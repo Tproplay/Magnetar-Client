@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 #endif
 
@@ -1101,6 +1101,12 @@ public static class EntityStatManager
                 {
                     if (!entry.States.TryGetValue(stat, out var state))
                     {
+                        state = stat.CaptureState(entity);
+                        entry.States[stat] = state;
+                    }
+                    else if (!stat.IsApplicable(entity, state))
+                    {
+                        // Re-capture if the entity was registered before Start() initialized this stat (e.g. SetPlant postfix).
                         state = stat.CaptureState(entity);
                         entry.States[stat] = state;
                     }

@@ -3,7 +3,7 @@ using System.Linq;
 using HarmonyLib;
 
 
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 #endif
 
@@ -13,7 +13,7 @@ public class ChangeBullet : Module
 {
     // Mod Info
     public override string Name { get; set; } = "Change Bullets";
-    public override string Description { get; set; } = "Changes the Bullet Plant(s) shoot.";
+    public override string Description { get; set; } = "Changes the Bullet that Plant(s) shoot.";
     public override string SearchHints { get; set; } = "changebullets bulletchanger projectilechanger " +
         "bulletswap projectileswap changebullet switchbullets bulletskins bullettype projectiletype bulletmodifier " +
         "changeammo ammoswitch bulleteditor bulletcustomizer projectilecustomizer changebulletts changebullits " +
@@ -40,6 +40,7 @@ public class ChangeBullet : Module
         selectBulletsSetting = new EntitySelectSetting("Allowed bullets", EntitySelectSetting.Bullet)
         {
             CustomNames = TranslateEnum(typeof(BulletType)),
+            Tooltip = "Select which bullet types plants can randomly shoot"
         };
 
         selectBulletsSetting.SelectAll(setDefault: true);
@@ -47,15 +48,20 @@ public class ChangeBullet : Module
         selectPuBulletsSetting = new EntitySelectSetting("PU Allowed bullets", EntitySelectSetting.PuBullet)
         {
             CustomNames = TranslateEnum(typeof(PuBulletType)),
+            Tooltip = "Select which Parallel Universe bullet types plants can randomly shoot"
         };
 
         selectPuBulletsSetting.SelectAll(setDefault: true);
 
         AddSettings(selectBulletsSetting, selectPuBulletsSetting);
-
         EndCategory();
+    }
 
-
+    public override void UpdateSettingVisibility()
+    {
+        bool inPu = Api.ModuleFilterRegistry.IsRuleActive(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
+        selectBulletsSetting.IsVisible = !inPu;
+        selectPuBulletsSetting.IsVisible = inPu;
     }
 
     public override void OnLanguageChanged()

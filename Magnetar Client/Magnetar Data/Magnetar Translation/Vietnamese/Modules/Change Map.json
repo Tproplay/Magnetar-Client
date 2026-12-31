@@ -1,11 +1,68 @@
 {
-    "Name": "Đổi Bản Đồ",
-    "Description": "Cho phép thay đổi hình nền của màn chơi hiện tại. Chỉ thay đổi đồ họa bản đồ, không làm thay đổi số hàng/làn.",
-    "Search Hints": "đổi bản đồ đổi màn chơi đổi hình nền tùy chỉnh map đổi cảnh",
-    "settings": {
-        "General": "Cài Đặt Chung",
-        "Map": "Bản Đồ",
-        "Change Map Now": "Đổi Bản Đồ Ngay",
-        "Click": "Nhấp Vào Đây"
+  "Name": "Đổi Bản Đồ",
+  "Description": "Cho phép thay đổi hình nền của màn chơi hiện tại. Chỉ thay đổi đồ họa bản đồ, không làm thay đổi số hàng/làn.",
+  "Search Hints": "đổi bản đồ đổi màn chơi đổi hình nền tùy chỉnh map đổi cảnh",
+  "settings": {
+    "General": {
+      "name": "Cài Đặt Chung"
+    },
+    "Map": {
+      "name": "Bản Đồ",
+      "tooltip": "Select the map change to",
+      "options": {
+        "Day": "Day",
+        "Night": "Night",
+        "Pool": "Pool",
+        "NightPool": "NightPool",
+        "Roof": "Roof",
+        "NightRoof": "NightRoof",
+        "Day_6": "Day_6",
+        "Night_6": "Night_6",
+        "SuperDay": "SuperDay",
+        "SuperPool": "SuperPool",
+        "Travel_roof": "Travel_roof",
+        "Test_green": "Test_green",
+        "Travel_roof_dusk": "Travel_roof_dusk",
+        "Travel_roof_night": "Travel_roof_night",
+        "MidDay": "MidDay",
+        "BilliardBallDay": "BilliardBallDay",
+        "BilliardBallMidDay": "BilliardBallMidDay",
+        "PVPScaryPot": "PVPScaryPot",
+        "Snow": "Snow",
+        "Chess": "Chess",
+        "Snow_6": "Snow_6",
+        "ReversalPool": "ReversalPool",
+        "BigPool": "BigPool",
+        "Roof_Pool": "Roof_Pool",
+        "River": "River",
+        "IZDay": "IZDay",
+        "SnowPool": "SnowPool",
+        "LongMap": "LongMap",
+        "TreasureBeach": "TreasureBeach",
+        "MidMap": "MidMap",
+        "LavaBeach": "LavaBeach",
+        "NormalBeach": "NormalBeach",
+        "SnowPool_night": "SnowPool_night",
+        "RoofPool_dusk": "RoofPool_dusk",
+        "RoofPool_night": "RoofPool_night",
+        "Day_bubble": "Day_bubble",
+        "AutoChess": "AutoChess",
+        "LavaPool": "LavaPool",
+        "PVPRandom": "PVPRandom",
+        "LongMap_rhy": "LongMap_rhy",
+        "NightSnow": "NightSnow",
+        "ShootingDay": "ShootingDay",
+        "NightWinter": "NightWinter",
+        "Desert": "Desert",
+        "ClassicTowerLawn": "ClassicTowerLawn",
+        "ClassicTowerLawn2": "ClassicTowerLawn2",
+        "Swamp": "Swamp"
+      }
+    },
+    "Change Map Now": {
+      "name": "Đổi Bản Đồ Ngay",
+      "tooltip": "Changes the current lawn's map to the selected map in above option",
+      "buttonText": "Click"
     }
+  }
 }

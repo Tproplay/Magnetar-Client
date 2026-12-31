@@ -86,6 +86,9 @@ public abstract class BaseMultiSelectSetting : Setting
     /// </summary>
     public abstract bool IsBlacklisted(object key, string internalName);
 
+    internal virtual IEnumerable<string> GetTranslatableOptionNames() => null;
+    internal virtual string GetTranslatableNoneText() => null;
+
     /// <summary>
     /// Yields all renderable options as tuples of (key, display label, internal name) filtering out blacklisted entries.
     /// </summary>
@@ -235,7 +238,7 @@ public abstract class BaseMultiSelectSetting : Setting
         // Label fills the remaining space on the left
         float labelW = Mathf.Max(0f, btnStartX - indent - gap);
         Rect labelRect = new(indent, y, labelW, elemH);
-        GUI.Label(labelRect, DisplayName, ThemeManager.SettingLabelStyle);
+        DrawLabel(labelRect, DisplayName);
 
         Rect resetRect = new(resetStartX, y, resetBtnW, elemH);
         Rect btnRect = new(btnStartX, y, selectBtnW, elemH);
@@ -353,6 +356,9 @@ public class MultiSelectSetting<T> : BaseMultiSelectSetting
     {
     }
 
+    internal override IEnumerable<string> GetTranslatableOptionNames() =>
+        (!typeof(T).IsEnum && Options != null) ? Options.Values : null;
+
     public string GetDisplayName(T id, string fallbackName = null)
     {
         if (CustomNames != null && CustomNames.TryGetValue(id, out string customName))
@@ -362,7 +368,7 @@ public class MultiSelectSetting<T> : BaseMultiSelectSetting
 
         if (Options.TryGetValue(id, out string baseName))
         {
-            return baseName;
+            return typeof(T).IsEnum ? baseName : ResolveOptionTranslation(baseName);
         }
 
         return fallbackName ?? id?.ToString() ?? "";
@@ -417,7 +423,7 @@ public class MultiSelectSetting<T> : BaseMultiSelectSetting
             OnSelectionChanged?.Invoke(id, false);
     }
 
-    public bool IsSelected(T id) => SelectedValues.Contains(id);
+    public virtual bool IsSelected(T id) => SelectedValues.Contains(id);
 
     public void SetDirect(T id)
     {

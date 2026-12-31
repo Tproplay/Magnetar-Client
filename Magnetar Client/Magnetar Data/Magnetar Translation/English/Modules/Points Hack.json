@@ -3,10 +3,25 @@
   "Description": "Now you can purchase any modifier.",
   "Search Hints": "unlimited points infinite points pts currency gold ifnite finiteulimited limitless unrestricted endless pointsmultiplier pointmultiplier ptsmultiplier scoremultiplier scoreboost pointsboost pointmultiplyer pointsmultiplyer pointmultipier pointsmultipier pointsmultyplier pointmultyplier scoreincrease pointsbonus pointbonus pointx2 ptsbonus pointsfactor scorefactor",
   "settings": {
-    "Unlimited Points": "Unlimited Points",
-    "Points Amount": "Points Amount",
-    "Preserve Original": "Preserve Original",
-    "Points Multiplier": "Points Multiplier",
-    "Multiplier": "Multiplier"
+    "Unlimited Points": {
+      "name": "Unlimited Points",
+      "tooltip": "Overrides the Points Value each frame with the Amount specified below"
+    },
+    "Points Amount": {
+      "name": "Points Amount",
+      "tooltip": "Target points amount to lock when Unlimited Points is enabled"
+    },
+    "Preserve Original": {
+      "name": "Preserve Original",
+      "tooltip": "If true, restores the points amount to what it was before enabling"
+    },
+    "Points Multiplier": {
+      "name": "Points Multiplier",
+      "tooltip": "Multiplies points gained while this option is enabled"
+    },
+    "Multiplier": {
+      "name": "Multiplier",
+      "tooltip": "Multiplier applied to points gained when Points Multiplier is enabled"
+    }
   }
 }

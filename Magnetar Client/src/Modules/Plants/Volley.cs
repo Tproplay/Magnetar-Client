@@ -3,7 +3,7 @@ using Magnetar_Client.UI.Setting;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-#if MELONLOADER || RELEASE_MELON
+#if MELONLOADER
 using Il2Cpp;
 #endif
 
@@ -25,9 +25,11 @@ public class Volley : Module
     // Mod Data
 
     public static Volley instance;
+    public SelectSetting TriggerMode;
     public IntSetting BulletMultiplier;
     public EntitySelectSetting selectedBulletsSetting;
     public EntitySelectSetting selectedPuBulletsSetting;
+    public SectionToggleSetting TriggerZones;
 
     public BoolSetting AlsoAffectZombies;
 
@@ -40,12 +42,21 @@ public class Volley : Module
 
         CreateCategory("General");
 
-        BulletMultiplier = new IntSetting("Bullet multiplier", 1, 10, 2, 1);
-        AlsoAffectZombies = new BoolSetting("Affect Zombie projectiles", false);
+        TriggerMode = ZoneHelper.CreateModeSetting("Trigger Mode", "Trigger Zone", _ => UpdateSettingVisibility());
+        TriggerMode.Tooltip = "Choose whether volley firing applies globally, only inside trigger zones, or both";
+        BulletMultiplier = new IntSetting("Bullet multiplier", 1, 10, 2, 1)
+        {
+            Tooltip = "Number of projectiles fired per shot"
+        };
+        AlsoAffectZombies = new BoolSetting("Affect Zombie projectiles", false)
+        {
+            Tooltip = "Also multiply projectiles fired by zombies"
+        };
 
         selectedBulletsSetting = new EntitySelectSetting("Projectiles", EntitySelectSetting.Bullet)
         {
             CustomNames = TranslateEnum(typeof(BulletType)),
+            Tooltip = "Select which bullet types fire in a volley"
         };
 
         selectedBulletsSetting.SelectAll(setDefault: true);
@@ -53,26 +64,111 @@ public class Volley : Module
         selectedPuBulletsSetting = new EntitySelectSetting("PU Projectiles", EntitySelectSetting.PuBullet)
         {
             CustomNames = TranslateEnum(typeof(PuBulletType)),
+            Tooltip = "Select which Parallel Universe bullet types fire in a volley"
         };
 
         selectedPuBulletsSetting.SelectAll(setDefault: true);
 
-        AddSettings(BulletMultiplier, selectedBulletsSetting, selectedPuBulletsSetting);
+        AddSettings(TriggerMode, BulletMultiplier, selectedBulletsSetting, selectedPuBulletsSetting);
 
         EndCategory();
         CreateCategory("Bullet Spawn");
 
-        VerticalSpread = new FloatSetting("Vertical Spread (unit)", 0, 1, 0.1f, 3);
+        VerticalSpread = new FloatSetting("Vertical Spread (unit)", 0, 1, 0.1f, 3)
+        {
+            Tooltip = "Vertical spacing in world units between projectiles in a volley"
+        };
 
         AddSettings(VerticalSpread);
         EndCategory();
 
+        CreateCategory("Trigger Zones");
+
+        TriggerZones = ZoneHelper.CreateZonesSetting(
+            "Trigger Zones",
+            "TriggerZones",
+            "Trigger Zone",
+            CreateTriggerZoneTemplate,
+            () => ZoneHelper.SyncAllSectionVisibility(TriggerZones));
+        TriggerZones.Tooltip = "Manage spatial trigger zones with per-zone volley multiplier and spread";
+        AddSettings(TriggerZones);
+        EndCategory();
     }
+
+    private List<Setting> CreateTriggerZoneTemplate(int index)
+    {
+        return ZoneHelper.CreateSectionTemplate(
+            EntitySelectSetting.Bullet,
+            TranslateEnum(typeof(BulletType)),
+            EntitySelectSetting.PuBullet,
+            TranslateEnum(typeof(PuBulletType)),
+            () => ZoneHelper.SyncAllSectionVisibility(TriggerZones),
+            () => Active,
+            includePermanent: false,
+            new IntSetting("Bullet multiplier", 1, 10, 2, 1) { Tooltip = "Number of projectiles fired per shot inside this zone" },
+            new FloatSetting("Vertical Spread (unit)", 0, 1, 0.1f, 3) { Tooltip = "Vertical spacing in world units between volley projectiles in this zone" });
+    }
+
+    public override void UpdateSettingVisibility()
+    {
+        bool inPu = Api.ModuleFilterRegistry.IsRuleActive(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
+        bool showGlobal = TriggerMode.Value != ZoneHelper.ModeZone;
+        bool showZones = TriggerMode.Value != ZoneHelper.ModeGlobal;
+
+        BulletMultiplier.IsVisible = showGlobal;
+        selectedBulletsSetting.IsVisible = !inPu && showGlobal;
+        selectedPuBulletsSetting.IsVisible = inPu && showGlobal;
+        SetCategoryVisible("Bullet Spawn", showGlobal);
+        VerticalSpread.IsVisible = showGlobal;
+
+        SetCategoryVisible("Trigger Zones", showZones);
+        TriggerZones.IsVisible = showZones;
+        ZoneHelper.SyncAllSectionVisibility(TriggerZones);
+    }
+
+    public override void OnSettingOpened() => UpdateSettingVisibility();
+
+    public override void OnSettingsRestored() => UpdateSettingVisibility();
 
     public override void OnLanguageChanged()
     {
-        selectedBulletsSetting.CustomNames = TranslateEnum(typeof(BulletType));
-        selectedPuBulletsSetting.CustomNames = TranslateEnum(typeof(PuBulletType));
+        var bulletNames = TranslateEnum(typeof(BulletType));
+        var puBulletNames = TranslateEnum(typeof(PuBulletType));
+        selectedBulletsSetting.CustomNames = bulletNames;
+        selectedPuBulletsSetting.CustomNames = puBulletNames;
+        ZoneHelper.UpdateSectionLanguage(TriggerZones, bulletNames, puBulletNames);
+    }
+
+    private bool TryGetVolleyParams(Vector2 spawnPos, int bulletTypeId, bool isPu, out int multiplier, out float verticalSpread)
+    {
+        int mode = TriggerMode.Value;
+        if (mode != ZoneHelper.ModeGlobal)
+        {
+            var sec = ZoneHelper.FindMatchingZone(TriggerZones, spawnPos, bulletTypeId, isPu);
+            if (sec != null)
+            {
+                multiplier = sec.Find<IntSetting>("Bullet multiplier")?.Value ?? 1;
+                verticalSpread = sec.Find<FloatSetting>("Vertical Spread (unit)")?.Value ?? 0.1f;
+                return multiplier > 1;
+            }
+        }
+
+        if (mode != ZoneHelper.ModeZone)
+        {
+            bool selected = isPu
+                ? selectedPuBulletsSetting.IsSelected(bulletTypeId)
+                : selectedBulletsSetting.IsSelected(bulletTypeId);
+            if (selected)
+            {
+                multiplier = BulletMultiplier.Value;
+                verticalSpread = VerticalSpread.Value;
+                return multiplier > 1;
+            }
+        }
+
+        multiplier = 1;
+        verticalSpread = 0f;
+        return false;
     }
 
 
@@ -99,12 +195,7 @@ public class Volley : Module
             if (SpawnedByMod) return true;
             if (instance == null || !instance.Active) return true;
             if (fromEnermy && !instance.AlsoAffectZombies.Value) return true;
-            if (!instance.selectedBulletsSetting.IsSelected((int)theBulletType)) return true;
-
-            int n = instance.BulletMultiplier.Value;
-            if (n <= 1) return true;
-
-            float verticalSpread = instance.VerticalSpread.Value;
+            if (!instance.TryGetVolleyParams(new Vector2(x, y), (int)theBulletType, false, out int n, out float verticalSpread)) return true;
 
             SpawnedByMod = true;
             try
@@ -186,12 +277,7 @@ public class Volley : Module
         {
             if (SpawnedByMod) return true;
             if (instance == null || !instance.Active) return true;
-            if (!instance.selectedPuBulletsSetting.IsSelected((int)bulletType)) return true;
-
-            int n = instance.BulletMultiplier.Value;
-            if (n <= 1) return true;
-
-            float verticalSpread = instance.VerticalSpread.Value;
+            if (!instance.TryGetVolleyParams(position, (int)bulletType, true, out int n, out float verticalSpread)) return true;
 
             SpawnedByMod = true;
             try

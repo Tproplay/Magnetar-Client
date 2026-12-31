@@ -3,8 +3,16 @@
   "Description": "Clears fog/snowfall",
   "Search Hints": "cleanweather clearweather nofog nosnow weatherclear weatherfix removefog removesnow clearfog clearsnow weathercontrol weatherclean skyclear fogremover snowremover no-weather weather-clear clear-weather visibilityfix clearweather-mod weather-mod weatherhack",
   "settings": {
-    "General": "General",
-    "Clear Fog": "Clear Fog",
-    "Clear SnowFall": "Clear SnowFall"
+    "General": {
+      "name": "General"
+    },
+    "Clear Fog": {
+      "name": "Clear Fog",
+      "tooltip": "Hides fog renderers on the lawn"
+    },
+    "Clear SnowFall": {
+      "name": "Clear SnowFall",
+      "tooltip": "Disables falling snow particle effects"
+    }
   }
 }

@@ -8,6 +8,7 @@
     "Spawn Helper Pet": "Invocar mascota",
     "Pet Type": "Tipo de mascota",
     "Random Bullets": "Balas al azar",
-    "Allowed bullets": "Balas permitidas"
+    "Allowed bullets": "Balas permitidas",
+    "DebugMode": "DebugMode"
   }
 }

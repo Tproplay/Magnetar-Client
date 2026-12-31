@@ -46,6 +46,8 @@ public static partial class Translator
     /// </summary>
     public static void EnsureInitialized()
     {
+        if (IsLoading) return;
+
         if (!TranslationData.IsLoaded)
         {
             LoadTranslations();
@@ -139,18 +141,21 @@ public static partial class Translator
     {
         if (string.IsNullOrEmpty(input)) return input;
 
-        if (!TranslationData.IsLoaded) LoadTranslations();
-
-        if (!TranslationData.ModulesLinked && Core.ModuleManager.IsInitialized && Core.ModuleManager.Modules != null && Core.ModuleManager.Modules.Count > 0)
+        if (!IsLoading)
         {
-            LinkModuleTranslations();
-            TranslationData.ModulesLinked = true;
-        }
+            if (!TranslationData.IsLoaded) LoadTranslations();
 
-        if (!TranslationData.HudLinked && Core.HUDManager.IsInitialized && Core.HUDManager_.HUDRenderer.Elements != null && Core.HUDManager_.HUDRenderer.Elements.Count > 0)
-        {
-            LinkHudTranslations();
-            TranslationData.HudLinked = true;
+            if (!TranslationData.ModulesLinked && Core.ModuleManager.IsInitialized && Core.ModuleManager.Modules != null && Core.ModuleManager.Modules.Count > 0)
+            {
+                LinkModuleTranslations();
+                TranslationData.ModulesLinked = true;
+            }
+
+            if (!TranslationData.HudLinked && Core.HUDManager.IsInitialized && Core.HUDManager_.HUDRenderer.Elements != null && Core.HUDManager_.HUDRenderer.Elements.Count > 0)
+            {
+                LinkHudTranslations();
+                TranslationData.HudLinked = true;
+            }
         }
 
         if (TranslationData.ExactTranslations.TryGetValue(input, out string exactMatch))

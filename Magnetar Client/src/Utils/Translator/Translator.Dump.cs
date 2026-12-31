@@ -480,14 +480,16 @@ public static partial class Translator
             }
         }
 
-        string engModulesDir = Path.Combine(TranslationRootDir, "English", "Modules");
-        if (Directory.Exists(engModulesDir))
+        var engPack = TranslationPack.Get("English");
+        if (engPack != null)
         {
             try
             {
-                foreach (var file in Directory.GetFiles(engModulesDir, "*.json"))
+                foreach (var relPath in engPack.ListJsonFiles("Modules"))
                 {
-                    string json = SafeReadAllText(file);
+                    string json = engPack.ReadAllText(relPath);
+                    if (string.IsNullOrEmpty(json)) continue;
+
                     var node = JsonConvert.DeserializeObject<ModuleTranslationNode>(json);
                     if (node != null)
                     {
@@ -527,19 +529,18 @@ public static partial class Translator
             }
         }
 
-        string engHudFile = Path.Combine(TranslationRootDir, "English", "hud_translations.json");
-        AddJsonKeysToBlacklist(engHudFile);
+        AddJsonKeysToBlacklist(engPack?.ReadAllText("hud_translations.json"));
 
         TranslationData.BlacklistDirty = false;
         return TranslationData.CachedBlacklist;
     }
 
-    private static void AddJsonKeysToBlacklist(string filePath)
+    private static void AddJsonKeysToBlacklist(string json)
     {
-        if (!File.Exists(filePath)) return;
+        if (string.IsNullOrEmpty(json)) return;
         try
         {
-            var dict = JsonConvert.DeserializeObject<Dictionary<string, object>>(SafeReadAllText(filePath));
+            var dict = JsonConvert.DeserializeObject<Dictionary<string, object>>(json);
             if (dict != null)
             {
                 foreach (var k in dict.Keys)
@@ -551,6 +552,8 @@ public static partial class Translator
 
     private static void DumpEnglishTemplate()
     {
+        if (TranslationPack.IsLanguageArchive("English")) return;
+
         try
         {
             string englishDir = Path.Combine(TranslationRootDir, "English");
@@ -622,6 +625,9 @@ public static partial class Translator
     /// </summary>
     public static void DumpModulesEnglishTemplate(string englishDir = null)
     {
+        if (englishDir == null && TranslationPack.IsLanguageArchive("English"))
+            return;
+
         if (!Core.ModuleManager.IsInitialized || Core.ModuleManager.Modules == null || Core.ModuleManager.Modules.Count == 0)
             return;
 
@@ -707,6 +713,9 @@ public static partial class Translator
     /// </summary>
     public static void DumpHudEnglishTemplate(string englishDir = null)
     {
+        if (englishDir == null && TranslationPack.IsLanguageArchive("English"))
+            return;
+
         if (!Core.HUDManager.IsInitialized || Core.HUDManager_.HUDRenderer.Elements == null || Core.HUDManager_.HUDRenderer.Elements.Count == 0)
             return;
 
@@ -811,6 +820,8 @@ public static partial class Translator
 
     private static void AppendStringToUntranslatedFile(string input, string language)
     {
+        if (TranslationPack.IsLanguageArchive(language)) return;
+
         HashSet<string> blacklist = GetCachedBlacklist();
         if (blacklist.Contains(input)) return;
 
@@ -843,6 +854,8 @@ public static partial class Translator
 
     private static void AppendEnglishTranslationString(string input)
     {
+        if (TranslationPack.IsLanguageArchive("English")) return;
+
         HashSet<string> blacklist = GetCachedBlacklist();
         if (blacklist.Contains(input)) return;
 

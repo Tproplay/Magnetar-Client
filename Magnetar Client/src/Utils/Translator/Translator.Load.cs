@@ -152,76 +152,88 @@ public static partial class Translator
         {
             string targetLanguage = CurrentLanguage;
 
+            TranslationPack.InvalidateCache();
             InvalidateBlacklist();
-            DumpEnglishTemplate();
+            if (!TranslationPack.IsLanguageArchive("English"))
+            {
+                DumpEnglishTemplate();
+            }
             TranslationData.ResetForReload();
 
-            string baseDir = Path.Combine(TranslationRootDir, targetLanguage);
-            if (!Directory.Exists(baseDir))
+            var targetPack = TranslationPack.Get(targetLanguage);
+            if (targetPack == null || !targetPack.IsArchive)
             {
-                Directory.CreateDirectory(baseDir);
-                TranslatorLogger.Msg($"Created Magnetar Translation directory for: {targetLanguage}");
+                string baseDir = Path.Combine(TranslationRootDir, targetLanguage);
+                if (!Directory.Exists(baseDir))
+                {
+                    Directory.CreateDirectory(baseDir);
+                    TranslatorLogger.Msg($"Created Magnetar Translation directory for: {targetLanguage}");
+                }
+
+                SyncWithEnglishTemplate(targetLanguage);
+                targetPack = TranslationPack.Get(targetLanguage);
             }
 
-            SyncWithEnglishTemplate(targetLanguage);
-
-            string stringsPath = Path.Combine(baseDir, "translation_strings.json");
-            if (File.Exists(stringsPath))
+            if (targetPack != null)
             {
-                try
+                string stringsJson = targetPack.ReadAllText("translation_strings.json");
+                if (!string.IsNullOrEmpty(stringsJson))
                 {
-                    var parsed = JsonConvert.DeserializeObject<Dictionary<string, string>>(SafeReadAllText(stringsPath));
-                    if (parsed != null)
+                    try
                     {
-                        foreach (var kvp in parsed)
+                        var parsed = JsonConvert.DeserializeObject<Dictionary<string, string>>(stringsJson);
+                        if (parsed != null)
                         {
-                            TranslationData.ExactTranslations[kvp.Key] = kvp.Value;
-                            TranslationData.DumpedUntranslated.Add(kvp.Key);
+                            foreach (var kvp in parsed)
+                            {
+                                TranslationData.ExactTranslations[kvp.Key] = kvp.Value;
+                                TranslationData.DumpedUntranslated.Add(kvp.Key);
+                            }
+                            TranslatorLogger.Msg($"Loaded {parsed.Count} exact strings for {targetLanguage}.");
                         }
-                        TranslatorLogger.Msg($"Loaded {parsed.Count} exact strings for {targetLanguage}.");
+                    }
+                    catch (Exception ex)
+                    {
+                        TranslatorLogger.Error($"Failed to load exact strings: {ex.Message}");
                     }
                 }
-                catch (Exception ex)
-                {
-                    TranslatorLogger.Error($"Failed to load exact strings: {ex.Message}");
-                }
-            }
 
-            LoadHudJsonFile(Path.Combine(baseDir, "hud_translations.json"));
+                LoadHudJsonContent(targetPack.ReadAllText("hud_translations.json"), "hud_translations.json");
 
-            string untranslatedPath = Path.Combine(baseDir, "untranslated_strings.json");
-            if (File.Exists(untranslatedPath))
-            {
-                try
+                string untranslatedJson = targetPack.ReadAllText("untranslated_strings.json");
+                if (!string.IsNullOrEmpty(untranslatedJson))
                 {
-                    var existing = JsonConvert.DeserializeObject<Dictionary<string, string>>(SafeReadAllText(untranslatedPath));
-                    if (existing != null)
+                    try
                     {
-                        foreach (var key in existing.Keys)
-                            TranslationData.DumpedUntranslated.Add(key);
-                    }
-                }
-                catch { }
-            }
-
-            string regexPath = Path.Combine(baseDir, "translation_regexs.json");
-            if (File.Exists(regexPath))
-            {
-                try
-                {
-                    var rawData = JsonConvert.DeserializeObject<Dictionary<string, string>>(SafeReadAllText(regexPath));
-                    if (rawData != null)
-                    {
-                        foreach (var entry in rawData)
+                        var existing = JsonConvert.DeserializeObject<Dictionary<string, string>>(untranslatedJson);
+                        if (existing != null)
                         {
-                            TranslationData.RegexTranslations.Add(new Regex(entry.Key, RegexOptions.Compiled), entry.Value);
+                            foreach (var key in existing.Keys)
+                                TranslationData.DumpedUntranslated.Add(key);
                         }
-                        TranslatorLogger.Msg($"Loaded {TranslationData.RegexTranslations.Count} regex rules for {targetLanguage}.");
                     }
+                    catch { }
                 }
-                catch (Exception ex)
+
+                string regexJson = targetPack.ReadAllText("translation_regexs.json");
+                if (!string.IsNullOrEmpty(regexJson))
                 {
-                    TranslatorLogger.Error($"Failed to load regex strings: {ex.Message}");
+                    try
+                    {
+                        var rawData = JsonConvert.DeserializeObject<Dictionary<string, string>>(regexJson);
+                        if (rawData != null)
+                        {
+                            foreach (var entry in rawData)
+                            {
+                                TranslationData.RegexTranslations.Add(new Regex(entry.Key, RegexOptions.Compiled), entry.Value);
+                            }
+                            TranslatorLogger.Msg($"Loaded {TranslationData.RegexTranslations.Count} regex rules for {targetLanguage}.");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        TranslatorLogger.Error($"Failed to load regex strings: {ex.Message}");
+                    }
                 }
             }
 
@@ -252,10 +264,16 @@ public static partial class Translator
     private static void LoadHudJsonFile(string filePath)
     {
         if (!File.Exists(filePath)) return;
+        LoadHudJsonContent(SafeReadAllText(filePath), Path.GetFileName(filePath));
+    }
+
+    private static void LoadHudJsonContent(string json, string sourceName)
+    {
+        if (string.IsNullOrEmpty(json)) return;
 
         try
         {
-            var token = JToken.Parse(SafeReadAllText(filePath));
+            var token = JToken.Parse(json);
             int count = 0;
 
             if (token is JObject obj)
@@ -283,11 +301,11 @@ public static partial class Translator
                 }
             }
 
-            TranslatorLogger.Msg($"Loaded {count} HUD entries from '{Path.GetFileName(filePath)}'.");
+            TranslatorLogger.Msg($"Loaded {count} HUD entries from '{sourceName}'.");
         }
         catch (Exception ex)
         {
-            TranslatorLogger.Error($"Failed parsing HUD file '{Path.GetFileName(filePath)}': {ex.Message}");
+            TranslatorLogger.Error($"Failed parsing HUD file '{sourceName}': {ex.Message}");
         }
     }
 
@@ -298,56 +316,62 @@ public static partial class Translator
     {
         if (!Core.HUDManager.IsInitialized || Core.HUDManager_.HUDRenderer.Elements == null || Core.HUDManager_.HUDRenderer.Elements.Count == 0) return;
 
-        string englishDir = Path.Combine(TranslationRootDir, "English");
-        string engHudPath = Path.Combine(englishDir, "hud_translations.json");
-
-        // 1. Ensure English HUD templates are dumped
-        DumpHudEnglishTemplate(englishDir);
-
-        // 2. Sync to all target language directories
-        if (Directory.Exists(TranslationRootDir))
+        lock (_loadLock)
         {
-            foreach (string langDir in Directory.GetDirectories(TranslationRootDir))
+            // 1. Ensure English HUD templates are dumped (only when English is a writable folder)
+            if (!TranslationPack.IsLanguageArchive("English"))
             {
-                string lang = Path.GetFileName(langDir);
-                if (string.Equals(lang, "English", StringComparison.OrdinalIgnoreCase)) continue;
-                SyncHudJson(engHudPath, Path.Combine(langDir, "hud_translations.json"));
+                DumpHudEnglishTemplate(Path.Combine(TranslationRootDir, "English"));
             }
-        }
 
-        string currentLang = CurrentLanguage;
-        if (!string.Equals(currentLang, "English", StringComparison.OrdinalIgnoreCase))
-        {
-            string targetHudPath = Path.Combine(TranslationRootDir, currentLang, "hud_translations.json");
-            LoadHudJsonFile(targetHudPath);
-        }
-
-        // 3. Reload element-specific translations and regexes for all HUD elements
-        Core.HUDManager_.HudTranslationHandler.ReloadAllHudTranslations(currentLang);
-
-        if (Core.HUDManager_.HUDRenderer.Elements != null)
-        {
-            var elements = Core.HUDManager_.HUDRenderer.GetElementsSnapshot();
-            foreach (var element in elements)
+            // 2. Sync to all target writable language directories
+            var engPack = TranslationPack.Get("English");
+            string engHudJson = engPack?.ReadAllText("hud_translations.json");
+            if (!string.IsNullOrEmpty(engHudJson) && Directory.Exists(TranslationRootDir))
             {
-                if (element == null) continue;
-                string typeName = element.GetType().Name;
-
-                if (TranslationData.ExactTranslations.TryGetValue(element.Name, out var transName))
+                foreach (string langDir in Directory.GetDirectories(TranslationRootDir))
                 {
-                    TranslationData.ExactTranslations[typeName] = transName;
-                    TranslationData.DumpedUntranslated.Add(typeName);
-                }
-                else if (TranslationData.ExactTranslations.TryGetValue(typeName, out var transType))
-                {
-                    TranslationData.ExactTranslations[element.Name] = transType;
-                    TranslationData.DumpedUntranslated.Add(element.Name);
+                    string lang = Path.GetFileName(langDir);
+                    if (string.Equals(lang, "English", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (TranslationPack.IsLanguageArchive(lang)) continue;
+                    SyncHudJsonContent(engHudJson, Path.Combine(langDir, "hud_translations.json"));
                 }
             }
-        }
 
-        TranslationData.HudLinked = true;
-        InvalidateBlacklist();
+            string currentLang = CurrentLanguage;
+            if (!string.Equals(currentLang, "English", StringComparison.OrdinalIgnoreCase))
+            {
+                var currentPack = TranslationPack.Get(currentLang);
+                LoadHudJsonContent(currentPack?.ReadAllText("hud_translations.json"), "hud_translations.json");
+            }
+
+            // 3. Reload element-specific translations and regexes for all HUD elements
+            Core.HUDManager_.HudTranslationHandler.ReloadAllHudTranslations(currentLang);
+
+            if (Core.HUDManager_.HUDRenderer.Elements != null)
+            {
+                var elements = Core.HUDManager_.HUDRenderer.GetElementsSnapshot();
+                foreach (var element in elements)
+                {
+                    if (element == null) continue;
+                    string typeName = element.GetType().Name;
+
+                    if (TranslationData.ExactTranslations.TryGetValue(element.Name, out var transName))
+                    {
+                        TranslationData.ExactTranslations[typeName] = transName;
+                        TranslationData.DumpedUntranslated.Add(typeName);
+                    }
+                    else if (TranslationData.ExactTranslations.TryGetValue(typeName, out var transType))
+                    {
+                        TranslationData.ExactTranslations[element.Name] = transType;
+                        TranslationData.DumpedUntranslated.Add(element.Name);
+                    }
+                }
+            }
+
+            TranslationData.HudLinked = true;
+            InvalidateBlacklist();
+        }
     }
 
     /// <summary>
@@ -357,118 +381,126 @@ public static partial class Translator
     {
         if (!Core.ModuleManager.IsInitialized || Core.ModuleManager.Modules == null || Core.ModuleManager.Modules.Count == 0) return;
 
-        string englishDir = Path.Combine(TranslationRootDir, "English");
-        string englishModulesDir = Path.Combine(englishDir, "Modules");
-
-        // 1. Ensure English module templates are dumped
-        DumpModulesEnglishTemplate(englishDir);
-
-        // 2. Sync to all target language directories
-        if (Directory.Exists(TranslationRootDir))
+        lock (_loadLock)
         {
-            foreach (string langDir in Directory.GetDirectories(TranslationRootDir))
+            // 1. Ensure English module templates are dumped (only when English is a writable folder)
+            if (!TranslationPack.IsLanguageArchive("English"))
             {
-                string lang = Path.GetFileName(langDir);
-                if (string.Equals(lang, "English", StringComparison.OrdinalIgnoreCase)) continue;
-                SyncModulesDirectory(englishModulesDir, Path.Combine(langDir, "Modules"));
+                DumpModulesEnglishTemplate(Path.Combine(TranslationRootDir, "English"));
             }
-        }
 
-        string currentLang = CurrentLanguage;
-
-        // 3. If English, reload any user-customized translations from English JSON files
-        if (string.Equals(currentLang, "English", StringComparison.OrdinalIgnoreCase))
-        {
-            var modules = Core.ModuleManager.GetModulesSnapshot();
-            foreach (var mod in modules)
+            // 2. Sync to all target writable language directories
+            var engPack = TranslationPack.Get("English");
+            if (engPack != null && Directory.Exists(TranslationRootDir))
             {
-                if (mod == null) continue;
-                Core.ModuleManager_.ModuleTranslationHandler.ReloadModuleTranslations(mod, "English");
-            }
-            TranslationData.ModulesLinked = true;
-            return;
-        }
-
-        string modulesDir = Path.Combine(TranslationRootDir, currentLang, "Modules");
-        if (!Directory.Exists(modulesDir)) return;
-
-        try
-        {
-            var moduleFiles = Directory.GetFiles(modulesDir, "*.json");
-            var modulesDict = new Dictionary<string, ModuleTranslationNode>(StringComparer.OrdinalIgnoreCase);
-
-            foreach (var file in moduleFiles)
-            {
-                try
+                foreach (string langDir in Directory.GetDirectories(TranslationRootDir))
                 {
-                    var node = JsonConvert.DeserializeObject<ModuleTranslationNode>(SafeReadAllText(file));
-                    if (node != null && !string.IsNullOrEmpty(node.Name))
-                    {
-                        modulesDict[Path.GetFileNameWithoutExtension(file)] = node;
-                    }
+                    string lang = Path.GetFileName(langDir);
+                    if (string.Equals(lang, "English", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (TranslationPack.IsLanguageArchive(lang)) continue;
+                    SyncModulesFromPack(engPack, Path.Combine(langDir, "Modules"));
                 }
-                catch { }
             }
 
-            var modules = Core.ModuleManager.GetModulesSnapshot();
-            foreach (var mod in modules)
+            string currentLang = CurrentLanguage;
+
+            // 3. If English, reload any user-customized translations from English JSON files
+            if (string.Equals(currentLang, "English", StringComparison.OrdinalIgnoreCase))
             {
-                if (mod == null) continue;
-
-                string sanitizedName = SanitizeFileName(mod.Name);
-                if (!modulesDict.TryGetValue(sanitizedName, out var node))
-                    modulesDict.TryGetValue(mod.Name, out node);
-
-                if (node != null)
+                var modules = Core.ModuleManager.GetModulesSnapshot();
+                foreach (var mod in modules)
                 {
-                    if (!string.IsNullOrEmpty(node.Name)) TranslationData.ExactTranslations[mod.Name] = node.Name;
-                    if (!string.IsNullOrEmpty(node.Description)) TranslationData.ExactTranslations[mod.Description] = node.Description;
-                    if (!string.IsNullOrEmpty(node.SearchHints) && !string.IsNullOrEmpty(mod.SearchHints)) TranslationData.ExactTranslations[mod.SearchHints] = node.SearchHints;
+                    if (mod == null) continue;
+                    Core.ModuleManager_.ModuleTranslationHandler.ReloadModuleTranslations(mod, "English");
+                }
+                TranslationData.ModulesLinked = true;
+                return;
+            }
 
-                    if (mod.Settings != null)
-                    {
-                        LinkSettingTranslationNodes(mod.Settings, node.Settings);
-                    }
+            var currentPack = TranslationPack.Get(currentLang);
+            if (currentPack == null) return;
 
-                    if (mod.CustomWindows != null)
+            try
+            {
+                var moduleFiles = currentPack.ListJsonFiles("Modules");
+                var modulesDict = new Dictionary<string, ModuleTranslationNode>(StringComparer.OrdinalIgnoreCase);
+
+                foreach (var relPath in moduleFiles)
+                {
+                    try
                     {
-                        foreach (var window in mod.CustomWindows)
+                        string json = currentPack.ReadAllText(relPath);
+                        if (string.IsNullOrEmpty(json)) continue;
+
+                        var node = JsonConvert.DeserializeObject<ModuleTranslationNode>(json);
+                        if (node != null && !string.IsNullOrEmpty(node.Name))
                         {
-                            if (window == null) continue;
+                            modulesDict[Path.GetFileNameWithoutExtension(relPath)] = node;
+                        }
+                    }
+                    catch { }
+                }
 
-                            CustomWindowTranslationNode cwNode = null;
-                            if (!string.IsNullOrWhiteSpace(window.Title) && node.CustomWindows != null)
+                var modules = Core.ModuleManager.GetModulesSnapshot();
+                foreach (var mod in modules)
+                {
+                    if (mod == null) continue;
+
+                    string sanitizedName = SanitizeFileName(mod.Name);
+                    if (!modulesDict.TryGetValue(sanitizedName, out var node))
+                        modulesDict.TryGetValue(mod.Name, out node);
+
+                    if (node != null)
+                    {
+                        if (!string.IsNullOrEmpty(node.Name)) TranslationData.ExactTranslations[mod.Name] = node.Name;
+                        if (!string.IsNullOrEmpty(node.Description)) TranslationData.ExactTranslations[mod.Description] = node.Description;
+                        if (!string.IsNullOrEmpty(node.SearchHints) && !string.IsNullOrEmpty(mod.SearchHints)) TranslationData.ExactTranslations[mod.SearchHints] = node.SearchHints;
+
+                        if (mod.Settings != null)
+                        {
+                            LinkSettingTranslationNodes(mod.Settings, node.Settings);
+                        }
+
+                        if (mod.CustomWindows != null)
+                        {
+                            foreach (var window in mod.CustomWindows)
                             {
-                                node.CustomWindows.TryGetValue(window.Title, out cwNode);
-                            }
+                                if (window == null) continue;
 
-                            window.TranslationNode = cwNode;
+                                CustomWindowTranslationNode cwNode = null;
+                                if (!string.IsNullOrWhiteSpace(window.Title) && node.CustomWindows != null)
+                                {
+                                    node.CustomWindows.TryGetValue(window.Title, out cwNode);
+                                }
 
-                            if (cwNode == null && window.TranslateTitle && !string.IsNullOrWhiteSpace(window.Title)
-                                && node.Settings != null && node.Settings.TryGetValue(window.Title, out var legacyTitleNode)
-                                && !string.IsNullOrEmpty(legacyTitleNode?.Name))
-                            {
-                                window.TranslationNode = new CustomWindowTranslationNode { Name = legacyTitleNode.Name };
-                            }
+                                window.TranslationNode = cwNode;
 
-                            if (window.Settings != null && window.Settings.Count > 0)
-                            {
-                                LinkSettingTranslationNodes(window.Settings, cwNode?.Settings, node.Settings);
+                                if (cwNode == null && window.TranslateTitle && !string.IsNullOrWhiteSpace(window.Title)
+                                    && node.Settings != null && node.Settings.TryGetValue(window.Title, out var legacyTitleNode)
+                                    && !string.IsNullOrEmpty(legacyTitleNode?.Name))
+                                {
+                                    window.TranslationNode = new CustomWindowTranslationNode { Name = legacyTitleNode.Name };
+                                }
+
+                                if (window.Settings != null && window.Settings.Count > 0)
+                                {
+                                    LinkSettingTranslationNodes(window.Settings, cwNode?.Settings, node.Settings);
+                                }
                             }
                         }
                     }
+
+                    // Reload translated custom phrases and regexes into the module
+                    Core.ModuleManager_.ModuleTranslationHandler.ReloadModuleTranslations(mod, currentLang);
                 }
 
-                // Reload translated custom phrases and regexes into the module
-                Core.ModuleManager_.ModuleTranslationHandler.ReloadModuleTranslations(mod, currentLang);
+                TranslationData.ModulesLinked = true;
+                InvalidateBlacklist();
             }
-
-            TranslationData.ModulesLinked = true;
-            InvalidateBlacklist();
-        }
-        catch (Exception ex)
-        {
-            TranslatorLogger.Error($"Failed to link module translations: {ex.Message}");
+            catch (Exception ex)
+            {
+                TranslatorLogger.Error($"Failed to link module translations: {ex.Message}");
+            }
         }
     }
 
@@ -483,17 +515,18 @@ public static partial class Translator
     internal static Dictionary<int, string> LoadEnumTranslations(Type enumType)
     {
         string enumBaseName = GetEnumFileBaseName(enumType);
-        string englishEnumsDir = Path.Combine(TranslationRootDir, "English", "Enums");
-        if (!Directory.Exists(englishEnumsDir)) Directory.CreateDirectory(englishEnumsDir);
+        string relPath = $"Enums/{enumBaseName}.json";
 
-        string englishEnumFile = Path.Combine(englishEnumsDir, $"{enumBaseName}.json");
+        var engPack = TranslationPack.Get("English");
+        bool engIsArchive = engPack != null && engPack.IsArchive;
 
         Dictionary<int, string> englishEnumDict = new();
-        if (File.Exists(englishEnumFile))
+        string engJson = engPack?.ReadAllText(relPath);
+        if (!string.IsNullOrEmpty(engJson))
         {
             try
             {
-                englishEnumDict = JsonConvert.DeserializeObject<Dictionary<int, string>>(SafeReadAllText(englishEnumFile)) ?? new();
+                englishEnumDict = JsonConvert.DeserializeObject<Dictionary<int, string>>(engJson) ?? new();
             }
             catch { }
         }
@@ -510,29 +543,55 @@ public static partial class Translator
             }
         }
 
-        if (dirtyEnglish || !File.Exists(englishEnumFile))
+        if (!engIsArchive)
+        {
+            string englishEnumsDir = Path.Combine(TranslationRootDir, "English", "Enums");
+            if (!Directory.Exists(englishEnumsDir)) Directory.CreateDirectory(englishEnumsDir);
+
+            string englishEnumFile = Path.Combine(englishEnumsDir, $"{enumBaseName}.json");
+            if (dirtyEnglish || !File.Exists(englishEnumFile))
+            {
+                var sortedEnglish = englishEnumDict.OrderBy(x => x.Key).ToDictionary(x => x.Key, x => x.Value);
+                engJson = JsonConvert.SerializeObject(sortedEnglish, Formatting.Indented);
+                SafeWriteAllText(englishEnumFile, engJson);
+            }
+        }
+        else if (dirtyEnglish || string.IsNullOrEmpty(engJson))
         {
             var sortedEnglish = englishEnumDict.OrderBy(x => x.Key).ToDictionary(x => x.Key, x => x.Value);
-            SafeWriteAllText(englishEnumFile, JsonConvert.SerializeObject(sortedEnglish, Formatting.Indented));
+            engJson = JsonConvert.SerializeObject(sortedEnglish, Formatting.Indented);
         }
 
         string activeLang = CurrentLanguage;
-        string activeEnumsDir = Path.Combine(TranslationRootDir, activeLang, "Enums");
-        if (!Directory.Exists(activeEnumsDir)) Directory.CreateDirectory(activeEnumsDir);
+        var activePack = TranslationPack.Get(activeLang);
+        bool activeIsArchive = activePack != null && activePack.IsArchive;
 
-        string activeEnumFile = Path.Combine(activeEnumsDir, $"{enumBaseName}.json");
-
-        if (!string.Equals(activeLang, "English", StringComparison.OrdinalIgnoreCase))
+        string activeJson = null;
+        if (!activeIsArchive)
         {
-            SyncEnumJson(englishEnumFile, activeEnumFile);
+            string activeEnumsDir = Path.Combine(TranslationRootDir, activeLang, "Enums");
+            if (!Directory.Exists(activeEnumsDir)) Directory.CreateDirectory(activeEnumsDir);
+
+            string activeEnumFile = Path.Combine(activeEnumsDir, $"{enumBaseName}.json");
+            if (!string.Equals(activeLang, "English", StringComparison.OrdinalIgnoreCase))
+            {
+                SyncEnumJsonContent(engJson, activeEnumFile);
+            }
+
+            if (File.Exists(activeEnumFile))
+                activeJson = SafeReadAllText(activeEnumFile);
+        }
+        else
+        {
+            activeJson = activePack.ReadAllText(relPath);
         }
 
         Dictionary<int, string> parsedNames = new();
-        if (File.Exists(activeEnumFile))
+        if (!string.IsNullOrEmpty(activeJson))
         {
             try
             {
-                var rawData = JsonConvert.DeserializeObject<Dictionary<int, string>>(SafeReadAllText(activeEnumFile));
+                var rawData = JsonConvert.DeserializeObject<Dictionary<int, string>>(activeJson);
                 if (rawData != null)
                 {
                     foreach (var kvp in rawData)
@@ -551,17 +610,18 @@ public static partial class Translator
     internal static Dictionary<string, string> LoadStructTranslations(Type structType)
     {
         string structBaseName = GetEnumFileBaseName(structType);
-        string englishStructsDir = Path.Combine(TranslationRootDir, "English", "Structs");
-        if (!Directory.Exists(englishStructsDir)) Directory.CreateDirectory(englishStructsDir);
+        string relPath = $"Structs/{structBaseName}.json";
 
-        string englishStructFile = Path.Combine(englishStructsDir, $"{structBaseName}.json");
+        var engPack = TranslationPack.Get("English");
+        bool engIsArchive = engPack != null && engPack.IsArchive;
 
         Dictionary<string, string> englishStructDict = new(StringComparer.Ordinal);
-        if (File.Exists(englishStructFile))
+        string engJson = engPack?.ReadAllText(relPath);
+        if (!string.IsNullOrEmpty(engJson))
         {
             try
             {
-                var loaded = JsonConvert.DeserializeObject<Dictionary<string, string>>(SafeReadAllText(englishStructFile));
+                var loaded = JsonConvert.DeserializeObject<Dictionary<string, string>>(engJson);
                 if (loaded != null)
                     englishStructDict = new Dictionary<string, string>(loaded, StringComparer.Ordinal);
             }
@@ -579,31 +639,59 @@ public static partial class Translator
             }
         }
 
-        if (dirtyEnglish || !File.Exists(englishStructFile))
+        if (!engIsArchive)
+        {
+            string englishStructsDir = Path.Combine(TranslationRootDir, "English", "Structs");
+            if (!Directory.Exists(englishStructsDir)) Directory.CreateDirectory(englishStructsDir);
+
+            string englishStructFile = Path.Combine(englishStructsDir, $"{structBaseName}.json");
+            if (dirtyEnglish || !File.Exists(englishStructFile))
+            {
+                var sortedEnglish = englishStructDict
+                    .OrderBy(x => x.Key, StringComparer.Ordinal)
+                    .ToDictionary(x => x.Key, x => x.Value, StringComparer.Ordinal);
+                engJson = JsonConvert.SerializeObject(sortedEnglish, Formatting.Indented);
+                SafeWriteAllText(englishStructFile, engJson);
+            }
+        }
+        else if (dirtyEnglish || string.IsNullOrEmpty(engJson))
         {
             var sortedEnglish = englishStructDict
                 .OrderBy(x => x.Key, StringComparer.Ordinal)
                 .ToDictionary(x => x.Key, x => x.Value, StringComparer.Ordinal);
-            SafeWriteAllText(englishStructFile, JsonConvert.SerializeObject(sortedEnglish, Formatting.Indented));
+            engJson = JsonConvert.SerializeObject(sortedEnglish, Formatting.Indented);
         }
 
         string activeLang = CurrentLanguage;
-        string activeStructsDir = Path.Combine(TranslationRootDir, activeLang, "Structs");
-        if (!Directory.Exists(activeStructsDir)) Directory.CreateDirectory(activeStructsDir);
+        var activePack = TranslationPack.Get(activeLang);
+        bool activeIsArchive = activePack != null && activePack.IsArchive;
 
-        string activeStructFile = Path.Combine(activeStructsDir, $"{structBaseName}.json");
-
-        if (!string.Equals(activeLang, "English", StringComparison.OrdinalIgnoreCase))
+        string activeJson = null;
+        if (!activeIsArchive)
         {
-            SyncStructJson(englishStructFile, activeStructFile);
+            string activeStructsDir = Path.Combine(TranslationRootDir, activeLang, "Structs");
+            if (!Directory.Exists(activeStructsDir)) Directory.CreateDirectory(activeStructsDir);
+
+            string activeStructFile = Path.Combine(activeStructsDir, $"{structBaseName}.json");
+            if (!string.Equals(activeLang, "English", StringComparison.OrdinalIgnoreCase))
+            {
+                SyncStructJsonContent(engJson, activeStructFile);
+            }
+
+            if (File.Exists(activeStructFile))
+                activeJson = SafeReadAllText(activeStructFile);
+        }
+        else
+        {
+            activeJson = activePack.ReadAllText(relPath);
         }
 
         Dictionary<string, string> parsedNames = new(StringComparer.Ordinal);
-        if (File.Exists(activeStructFile))
+        if (!string.IsNullOrEmpty(activeJson))
         {
             try
             {
-                var rawData = JsonConvert.DeserializeObject<Dictionary<string, string>>(SafeReadAllText(activeStructFile));
+                var rawData = JsonConvert.DeserializeObject<Dictionary<string, string>>(activeJson);
                 if (rawData != null)
                 {
                     foreach (var kvp in rawData)
@@ -622,60 +710,56 @@ public static partial class Translator
     private static void SyncWithEnglishTemplate(string targetLanguage)
     {
         if (string.Equals(targetLanguage, "English", StringComparison.OrdinalIgnoreCase)) return;
+        if (TranslationPack.IsLanguageArchive(targetLanguage)) return;
 
-        string englishDir = Path.Combine(TranslationRootDir, "English");
+        var engPack = TranslationPack.Get("English");
+        if (engPack == null) return;
+
         string targetDir = Path.Combine(TranslationRootDir, targetLanguage);
-
-        if (!Directory.Exists(englishDir)) return;
         if (!Directory.Exists(targetDir)) Directory.CreateDirectory(targetDir);
 
         try
         {
-            SyncJsonDictionary(
-                Path.Combine(englishDir, "translation_strings.json"),
+            SyncJsonDictionaryContent(
+                engPack.ReadAllText("translation_strings.json"),
                 Path.Combine(targetDir, "translation_strings.json")
             );
 
-            SyncModulesDirectory(
-                Path.Combine(englishDir, "Modules"),
-                Path.Combine(targetDir, "Modules")
-            );
+            SyncModulesFromPack(engPack, Path.Combine(targetDir, "Modules"));
 
-            SyncHudJson(
-                Path.Combine(englishDir, "hud_translations.json"),
+            SyncHudJsonContent(
+                engPack.ReadAllText("hud_translations.json"),
                 Path.Combine(targetDir, "hud_translations.json")
             );
 
-            string engRegex = Path.Combine(englishDir, "translation_regexs.json");
+            string engRegexJson = engPack.ReadAllText("translation_regexs.json");
             string targetRegex = Path.Combine(targetDir, "translation_regexs.json");
-            if (File.Exists(engRegex) && !File.Exists(targetRegex))
-                File.Copy(engRegex, targetRegex);
+            if (!string.IsNullOrEmpty(engRegexJson) && !File.Exists(targetRegex))
+                SafeWriteAllText(targetRegex, engRegexJson);
 
-            string englishEnumsDir = Path.Combine(englishDir, "Enums");
-            string targetEnumsDir = Path.Combine(targetDir, "Enums");
-
-            if (Directory.Exists(englishEnumsDir))
+            string[] engEnumFiles = engPack.ListJsonFiles("Enums");
+            if (engEnumFiles.Length > 0)
             {
+                string targetEnumsDir = Path.Combine(targetDir, "Enums");
                 if (!Directory.Exists(targetEnumsDir)) Directory.CreateDirectory(targetEnumsDir);
 
-                foreach (string engEnumFile in Directory.GetFiles(englishEnumsDir, "*.json"))
+                foreach (string relPath in engEnumFiles)
                 {
-                    string fileName = Path.GetFileName(engEnumFile);
-                    SyncEnumJson(engEnumFile, Path.Combine(targetEnumsDir, fileName));
+                    string fileName = Path.GetFileName(relPath);
+                    SyncEnumJsonContent(engPack.ReadAllText(relPath), Path.Combine(targetEnumsDir, fileName));
                 }
             }
 
-            string englishStructsDir = Path.Combine(englishDir, "Structs");
-            string targetStructsDir = Path.Combine(targetDir, "Structs");
-
-            if (Directory.Exists(englishStructsDir))
+            string[] engStructFiles = engPack.ListJsonFiles("Structs");
+            if (engStructFiles.Length > 0)
             {
+                string targetStructsDir = Path.Combine(targetDir, "Structs");
                 if (!Directory.Exists(targetStructsDir)) Directory.CreateDirectory(targetStructsDir);
 
-                foreach (string engStructFile in Directory.GetFiles(englishStructsDir, "*.json"))
+                foreach (string relPath in engStructFiles)
                 {
-                    string fileName = Path.GetFileName(engStructFile);
-                    SyncStructJson(engStructFile, Path.Combine(targetStructsDir, fileName));
+                    string fileName = Path.GetFileName(relPath);
+                    SyncStructJsonContent(engPack.ReadAllText(relPath), Path.Combine(targetStructsDir, fileName));
                 }
             }
         }
@@ -685,12 +769,12 @@ public static partial class Translator
         }
     }
 
-    private static void SyncJsonDictionary(string engPath, string targetPath)
+    private static void SyncJsonDictionaryContent(string engJson, string targetPath)
     {
-        if (!File.Exists(engPath)) return;
+        if (string.IsNullOrEmpty(engJson)) return;
 
         HashSet<string> blacklist = GetCachedBlacklist();
-        var engDict = JsonConvert.DeserializeObject<Dictionary<string, string>>(SafeReadAllText(engPath)) ?? new();
+        var engDict = JsonConvert.DeserializeObject<Dictionary<string, string>>(engJson) ?? new();
         var targetDict = new Dictionary<string, string>(StringComparer.Ordinal);
 
         if (File.Exists(targetPath))
@@ -1055,6 +1139,49 @@ public static partial class Translator
         };
     }
 
+    internal static void SyncModulesFromPack(TranslationPack engPack, string targetDir)
+    {
+        if (engPack == null) return;
+        string[] engFiles = engPack.ListJsonFiles("Modules");
+        if (engFiles.Length == 0) return;
+
+        if (!Directory.Exists(targetDir)) Directory.CreateDirectory(targetDir);
+
+        foreach (string relPath in engFiles)
+        {
+            string engJson = engPack.ReadAllText(relPath);
+            if (string.IsNullOrEmpty(engJson)) continue;
+
+            string fileName = Path.GetFileName(relPath);
+            string targetFile = Path.Combine(targetDir, fileName);
+
+            var engNode = JsonConvert.DeserializeObject<ModuleTranslationNode>(engJson);
+            if (engNode == null) continue;
+
+            ModuleTranslationNode targetNode = null;
+            if (File.Exists(targetFile))
+            {
+                try { targetNode = JsonConvert.DeserializeObject<ModuleTranslationNode>(SafeReadAllText(targetFile)); } catch { }
+            }
+
+            bool dirty = false;
+            if (targetNode == null)
+            {
+                targetNode = CreateSyncedModuleNode(engNode);
+                dirty = true;
+            }
+            else
+            {
+                dirty = SyncModuleNode(engNode, targetNode);
+            }
+
+            if (dirty || !File.Exists(targetFile))
+            {
+                SafeWriteAllText(targetFile, JsonConvert.SerializeObject(targetNode, Formatting.Indented));
+            }
+        }
+    }
+
     /// <summary>
     /// Synchronizes module translation JSON files from the English directory to the target language directory,
     /// adding missing keys, settings, custom translations, and regex translations.
@@ -1107,10 +1234,16 @@ public static partial class Translator
     public static void SyncHudJson(string engPath, string targetPath)
     {
         if (!File.Exists(engPath)) return;
+        SyncHudJsonContent(SafeReadAllText(engPath), targetPath);
+    }
+
+    internal static void SyncHudJsonContent(string engJson, string targetPath)
+    {
+        if (string.IsNullOrEmpty(engJson)) return;
 
         try
         {
-            JToken engToken = JToken.Parse(SafeReadAllText(engPath));
+            JToken engToken = JToken.Parse(engJson);
             JToken targetToken = File.Exists(targetPath) ? JToken.Parse(SafeReadAllText(targetPath)) : null;
 
             bool dirty = false;
@@ -1149,25 +1282,25 @@ public static partial class Translator
                     SafeWriteAllText(targetPath, targetObj.ToString(Formatting.Indented));
                 }
             }
-            else if (engToken is JArray engArr)
+            else if (engToken is JArray)
             {
                 if (!File.Exists(targetPath))
                 {
-                    File.Copy(engPath, targetPath);
+                    SafeWriteAllText(targetPath, engJson);
                 }
             }
         }
         catch (Exception ex)
         {
-            TranslatorLogger.Error($"[SyncHudJson] Failed syncing '{Path.GetFileName(engPath)}': {ex.Message}");
+            TranslatorLogger.Error($"[SyncHudJson] Failed syncing '{Path.GetFileName(targetPath)}': {ex.Message}");
         }
     }
 
-    private static void SyncEnumJson(string engPath, string targetPath)
+    private static void SyncEnumJsonContent(string engJson, string targetPath)
     {
-        if (!File.Exists(engPath)) return;
+        if (string.IsNullOrEmpty(engJson)) return;
 
-        var engEnum = JsonConvert.DeserializeObject<Dictionary<int, string>>(SafeReadAllText(engPath)) ?? new();
+        var engEnum = JsonConvert.DeserializeObject<Dictionary<int, string>>(engJson) ?? new();
         var targetEnum = new Dictionary<int, string>();
 
         if (File.Exists(targetPath))
@@ -1192,11 +1325,11 @@ public static partial class Translator
         }
     }
 
-    private static void SyncStructJson(string engPath, string targetPath)
+    private static void SyncStructJsonContent(string engJson, string targetPath)
     {
-        if (!File.Exists(engPath)) return;
+        if (string.IsNullOrEmpty(engJson)) return;
 
-        var engStruct = JsonConvert.DeserializeObject<Dictionary<string, string>>(SafeReadAllText(engPath)) ?? new(StringComparer.Ordinal);
+        var engStruct = JsonConvert.DeserializeObject<Dictionary<string, string>>(engJson) ?? new(StringComparer.Ordinal);
         var targetStruct = new Dictionary<string, string>(StringComparer.Ordinal);
 
         if (File.Exists(targetPath))

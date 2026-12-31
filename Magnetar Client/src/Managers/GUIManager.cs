@@ -108,12 +108,11 @@ public static class GUIManager
         int activeIndex = 0;
         try
         {
-            var languageDirs = Directory.GetDirectories(TranslationRootDir);
+            var languages = TranslationPack.GetAvailableLanguages();
             int idx = 1;
 
-            foreach (var dir in languageDirs)
+            foreach (var langName in languages)
             {
-                string langName = Path.GetFileName(dir);
                 if (string.Equals(langName, "English", StringComparison.OrdinalIgnoreCase)) continue;
 
                 LanguageSetting.AddOption(idx, langName);
@@ -127,7 +126,7 @@ public static class GUIManager
         }
         catch (Exception ex)
         {
-            TranslatorLogger.Error($"[GUIManager] Error reading translation directories: {ex.Message}");
+            TranslatorLogger.Error($"[GUIManager] Error reading translation sources: {ex.Message}");
         }
 
         LanguageSetting.SelectedValues.Add(activeIndex);

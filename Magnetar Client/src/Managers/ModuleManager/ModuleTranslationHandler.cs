@@ -36,16 +36,16 @@ public static class ModuleTranslationHandler
         if (mod == null) return;
 
         string sanitized = Translator.SanitizeFileName(mod.Name);
-        string filePath = Path.Combine(PathsManager.TranslationRootDir, language, "Modules", $"{sanitized}.json");
-        if (!File.Exists(filePath))
-        {
-            filePath = Path.Combine(PathsManager.TranslationRootDir, language, "Modules", $"{mod.Name}.json");
-            if (!File.Exists(filePath)) return;
-        }
+        var pack = TranslationPack.Get(language);
+        if (pack == null) return;
+
+        string json = pack.ReadAllText($"Modules/{sanitized}.json")
+                      ?? pack.ReadAllText($"Modules/{mod.Name}.json");
+        if (json == null) return;
 
         try
         {
-            var token = JToken.Parse(File.ReadAllText(filePath));
+            var token = JToken.Parse(json);
 
             // 1. Reload module custom translation dictionary
             var customTransToken = token["Translations"] ?? token["CustomTranslations"];
@@ -90,6 +90,8 @@ public static class ModuleTranslationHandler
         if (mod == null || string.IsNullOrWhiteSpace(mod.Name)) return;
 
         language ??= Translator.Language ?? "English";
+        if (TranslationPack.IsLanguageArchive(language)) return;
+
         string sanitized = Translator.SanitizeFileName(mod.Name);
         string modulesDir = Path.Combine(PathsManager.TranslationRootDir, language, "Modules");
         if (!Directory.Exists(modulesDir)) Directory.CreateDirectory(modulesDir);
@@ -156,22 +158,24 @@ public static class ModuleTranslationHandler
     }
 
     /// <summary>
-    /// Syncs a single module translation file from English to all other language folders.
+    /// Syncs a single module translation file from English to all other writable language folders.
     /// </summary>
     public static void SyncModuleFileToAllLanguages(string sanitizedFileName)
     {
-        string engFile = Path.Combine(PathsManager.TranslationRootDir, "English", "Modules", $"{sanitizedFileName}.json");
-        if (!File.Exists(engFile)) return;
+        var engPack = TranslationPack.Get("English");
+        string engJson = engPack?.ReadAllText($"Modules/{sanitizedFileName}.json");
+        if (string.IsNullOrEmpty(engJson)) return;
 
         try
         {
-            var engNode = JsonConvert.DeserializeObject<ModuleTranslationNode>(File.ReadAllText(engFile));
+            var engNode = JsonConvert.DeserializeObject<ModuleTranslationNode>(engJson);
             if (engNode == null) return;
 
             foreach (string langDir in Directory.GetDirectories(PathsManager.TranslationRootDir))
             {
                 string lang = Path.GetFileName(langDir);
                 if (string.Equals(lang, "English", StringComparison.OrdinalIgnoreCase)) continue;
+                if (TranslationPack.IsLanguageArchive(lang)) continue;
 
                 string targetModulesDir = Path.Combine(langDir, "Modules");
                 if (!Directory.Exists(targetModulesDir)) Directory.CreateDirectory(targetModulesDir);

@@ -14,6 +14,7 @@ Usage:
 
 import argparse
 import hashlib
+import io
 import json
 import os
 import re
@@ -251,9 +252,22 @@ def resolve_external_addon_assets(ext: dict, requested_version: str) -> tuple[st
     return tag, resolved
 
 
+def pack_language_dir_to_bytes(lang_dir: Path) -> bytes:
+    """Pack a translation language folder into an in-memory .lang zip archive using forward slashes."""
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as lang_zf:
+        for file_path in sorted(lang_dir.rglob("*")):
+            if not file_path.is_file():
+                continue
+            rel_entry = file_path.relative_to(lang_dir).as_posix()
+            lang_zf.write(file_path, rel_entry)
+    return buf.getvalue()
+
+
 def add_magnetar_data(zf: zipfile.ZipFile, prefix: str, target_platform: str):
     """
     Add Magnetar Data files to archive under prefix.
+    Translation language subdirectories under 'Magnetar Translation/' are packed into '<lang>.lang' zip archives.
     target_platform: 'pc' or 'android'.
     """
     source_dir = ROOT_DIR / "Magnetar Client" / "Magnetar Data"
@@ -267,6 +281,29 @@ def add_magnetar_data(zf: zipfile.ZipFile, prefix: str, target_platform: str):
             dirs.remove("Addons")
 
         rel_root = Path(root).relative_to(source_dir)
+
+        # Pack each language folder under "Magnetar Translation/" into a single "<lang>.lang" zip archive
+        if len(rel_root.parts) == 1 and rel_root.parts[0].lower() == "magnetar translation":
+            packed_names: set[str] = set()
+            for d in sorted(dirs):
+                lang_dir = Path(root) / d
+                lang_bytes = pack_language_dir_to_bytes(lang_dir)
+                arcname = (Path(prefix) / "Magnetar Data" / rel_root / f"{d}.lang").as_posix()
+                zf.writestr(arcname, lang_bytes)
+                packed_names.add(f"{d}.lang".lower())
+                log(f"Packed translation folder '{d}' -> {arcname} ({len(lang_bytes) / 1024:.1f} KB)")
+
+            dirs.clear()
+
+            # Include any pre-existing top-level files (skip .lang files we just generated)
+            for f in files:
+                if f.lower() in packed_names:
+                    continue
+                source_file = Path(root) / f
+                arcname = (Path(prefix) / "Magnetar Data" / rel_root / f).as_posix()
+                zf.write(source_file, arcname)
+            continue
+
         for f in files:
             source_file = Path(root) / f
             rel_file_path = rel_root / f

@@ -69,12 +69,13 @@ public static class HudTranslationHandler
         if (element == null) return;
         language ??= Translator.Language ?? "English";
 
-        string filePath = Path.Combine(PathsManager.TranslationRootDir, language, "hud_translations.json");
-        if (!File.Exists(filePath)) return;
+        var pack = TranslationPack.Get(language);
+        string json = pack?.ReadAllText("hud_translations.json");
+        if (string.IsNullOrEmpty(json)) return;
 
         try
         {
-            var dict = JsonConvert.DeserializeObject<Dictionary<string, HudTranslationNode>>(File.ReadAllText(filePath));
+            var dict = JsonConvert.DeserializeObject<Dictionary<string, HudTranslationNode>>(json);
             if (dict == null) return;
 
             HudTranslationNode node = null;
@@ -168,6 +169,8 @@ public static class HudTranslationHandler
         if (element == null || string.IsNullOrWhiteSpace(element.Name)) return;
 
         language ??= Translator.Language ?? "English";
+        if (TranslationPack.IsLanguageArchive(language)) return;
+
         string filePath = Path.Combine(PathsManager.TranslationRootDir, language, "hud_translations.json");
 
         try
@@ -228,12 +231,13 @@ public static class HudTranslationHandler
     }
 
     /// <summary>
-    /// Synchronizes hud_translations.json from English to all target language directories.
+    /// Synchronizes hud_translations.json from English to all target writable language directories.
     /// </summary>
     public static void SyncHudToAllLanguages()
     {
-        string engPath = Path.Combine(PathsManager.TranslationRootDir, "English", "hud_translations.json");
-        if (!File.Exists(engPath)) return;
+        var engPack = TranslationPack.Get("English");
+        string engJson = engPack?.ReadAllText("hud_translations.json");
+        if (string.IsNullOrEmpty(engJson)) return;
 
         try
         {
@@ -241,9 +245,10 @@ public static class HudTranslationHandler
             {
                 string lang = Path.GetFileName(langDir);
                 if (string.Equals(lang, "English", StringComparison.OrdinalIgnoreCase)) continue;
+                if (TranslationPack.IsLanguageArchive(lang)) continue;
 
                 string targetPath = Path.Combine(langDir, "hud_translations.json");
-                Translator.SyncHudJson(engPath, targetPath);
+                Translator.SyncHudJsonContent(engJson, targetPath);
             }
         }
         catch (Exception ex)

@@ -259,8 +259,8 @@ public partial class GodsEvolvedHack
         [HarmonyPostfix]
         public static void OnSelectPostfix() => OnAfterBuffMenu(ShootingManager.Instance);
 
-        [HarmonyPatch(nameof(MultipleChoiceMenu.Cancel))]
+        [HarmonyPatch(nameof(MultipleChoiceMenu.OnExit))]
         [HarmonyPostfix]
-        public static void CancelPostfix() => OnAfterBuffMenu(ShootingManager.Instance);
+        public static void OnExitPostfix() => OnAfterBuffMenu(ShootingManager.Instance);
     }
 }

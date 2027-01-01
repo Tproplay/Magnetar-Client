@@ -158,7 +158,7 @@ public class AutoCollect : Module
             if (trophy == null || trophy.gameObject == null) yield break;
             try
             {
-                trophy.OnPointerClick(null);
+                trophy.OnPointerDown(null);
             }
             catch (Exception ex)
             {

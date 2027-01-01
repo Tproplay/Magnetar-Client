@@ -176,7 +176,7 @@ public class KeepShooting : Module
             if (__instance == null || noticeType != PuNoticeType.ReadyToShoot) return true;
 
             var plant = __instance.Entity?.TryCast<PuPlant>();
-            if (plant == null || plant.IsDead || plant.isAsleep) return true;
+            if (plant == null || plant.IsDead) return true;
             if (!instance.ShouldPuKeepShooting(plant)) return true;
 
             plant.Notice(PuNoticeType.StartShoot);

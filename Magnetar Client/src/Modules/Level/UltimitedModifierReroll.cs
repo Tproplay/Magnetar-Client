@@ -149,9 +149,9 @@ public class UnlimitedModifierReroll : Module
             multipleChoiceMenu = null;
         }
 
-        [HarmonyPatch(nameof(MultipleChoiceMenu.Cancel))]
+        [HarmonyPatch(nameof(MultipleChoiceMenu.OnExit))]
         [HarmonyPostfix]
-        public static void CancelPostfix()
+        public static void OnExitPostfix()
         {
             multipleChoiceMenu = null;
         }

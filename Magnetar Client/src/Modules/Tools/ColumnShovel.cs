@@ -4,6 +4,7 @@ using Magnetar_Client.Utils;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using UnityEngine;
 using static Magnetar_Client.GameData;
 
 #if MELONLOADER
@@ -192,9 +193,12 @@ public class ColumnShovel : Module
     {
         [HarmonyPatch("UseOn")]
         [HarmonyPrefix]
-        public static void Prefix(PuBoardInput boardInput, PuPlant plant)
+        public static void Prefix(PuBoardInput boardInput, MonoBehaviour target)
         {
-            if (DieByMod || instance == null || !instance.Active || plant == null) return;
+            if (DieByMod || instance == null || !instance.Active || target == null) return;
+
+            PuPlant plant = target.TryCast<PuPlant>();
+            if (plant == null) return;
 
             DieByMod = true;
             try

@@ -1,3 +1,4 @@
+using HarmonyLib;
 #if MELONLOADER
 using Il2Cpp;
 #endif
@@ -15,13 +16,15 @@ public class DeveloperMode : Module
 
     public override ModuleCategory Category { get; set; } = ModuleCategory.Tools;
 
+    private static bool _puDevMode;
+
     public override bool Active
     {
-        get => GameAPP.developerMode || PuGameAPP.developMode;
+        get => GameAPP.developerMode || _puDevMode;
         set
         {
             GameAPP.developerMode = value;
-            PuGameAPP.developMode = value;
+            _puDevMode = value;
         }
     }
     // Mod Data
@@ -34,6 +37,13 @@ public class DeveloperMode : Module
         AllowInMode(Api.ModuleFilterRegistry.ParallelUniverseRuleId);
     }
 
-
-    
+    [HarmonyPatch(typeof(PuGameAPP), nameof(PuGameAPP.developMode), MethodType.Getter)]
+    public static class PuDevelopModePatch
+    {
+        [HarmonyPostfix]
+        public static void Postfix(ref bool __result)
+        {
+            if (_puDevMode) __result = true;
+        }
+    }
 }

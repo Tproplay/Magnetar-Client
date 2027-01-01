@@ -216,7 +216,6 @@ public partial class DebugMode
         }
 
         sb.AppendLine($"advantureLevel: {GameAPP.advantureLevel}");
-        sb.AppendLine($"advantureZhouMu (NG+): {GameAPP.advantureZhouMu}");
         sb.AppendLine($"towerLevel: {GameAPP.towerLevel}");
 
         if (levelData != null)

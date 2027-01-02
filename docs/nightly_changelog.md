@@ -1,8 +1,9 @@
-**Supported Game version:** `4.2`
+**Supported Game version:** `4.3`
 
 ## Changelogs
 
-- New Module: Hitboxes
+- Updated to support game version 4.3
+- New Module: Hitboxes, InstantWin
 
 ## Bugfixes
 
